@@ -1,0 +1,27 @@
+{
+  "name": "موعدي | الماسة - حجز مركز الماسة للأشعة",
+  "short_name": "موعدي | الماسة",
+  "description": "تطبيق موعدي | الماسة لحجز فحوصات الأشعة التشخيصية وإدارة الحجوزات لمركز الماسة للأشعة",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f1f5f9",
+  "theme_color": "#0f766e",
+  "lang": "ar",
+  "dir": "rtl",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

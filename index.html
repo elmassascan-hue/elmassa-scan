@@ -1120,8 +1120,8 @@
             address: 'الفرع الرئيسي - وسط المدينة',
             whatsapp: '201002915573',
             smsPhone: '01002915573',
-            sheetUrl: 'https://script.google.com/macros/s/AKfycbyToNN8_qwgqymL1iSrw8iOjWJ3g16VcaPBV3lGkW9H9yR_cwa_wqFJsslBkGxusceyoA/exec',
-            appUrl: 'https://elmassascan-hue.github.io/elmassascan/',
+            sheetUrl: 'https://script.google.com/macros/s/AKfycbz7x5QhW4QGwBtc-tHJv79NMZKNgy5dmNvtOBj7BPubul5T3aZWejdhh1e9XjPPGToQ/exec',
+            appUrl: 'https://elmassascan-hue.github.io/elmassa-scan/',
             staffAccounts: [
               { id: 'st-1', name: 'سكرتارية 1', password: '1111' }
             ],
@@ -1185,11 +1185,11 @@
           if (!parsed.admin || !parsed.admin.username || !parsed.admin.password) {
             parsed.admin = { username: 'admin', password: '1234' };
           }
-          if (typeof parsed.settings.sheetUrl !== 'string' || !parsed.settings.sheetUrl.trim() || !parsed.settings.sheetUrl.includes('/exec')) {
-            parsed.settings.sheetUrl = 'https://script.google.com/macros/s/AKfycbyToNN8_qwgqymL1iSrw8iOjWJ3g16VcaPBV3lGkW9H9yR_cwa_wqFJsslBkGxusceyoA/exec';
+          if (typeof parsed.settings.sheetUrl !== 'string' || !parsed.settings.sheetUrl.trim() || !parsed.settings.sheetUrl.includes('/exec') || parsed.settings.sheetUrl.includes('AKfycbyToNN8_')) {
+            parsed.settings.sheetUrl = 'https://script.google.com/macros/s/AKfycbz7x5QhW4QGwBtc-tHJv79NMZKNgy5dmNvtOBj7BPubul5T3aZWejdhh1e9XjPPGToQ/exec';
           }
-          if (typeof parsed.settings.appUrl !== 'string' || !parsed.settings.appUrl.trim() || parsed.settings.appUrl.includes('script.google.com') || parsed.settings.appUrl.includes('/editor/') || parsed.settings.appUrl.includes('tiiny.site')) {
-            parsed.settings.appUrl = 'https://elmassascan-hue.github.io/elmassascan/';
+          if (typeof parsed.settings.appUrl !== 'string' || !parsed.settings.appUrl.trim() || parsed.settings.appUrl.includes('script.google.com') || parsed.settings.appUrl.includes('/editor/') || parsed.settings.appUrl.includes('tiiny.site') || parsed.settings.appUrl.includes('/elmassascan/')) {
+            parsed.settings.appUrl = 'https://elmassascan-hue.github.io/elmassa-scan/';
           }
           if (!Array.isArray(parsed.settings.staffAccounts) || parsed.settings.staffAccounts.length === 0) {
             parsed.settings.staffAccounts = [{ id: 'st-1', name: 'سكرتارية 1', password: '1111' }];

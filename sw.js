@@ -1,4 +1,4 @@
-const CACHE_NAME = 'almasa-radiology-v1';
+const CACHE_NAME = 'almasa-radiology-v2';
 const ASSETS = [
   './',
   './index.html',

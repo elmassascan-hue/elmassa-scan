@@ -1784,7 +1784,7 @@
 
         if (sendWhatsapp) {
           const waUrl = buildWhatsappLink(patientPhone, waMsg);
-          window.open(waUrl, '_blank', 'noopener,noreferrer');
+          openWhatsappUrl(waUrl);
           showToast(`تم حفظ مواعيد ${item.customerName} وفتح واتساب`);
         } else {
           showToast(`تم حفظ مواعيد ${item.customerName}`);
@@ -1831,8 +1831,28 @@
         else if (clean.startsWith('0') && clean.length === 11) clean = '2' + clean;
         else if (clean.startsWith('1') && clean.length === 10) clean = '20' + clean;
         const encoded = encodeURIComponent(message || '');
-        // wa.me launches WhatsApp Desktop directly on Windows/Mac and the WhatsApp app on mobile
+        const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent || '');
+        // On desktop with WhatsApp Desktop installed, use native whatsapp:// protocol to skip api.whatsapp.com completely
+        if (!isMobile) {
+          return `whatsapp://send?phone=${clean}&text=${encoded}`;
+        }
         return `https://wa.me/${clean}?text=${encoded}`;
+      }
+
+      document.addEventListener('click', (ev) => {
+        const a = ev.target && ev.target.closest ? ev.target.closest('a[href^="whatsapp://"]') : null;
+        if (!a) return;
+        ev.preventDefault();
+        window.location.href = a.getAttribute('href');
+      });
+
+      function openWhatsappUrl(url) {
+        if (!url) return;
+        if (url.startsWith('whatsapp://')) {
+          window.location.href = url;
+        } else {
+          window.open(url, '_blank', 'noopener,noreferrer');
+        }
       }
 
       function buildSmsLink(phone, message) {
@@ -2938,7 +2958,7 @@
               }
               cLines.push('في انتظار تشريف حضرتك!');
               if (pPhone) {
-                window.open(buildWhatsappLink(pPhone, cLines.join('\n')), '_blank', 'noopener,noreferrer');
+                openWhatsappUrl(buildWhatsappLink(pPhone, cLines.join('\n')));
               }
               showToast(`تم تأكيد حجز ${item.customerName} وفتح واتساب المريض`);
             } else if (action === 'view-rx') {

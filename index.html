@@ -4168,19 +4168,36 @@
         }
 
         const hasManual = !!(myBookingsManualQuery || '').trim();
-        if (countBar && countLabel && clearBtn) {
-          if (matches.length > 0 || hasManual) {
-            countBar.classList.remove('hidden');
-            countLabel.textContent = hasManual
-              ? `نتائج البحث عن "${myBookingsManualQuery.trim()}": ${matches.length} حجز`
-              : `إجمالي حجوزاتك المسجلة: ${matches.length} حجز`;
-            clearBtn.classList.toggle('hidden', !hasManual);
-          } else {
-            countBar.classList.add('hidden');
+        const summaryCard = document.getElementById('myRewardsSummaryCard');
+
+        // Privacy-first: keep Rewards tab clean until user explicitly searches a phone/code
+        if (!hasManual) {
+          if (countBar) countBar.classList.add('hidden');
+          if (summaryCard) {
+            summaryCard.classList.add('hidden');
+            summaryCard.innerHTML = '';
           }
+          listEl.innerHTML = `
+            <div class="bg-white rounded-3xl p-6 sm:p-8 shadow-sm border border-slate-200/80 text-center space-y-2.5">
+              <div class="w-12 h-12 rounded-2xl bg-amber-50 text-amber-600 mx-auto flex items-center justify-center">
+                <i data-lucide="search" class="w-6 h-6"></i>
+              </div>
+              <h3 class="font-extrabold text-slate-800 text-sm sm:text-base">استعلم عن رصيد نقاطك</h3>
+              <p class="text-xs text-slate-500 max-w-sm mx-auto leading-relaxed">
+                اكتب رقم موبايلك أو كود الحجز في خانة البحث بالأعلى واضغط <strong>استعلام</strong> لعرض عدد زياراتك ونقاط المكافآت الخاصة بك.
+              </p>
+            </div>
+          `;
+          refreshIcons();
+          return;
         }
 
-        const summaryCard = document.getElementById('myRewardsSummaryCard');
+        if (countBar && countLabel && clearBtn) {
+          countBar.classList.remove('hidden');
+          countLabel.textContent = `نتائج الاستعلام عن "${myBookingsManualQuery.trim()}": ${matches.length} زيارة`;
+          clearBtn.textContent = 'مسح البحث';
+          clearBtn.classList.remove('hidden');
+        }
 
         if (matches.length === 0) {
           if (summaryCard) {
@@ -4311,7 +4328,7 @@
 
           const isCancelledBooking = (b.status === 'cancelled' || b.status === 'ملغي');
           const bookingInternalPrice = Number(b.price) || 0;
-          const bookingPoints = isCancelledBooking ? 0 : Math.floor((bookingInternalPrice / 100) * bonusRate);
+          const bookingPoints = isCancelledBooking ? 0 : Math.floor(bookingInternalPrice / 100) * bonusRate;
 
           const parts = splitExamNames(b.serviceName);
           const schs = Array.isArray(b.examSchedules) ? b.examSchedules : [];
@@ -4319,8 +4336,8 @@
           const partBonusPts = (partName, totalParts) => {
             if (isCancelledBooking) return 0;
             const unitPrice = lookupServicePrice(partName);
-            if (unitPrice > 0) return Math.round((unitPrice / 100) * bonusRate * 10) / 10;
-            if (bookingInternalPrice > 0 && totalParts > 0) return Math.round(((bookingInternalPrice / totalParts) / 100) * bonusRate * 10) / 10;
+            if (unitPrice > 0) return Math.floor(unitPrice / 100) * bonusRate;
+            if (bookingInternalPrice > 0 && totalParts > 0) return Math.floor((bookingInternalPrice / totalParts) / 100) * bonusRate;
             return 0;
           };
 

@@ -200,31 +200,19 @@
               </div>
 
               <div>
-                <p class="text-xs font-bold text-slate-700 mb-1">أو ارفع صورة الروشتة (اختياري)</p>
+                <p class="text-xs font-bold text-slate-700 mb-1">أو ارفع صور الروشتة / التقارير (اختياري — حتى 5 صور)</p>
                 <label for="prescriptionUploadInput" id="prescriptionDropLabel" class="flex items-center justify-center gap-2 border-2 border-dashed border-brand-300 bg-brand-50/50 hover:bg-brand-50 text-brand-800 rounded-xl px-3.5 py-2.5 text-xs sm:text-sm font-bold cursor-pointer transition">
                   <i data-lucide="camera" class="w-4 h-4 shrink-0"></i>
-                  <span>تصوير أو اختيار صورة الروشتة</span>
+                  <span id="prescriptionDropText">تصوير أو اختيار صور الروشتة</span>
                 </label>
-                <input type="file" id="prescriptionUploadInput" accept="image/*" class="hidden">
+                <input type="file" id="prescriptionUploadInput" accept="image/*" multiple class="hidden">
 
-                <div id="prescriptionPreviewBox" class="hidden mt-2 flex items-center gap-2.5 p-2 rounded-xl bg-slate-50 border border-slate-200 shadow-xs">
-                  <button type="button" id="previewPrescriptionThumbBtn" class="relative w-14 h-14 rounded-lg overflow-hidden border border-brand-300 hover:border-brand-600 shrink-0 group transition" title="اضغط لمعاينة الصورة بالحجم الكامل">
-                    <img id="prescriptionPreviewImg" src="" alt="معاينة الروشتة" class="w-full h-full object-cover">
-                    <span class="absolute inset-0 bg-slate-900/35 opacity-0 group-hover:opacity-100 flex items-center justify-center text-white transition">
-                      <i data-lucide="zoom-in" class="w-4 h-4"></i>
-                    </span>
-                  </button>
-                  <div class="min-w-0 flex-1">
-                    <p id="prescriptionFileName" class="text-xs font-bold text-slate-700 truncate"></p>
-                    <p class="text-[11px] text-emerald-700 font-semibold">تم إرفاق الصورة — اضغط للمعاينة</p>
+                <div id="prescriptionPreviewBox" class="hidden mt-2 space-y-2 p-2.5 rounded-xl bg-slate-50 border border-slate-200">
+                  <div class="flex items-center justify-between gap-2">
+                    <p id="prescriptionFileName" class="text-[11px] font-bold text-emerald-700"></p>
+                    <button type="button" id="removePrescriptionBtn" class="text-[11px] font-bold text-rose-600 hover:underline">مسح الكل</button>
                   </div>
-                  <button type="button" id="openUploadedRxPreviewBtn" class="px-2.5 py-1.5 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 text-xs font-bold flex items-center gap-1 transition shrink-0" title="فتح نافذة المعاينة">
-                    <i data-lucide="eye" class="w-3.5 h-3.5"></i>
-                    معاينة
-                  </button>
-                  <button type="button" id="removePrescriptionBtn" class="p-1.5 rounded-lg text-rose-500 hover:bg-rose-50 transition shrink-0" title="إزالة الصورة">
-                    <i data-lucide="trash-2" class="w-4 h-4"></i>
-                  </button>
+                  <div id="prescriptionThumbsGrid" class="flex flex-wrap gap-2"></div>
                 </div>
               </div>
             </div>
@@ -1077,6 +1065,7 @@
           <i data-lucide="x" class="w-5 h-5"></i>
         </button>
       </div>
+      <div id="prescriptionModalSwitcher" class="hidden flex items-center gap-1.5 flex-wrap"></div>
       <div class="bg-slate-100 rounded-2xl overflow-hidden flex items-center justify-center max-h-[72vh] min-h-[200px]">
         <img id="prescriptionModalImg" src="" alt="صورة الروشتة" class="max-w-full max-h-[72vh] object-contain">
         <iframe id="prescriptionModalFrame" src="" class="hidden w-full h-[65vh] border-0 bg-white" title="معاينة الروشتة"></iframe>
@@ -1217,6 +1206,8 @@
       let selectedExams = []; // [{ uid, serviceId, name, category, price, duration, isCustom }]
       let examSelectionMode = 'type';
       let selectedModality = 'رنين مغناطيسي';
+      const MAX_RX_IMAGES = 5;
+      let uploadedPrescriptions = []; // [{ dataUrl, name }]
       let uploadedPrescriptionDataUrl = '';
       let uploadedPrescriptionName = '';
       const MODALITIES = [
@@ -1714,10 +1705,14 @@
 
           // Preserve local compressed prescriptionImage previews & examSchedules matched by booking code
           const localRxMap = new Map();
+          const localRxListMap = new Map();
           const localSchedMap = new Map();
           state.bookings.forEach(b => {
             if (b.code && b.prescriptionImage) {
               localRxMap.set(b.code, b.prescriptionImage);
+            }
+            if (b.code && Array.isArray(b.prescriptionImages) && b.prescriptionImages.length) {
+              localRxListMap.set(b.code, b.prescriptionImages);
             }
             if (b.code && Array.isArray(b.examSchedules) && b.examSchedules.length) {
               localSchedMap.set(b.code, b.examSchedules);
@@ -1730,7 +1725,8 @@
             return {
               ...b,
               examSchedules,
-              prescriptionImage: localRxMap.get(b.code) || ''
+              prescriptionImage: localRxMap.get(b.code) || '',
+              prescriptionImages: localRxListMap.get(b.code) || []
             };
           });
           saveState();
@@ -1838,13 +1834,65 @@
         refreshIcons();
       }
 
-      function clearPrescription() {
-        uploadedPrescriptionDataUrl = '';
-        uploadedPrescriptionName = '';
-        document.getElementById('prescriptionUploadInput').value = '';
-        document.getElementById('prescriptionPreviewBox').classList.add('hidden');
-        document.getElementById('prescriptionDropLabel').classList.remove('hidden');
+      function syncLegacyRxFields() {
+        uploadedPrescriptionDataUrl = uploadedPrescriptions[0] ? uploadedPrescriptions[0].dataUrl : '';
+        uploadedPrescriptionName = uploadedPrescriptions.length > 1
+          ? `${uploadedPrescriptions.length} صور مرفقة`
+          : (uploadedPrescriptions[0] ? uploadedPrescriptions[0].name : '');
+      }
+
+      function renderUploadedRxThumbs() {
+        const box = document.getElementById('prescriptionPreviewBox');
+        const grid = document.getElementById('prescriptionThumbsGrid');
+        const labelTxt = document.getElementById('prescriptionDropText');
+        const infoTxt = document.getElementById('prescriptionFileName');
+        const dropLbl = document.getElementById('prescriptionDropLabel');
+        syncLegacyRxFields();
+
+        if (!uploadedPrescriptions.length) {
+          box.classList.add('hidden');
+          grid.innerHTML = '';
+          if (labelTxt) labelTxt.textContent = 'تصوير أو اختيار صور الروشتة';
+          if (dropLbl) dropLbl.classList.remove('hidden');
+          updateBookingSummary();
+          return;
+        }
+
+        box.classList.remove('hidden');
+        if (infoTxt) infoTxt.textContent = `تم إرفاق ${uploadedPrescriptions.length} ${uploadedPrescriptions.length === 1 ? 'صورة' : 'صور'} — اضغط على أي صورة للمعاينة`;
+        if (dropLbl) dropLbl.classList.toggle('hidden', uploadedPrescriptions.length >= MAX_RX_IMAGES);
+        if (labelTxt) labelTxt.textContent = `إضافة صورة أخرى (${uploadedPrescriptions.length}/${MAX_RX_IMAGES})`;
+
+        grid.innerHTML = uploadedPrescriptions.map((rx, idx) => `
+          <div class="relative w-16 h-16 rounded-xl overflow-hidden border border-brand-300 bg-white shrink-0 group">
+            <button type="button" data-preview-rx-idx="${idx}" class="w-full h-full block" title="معاينة الصورة ${idx + 1}">
+              <img src="${rx.dataUrl}" alt="صورة ${idx + 1}" class="w-full h-full object-cover">
+            </button>
+            <button type="button" data-remove-rx-idx="${idx}" class="absolute top-0.5 left-0.5 w-5 h-5 rounded-full bg-rose-600 text-white text-[10px] font-extrabold flex items-center justify-center shadow" title="حذف">×</button>
+            <span class="absolute bottom-0 right-0 bg-slate-900/65 text-white text-[9px] font-bold px-1 rounded-tl">${idx + 1}</span>
+          </div>
+        `).join('');
+
+        grid.querySelectorAll('[data-preview-rx-idx]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            openUploadedPrescriptionPreview(parseInt(btn.getAttribute('data-preview-rx-idx'), 10) || 0);
+          });
+        });
+        grid.querySelectorAll('[data-remove-rx-idx]').forEach(btn => {
+          btn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            const i = parseInt(btn.getAttribute('data-remove-rx-idx'), 10);
+            uploadedPrescriptions.splice(i, 1);
+            renderUploadedRxThumbs();
+          });
+        });
         updateBookingSummary();
+      }
+
+      function clearPrescription() {
+        uploadedPrescriptions = [];
+        document.getElementById('prescriptionUploadInput').value = '';
+        renderUploadedRxThumbs();
       }
 
       function extractDriveFileId(url) {
@@ -1856,63 +1904,102 @@
         return '';
       }
 
-      function openPrescriptionModal(booking) {
+      function getBookingRxSources(booking) {
+        const list = [];
+        if (Array.isArray(booking.prescriptionImages) && booking.prescriptionImages.length) {
+          booking.prescriptionImages.forEach((item, idx) => {
+            const src = typeof item === 'string' ? item : (item && item.dataUrl);
+            if (src) list.push({ type: 'data', src, label: `صورة ${idx + 1}` });
+          });
+        } else if (booking.prescriptionImage) {
+          list.push({ type: 'data', src: booking.prescriptionImage, label: 'صورة 1' });
+        }
+        if (!list.length && booking.prescriptionUrl) {
+          const urls = String(booking.prescriptionUrl).split(/[\n|]+/).map(u => u.trim()).filter(Boolean);
+          urls.forEach((url, idx) => {
+            list.push({ type: 'url', src: url, label: `صورة ${idx + 1}` });
+          });
+        }
+        return list;
+      }
+
+      function showRxItemInModal(item) {
         const imgEl = document.getElementById('prescriptionModalImg');
         const frameEl = document.getElementById('prescriptionModalFrame');
         const footer = document.getElementById('prescriptionModalFooter');
         const extLink = document.getElementById('prescriptionModalExternalLink');
-
-        document.getElementById('prescriptionModalCaption').textContent = `${booking.customerName} • ${booking.serviceName} (${booking.code})`;
 
         imgEl.onerror = null;
         frameEl.src = '';
         frameEl.classList.add('hidden');
         imgEl.classList.remove('hidden');
 
-        if (booking.prescriptionImage) {
-          imgEl.src = booking.prescriptionImage;
+        if (item.type === 'data') {
+          imgEl.src = item.src;
           footer.classList.add('hidden');
-        } else if (booking.prescriptionUrl) {
-          const driveId = extractDriveFileId(booking.prescriptionUrl);
-          extLink.href = booking.prescriptionUrl;
+        } else {
+          const driveId = extractDriveFileId(item.src);
+          extLink.href = item.src;
           footer.classList.remove('hidden');
-
           if (driveId) {
             imgEl.onerror = () => {
-              // Fallback cleanly to Drive inline preview iframe inside the same modal
               imgEl.classList.add('hidden');
               frameEl.src = `https://drive.google.com/file/d/${driveId}/preview`;
               frameEl.classList.remove('hidden');
             };
             imgEl.src = `https://drive.google.com/thumbnail?id=${driveId}&sz=w1200`;
           } else {
-            imgEl.src = booking.prescriptionUrl;
+            imgEl.src = item.src;
           }
-        } else {
-          return;
         }
+      }
 
+      function openRxListModal(items, caption, startIdx) {
+        if (!items.length) return;
+        const switcher = document.getElementById('prescriptionModalSwitcher');
+        document.getElementById('prescriptionModalCaption').textContent = caption;
+        let current = Math.max(0, Math.min(startIdx || 0, items.length - 1));
+
+        const renderSwitcher = () => {
+          if (!switcher) return;
+          if (items.length <= 1) {
+            switcher.classList.add('hidden');
+            switcher.innerHTML = '';
+            return;
+          }
+          switcher.classList.remove('hidden');
+          switcher.innerHTML = items.map((it, i) => `
+            <button type="button" data-rx-switch="${i}" class="px-2.5 py-1 rounded-lg text-xs font-bold border transition ${i === current ? 'bg-indigo-600 text-white border-indigo-600' : 'bg-white text-slate-700 border-slate-300 hover:bg-slate-50'}">
+              ${escapeHtml(it.label || `صورة ${i + 1}`)}
+            </button>
+          `).join('');
+          switcher.querySelectorAll('[data-rx-switch]').forEach(btn => {
+            btn.addEventListener('click', () => {
+              current = parseInt(btn.getAttribute('data-rx-switch'), 10) || 0;
+              showRxItemInModal(items[current]);
+              renderSwitcher();
+            });
+          });
+        };
+
+        showRxItemInModal(items[current]);
+        renderSwitcher();
         const modal = document.getElementById('prescriptionModal');
         modal.classList.remove('hidden');
         modal.classList.add('flex');
         refreshIcons();
       }
 
-      function openUploadedPrescriptionPreview() {
-        if (!uploadedPrescriptionDataUrl) return;
-        const imgEl = document.getElementById('prescriptionModalImg');
-        const frameEl = document.getElementById('prescriptionModalFrame');
-        imgEl.onerror = null;
-        frameEl.src = '';
-        frameEl.classList.add('hidden');
-        imgEl.classList.remove('hidden');
-        document.getElementById('prescriptionModalFooter').classList.add('hidden');
-        imgEl.src = uploadedPrescriptionDataUrl;
-        document.getElementById('prescriptionModalCaption').textContent = uploadedPrescriptionName || 'معاينة الصورة المرفوعة قبل إرسال الحجز';
-        const modal = document.getElementById('prescriptionModal');
-        modal.classList.remove('hidden');
-        modal.classList.add('flex');
-        refreshIcons();
+      function openPrescriptionModal(booking) {
+        const items = getBookingRxSources(booking);
+        if (!items.length) return;
+        openRxListModal(items, `${booking.customerName} • ${booking.serviceName} (${booking.code})`, 0);
+      }
+
+      function openUploadedPrescriptionPreview(startIdx) {
+        if (!uploadedPrescriptions.length) return;
+        const items = uploadedPrescriptions.map((r, i) => ({ type: 'data', src: r.dataUrl, label: `صورة ${i + 1}` }));
+        openRxListModal(items, `معاينة الصور المرفوعة (${items.length}) قبل إرسال الحجز`, startIdx || 0);
       }
 
       function closePrescriptionModal() {
@@ -2591,11 +2678,14 @@
                 </div>
               </div>
 
-              ${(b.prescriptionImage || b.prescriptionUrl) ? `
-                <button type="button" data-action="view-rx" data-id="${escapeHtml(b.id)}" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 text-xs font-bold transition">
+              ${(() => {
+                const rxCnt = getBookingRxSources(b).length;
+                if (!rxCnt) return '';
+                return `<button type="button" data-action="view-rx" data-id="${escapeHtml(b.id)}" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 text-xs font-bold transition">
                   <i data-lucide="eye" class="w-3.5 h-3.5"></i>
-                  معاينة صورة الروشتة
-                </button>` : ''}
+                  ${rxCnt > 1 ? `معاينة صور الروشتة (${rxCnt})` : 'معاينة صورة الروشتة'}
+                </button>`;
+              })()}
               ${(() => {
                 const parsedAudit = parseAuditFromNotes(b.notes);
                 const actor = b.lastActionBy || (parsedAudit && parsedAudit.by) || '';
@@ -2654,7 +2744,26 @@
               saveState();
               renderAll();
               pushBookingActionToSheet({ action: 'updateStatus', code: item.code, status: 'confirmed', notes: item.notes });
-              showToast(`تم تأكيد حجز ${item.customerName} (${actorName})`);
+              const pPhone = String(item.customerPhone || '').startsWith('0') ? `2${item.customerPhone}` : String(item.customerPhone || '');
+              const scheds = Array.isArray(item.examSchedules) && item.examSchedules.length ? item.examSchedules : [];
+              let cLines = [
+                `مرحباً ${item.customerName}،`,
+                `تم تأكيد حجزك في ${state.settings.centerName} بنجاح (كود: ${item.code}).`
+              ];
+              if (scheds.length > 1) {
+                cLines.push('مواعيد الفحوصات:');
+                scheds.forEach((s, i) => {
+                  cLines.push(`${i + 1}. ${s.name} — ${s.date} الساعة ${formatTime12Ar(s.time)}`);
+                });
+              } else {
+                cLines.push(`الفحص: ${item.serviceName}`);
+                cLines.push(`الموعد: ${item.date}${item.time ? ' الساعة ' + formatTime12Ar(item.time) : ''}`);
+              }
+              cLines.push('في انتظار تشريف حضرتك!');
+              if (pPhone) {
+                window.open(buildWhatsappLink(pPhone, cLines.join('\n')), '_blank', 'noopener,noreferrer');
+              }
+              showToast(`تم تأكيد حجز ${item.customerName} وفتح واتساب المريض`);
             } else if (action === 'view-rx') {
               openPrescriptionModal(item);
             } else if (action === 'reschedule') {
@@ -3033,42 +3142,56 @@
 
       // Prescription Upload with client-side image compression for safe storage
       document.getElementById('prescriptionUploadInput').addEventListener('change', (e) => {
-        const file = e.target.files && e.target.files[0];
-        if (!file) return;
-        const reader = new FileReader();
-        reader.onload = (ev) => {
-          const img = new Image();
-          img.onload = () => {
-            const maxDim = 900;
-            let w = img.width;
-            let h = img.height;
-            if (w > maxDim || h > maxDim) {
-              if (w >= h) { h = Math.round((h * maxDim) / w); w = maxDim; }
-              else { w = Math.round((w * maxDim) / h); h = maxDim; }
-            }
-            const canvas = document.createElement('canvas');
-            canvas.width = w;
-            canvas.height = h;
-            const ctx = canvas.getContext('2d');
-            ctx.drawImage(img, 0, 0, w, h);
-            uploadedPrescriptionDataUrl = canvas.toDataURL('image/jpeg', 0.72);
-            uploadedPrescriptionName = file.name;
-            document.getElementById('prescriptionPreviewImg').src = uploadedPrescriptionDataUrl;
-            document.getElementById('prescriptionFileName').textContent = file.name;
-            document.getElementById('prescriptionPreviewBox').classList.remove('hidden');
-            document.getElementById('prescriptionDropLabel').classList.add('hidden');
-            updateBookingSummary();
-            showToast('تم إرفاق صورة الروشتة');
+        const files = Array.from(e.target.files || []);
+        if (!files.length) return;
+        const remaining = MAX_RX_IMAGES - uploadedPrescriptions.length;
+        if (remaining <= 0) {
+          showToast(`الحد الأقصى ${MAX_RX_IMAGES} صور لكل حجز`);
+          e.target.value = '';
+          return;
+        }
+        const toProcess = files.slice(0, remaining);
+        if (files.length > remaining) {
+          showToast(`تم اختيار أول ${remaining} صور فقط (الحد الأقصى ${MAX_RX_IMAGES})`);
+        }
+        let doneCount = 0;
+        toProcess.forEach((file) => {
+          const reader = new FileReader();
+          reader.onload = (ev) => {
+            const img = new Image();
+            img.onload = () => {
+              const maxDim = 900;
+              let w = img.width;
+              let h = img.height;
+              if (w > maxDim || h > maxDim) {
+                if (w >= h) { h = Math.round((h * maxDim) / w); w = maxDim; }
+                else { w = Math.round((w * maxDim) / h); h = maxDim; }
+              }
+              const canvas = document.createElement('canvas');
+              canvas.width = w;
+              canvas.height = h;
+              canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+              uploadedPrescriptions.push({
+                dataUrl: canvas.toDataURL('image/jpeg', 0.72),
+                name: file.name
+              });
+              doneCount++;
+              if (doneCount === toProcess.length) {
+                renderUploadedRxThumbs();
+                showToast(`تم إرفاق ${toProcess.length === 1 ? 'الصورة' : toProcess.length + ' صور'} بنجاح`);
+              }
+            };
+            img.onerror = () => {
+              doneCount++;
+              showToast('تعذّر قراءة إحدى الصور، اختر ملف صورة سليم');
+              if (doneCount === toProcess.length) renderUploadedRxThumbs();
+            };
+            img.src = ev.target.result;
           };
-          img.onerror = () => {
-            showToast('تعذّر قراءة الصورة، اختر ملف صورة سليم');
-          };
-          img.src = ev.target.result;
-        };
-        reader.readAsDataURL(file);
+          reader.readAsDataURL(file);
+        });
+        e.target.value = '';
       });
-      document.getElementById('previewPrescriptionThumbBtn').addEventListener('click', openUploadedPrescriptionPreview);
-      document.getElementById('openUploadedRxPreviewBtn').addEventListener('click', openUploadedPrescriptionPreview);
       document.getElementById('removePrescriptionBtn').addEventListener('click', clearPrescription);
       document.getElementById('prescriptionModalCloseBtn').addEventListener('click', closePrescriptionModal);
       document.getElementById('prescriptionModal').addEventListener('click', (e) => {
@@ -3168,6 +3291,7 @@
           customerPhone: phone,
           notes,
           prescriptionImage: uploadedPrescriptionDataUrl || '',
+          prescriptionImages: uploadedPrescriptions.map(x => ({ dataUrl: x.dataUrl, name: x.name })),
           prescriptionName: uploadedPrescriptionName || '',
           status: 'pending',
           createdAt: new Date().toISOString()
@@ -3203,10 +3327,7 @@
           `الفحص: ${newBooking.serviceName} (يُأكد السعر عند التواصل مع المركز)\n` +
           `اليوم: ${newBooking.date}` + (newBooking.time ? ` — الوقت المقترح: ${formatTime12Ar(newBooking.time)}` : ' (الوقت يُحدد عند تأكيد المركز)') +
           (hasRx ? `\nمرفق: صورة الروشتة تم رفعها في التطبيق (يفضّل إرسالها أيضاً هنا).` : '') +
-          (newBooking.notes ? `\nملاحظات: ${newBooking.notes}` : '') +
-          (buildStaffBookingLink(newBooking.code)
-            ? `\n\nفتح الحجز للسكرتارية (بكلمة المرور الخاصة بك):\n${buildStaffBookingLink(newBooking.code)}`
-            : '');
+          (newBooking.notes ? `\nملاحظات: ${newBooking.notes}` : '');
 
         lastCreatedBookingText = msgText;
         lastCreatedRxDataUrl = newBooking.prescriptionImage || '';

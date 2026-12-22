@@ -93,7 +93,7 @@
   <header class="glass-header text-white shadow-md sticky top-0 z-30">
     <div class="app-shell px-4 py-3.5 flex items-center justify-between gap-3">
       <div class="flex items-center gap-3 min-w-0">
-        <div class="w-10 h-10 rounded-xl bg-white/20 backdrop-blur-sm flex items-center justify-center shrink-0">
+        <div id="headerLogoTrigger" class="w-10 h-10 rounded-xl bg-white/20 backdrop-blur-sm flex items-center justify-center shrink-0 cursor-pointer select-none" title="مركز الماسة للأشعة">
           <i data-lucide="scan-line" class="w-5 h-5 text-white"></i>
         </div>
         <div class="min-w-0">
@@ -108,12 +108,16 @@
           <i data-lucide="calendar-plus" class="w-4 h-4"></i>
           حجز جديد
         </button>
-        <button data-tab="bookings" class="nav-btn-desktop px-4 py-2 rounded-xl text-sm font-bold transition flex items-center gap-2 text-white hover:bg-white/15">
+        <button data-tab="mybookings" class="nav-btn-desktop px-4 py-2 rounded-xl text-sm font-bold transition flex items-center gap-2 text-white hover:bg-white/15">
+          <i data-lucide="history" class="w-4 h-4"></i>
+          حجوزاتي السابقة
+        </button>
+        <button data-tab="bookings" class="nav-btn-desktop staff-only-nav hidden px-4 py-2 rounded-xl text-sm font-bold transition flex items-center gap-2 text-white hover:bg-white/15">
           <i data-lucide="clipboard-list" class="w-4 h-4"></i>
           الحجوزات
           <span id="desktopBadgeCount" class="bg-amber-400 text-slate-900 text-xs px-1.5 py-0.5 rounded-full font-extrabold leading-none shadow-sm">0</span>
         </button>
-        <button data-tab="settings" class="nav-btn-desktop px-4 py-2 rounded-xl text-sm font-bold transition flex items-center gap-2 text-white hover:bg-white/15">
+        <button data-tab="settings" class="nav-btn-desktop staff-only-nav hidden px-4 py-2 rounded-xl text-sm font-bold transition flex items-center gap-2 text-white hover:bg-white/15">
           <i data-lucide="shield-check" class="w-4 h-4"></i>
           الأدمن
         </button>
@@ -376,6 +380,46 @@
 
         <div id="trackBookingResult" class="hidden rounded-2xl p-3.5 border text-sm space-y-1.5"></div>
       </div>
+    </section>
+
+    <!-- TAB: PATIENT PREVIOUS BOOKINGS -->
+    <section id="tab-mybookings" class="tab-pane hidden space-y-4">
+      <div class="bg-white rounded-3xl p-4 sm:p-5 shadow-sm border border-slate-200/80 space-y-3.5">
+        <div class="flex items-start justify-between gap-3 flex-wrap">
+          <div class="flex items-center gap-2.5">
+            <div class="w-10 h-10 rounded-2xl bg-brand-50 text-brand-700 flex items-center justify-center shrink-0">
+              <i data-lucide="history" class="w-5 h-5"></i>
+            </div>
+            <div>
+              <h2 class="font-extrabold text-slate-800 text-base sm:text-lg leading-tight">حجوزاتي السابقة</h2>
+              <p class="text-xs text-slate-500 mt-0.5">تابع كل حجوزاتك السابقة والحالية وحالتها في مركز الماسة للأشعة</p>
+            </div>
+          </div>
+          <button type="button" id="refreshMyBookingsBtn" class="px-3.5 py-2 rounded-xl bg-brand-50 hover:bg-brand-100 text-brand-800 text-xs font-extrabold transition flex items-center gap-1.5 shrink-0">
+            <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+            تحديث الآن
+          </button>
+        </div>
+
+        <form id="myBookingsSearchForm" class="flex flex-col sm:flex-row gap-2">
+          <input type="text" id="myBookingsQueryInput" placeholder="اكتب رقم الموبايل أو كود الحجز (مثل: 01012345678 أو BK-1043)" class="flex-1 px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-brand-500 focus:border-brand-500 outline-none bg-slate-50/60" dir="auto" />
+          <button type="submit" id="myBookingsSearchBtn" class="px-5 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-sm font-extrabold transition flex items-center justify-center gap-1.5 shrink-0">
+            <i data-lucide="search" class="w-4 h-4"></i>
+            عرض الحجوزات
+          </button>
+        </form>
+
+        <p class="text-[11px] text-slate-500 leading-relaxed">
+          تُحفظ حجوزاتك التي أرسلتها من هذا الجهاز تلقائياً هنا، ويمكنك أيضاً البحث برقم موبايلك لعرض حجوزاتك من أي جهاز آخر.
+        </p>
+      </div>
+
+      <div id="myBookingsCountBar" class="hidden flex items-center justify-between gap-2 px-1">
+        <span id="myBookingsCountLabel" class="text-xs font-extrabold text-slate-700"></span>
+        <button type="button" id="clearMyBookingsFilterBtn" class="hidden text-xs font-bold text-brand-700 hover:underline">عرض المحفوظة على هذا الجهاز</button>
+      </div>
+
+      <div id="myBookingsList" class="space-y-3"></div>
     </section>
 
     <!-- TAB 2: BOOKINGS MANAGEMENT -->
@@ -879,19 +923,26 @@
 
   <!-- Mobile Bottom Navigation -->
   <nav class="md:hidden fixed bottom-0 inset-x-0 bg-white/95 backdrop-blur-md border-t border-slate-200 shadow-[0_-4px_20px_rgba(15,23,42,0.08)] z-30">
-    <div class="grid grid-cols-3 gap-1.5 px-2.5 py-2">
+    <div id="mobileNavGrid" class="grid grid-cols-2 gap-1.5 px-2.5 py-2">
       <button data-tab="book" class="nav-btn-mobile py-2 px-1 rounded-2xl flex flex-col items-center justify-center gap-0.5 bg-brand-700 text-white font-extrabold text-xs shadow-md transition">
         <i data-lucide="calendar-plus" class="w-5 h-5"></i>
         <span>حجز جديد</span>
       </button>
-      <button data-tab="bookings" class="nav-btn-mobile relative py-2 px-1 rounded-2xl flex flex-col items-center justify-center gap-0.5 text-slate-600 hover:bg-slate-100 font-bold text-xs transition">
+      <button data-tab="mybookings" class="nav-btn-mobile relative py-2 px-1 rounded-2xl flex flex-col items-center justify-center gap-0.5 text-slate-600 hover:bg-slate-100 font-bold text-xs transition">
+        <div class="relative">
+          <i data-lucide="history" class="w-5 h-5"></i>
+          <span id="mobileMyBookingsBadge" class="hidden absolute -top-1.5 -left-2.5 bg-brand-600 text-white text-[10px] min-w-[18px] h-[18px] px-1 rounded-full font-extrabold flex items-center justify-center leading-none shadow-sm">0</span>
+        </div>
+        <span>حجوزاتي السابقة</span>
+      </button>
+      <button data-tab="bookings" class="nav-btn-mobile staff-only-nav hidden relative py-2 px-1 rounded-2xl flex flex-col items-center justify-center gap-0.5 text-slate-600 hover:bg-slate-100 font-bold text-xs transition">
         <div class="relative">
           <i data-lucide="clipboard-list" class="w-5 h-5"></i>
           <span id="mobileBadgeCount" class="absolute -top-1.5 -left-2.5 bg-amber-400 text-slate-900 text-[10px] min-w-[18px] h-[18px] px-1 rounded-full font-extrabold flex items-center justify-center leading-none shadow-sm">0</span>
         </div>
         <span>الحجوزات</span>
       </button>
-      <button data-tab="settings" class="nav-btn-mobile py-2 px-1 rounded-2xl flex flex-col items-center justify-center gap-0.5 text-slate-600 hover:bg-slate-100 font-bold text-xs transition">
+      <button data-tab="settings" class="nav-btn-mobile staff-only-nav hidden py-2 px-1 rounded-2xl flex flex-col items-center justify-center gap-0.5 text-slate-600 hover:bg-slate-100 font-bold text-xs transition">
         <i data-lucide="shield-check" class="w-5 h-5"></i>
         <span>الأدمن</span>
       </button>
@@ -2920,26 +2971,258 @@
         refreshIcons();
       }
 
+      const PATIENT_HISTORY_KEY = 'almasa_patient_history_v1';
+      let isStaffMode = false;
+      let myBookingsManualQuery = '';
+
+      function normalizePhoneKey(val) {
+        let d = String(val || '').replace(/[^0-9]/g, '');
+        if (d.startsWith('0020')) d = '0' + d.slice(4);
+        else if (d.startsWith('20') && d.length >= 11) d = '0' + d.slice(2);
+        return d;
+      }
+
+      function loadPatientHistory() {
+        try {
+          const raw = JSON.parse(localStorage.getItem(PATIENT_HISTORY_KEY) || '{}');
+          return {
+            phones: Array.isArray(raw.phones) ? raw.phones.map(normalizePhoneKey).filter(Boolean) : [],
+            codes: Array.isArray(raw.codes) ? raw.codes.map(c => String(c || '').trim().toUpperCase()).filter(Boolean) : []
+          };
+        } catch (e) {
+          return { phones: [], codes: [] };
+        }
+      }
+
+      function savePatientHistoryEntry(phone, code) {
+        const hist = loadPatientHistory();
+        const p = normalizePhoneKey(phone);
+        const c = String(code || '').trim().toUpperCase();
+        if (p && p.length >= 8 && !hist.phones.includes(p)) hist.phones.unshift(p);
+        if (c && !hist.codes.includes(c)) hist.codes.unshift(c);
+        hist.phones = hist.phones.slice(0, 10);
+        hist.codes = hist.codes.slice(0, 30);
+        try {
+          localStorage.setItem(PATIENT_HISTORY_KEY, JSON.stringify(hist));
+        } catch (e) {}
+      }
+
+      function setStaffMode(enabled) {
+        isStaffMode = !!enabled;
+        document.querySelectorAll('.staff-only-nav').forEach(el => {
+          el.classList.toggle('hidden', !isStaffMode);
+        });
+        const mobGrid = document.getElementById('mobileNavGrid');
+        if (mobGrid) {
+          mobGrid.classList.toggle('grid-cols-2', !isStaffMode);
+          mobGrid.classList.toggle('grid-cols-4', isStaffMode);
+        }
+      }
+
+      function getMyBookingsMatches() {
+        const hist = loadPatientHistory();
+        const rawQ = (myBookingsManualQuery || '').trim();
+        let matches = [];
+        if (rawQ) {
+          const qLower = rawQ.toLowerCase();
+          const qPhone = normalizePhoneKey(rawQ);
+          matches = state.bookings.filter(b => {
+            const codeMatch = String(b.code || '').trim().toLowerCase() === qLower;
+            const bPhone = normalizePhoneKey(b.customerPhone);
+            const phoneMatch = qPhone.length >= 6 && bPhone.endsWith(qPhone);
+            return codeMatch || phoneMatch;
+          });
+        } else if (hist.phones.length || hist.codes.length) {
+          matches = state.bookings.filter(b => {
+            const bCode = String(b.code || '').trim().toUpperCase();
+            const bPhone = normalizePhoneKey(b.customerPhone);
+            const codeMatch = hist.codes.includes(bCode);
+            const phoneMatch = bPhone.length >= 8 && hist.phones.some(hp => bPhone === hp || bPhone.endsWith(hp) || hp.endsWith(bPhone));
+            return codeMatch || phoneMatch;
+          });
+        }
+        return matches.slice().sort((a, b) => {
+          const dA = String(a.createdAt || a.date || '');
+          const dB = String(b.createdAt || b.date || '');
+          return dB.localeCompare(dA);
+        });
+      }
+
+      function renderMyBookings() {
+        const listEl = document.getElementById('myBookingsList');
+        const countBar = document.getElementById('myBookingsCountBar');
+        const countLabel = document.getElementById('myBookingsCountLabel');
+        const clearBtn = document.getElementById('clearMyBookingsFilterBtn');
+        const badge = document.getElementById('mobileMyBookingsBadge');
+        if (!listEl) return;
+
+        const hist = loadPatientHistory();
+        const matches = getMyBookingsMatches();
+
+        if (badge) {
+          const savedMatchesCount = (() => {
+            if (!hist.phones.length && !hist.codes.length) return 0;
+            return state.bookings.filter(b => {
+              const bCode = String(b.code || '').trim().toUpperCase();
+              const bPhone = normalizePhoneKey(b.customerPhone);
+              return hist.codes.includes(bCode) || (bPhone.length >= 8 && hist.phones.some(hp => bPhone === hp || bPhone.endsWith(hp) || hp.endsWith(bPhone)));
+            }).length;
+          })();
+          badge.textContent = String(savedMatchesCount);
+          badge.classList.toggle('hidden', savedMatchesCount === 0);
+        }
+
+        const hasManual = !!(myBookingsManualQuery || '').trim();
+        if (countBar && countLabel && clearBtn) {
+          if (matches.length > 0 || hasManual) {
+            countBar.classList.remove('hidden');
+            countLabel.textContent = hasManual
+              ? `نتائج البحث عن "${myBookingsManualQuery.trim()}": ${matches.length} حجز`
+              : `إجمالي حجوزاتك المسجلة: ${matches.length} حجز`;
+            clearBtn.classList.toggle('hidden', !hasManual);
+          } else {
+            countBar.classList.add('hidden');
+          }
+        }
+
+        if (matches.length === 0) {
+          listEl.innerHTML = `
+            <div class="bg-white rounded-3xl p-6 sm:p-8 shadow-sm border border-slate-200/80 text-center space-y-3">
+              <div class="w-14 h-14 rounded-2xl bg-slate-100 text-slate-400 mx-auto flex items-center justify-center">
+                <i data-lucide="calendar-search" class="w-7 h-7"></i>
+              </div>
+              <h3 class="font-extrabold text-slate-800 text-sm sm:text-base">${hasManual ? 'لم يتم العثور على حجوزات مطابقة' : 'لا توجد حجوزات محفوظة على هذا الجهاز بعد'}</h3>
+              <p class="text-xs text-slate-500 max-w-sm mx-auto leading-relaxed">
+                ${hasManual
+                  ? 'تأكد من كتابة رقم الموبايل أو كود الحجز بشكل صحيح، أو اضغط "تحديث الآن" لجلب أحدث الحجوزات.'
+                  : 'إذا كنت قد حجزت من قبل من جهاز آخر، اكتب رقم موبايلك أو كود الحجز بالأعلى، أو ابدأ حجزاً جديداً الآن.'}
+              </p>
+              <button type="button" onclick="window.__almasaGoBook && window.__almasaGoBook()" class="mt-1 inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-brand-700 hover:bg-brand-800 text-white text-xs font-extrabold transition">
+                <i data-lucide="calendar-plus" class="w-4 h-4"></i>
+                حجز موعد جديد
+              </button>
+            </div>
+          `;
+          refreshIcons();
+          return;
+        }
+
+        listEl.innerHTML = matches.map(b => {
+          const statusMeta = {
+            confirmed: {
+              label: 'مؤكد ✓',
+              badge: 'bg-emerald-600 text-white',
+              border: 'border-emerald-200',
+              note: 'تم تأكيد موعدك في مركز الماسة للأشعة — في انتظارك!'
+            },
+            cancelled: {
+              label: 'ملغي',
+              badge: 'bg-rose-600 text-white',
+              border: 'border-rose-200',
+              note: 'تم إلغاء هذا الحجز. يمكنك حجز موعد جديد في أي وقت.'
+            },
+            pending: {
+              label: 'قيد المراجعة',
+              badge: 'bg-amber-500 text-white',
+              border: 'border-amber-200',
+              note: 'طلبك وصل للمركز وفي انتظار مراجعة وتأكيد الموعد.'
+            }
+          }[b.status] || {
+            label: 'قيد المراجعة',
+            badge: 'bg-amber-500 text-white',
+            border: 'border-amber-200',
+            note: 'طلبك وصل للمركز وفي انتظار مراجعة وتأكيد الموعد.'
+          };
+
+          const parts = splitExamNames(b.serviceName);
+          const schs = Array.isArray(b.examSchedules) ? b.examSchedules : [];
+          const examsHtml = parts.length > 1
+            ? `<div class="space-y-1">
+                <p class="text-xs font-extrabold text-slate-700">الفحوصات (${parts.length}):</p>
+                <ol class="space-y-1 pr-0.5">
+                  ${parts.map((p, idx) => {
+                    const s = schs.find(e => e.name === p) || schs[idx];
+                    const dt = s && s.date && s.time
+                      ? `<span class="block sm:inline text-[11px] font-bold text-brand-700 sm:mr-1.5">(${escapeHtml(s.date)} — ${formatTime12Ar(s.time)})</span>`
+                      : '';
+                    return `<li class="text-xs text-slate-700 bg-slate-50 rounded-xl px-2.5 py-1.5 border border-slate-100"><span class="font-extrabold text-brand-700 ml-1">${idx + 1}.</span>${escapeHtml(p)}${dt}</li>`;
+                  }).join('')}
+                </ol>
+              </div>`
+            : `<p class="text-xs text-slate-800"><span class="font-extrabold text-slate-600">الفحص:</span> ${escapeHtml(b.serviceName)}</p>`;
+
+          const waInquiry = `مرحباً، أستفسر عن حجزي في ${state.settings.centerName}
+كود الحجز: ${b.code}
+الاسم: ${b.customerName}
+الفحص: ${b.serviceName}`;
+          const hasRx = !!(b.prescriptionUrl || b.prescriptionImage || (Array.isArray(b.prescriptionImages) && b.prescriptionImages.length));
+
+          return `
+            <article class="bg-white rounded-3xl p-4 shadow-sm border ${statusMeta.border} space-y-3">
+              <div class="flex items-start justify-between gap-2 flex-wrap">
+                <div>
+                  <div class="flex items-center gap-2 flex-wrap">
+                    <span class="font-extrabold text-slate-900 text-sm">${escapeHtml(b.customerName)}</span>
+                    <span class="px-2 py-0.5 rounded-lg bg-slate-100 text-slate-700 text-[11px] font-extrabold font-mono">${escapeHtml(b.code)}</span>
+                  </div>
+                  <p class="text-[11px] text-slate-500 mt-0.5">${statusMeta.note}</p>
+                </div>
+                <span class="px-2.5 py-1 rounded-full text-xs font-extrabold shrink-0 ${statusMeta.badge}">${statusMeta.label}</span>
+              </div>
+
+              ${examsHtml}
+
+              <div class="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs text-slate-700 bg-slate-50/80 rounded-2xl px-3 py-2 border border-slate-100">
+                <span class="inline-flex items-center gap-1"><i data-lucide="calendar" class="w-3.5 h-3.5 text-brand-700"></i><strong>التاريخ:</strong> ${escapeHtml(b.date)}</span>
+                <span class="inline-flex items-center gap-1"><i data-lucide="clock" class="w-3.5 h-3.5 text-brand-700"></i><strong>الوقت:</strong> ${b.time ? formatTime12Ar(b.time) : 'يُحدد عند تأكيد المركز'}</span>
+                ${hasRx ? `<span class="inline-flex items-center gap-1 text-emerald-700 font-bold"><i data-lucide="image" class="w-3.5 h-3.5"></i>مرفق روشتة</span>` : ''}
+              </div>
+
+              <div class="flex items-center justify-between gap-2 pt-0.5">
+                <span class="text-[11px] text-slate-400">رقم الموبايل: ${escapeHtml(b.customerPhone)}</span>
+                <a href="${buildWhatsappLink(state.settings.whatsapp, waInquiry)}" target="_blank" rel="noopener" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold transition shrink-0">
+                  <i data-lucide="message-circle" class="w-3.5 h-3.5"></i>
+                  استفسار واتساب
+                </a>
+              </div>
+            </article>
+          `;
+        }).join('');
+        refreshIcons();
+      }
+
+      window.__almasaGoBook = () => switchTab('book');
+
       function switchTab(tabName) {
-        ['book', 'bookings', 'settings'].forEach(t => {
+        if ((tabName === 'bookings' || tabName === 'settings') && !isStaffMode) {
+          setStaffMode(true);
+        }
+        ['book', 'mybookings', 'bookings', 'settings'].forEach(t => {
           const el = document.getElementById(`tab-${t}`);
-          el.classList.toggle('hidden', t !== tabName);
+          if (el) el.classList.toggle('hidden', t !== tabName);
         });
 
         document.querySelectorAll('.nav-btn-desktop').forEach(btn => {
-          const isActive = btn.getAttribute('data-tab') === tabName;
+          const t = btn.getAttribute('data-tab');
+          const isActive = t === tabName;
+          const hiddenStaff = btn.classList.contains('staff-only-nav') && !isStaffMode ? ' hidden' : '';
+          const staffMarker = btn.classList.contains('staff-only-nav') ? ' staff-only-nav' : '';
           btn.className = isActive
-            ? 'nav-btn-desktop px-4 py-2 rounded-xl text-sm font-extrabold transition flex items-center gap-2 bg-white text-brand-800 shadow-md'
-            : 'nav-btn-desktop px-4 py-2 rounded-xl text-sm font-bold transition flex items-center gap-2 text-white hover:bg-white/15';
+            ? `nav-btn-desktop${staffMarker}${hiddenStaff} px-4 py-2 rounded-xl text-sm font-extrabold transition flex items-center gap-2 bg-white text-brand-800 shadow-md`
+            : `nav-btn-desktop${staffMarker}${hiddenStaff} px-4 py-2 rounded-xl text-sm font-bold transition flex items-center gap-2 text-white hover:bg-white/15`;
         });
 
         document.querySelectorAll('.nav-btn-mobile').forEach(btn => {
-          const isActive = btn.getAttribute('data-tab') === tabName;
+          const t = btn.getAttribute('data-tab');
+          const isActive = t === tabName;
+          const hiddenStaff = btn.classList.contains('staff-only-nav') && !isStaffMode ? ' hidden' : '';
+          const staffMarker = btn.classList.contains('staff-only-nav') ? ' staff-only-nav' : '';
           btn.className = isActive
-            ? 'nav-btn-mobile relative py-2 px-1 rounded-2xl flex flex-col items-center justify-center gap-0.5 bg-brand-700 text-white font-extrabold text-xs shadow-md transition'
-            : 'nav-btn-mobile relative py-2 px-1 rounded-2xl flex flex-col items-center justify-center gap-0.5 text-slate-600 hover:bg-slate-100 font-bold text-xs transition';
+            ? `nav-btn-mobile${staffMarker}${hiddenStaff} relative py-2 px-1 rounded-2xl flex flex-col items-center justify-center gap-0.5 bg-brand-700 text-white font-extrabold text-xs shadow-md transition`
+            : `nav-btn-mobile${staffMarker}${hiddenStaff} relative py-2 px-1 rounded-2xl flex flex-col items-center justify-center gap-0.5 text-slate-600 hover:bg-slate-100 font-bold text-xs transition`;
         });
 
+        if (tabName === 'mybookings') renderMyBookings();
         if (tabName === 'bookings') renderBookings();
         if (tabName === 'settings') renderAdminPanel();
         if (tabName === 'book') {
@@ -2963,6 +3246,7 @@
         renderExamSearchResults();
         renderTimeSlots();
         updateBookingSummary();
+        renderMyBookings();
         renderBookings();
         renderAdminPanel();
       }
@@ -3329,6 +3613,8 @@
           (hasRx ? `\nمرفق: صورة الروشتة تم رفعها في التطبيق (يفضّل إرسالها أيضاً هنا).` : '') +
           (newBooking.notes ? `\nملاحظات: ${newBooking.notes}` : '');
 
+        savePatientHistoryEntry(newBooking.customerPhone, newBooking.code);
+        renderMyBookings();
         lastCreatedBookingText = msgText;
         lastCreatedRxDataUrl = newBooking.prescriptionImage || '';
         lastCreatedRxName = newBooking.prescriptionName || `prescription_${newBooking.code}.jpg`;
@@ -4043,13 +4329,91 @@
         });
       }
 
-      // Check URL params for direct secretary deep link (?mode=staff&code=BK-1044)
+      // My Bookings search & live refresh controls
+      const myBookingsSearchForm = document.getElementById('myBookingsSearchForm');
+      if (myBookingsSearchForm) {
+        myBookingsSearchForm.addEventListener('submit', async (e) => {
+          e.preventDefault();
+          const inp = document.getElementById('myBookingsQueryInput');
+          const btn = document.getElementById('myBookingsSearchBtn');
+          const q = (inp ? inp.value : '').trim();
+          myBookingsManualQuery = q;
+          if (q) {
+            const digits = normalizePhoneKey(q);
+            if (digits.length >= 8) savePatientHistoryEntry(digits, '');
+            else savePatientHistoryEntry('', q);
+          }
+          if (btn) {
+            btn.disabled = true;
+            btn.textContent = 'جاري البحث...';
+          }
+          if ((state.settings.sheetUrl || '').trim()) {
+            await syncBookingsFromSheet(true);
+          }
+          if (btn) {
+            btn.disabled = false;
+            btn.innerHTML = `<i data-lucide="search" class="w-4 h-4"></i> عرض الحجوزات`;
+          }
+          renderMyBookings();
+        });
+      }
+
+      const refreshMyBookingsBtn = document.getElementById('refreshMyBookingsBtn');
+      if (refreshMyBookingsBtn) {
+        refreshMyBookingsBtn.addEventListener('click', async () => {
+          refreshMyBookingsBtn.disabled = true;
+          if ((state.settings.sheetUrl || '').trim()) {
+            await syncBookingsFromSheet(true);
+            showToast('تم تحديث حالة حجوزاتك الآن');
+          }
+          renderMyBookings();
+          refreshMyBookingsBtn.disabled = false;
+        });
+      }
+
+      const clearMyBookingsFilterBtn = document.getElementById('clearMyBookingsFilterBtn');
+      if (clearMyBookingsFilterBtn) {
+        clearMyBookingsFilterBtn.addEventListener('click', () => {
+          myBookingsManualQuery = '';
+          const inp = document.getElementById('myBookingsQueryInput');
+          if (inp) inp.value = '';
+          renderMyBookings();
+        });
+      }
+
+      // Secret 5-tap shortcut on the header center logo to reveal staff/admin tabs
+      const headerLogoTrigger = document.getElementById('headerLogoTrigger');
+      if (headerLogoTrigger) {
+        let logoTapCount = 0;
+        let logoTapTimer = null;
+        headerLogoTrigger.addEventListener('click', () => {
+          logoTapCount += 1;
+          clearTimeout(logoTapTimer);
+          logoTapTimer = setTimeout(() => { logoTapCount = 0; }, 3000);
+          if (logoTapCount >= 5) {
+            logoTapCount = 0;
+            clearTimeout(logoTapTimer);
+            const nextState = !isStaffMode;
+            setStaffMode(nextState);
+            if (nextState) {
+              showToast('تم تفعيل وضع الموظفين (الحجوزات والأدمن)');
+              switchTab('bookings');
+            } else {
+              showToast('تم العودة لواجهة المريض');
+              switchTab('book');
+            }
+          }
+        });
+      }
+
+      // Check URL params for private staff/admin access (?mode=staff&code=BK-1044 or ?mode=admin)
       (() => {
         try {
           const params = new URLSearchParams(window.location.search || '');
-          const mode = params.get('mode');
+          const mode = (params.get('mode') || '').trim().toLowerCase();
           const code = (params.get('code') || '').trim();
           if (mode === 'staff') {
+            setStaffMode(true);
             if (code) {
               const sBox = document.getElementById('searchBookings');
               const dBox = document.getElementById('filterBookingDate');
@@ -4062,17 +4426,18 @@
               }
             }
             switchTab('bookings');
-            if ((state.settings.sheetUrl || '').trim()) {
-              syncBookingsFromSheet(true);
-            }
+          } else if (mode === 'admin') {
+            setStaffMode(true);
+            switchTab('settings');
+          } else {
+            setStaffMode(false);
           }
-        } catch (e) {}
+        } catch (e) {
+          setStaffMode(false);
+        }
       })();
 
       renderAll();
-      if ((state.settings.sheetUrl || '').trim()) {
-        syncBookingsFromSheet(true);
-      }
       if ((state.settings.sheetUrl || '').trim()) {
         syncBookingsFromSheet(true);
       }

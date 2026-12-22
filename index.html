@@ -903,6 +903,10 @@
                   رفع ملف الأسعار
                 </label>
                 <input type="file" id="excelUploadInput" accept=".xlsx,.xls,.csv" class="hidden">
+                <button type="button" id="publishServicesToSheetBtn" class="px-3.5 py-2 rounded-xl bg-brand-700 hover:bg-brand-800 text-white text-xs font-bold flex items-center gap-1.5 transition shadow-sm">
+                  <i data-lucide="cloud-upload" class="w-3.5 h-3.5"></i>
+                  نشر الأسعار لكل الأجهزة
+                </button>
               </div>
             </div>
 
@@ -2023,10 +2027,19 @@
               prescriptionImages: localRxListMap.get(b.code) || []
             };
           });
+          if (Array.isArray(data.services) && data.services.length > 0) {
+            state.services = data.services.map(s => ({
+              id: String(s.id || ('srv-' + Math.random().toString(36).slice(2, 7))),
+              name: String(s.name || '').trim(),
+              category: s.category === 'سونار ودوبلر' ? 'سونار ودوبلر وإيكو' : (String(s.category || 'فحوصات أخرى').trim()),
+              price: Number(s.price) || 0,
+              duration: Number(s.duration) || 30
+            })).filter(s => s.name);
+          }
           saveState();
           renderAll();
           if (!silent) {
-            setSheetStatusBanner(`تمت المزامنة بنجاح: ${state.bookings.length} حجز من شيت المركز.`, 'success');
+            setSheetStatusBanner(`تمت المزامنة بنجاح: ${state.bookings.length} حجز و${state.services.length} فحص من شيت المركز.`, 'success');
             showToast('تم تحديث الحجوزات والمواعيد من الشيت');
           }
           return { ok: true, count: state.bookings.length };
@@ -2052,6 +2065,25 @@
         } catch (err) {
           return { ok: false, offline: true };
         }
+      }
+
+      async function publishServicesToSheet(silent) {
+        const url = (state.settings.sheetUrl || '').trim();
+        if (!url) {
+          if (!silent) showToast('أضف رابط Google Sheets من لوحة الأدمن أولاً');
+          return { ok: false };
+        }
+        const res = await pushBookingActionToSheet({ action: 'saveServices', services: state.services });
+        if (res && res.ok) {
+          if (!silent) {
+            showExcelStatus(`تم نشر ${res.count || state.services.length} فحص في شيت المركز — ستظهر الآن تلقائياً على كل الموبايلات.`, 'success');
+            showToast(`تم نشر قائمة الأسعار (${state.services.length} فحص) لكل الأجهزة`);
+          }
+        } else if (!silent) {
+          showExcelStatus('تعذّر نشر قائمة الأسعار في الشيت. تأكد من تحديث كود Apps Script ونشر إصدار جديد (New version).', 'error');
+          showToast('تعذّر نشر القائمة في الشيت');
+        }
+        return res;
       }
 
       function refreshIcons() {
@@ -3428,6 +3460,7 @@
               if (editingServiceId === id) resetExamForm();
               saveState();
               renderAll();
+              publishServicesToSheet(true);
               showToast('تم حذف الفحص');
             });
           });
@@ -5723,6 +5756,7 @@
         saveState();
         resetExamForm();
         renderAll();
+        publishServicesToSheet(true);
       });
 
       // Excel Import Helpers
@@ -5755,6 +5789,17 @@
             : 'bg-emerald-50 text-emerald-800 border-emerald-200'
         );
       }
+
+      // Publish current laptop price list to Google Sheet for all mobile devices
+      document.getElementById('publishServicesToSheetBtn')?.addEventListener('click', async () => {
+        const btn = document.getElementById('publishServicesToSheetBtn');
+        if (btn) btn.disabled = true;
+        try {
+          await publishServicesToSheet(false);
+        } finally {
+          if (btn) btn.disabled = false;
+        }
+      });
 
       // Download Excel Template
       document.getElementById('downloadExcelTemplateBtn').addEventListener('click', () => {
@@ -5883,6 +5928,7 @@
 
             saveState();
             renderAll();
+            publishServicesToSheet(true);
             const summary = mode === 'replace'
               ? `تم استبدال القائمة بـ ${added} فحص من الملف` + (skipped ? ` (تم تخطي ${skipped} صف غير مكتمل).` : '.')
               : `تم الاستيراد بنجاح: تحديث ${updated} فحص وإضافة ${added} فحص جديد` + (skipped ? ` (تم تخطي ${skipped} صف).` : '.');

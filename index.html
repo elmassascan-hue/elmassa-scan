@@ -1831,11 +1831,7 @@
         else if (clean.startsWith('0') && clean.length === 11) clean = '2' + clean;
         else if (clean.startsWith('1') && clean.length === 10) clean = '20' + clean;
         const encoded = encodeURIComponent(message || '');
-        const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent || '');
-        // On desktop/laptop, jump directly into WhatsApp Web (skips the intermediate api.whatsapp.com page)
-        if (!isMobile) {
-          return `https://web.whatsapp.com/send?phone=${clean}&text=${encoded}`;
-        }
+        // wa.me launches WhatsApp Desktop directly on Windows/Mac and the WhatsApp app on mobile
         return `https://wa.me/${clean}?text=${encoded}`;
       }
 

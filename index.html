@@ -842,10 +842,12 @@
               <div class="sm:col-span-3">
                 <label for="newServiceCategory" class="block text-xs font-semibold text-slate-600 mb-1">القسم / التصنيف</label>
                 <select id="newServiceCategory" class="w-full border border-slate-300 rounded-xl px-2.5 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-brand-500">
-                  <option value="أشعة سينية">أشعة سينية (X-Ray)</option>
-                  <option value="سونار ودوبلر">سونار ودوبلر</option>
+                  <option value="رنين مغناطيسي">رنين مفتوح / مغناطيسي (MRI)</option>
                   <option value="أشعة مقطعية">أشعة مقطعية (CT)</option>
-                  <option value="رنين مغناطيسي">رنين مغناطيسي (MRI)</option>
+                  <option value="أشعة سينية">أشعة عادية / سينية (X-Ray)</option>
+                  <option value="سونار ودوبلر وإيكو">سونار ودوبلر وإيكو</option>
+                  <option value="رسم مخ">رسم مخ (EEG)</option>
+                  <option value="رسم عصب">رسم عصب (EMG)</option>
                   <option value="بانوراما وأسنان">بانوراما وأسنان</option>
                   <option value="ماموجرام">ماموجرام</option>
                   <option value="فحوصات أخرى">فحوصات أخرى</option>
@@ -1365,8 +1367,8 @@
           services: [
             { id: 'srv-1', name: 'أشعة سينية على الصدر (Chest X-Ray)', category: 'أشعة سينية', price: 200, duration: 15 },
             { id: 'srv-2', name: 'أشعة سينية على الفقرات القطنية', category: 'أشعة سينية', price: 250, duration: 20 },
-            { id: 'srv-3', name: 'سونار بطن وحوض (Ultrasound)', category: 'سونار ودوبلر', price: 350, duration: 25 },
-            { id: 'srv-4', name: 'دوبلر ملون على الأوردة والشرايين', category: 'سونار ودوبلر', price: 500, duration: 30 },
+            { id: 'srv-3', name: 'سونار بطن وحوض (Ultrasound)', category: 'سونار ودوبلر وإيكو', price: 350, duration: 25 },
+            { id: 'srv-4', name: 'دوبلر ملون على الأوردة والشرايين', category: 'سونار ودوبلر وإيكو', price: 500, duration: 30 },
             { id: 'srv-5', name: 'أشعة مقطعية على المخ (CT Brain)', category: 'أشعة مقطعية', price: 850, duration: 25 },
             { id: 'srv-6', name: 'أشعة مقطعية على الصدر (CT Chest)', category: 'أشعة مقطعية', price: 950, duration: 30 },
             { id: 'srv-7', name: 'رنين مغناطيسي على المخ (MRI Brain)', category: 'رنين مغناطيسي', price: 1500, duration: 40 },
@@ -1435,7 +1437,7 @@
           }
           parsed.services = parsed.services.map(s => ({
             ...s,
-            category: s.category || 'فحوصات أخرى'
+            category: s.category === 'سونار ودوبلر' ? 'سونار ودوبلر وإيكو' : (s.category || 'فحوصات أخرى')
           }));
           if (!Array.isArray(parsed.priceInquiries)) {
             parsed.priceInquiries = [];
@@ -2122,6 +2124,11 @@
             renderModalityGrid();
             renderSuggestedTimeSlots();
             updateBookingSummary();
+            const manualInput = document.getElementById('manualExamName');
+            const sugBox = document.getElementById('manualExamSuggestions');
+            if (manualInput && sugBox && (manualInput.value.trim() || !sugBox.classList.contains('hidden'))) {
+              renderManualExamSuggestions();
+            }
           });
         });
         refreshIcons();
@@ -2607,36 +2614,72 @@
         if (box) box.classList.add('hidden');
       }
 
+      function isUnsureModality(modalityLabel) {
+        const mod = normalizeArSearch(modalityLabel);
+        return !mod || mod.includes('غير متاكد') || mod.includes('روشته');
+      }
+
+      function doesServiceMatchModality(srv, modalityLabel) {
+        if (!srv) return false;
+        const mod = normalizeArSearch(modalityLabel);
+        if (isUnsureModality(mod)) return true;
+
+        const hay = normalizeArSearch(`${srv.name || ''} ${srv.category || ''}`);
+        if (mod.includes('رنين') || mod.includes('mri')) {
+          return /رنين|mri/i.test(hay);
+        }
+        if (mod.includes('مقطعيه') || mod.includes('ct')) {
+          return /مقطعي|ct\b/i.test(hay);
+        }
+        if (mod.includes('عاديه') || mod.includes('سينيه') || mod.includes('x-ray') || mod.includes('xray')) {
+          return /سيني|عادي|x-?ray|بانوراما/i.test(hay);
+        }
+        if (mod.includes('سونار') || mod.includes('دوبلر') || mod.includes('ايكو') || mod.includes('ultrasound') || mod.includes('echo')) {
+          return /سونار|دوبلر|ايكو|ultrasound|doppler|echo/i.test(hay);
+        }
+        if (mod.includes('رسم مخ') || mod.includes('eeg')) {
+          return /رسم مخ|eeg/i.test(hay);
+        }
+        if (mod.includes('رسم عصب') || mod.includes('emg')) {
+          return /رسم عصب|emg/i.test(hay);
+        }
+        return hay.includes(mod);
+      }
+
       function renderManualExamSuggestions() {
         const input = document.getElementById('manualExamName');
         const box = document.getElementById('manualExamSuggestions');
         const raw = input.value.trim();
+
         if (!raw) {
           box.classList.add('hidden');
           box.innerHTML = '';
           return;
         }
 
+        const modServices = state.services.filter(s => doesServiceMatchModality(s, selectedModality));
         const q = normalizeArSearch(raw);
-        const modNorm = normalizeArSearch(selectedModality);
 
-        const matches = state.services
-          .filter(s =>
-            normalizeArSearch(s.name).includes(q) ||
-            normalizeArSearch(s.category).includes(q)
-          )
-          .sort((a, b) => {
-            const aInMod = normalizeArSearch(a.category).includes(modNorm) || modNorm.includes(normalizeArSearch(a.category));
-            const bInMod = normalizeArSearch(b.category).includes(modNorm) || modNorm.includes(normalizeArSearch(b.category));
-            if (aInMod && !bInMod) return -1;
-            if (!aInMod && bInMod) return 1;
-            return 0;
-          });
+        const matches = q
+          ? modServices.filter(s =>
+              normalizeArSearch(s.name).includes(q) ||
+              normalizeArSearch(s.category).includes(q)
+            )
+          : modServices;
 
         if (matches.length === 0) {
+          if (!raw) {
+            box.innerHTML = `
+              <div class="px-3.5 py-3 text-xs text-slate-500 text-center leading-relaxed">
+                لا توجد فحوصات مسجلة حالياً تحت <strong class="text-slate-700">${escapeHtml(selectedModality)}</strong> في قائمة أسعار المركز — أضفها من لوحة الأدمن لتظهر هنا تلقائياً، أو اكتب اسم الفحص يدوياً أو ارفع صورة الروشتة.
+              </div>
+            `;
+            box.classList.remove('hidden');
+            return;
+          }
           box.innerHTML = `
             <button type="button" id="suggestAddCustomBtn" class="w-full text-right px-3.5 py-3 hover:bg-brand-50 flex items-center justify-between gap-2 text-xs">
-              <span class="text-slate-600">لا يوجد تطابق في القائمة — اضغط لإضافة "<strong class="text-slate-800">${escapeHtml(raw)}</strong>" يدوياً</span>
+              <span class="text-slate-600">لا يوجد تطابق في فحوصات <strong class="text-slate-800">${escapeHtml(selectedModality)}</strong> — اضغط لإضافة "<strong class="text-slate-800">${escapeHtml(raw)}</strong>" يدوياً</span>
               <span class="px-2 py-0.5 rounded-lg bg-brand-700 text-white font-bold shrink-0">+ إضافة</span>
             </button>
           `;
@@ -4292,7 +4335,24 @@
         window.scrollTo({ top: 0, behavior: 'smooth' });
       }
 
+      function syncSelectedExamsWithAdminPrices() {
+        if (!Array.isArray(selectedExams) || selectedExams.length === 0) return;
+        const byId = new Map((state.services || []).map(s => [s.id, s]));
+        selectedExams = selectedExams.map(item => {
+          const live = item.serviceId ? byId.get(item.serviceId) : null;
+          if (!live) return item;
+          return {
+            ...item,
+            name: live.name,
+            category: live.category || item.category,
+            price: Number(live.price) || 0,
+            duration: Number(live.duration) || 30
+          };
+        });
+      }
+
       function renderAll() {
+        syncSelectedExamsWithAdminPrices();
         renderStaffGate();
         updateHeaderAndInfo();
         renderModalityGrid();
@@ -4301,6 +4361,10 @@
         renderSelectedExamsBasket();
         renderSelectedExamCard();
         renderExamSearchResults();
+        const sugBoxLive = document.getElementById('manualExamSuggestions');
+        if (sugBoxLive && !sugBoxLive.classList.contains('hidden')) {
+          renderManualExamSuggestions();
+        }
         renderTimeSlots();
         if (typeof renderSuggestedTimeSlots === 'function') renderSuggestedTimeSlots();
         updateBookingSummary();

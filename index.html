@@ -371,8 +371,8 @@
             <i data-lucide="search-check" class="w-4 h-4"></i>
           </div>
           <div>
-            <h2 class="font-bold text-slate-800 text-sm sm:text-base">استعلام عن حالة حجزك</h2>
-            <p class="text-[11px] text-slate-500">اكتب كود الحجز (مثل BK-1043) أو رقم الموبايل لمعرفة حالة الموعد</p>
+            <h2 class="font-bold text-slate-800 text-sm sm:text-base">استعلام عن حالة حجزك (اليوم فقط)</h2>
+            <p class="text-[11px] text-slate-500">للاطمئنان على حالة الطلبات المرسلة خلال اليوم — للسجل السابق والنقاط افتح تبويب برنامج المكافآت</p>
           </div>
         </div>
 
@@ -567,9 +567,13 @@
                 </div>
               </div>
               <div class="flex items-center gap-2 flex-wrap">
+                <button type="button" id="refreshInquiriesBtn" class="px-3.5 py-2 rounded-xl bg-brand-50 hover:bg-brand-100 text-brand-800 text-xs font-extrabold transition flex items-center gap-1.5">
+                  <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+                  تحديث الآن
+                </button>
                 <button type="button" id="exportInquiriesCsvBtn" class="px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-extrabold transition flex items-center gap-1.5">
-                  <i data-lucide="download" class="w-3.5 h-3.5"></i>
-                  تصدير CSV
+                  <i data-lucide="file-spreadsheet" class="w-3.5 h-3.5"></i>
+                  تصدير Excel
                 </button>
                 <button type="button" id="clearInquiriesBtn" class="px-3.5 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-extrabold transition flex items-center gap-1.5">
                   <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
@@ -3847,12 +3851,96 @@
           showToast('لا توجد استعلامات لتصديرها');
           return;
         }
+        const profiles = computeInquiryProfiles();
         const bookedPhones = new Set(
           (Array.isArray(state.bookings) ? state.bookings : [])
             .filter(b => b && b.status !== 'ملغي' && b.status !== 'cancelled')
             .map(b => normalizeEgyptMobile(b.customerPhone))
             .filter(Boolean)
         );
+
+        // Export clean RTL Excel (.xlsx) workbook if SheetJS is available
+        if (window.XLSX && window.XLSX.utils) {
+          const summaryRows = profiles.map(p => ({
+            'الاسم': p.namesList.join(' / ') || 'غير مسمى',
+            'رقم الموبايل': p.phone === 'unknown' ? '' : String(p.phone),
+            'السن': p.agesList.join(' / ') || '',
+            'استعلامات السعر': p.checkCount,
+            'محاولات الإلغاء': p.cancelCount,
+            'الحالة': p.converted ? 'تحوّل لحجز' : (p.isSuspect ? 'مشتبه تطفل أسعار' : 'لم يحجز بعد'),
+            'آخر إجمالي (ج.م)': p.lastTotal || 0,
+            'آخر نشاط': formatArabicDateTime(p.lastTimestamp),
+            'الفحوصات': p.examsList.join(' | ')
+          }));
+
+          const detailRows = list.map(i => {
+            const phone = normalizeEgyptMobile(i.phone);
+            return {
+              'التاريخ والوقت': formatArabicDateTime(i.timestamp),
+              'نوع الحركة': i.eventType === 'cancelled' ? 'إلغاء' : 'استعلام سعر',
+              'الاسم': i.name || '',
+              'رقم الموبايل': phone ? String(phone) : '',
+              'السن': i.age || '',
+              'عدد الفحوصات': i.examsCount || 0,
+              'الفحوصات': Array.isArray(i.exams) ? i.exams.join(' | ') : '',
+              'الإجمالي (ج.م)': Number(i.total) || 0,
+              'تحوّل لحجز': bookedPhones.has(phone) ? 'نعم' : 'لا'
+            };
+          });
+
+          const wb = window.XLSX.utils.book_new();
+          wb.Workbook = { Views: [{ RTL: true }] };
+
+          const wsSummary = window.XLSX.utils.json_to_sheet(summaryRows);
+          wsSummary['!cols'] = [
+            { wch: 24 }, // الاسم
+            { wch: 15 }, // الموبايل
+            { wch: 8 },  // السن
+            { wch: 14 }, // استعلامات السعر
+            { wch: 14 }, // محاولات الإلغاء
+            { wch: 20 }, // الحالة
+            { wch: 16 }, // آخر إجمالي
+            { wch: 20 }, // آخر نشاط
+            { wch: 42 }  // الفحوصات
+          ];
+          wsSummary['!views'] = [{ rightToLeft: true }];
+          wsSummary['!autofilter'] = { ref: wsSummary['!ref'] };
+
+          // Ensure phone column stays text (preserves leading 0)
+          for (let r = 1; r <= summaryRows.length; r++) {
+            const cell = wsSummary[window.XLSX.utils.encode_cell({ r, c: 1 })];
+            if (cell) { cell.t = 's'; cell.z = '@'; }
+          }
+
+          const wsDetails = window.XLSX.utils.json_to_sheet(detailRows);
+          wsDetails['!cols'] = [
+            { wch: 20 }, // التاريخ والوقت
+            { wch: 14 }, // نوع الحركة
+            { wch: 24 }, // الاسم
+            { wch: 15 }, // الموبايل
+            { wch: 8 },  // السن
+            { wch: 12 }, // عدد الفحوصات
+            { wch: 42 }, // الفحوصات
+            { wch: 14 }, // الإجمالي
+            { wch: 12 }  // تحوّل لحجز
+          ];
+          wsDetails['!views'] = [{ rightToLeft: true }];
+          wsDetails['!autofilter'] = { ref: wsDetails['!ref'] };
+
+          for (let r = 1; r <= detailRows.length; r++) {
+            const cell = wsDetails[window.XLSX.utils.encode_cell({ r, c: 3 })];
+            if (cell) { cell.t = 's'; cell.z = '@'; }
+          }
+
+          window.XLSX.utils.book_append_sheet(wb, wsSummary, 'ملخص الأرقام');
+          window.XLSX.utils.book_append_sheet(wb, wsDetails, 'كل الحركات');
+
+          window.XLSX.writeFile(wb, `almasa_price_inquiries_${getTodayISO()}.xlsx`);
+          showToast('تم تصدير ملف Excel منسّق (ملخص + كل الحركات)');
+          return;
+        }
+
+        // Fallback UTF-8 BOM CSV with Excel separator hint
         const headers = ['التاريخ والوقت', 'نوع الحدث', 'الاسم', 'الموبايل', 'السن', 'عدد الفحوصات', 'الفحوصات', 'الإجمالي', 'تحول لحجز'];
         const rows = list.map(i => {
           const phone = normalizeEgyptMobile(i.phone);
@@ -3860,7 +3948,7 @@
             formatArabicDateTime(i.timestamp),
             i.eventType === 'cancelled' ? 'إلغاء' : 'استعلام سعر',
             i.name || '',
-            phone || '',
+            phone ? `'${phone}` : '',
             i.age || '',
             i.examsCount || 0,
             Array.isArray(i.exams) ? i.exams.join(' | ') : '',
@@ -3868,7 +3956,7 @@
             bookedPhones.has(phone) ? 'نعم' : 'لا'
           ].map(v => `"${String(v).replace(/"/g, '""')}"`).join(',');
         });
-        const csv = '\uFEFF' + [headers.map(h => `"${h}"`).join(','), ...rows].join('\n');
+        const csv = '\uFEFFsep=,\r\n' + [headers.map(h => `"${h}"`).join(','), ...rows].join('\r\n');
         const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
@@ -3878,7 +3966,7 @@
         a.click();
         a.remove();
         URL.revokeObjectURL(url);
-        showToast('تم تصدير سجل استعلامات الأسعار');
+        showToast('تم تصدير سجل استعلامات الأسعار (CSV)');
       }
 
       function renderClientsDashboard() {
@@ -4064,10 +4152,16 @@
               </div>
 
               <div class="flex items-center justify-between gap-2 flex-wrap pt-0.5">
-                <a href="${buildWhatsappLink(c.phone, waBonusMsg)}" target="_blank" rel="noopener" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold transition">
-                  <i data-lucide="gift" class="w-3.5 h-3.5"></i>
-                  إرسال بونص واتساب
-                </a>
+                <div class="flex items-center gap-2 flex-wrap">
+                  <a href="${buildWhatsappLink(c.phone, waBonusMsg)}" target="_blank" rel="noopener" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold transition">
+                    <i data-lucide="gift" class="w-3.5 h-3.5"></i>
+                    إرسال بونص واتساب
+                  </a>
+                  <button type="button" data-print-bonus="${escapeHtml(c.phone)}" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-brand-700 hover:bg-brand-800 text-white text-xs font-extrabold transition shadow-xs">
+                    <i data-lucide="printer" class="w-3.5 h-3.5"></i>
+                    طباعة إيصال البونص
+                  </button>
+                </div>
                 <details class="w-full sm:w-auto sm:flex-1 group">
                   <summary class="cursor-pointer select-none inline-flex items-center gap-1 text-xs font-extrabold text-brand-700 hover:text-brand-800 list-none">
                     <i data-lucide="receipt" class="w-3.5 h-3.5"></i>
@@ -4081,7 +4175,278 @@
             </article>
           `;
         }).join('');
+
+        container.querySelectorAll('[data-print-bonus]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const ph = btn.getAttribute('data-print-bonus');
+            printBonusVoucher(ph);
+          });
+        });
+
         refreshIcons();
+      }
+
+      function printBonusVoucher(clientPhone) {
+        if (!isStaffAuthorized()) {
+          showToast('سجّل الدخول أولاً لطباعة إيصال البونص');
+          return;
+        }
+        const key = normalizePhoneKey(clientPhone);
+        const list = computeClientProfiles();
+        const client = list.find(x => normalizePhoneKey(x.phone) === key || x.phone === clientPhone);
+        if (!client) {
+          showToast('لم يتم العثور على بيانات العميل');
+          return;
+        }
+
+        const now = new Date();
+        const dateStr = now.toLocaleDateString('ar-EG', { year: 'numeric', month: 'long', day: 'numeric' });
+        const timeStr = now.toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' });
+        const ymd = `${now.getFullYear()}${String(now.getMonth()+1).padStart(2,'0')}${String(now.getDate()).padStart(2,'0')}`;
+        const voucherNo = `BNS-${ymd}-${String(Math.floor(1000 + Math.random() * 9000))}`;
+        const centerName = escapeHtml(state.settings?.centerName || 'مركز الماسة للأشعة');
+        const centerAddr = escapeHtml(state.settings?.address || '');
+        const centerWa = escapeHtml(state.settings?.whatsapp || '');
+        const staffName = escapeHtml((typeof getCurrentStaffName === 'function' ? getCurrentStaffName() : '') || 'إدارة المركز');
+        const allNames = (client.memberNames && client.memberNames.length > 0) ? client.memberNames.map(n => escapeHtml(n)).join(' • ') : escapeHtml(client.name);
+        const statusAr = (st) => st === 'confirmed' ? 'مؤكد' : (st === 'cancelled' ? 'ملغي' : 'قيد المراجعة');
+
+        const rowsHtml = client.bookings.map((b, i) => `
+          <tr>
+            <td>${i + 1}</td>
+            <td dir="ltr" style="font-family:monospace;">${escapeHtml(b.code || '—')}</td>
+            <td>${escapeHtml(b.date || '—')}</td>
+            <td style="text-align:right;">${escapeHtml(b.serviceName || '—')}</td>
+            <td>${statusAr(b.status)}</td>
+            <td style="font-weight:700;">${(Number(b.price) || 0).toLocaleString('en-US')} ج.م</td>
+          </tr>
+        `).join('');
+
+        const docHtml = `<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <title>إيصال صرف بونص - ${escapeHtml(client.name)}</title>
+  <style>
+    @page { size: A4; margin: 14mm; }
+    * { box-sizing: border-box; }
+    body {
+      font-family: 'Segoe UI', Tahoma, Arial, sans-serif;
+      color: #0f172a;
+      background: #f8fafc;
+      margin: 0;
+      padding: 18px;
+      direction: rtl;
+    }
+    .sheet {
+      max-width: 780px;
+      margin: 0 auto;
+      background: #fff;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 14px;
+      padding: 24px 28px;
+    }
+    .no-print {
+      max-width: 780px;
+      margin: 0 auto 14px;
+      display: flex;
+      gap: 10px;
+      justify-content: flex-end;
+    }
+    .no-print button {
+      padding: 9px 18px;
+      border: none;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-print { background: #16305a; color: #fff; }
+    .btn-close { background: #e2e8f0; color: #0f172a; }
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      border-bottom: 2.5px solid #16305a;
+      padding-bottom: 14px;
+      margin-bottom: 18px;
+      gap: 12px;
+    }
+    .brand h1 { margin: 0; font-size: 22px; color: #16305a; }
+    .brand p { margin: 3px 0 0; font-size: 12px; color: #475569; }
+    .meta { text-align: left; font-size: 12px; color: #334155; line-height: 1.7; }
+    .meta strong { color: #0f172a; }
+    .title-bar {
+      background: #eaf4fb;
+      border: 1px solid #b6d8f2;
+      color: #0f2342;
+      text-align: center;
+      padding: 10px;
+      border-radius: 10px;
+      font-size: 16px;
+      font-weight: 800;
+      margin-bottom: 16px;
+    }
+    .info-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px 18px;
+      font-size: 13px;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 12px 14px;
+      margin-bottom: 16px;
+      background: #f8fafc;
+    }
+    .kpis {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+    .kpi {
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      padding: 10px;
+      text-align: center;
+    }
+    .kpi.highlight {
+      background: #fef3c7;
+      border-color: #f59e0b;
+    }
+    .kpi span { display: block; font-size: 11px; color: #475569; margin-bottom: 4px; font-weight: 700; }
+    .kpi strong { font-size: 17px; color: #0f172a; }
+    .kpi.highlight strong { color: #92400e; font-size: 19px; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+      margin-bottom: 20px;
+    }
+    th, td {
+      border: 1px solid #cbd5e1;
+      padding: 7px 8px;
+      text-align: center;
+    }
+    th {
+      background: #16305a;
+      color: #fff;
+      font-weight: 700;
+    }
+    tr:nth-child(even) td { background: #f8fafc; }
+    .ack-box {
+      border: 1.5px dashed #64748b;
+      border-radius: 10px;
+      padding: 14px 16px;
+      background: #fcfcfd;
+    }
+    .ack-box h3 { margin: 0 0 6px; font-size: 14px; color: #16305a; }
+    .ack-box p { margin: 0 0 16px; font-size: 12.5px; line-height: 1.75; color: #1e293b; }
+    .sigs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px 28px;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #334155;
+    }
+    .sig-line {
+      border-bottom: 1px dotted #475569;
+      height: 28px;
+      margin-top: 4px;
+    }
+    .footer-note {
+      margin-top: 14px;
+      text-align: center;
+      font-size: 11px;
+      color: #64748b;
+    }
+    @media print {
+      body { background: #fff; padding: 0; }
+      .sheet { border: none; border-radius: 0; padding: 0; max-width: 100%; }
+      .no-print { display: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="no-print">
+    <button class="btn-print" onclick="window.print()">🖨️ طباعة الإيصال</button>
+    <button class="btn-close" onclick="window.close()">إغلاق</button>
+  </div>
+  <div class="sheet">
+    <div class="header">
+      <div class="brand">
+        <h1>${centerName}</h1>
+        ${centerAddr ? `<p>${centerAddr}</p>` : ''}
+        ${centerWa ? `<p>واتساب: <span dir="ltr">${centerWa}</span></p>` : ''}
+      </div>
+      <div class="meta">
+        <div>رقم الإيصال: <strong dir="ltr">${voucherNo}</strong></div>
+        <div>التاريخ: <strong>${escapeHtml(dateStr)}</strong></div>
+        <div>الوقت: <strong>${escapeHtml(timeStr)}</strong></div>
+        <div>المسؤول: <strong>${staffName}</strong></div>
+      </div>
+    </div>
+
+    <div class="title-bar">إيصال صرف واستلام نقاط المكافآت (البونص)</div>
+
+    <div class="info-grid">
+      <div><strong>اسم العميل:</strong> ${escapeHtml(client.name)}</div>
+      <div><strong>رقم الموبايل:</strong> <span dir="ltr">${escapeHtml(client.phone)}</span></div>
+      <div><strong>الشريحة:</strong> ${escapeHtml(client.tier?.label || 'عميل')}</div>
+      <div><strong>الأسماء المسجلة:</strong> ${allNames}</div>
+    </div>
+
+    <div class="kpis">
+      <div class="kpi"><span>إجمالي الفواتير</span><strong>${client.totalSpent.toLocaleString('en-US')} ج.م</strong></div>
+      <div class="kpi"><span>عدد الزيارات</span><strong>${client.activeCount}</strong></div>
+      <div class="kpi"><span>نسبة المكافأة</span><strong>${client.bonusRate}%</strong></div>
+      <div class="kpi highlight"><span>قيمة البونص المستحقة</span><strong>${client.discountEgp.toLocaleString('en-US')} ج.م</strong></div>
+    </div>
+
+    <table>
+      <thead>
+        <tr>
+          <th style="width:36px;">#</th>
+          <th style="width:92px;">كود الحجز</th>
+          <th style="width:92px;">التاريخ</th>
+          <th>الفحص</th>
+          <th style="width:86px;">الحالة</th>
+          <th style="width:96px;">القيمة</th>
+        </tr>
+      </thead>
+      <tbody>${rowsHtml}</tbody>
+    </table>
+
+    <div class="ack-box">
+      <h3>إقرار استلام</h3>
+      <p>
+        أقرّ أنا الموقع أدناه بأنني استلمت كامل قيمة نقاط المكافآت (البونص) الموضحة بهذا الإيصال وقدرها
+        <strong>${client.points} نقطة</strong> (تعادل خصم / فحص مجاني بقيمة <strong>${client.discountEgp.toLocaleString('en-US')} ج.م</strong>)
+        من <strong>${centerName}</strong>، وذلك عن الزيارات والفواتير المذكورة أعلاه وحتى تاريخه.
+      </p>
+      <div class="sigs">
+        <div>اسم المستلم وتوقيعه:<div class="sig-line"></div></div>
+        <div>الرقم القومي (اختياري):<div class="sig-line"></div></div>
+        <div>توقيع الموظف المسؤول:<div class="sig-line"></div></div>
+        <div>تاريخ الاستلام:<div class="sig-line"></div></div>
+      </div>
+    </div>
+
+    <div class="footer-note">يُحفظ هذا الإيصال بعد التوقيع ضمن مستندات حسابات المركز — ${centerName}</div>
+  </div>
+  <script>setTimeout(() => { try { window.print(); } catch(e) {} }, 250);<\/script>
+</body>
+</html>`;
+
+        const w = window.open('', '_blank', 'width=860,height=900');
+        if (!w) {
+          showToast('المتصفح منع فتح نافذة الطباعة — اسمح بالنوافذ المنبثقة لهذا الموقع');
+          return;
+        }
+        w.document.open();
+        w.document.write(docHtml);
+        w.document.close();
       }
 
       function exportClientsCsv() {
@@ -4402,8 +4767,7 @@
                 ${hasRx ? `<span class="inline-flex items-center gap-1 text-emerald-700 font-bold"><i data-lucide="image" class="w-3.5 h-3.5"></i>مرفق روشتة</span>` : ''}
               </div>
 
-              <div class="flex items-center justify-between gap-2 pt-0.5">
-                <span class="text-[11px] text-slate-400">رقم الموبايل: ${escapeHtml(b.customerPhone)}</span>
+              <div class="flex items-center justify-end gap-2 pt-0.5">
                 <a href="${buildWhatsappLink(state.settings.whatsapp, waInquiry)}" target="_blank" rel="noopener" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold transition shrink-0">
                   <i data-lucide="message-circle" class="w-3.5 h-3.5"></i>
                   استفسار واتساب
@@ -4680,6 +5044,30 @@
       document.getElementById('clientsSubTabInquiries')?.addEventListener('click', () => switchClientsSubTab('inquiries'));
       document.getElementById('inquiriesSearchInput')?.addEventListener('input', renderInquiriesDashboard);
       document.getElementById('inquiriesFilterSelect')?.addEventListener('change', renderInquiriesDashboard);
+      document.getElementById('refreshInquiriesBtn')?.addEventListener('click', async () => {
+        const btn = document.getElementById('refreshInquiriesBtn');
+        if (btn) btn.disabled = true;
+        try {
+          // Reload latest localStorage inquiries
+          try {
+            const raw = localStorage.getItem(STORAGE_KEY);
+            if (raw) {
+              const parsed = JSON.parse(raw);
+              if (parsed && Array.isArray(parsed.priceInquiries)) {
+                state.priceInquiries = parsed.priceInquiries;
+              }
+            }
+          } catch (err) {}
+          // Sync latest bookings from Google Sheet so conversions update accurately
+          if ((state.settings?.sheetUrl || '').trim()) {
+            await syncBookingsFromSheet(true);
+          }
+          renderInquiriesDashboard();
+          showToast('تم تحديث استعلامات الأسعار وحالة التحويل لحجز');
+        } finally {
+          if (btn) btn.disabled = false;
+        }
+      });
       document.getElementById('exportInquiriesCsvBtn')?.addEventListener('click', exportInquiriesCsv);
       document.getElementById('clearInquiriesBtn')?.addEventListener('click', () => {
         openConfirm('مسح سجل الاستعلامات', 'هل أنت متأكد من مسح كل سجل استعلامات الأسعار المسجلة محلياً؟', () => {
@@ -5106,15 +5494,47 @@
         btn.disabled = false;
         btn.innerHTML = `<i data-lucide="search" class="w-4 h-4"></i> استعلام`;
 
+        const todayLocal = getTodayISO();
+        const isFromToday = (bk) => {
+          if (bk.createdAt) {
+            const d = new Date(bk.createdAt);
+            if (!isNaN(d.getTime())) {
+              const yyyy = d.getFullYear();
+              const mm = String(d.getMonth() + 1).padStart(2, '0');
+              const dd = String(d.getDate()).padStart(2, '0');
+              return `${yyyy}-${mm}-${dd}` === todayLocal;
+            }
+          }
+          return bk.date === todayLocal;
+        };
+
+        const todayMatches = matches.filter(isFromToday);
+
         if (matches.length === 0) {
           resBox.className = 'rounded-2xl p-3.5 border text-xs sm:text-sm bg-rose-50 border-rose-200 text-rose-700 font-bold';
-          resBox.innerHTML = `لم يتم العثور على حجز مطابق لـ "${escapeHtml(rawQuery)}". تأكد من الكود أو رقم الموبايل.`;
+          resBox.innerHTML = `لم يتم العثور على حجز مسجل اليوم لـ "${escapeHtml(rawQuery)}". تأكد من الكود أو رقم الموبايل.`;
           refreshIcons();
           return;
         }
 
-        // Show latest matching booking
-        const b = matches[matches.length - 1];
+        if (todayMatches.length === 0) {
+          resBox.className = 'rounded-2xl p-4 border text-xs sm:text-sm bg-slate-50 border-slate-200 text-slate-700 space-y-2';
+          resBox.innerHTML = `
+            <p class="font-extrabold text-slate-800">لا توجد طلبات حجز جديدة مرسلة اليوم لـ "${escapeHtml(rawQuery)}".</p>
+            <p class="text-xs text-slate-500">يظهر هنا فقط حالة الطلبات التي تم إرسالها خلال اليوم. لعرض زياراتك السابقة ونقاطك، استخدم تبويب <strong>برنامج المكافآت</strong>.</p>
+            <button type="button" data-go-rewards class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-brand-700 hover:bg-brand-800 text-white text-xs font-extrabold transition">
+              <i data-lucide="gift" class="w-3.5 h-3.5"></i>
+              فتح برنامج المكافآت
+            </button>
+          `;
+          resBox.querySelector('[data-go-rewards]')?.addEventListener('click', () => switchTab('mybookings'));
+          refreshIcons();
+          return;
+        }
+
+        // Show latest matching booking from today
+        todayMatches.sort((a, b) => String(b.createdAt || '').localeCompare(String(a.createdAt || '')));
+        const b = todayMatches[0];
         const statusInfo = {
           confirmed: {
             label: 'مؤكد ✓',

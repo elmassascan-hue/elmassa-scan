@@ -1369,7 +1369,7 @@
             address: 'حي أول، 105 شارع التحرير وحسين حجازي، خلف البنك العقاري المصري',
             whatsapp: '201002915573',
             smsPhone: '01002915573',
-            sheetUrl: 'https://script.google.com/macros/s/AKfycbyToNN8_qwgqymL1iSrw8iOjWJ3g16VcaPBV3lGkW9H9yR_cwa_wqFJsslBkGxusceyoA/exec',
+            sheetUrl: 'https://script.google.com/macros/s/AKfycbwjUhHglI3cbyeiZIg_QA4dOOCq6d0_9jRCKlmbTgdezeWhuBsk3ADnogseHmcgsSu-qQ/exec',
             appUrl: 'https://elmassascan-hue.github.io/elmassa-scan/',
             staffAccounts: [
               { id: 'st-1', name: 'سكرتارية 1', password: '1111' }
@@ -1435,8 +1435,8 @@
           if (!parsed.admin || !parsed.admin.username || !parsed.admin.password) {
             parsed.admin = { username: 'admin', password: '1234' };
           }
-          if (typeof parsed.settings.sheetUrl !== 'string' || !parsed.settings.sheetUrl.trim() || !parsed.settings.sheetUrl.includes('/exec') || parsed.settings.sheetUrl.includes('/library/') || parsed.settings.sheetUrl.includes('AKfycbz7x5QhW4QGwBtc-')) {
-            parsed.settings.sheetUrl = 'https://script.google.com/macros/s/AKfycbyToNN8_qwgqymL1iSrw8iOjWJ3g16VcaPBV3lGkW9H9yR_cwa_wqFJsslBkGxusceyoA/exec';
+          if (typeof parsed.settings.sheetUrl !== 'string' || !parsed.settings.sheetUrl.trim() || !parsed.settings.sheetUrl.includes('/exec') || parsed.settings.sheetUrl.includes('/library/') || parsed.settings.sheetUrl.includes('AKfycbz7x5QhW4QGwBtc-') || parsed.settings.sheetUrl.includes('AKfycbyToNN8_')) {
+            parsed.settings.sheetUrl = 'https://script.google.com/macros/s/AKfycbwjUhHglI3cbyeiZIg_QA4dOOCq6d0_9jRCKlmbTgdezeWhuBsk3ADnogseHmcgsSu-qQ/exec';
           }
           if (typeof parsed.settings.appUrl !== 'string' || !parsed.settings.appUrl.trim() || parsed.settings.appUrl.includes('script.google.com') || parsed.settings.appUrl.includes('/editor/') || parsed.settings.appUrl.includes('tiiny.site') || parsed.settings.appUrl.includes('/elmassascan/')) {
             parsed.settings.appUrl = 'https://elmassascan-hue.github.io/elmassa-scan/';

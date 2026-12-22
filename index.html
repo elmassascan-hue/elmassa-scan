@@ -5297,11 +5297,16 @@
 
         if ((state.settings.sheetUrl || '').trim()) {
           pushBookingActionToSheet({ action: 'add', booking: newBooking }).then((res) => {
+            const syncBanner = document.getElementById('modalSheetSyncBanner');
             if (res && res.conflict) {
               state.bookings = state.bookings.filter(x => x.id !== newBooking.id);
               saveState();
               renderAll();
-              showToast('تنبيه: هذا الموعد اتحجز للتو في شيت المركز، اختر وقت آخر');
+              if (syncBanner) {
+                syncBanner.className = 'rounded-xl p-2.5 text-xs font-bold mb-2 bg-amber-50 border border-amber-300 text-amber-900';
+                syncBanner.textContent = '⚠ هذا الوقت المقترح محجوز بالفعل في شيت المركز. من فضلك أرسل الطلب عبر واتساب بالأسفل أو اختر وقتاً آخر.';
+              }
+              showToast('تنبيه: هذا الموعد محجوز في شيت المركز — أرسله عبر واتساب أو اختر وقت آخر');
               syncBookingsFromSheet(true);
             } else if (res && res.ok) {
               if (res.prescriptionUrl) {
@@ -5309,7 +5314,17 @@
                 saveState();
                 renderAll();
               }
+              if (syncBanner) {
+                syncBanner.className = 'rounded-xl p-2.5 text-xs font-bold mb-2 bg-emerald-50 border border-emerald-200 text-emerald-800';
+                syncBanner.textContent = '✓ تم تسجيل طلب الحجز في نظام المركز بنجاح.';
+              }
               showToast('تم تسجيل الحجز في شيت المركز تلقائياً');
+            } else {
+              if (syncBanner) {
+                syncBanner.className = 'rounded-xl p-2.5 text-xs font-bold mb-2 bg-rose-50 border border-rose-300 text-rose-800';
+                syncBanner.textContent = '⚠ تعذّر التسجيل التلقائي في نظام المركز الآن. من فضلك اضغط زر واتساب بالأسفل لإرسال الحجز مباشرة.';
+              }
+              showToast('تعذّر الحفظ التلقائي في الشيت — أرسل الحجز عبر واتساب');
             }
           });
         }
@@ -5333,6 +5348,7 @@
 
         document.getElementById('modalBookingCode').textContent = newBooking.code;
         document.getElementById('modalBookingSummary').innerHTML = `
+          <div id="modalSheetSyncBanner" class="hidden rounded-xl p-2.5 text-xs font-bold mb-2"></div>
           <p><strong>الاسم:</strong> ${escapeHtml(newBooking.customerName)}</p>
           <p><strong>الفحص:</strong> ${escapeHtml(newBooking.serviceName)}</p>
           <p><strong>اليوم:</strong> ${escapeHtml(newBooking.date)} — ${newBooking.time ? `الوقت المقترح: ${formatTime12Ar(newBooking.time)}` : 'الوقت يُحدد عند تأكيد المركز'}</p>

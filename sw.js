@@ -1,4 +1,4 @@
-const CACHE_NAME = 'almasa-cache-v38';
+const CACHE_NAME = 'almasa-cache-v39';
 const ASSETS = [
   './',
   './index.html',
@@ -25,6 +25,12 @@ self.addEventListener('activate', (event) => {
 
 self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
+  try {
+    const reqUrl = new URL(event.request.url);
+    if (reqUrl.origin !== self.location.origin) return;
+  } catch (e) {
+    return;
+  }
   const isNav = event.request.mode === 'navigate' ||
     (event.request.headers.get('accept') || '').includes('text/html');
   if (isNav) {

@@ -110,8 +110,8 @@
           حجز جديد
         </button>
         <button data-tab="mybookings" class="nav-btn-desktop patient-only-nav px-4 py-2 rounded-xl text-sm font-bold transition flex items-center gap-2 text-white hover:bg-white/15">
-          <i data-lucide="history" class="w-4 h-4"></i>
-          حجوزاتي السابقة
+          <i data-lucide="gift" class="w-4 h-4"></i>
+          برنامج المكافآت
         </button>
         <button data-tab="clients" class="nav-btn-desktop staff-only-nav hidden px-4 py-2 rounded-xl text-sm font-bold transition flex items-center gap-2 text-white hover:bg-white/15">
           <i data-lucide="award" class="w-4 h-4"></i>
@@ -393,12 +393,12 @@
       <div class="bg-white rounded-3xl p-4 sm:p-5 shadow-sm border border-slate-200/80 space-y-3.5">
         <div class="flex items-start justify-between gap-3 flex-wrap">
           <div class="flex items-center gap-2.5">
-            <div class="w-10 h-10 rounded-2xl bg-brand-50 text-brand-700 flex items-center justify-center shrink-0">
-              <i data-lucide="history" class="w-5 h-5"></i>
+            <div class="w-10 h-10 rounded-2xl bg-amber-100 text-amber-700 flex items-center justify-center shrink-0">
+              <i data-lucide="gift" class="w-5 h-5"></i>
             </div>
             <div>
-              <h2 class="font-extrabold text-slate-800 text-base sm:text-lg leading-tight">حجوزاتي السابقة</h2>
-              <p class="text-xs text-slate-500 mt-0.5">تابع كل حجوزاتك السابقة والحالية وحالتها في مركز الماسة للأشعة</p>
+              <h2 class="font-extrabold text-slate-800 text-base sm:text-lg leading-tight">برنامج المكافآت</h2>
+              <p class="text-xs text-slate-500 mt-0.5">استعلم برقم موبايلك عن عدد زياراتك ونقاط المكافآت المكتسبة لكل فحص في مركز الماسة للأشعة</p>
             </div>
           </div>
           <button type="button" id="refreshMyBookingsBtn" class="px-3.5 py-2 rounded-xl bg-brand-50 hover:bg-brand-100 text-brand-800 text-xs font-extrabold transition flex items-center gap-1.5 shrink-0">
@@ -411,14 +411,16 @@
           <input type="text" id="myBookingsQueryInput" placeholder="اكتب رقم الموبايل أو كود الحجز (مثل: 01012345678 أو BK-1043)" class="flex-1 px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-brand-500 focus:border-brand-500 outline-none bg-slate-50/60" dir="auto" />
           <button type="submit" id="myBookingsSearchBtn" class="px-5 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-sm font-extrabold transition flex items-center justify-center gap-1.5 shrink-0">
             <i data-lucide="search" class="w-4 h-4"></i>
-            عرض الحجوزات
+            استعلام
           </button>
         </form>
 
         <p class="text-[11px] text-slate-500 leading-relaxed">
-          تُحفظ حجوزاتك التي أرسلتها من هذا الجهاز تلقائياً هنا، ويمكنك أيضاً البحث برقم موبايلك لعرض حجوزاتك من أي جهاز آخر.
+          اكسب <strong>3% نقاط</strong> على كل زيارة حتى 5 زيارات، وترتفع تلقائياً إلى <strong>5% نقاط</strong> لأكثر من 5 زيارات (كل نقطة = 1 ج.م خصم في زيارتك القادمة).
         </p>
       </div>
+
+      <div id="myRewardsSummaryCard" class="hidden"></div>
 
       <div id="myBookingsCountBar" class="hidden flex items-center justify-between gap-2 px-1">
         <span id="myBookingsCountLabel" class="text-xs font-extrabold text-slate-700"></span>
@@ -1120,10 +1122,10 @@
       </button>
       <button data-tab="mybookings" class="nav-btn-mobile patient-only-nav relative py-2 px-1 rounded-2xl flex flex-col items-center justify-center gap-0.5 text-slate-600 hover:bg-slate-100 font-bold text-xs transition">
         <div class="relative">
-          <i data-lucide="history" class="w-5 h-5"></i>
+          <i data-lucide="gift" class="w-5 h-5"></i>
           <span id="mobileMyBookingsBadge" class="hidden absolute -top-1.5 -left-2.5 bg-brand-600 text-white text-[10px] min-w-[18px] h-[18px] px-1 rounded-full font-extrabold flex items-center justify-center leading-none shadow-sm">0</span>
         </div>
-        <span>حجوزاتي السابقة</span>
+        <span>برنامج المكافآت</span>
       </button>
       <button data-tab="clients" class="nav-btn-mobile staff-only-nav hidden relative py-2 px-1 rounded-2xl flex flex-col items-center justify-center gap-0.5 text-slate-600 hover:bg-slate-100 font-bold text-xs transition">
         <i data-lucide="award" class="w-5 h-5"></i>
@@ -4178,17 +4180,23 @@
           }
         }
 
+        const summaryCard = document.getElementById('myRewardsSummaryCard');
+
         if (matches.length === 0) {
+          if (summaryCard) {
+            summaryCard.classList.add('hidden');
+            summaryCard.innerHTML = '';
+          }
           listEl.innerHTML = `
             <div class="bg-white rounded-3xl p-6 sm:p-8 shadow-sm border border-slate-200/80 text-center space-y-3">
-              <div class="w-14 h-14 rounded-2xl bg-slate-100 text-slate-400 mx-auto flex items-center justify-center">
-                <i data-lucide="calendar-search" class="w-7 h-7"></i>
+              <div class="w-14 h-14 rounded-2xl bg-amber-50 text-amber-500 mx-auto flex items-center justify-center">
+                <i data-lucide="gift" class="w-7 h-7"></i>
               </div>
-              <h3 class="font-extrabold text-slate-800 text-sm sm:text-base">${hasManual ? 'لم يتم العثور على حجوزات مطابقة' : 'لا توجد حجوزات محفوظة على هذا الجهاز بعد'}</h3>
+              <h3 class="font-extrabold text-slate-800 text-sm sm:text-base">${hasManual ? 'لم يتم العثور على زيارات أو نقاط مطابقة' : 'لا توجد زيارات محفوظة على هذا الجهاز بعد'}</h3>
               <p class="text-xs text-slate-500 max-w-sm mx-auto leading-relaxed">
                 ${hasManual
-                  ? 'تأكد من كتابة رقم الموبايل أو كود الحجز بشكل صحيح، أو اضغط "تحديث الآن" لجلب أحدث الحجوزات.'
-                  : 'إذا كنت قد حجزت من قبل من جهاز آخر، اكتب رقم موبايلك أو كود الحجز بالأعلى، أو ابدأ حجزاً جديداً الآن.'}
+                  ? 'تأكد من كتابة رقم الموبايل أو كود الحجز بشكل صحيح، أو اضغط "تحديث الآن" لجلب أحدث البيانات.'
+                  : 'اكتب رقم موبايلك بالأعلى للاستعلام عن عدد زياراتك ونقاط المكافآت المكتسبة لكل فحص، أو ابدأ حجزاً جديداً الآن.'}
               </p>
               <button type="button" onclick="window.__almasaGoBook && window.__almasaGoBook()" class="mt-1 inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-brand-700 hover:bg-brand-800 text-white text-xs font-extrabold transition">
                 <i data-lucide="calendar-plus" class="w-4 h-4"></i>
@@ -4199,6 +4207,80 @@
           refreshIcons();
           return;
         }
+
+        // Compute loyalty rewards strictly from internal booking prices (NEVER display prices publicly)
+        const activeMatches = matches.filter(b => b.status !== 'cancelled' && b.status !== 'ملغي');
+        const activeCount = activeMatches.length;
+        const internalTotalSpent = activeMatches.reduce((sum, b) => sum + (Number(b.price) || 0), 0);
+        const bonusRate = activeCount > 5 ? 5 : 3;
+        const totalPoints = Math.floor(internalTotalSpent / 100) * bonusRate;
+        const memberNames = Array.from(new Set(matches.map(b => String(b.customerName || '').trim()).filter(Boolean)));
+        const displayMemberName = memberNames.length > 0 ? memberNames.join(' / ') : 'عميلنا العزيز';
+
+        const tierInfo = (internalTotalSpent >= 3000 || activeCount >= 4)
+          ? { label: 'VIP ذهبي', cls: 'bg-amber-100 text-amber-900 border-amber-300' }
+          : (internalTotalSpent >= 1500 || activeCount >= 3)
+            ? { label: 'عميل مميز', cls: 'bg-teal-100 text-teal-900 border-teal-300' }
+            : (activeCount >= 2)
+              ? { label: 'عميل متكرر', cls: 'bg-sky-100 text-sky-900 border-sky-300' }
+              : { label: 'عميل جديد', cls: 'bg-slate-100 text-slate-700 border-slate-200' };
+
+        const remainingForVipRate = Math.max(0, 6 - activeCount);
+        const progressPct = Math.min(100, Math.round((activeCount / 6) * 100));
+
+        if (summaryCard) {
+          summaryCard.classList.remove('hidden');
+          summaryCard.innerHTML = `
+            <div class="bg-gradient-to-br from-brand-800 via-brand-700 to-brand-600 text-white rounded-3xl p-4 sm:p-5 shadow-md space-y-4">
+              <div class="flex items-start justify-between gap-2 flex-wrap">
+                <div class="min-w-0">
+                  <div class="flex items-center gap-2 flex-wrap">
+                    <h3 class="font-extrabold text-base sm:text-lg leading-tight">${escapeHtml(displayMemberName)}</h3>
+                    <span class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold border ${tierInfo.cls}">${tierInfo.label}</span>
+                  </div>
+                  <p class="text-xs text-sky-100 mt-1">سجل مكافآت مركز الماسة للأشعة (بدون عرض الأسعار)</p>
+                </div>
+                <span class="px-3 py-1 rounded-xl bg-white/15 text-amber-200 text-xs font-extrabold border border-white/20 shrink-0">
+                  شريحة ${bonusRate}% نقاط
+                </span>
+              </div>
+
+              <div class="grid grid-cols-3 gap-2">
+                <div class="rounded-2xl bg-white/10 border border-white/15 p-3 text-center">
+                  <p class="text-[11px] font-semibold text-sky-100">عدد الزيارات</p>
+                  <p class="text-xl font-extrabold text-white mt-0.5">${activeCount}</p>
+                </div>
+                <div class="rounded-2xl bg-white/10 border border-white/15 p-3 text-center">
+                  <p class="text-[11px] font-semibold text-sky-100">نسبة البونص</p>
+                  <p class="text-xl font-extrabold text-amber-300 mt-0.5">${bonusRate}%</p>
+                </div>
+                <div class="rounded-2xl bg-amber-400/20 border border-amber-300/40 p-3 text-center">
+                  <p class="text-[11px] font-semibold text-amber-100">إجمالي النقاط</p>
+                  <p class="text-xl font-extrabold text-amber-200 mt-0.5">${totalPoints}</p>
+                </div>
+              </div>
+
+              <div class="space-y-1.5">
+                <div class="flex items-center justify-between text-[11px] font-bold text-sky-100">
+                  <span>${activeCount > 5 ? 'أنت الآن في أعلى شريحة مكافآت (5%) 🎉' : `متبقي ${remainingForVipRate} ${remainingForVipRate === 1 ? 'زيارة' : 'زيارات'} للوصول إلى شريحة 5%`}</span>
+                  <span>${totalPoints > 0 ? `خصم متاح: ${totalPoints} ج.م` : 'تُحسب النقاط مع كل زيارة'}</span>
+                </div>
+                <div class="w-full h-2 rounded-full bg-white/15 overflow-hidden">
+                  <div class="h-full rounded-full bg-amber-400 transition-all" style="width:${progressPct}%"></div>
+                </div>
+              </div>
+            </div>
+          `;
+        }
+
+        const lookupServicePrice = (examName) => {
+          const n = String(examName || '').trim().toLowerCase();
+          if (!n) return 0;
+          const exact = (state.services || []).find(s => String(s.name || '').trim().toLowerCase() === n);
+          if (exact) return Number(exact.price) || 0;
+          const partial = (state.services || []).find(s => n.includes(String(s.name || '').trim().toLowerCase()) || String(s.name || '').trim().toLowerCase().includes(n));
+          return partial ? (Number(partial.price) || 0) : 0;
+        };
 
         listEl.innerHTML = matches.map(b => {
           const statusMeta = {
@@ -4227,22 +4309,49 @@
             note: 'طلبك وصل للمركز وفي انتظار مراجعة وتأكيد الموعد.'
           };
 
+          const isCancelledBooking = (b.status === 'cancelled' || b.status === 'ملغي');
+          const bookingInternalPrice = Number(b.price) || 0;
+          const bookingPoints = isCancelledBooking ? 0 : Math.floor((bookingInternalPrice / 100) * bonusRate);
+
           const parts = splitExamNames(b.serviceName);
           const schs = Array.isArray(b.examSchedules) ? b.examSchedules : [];
+
+          const partBonusPts = (partName, totalParts) => {
+            if (isCancelledBooking) return 0;
+            const unitPrice = lookupServicePrice(partName);
+            if (unitPrice > 0) return Math.round((unitPrice / 100) * bonusRate * 10) / 10;
+            if (bookingInternalPrice > 0 && totalParts > 0) return Math.round(((bookingInternalPrice / totalParts) / 100) * bonusRate * 10) / 10;
+            return 0;
+          };
+
           const examsHtml = parts.length > 1
-            ? `<div class="space-y-1">
+            ? `<div class="space-y-1.5">
                 <p class="text-xs font-extrabold text-slate-700">الفحوصات (${parts.length}):</p>
-                <ol class="space-y-1 pr-0.5">
+                <ol class="space-y-1.5 pr-0.5">
                   ${parts.map((p, idx) => {
                     const s = schs.find(e => e.name === p) || schs[idx];
                     const dt = s && s.date && s.time
                       ? `<span class="block sm:inline text-[11px] font-bold text-brand-700 sm:mr-1.5">(${escapeHtml(s.date)} — ${formatTime12Ar(s.time)})</span>`
                       : '';
-                    return `<li class="text-xs text-slate-700 bg-slate-50 rounded-xl px-2.5 py-1.5 border border-slate-100"><span class="font-extrabold text-brand-700 ml-1">${idx + 1}.</span>${escapeHtml(p)}${dt}</li>`;
+                    const pts = partBonusPts(p, parts.length);
+                    const ptsBadge = isCancelledBooking
+                      ? `<span class="shrink-0 px-2 py-0.5 rounded-lg bg-slate-100 text-slate-400 text-[10px] font-bold">ملغي</span>`
+                      : (pts > 0
+                          ? `<span class="shrink-0 px-2 py-0.5 rounded-lg bg-amber-100 text-amber-900 border border-amber-200 text-[10px] font-extrabold">+${pts} نقطة</span>`
+                          : `<span class="shrink-0 px-2 py-0.5 rounded-lg bg-slate-100 text-slate-500 text-[10px] font-bold">قيد الاحتساب</span>`);
+                    return `<li class="flex items-center justify-between gap-2 text-xs text-slate-700 font-semibold bg-slate-50 rounded-xl px-2.5 py-1.5 border border-slate-100"><span class="min-w-0"><span class="font-extrabold text-brand-700 ml-1">${idx + 1}.</span>${escapeHtml(p)}${dt}</span>${ptsBadge}</li>`;
                   }).join('')}
                 </ol>
               </div>`
-            : `<p class="text-xs text-slate-800"><span class="font-extrabold text-slate-600">الفحص:</span> ${escapeHtml(b.serviceName)}</p>`;
+            : (() => {
+                const pts = partBonusPts(b.serviceName, 1);
+                const ptsBadge = isCancelledBooking
+                  ? `<span class="shrink-0 px-2 py-0.5 rounded-lg bg-slate-100 text-slate-400 text-[10px] font-bold">ملغي</span>`
+                  : (pts > 0 || bookingPoints > 0
+                      ? `<span class="shrink-0 px-2.5 py-0.5 rounded-lg bg-amber-100 text-amber-900 border border-amber-200 text-[11px] font-extrabold">+${pts > 0 ? pts : bookingPoints} نقطة</span>`
+                      : `<span class="shrink-0 px-2 py-0.5 rounded-lg bg-slate-100 text-slate-500 text-[10px] font-bold">قيد الاحتساب</span>`);
+                return `<div class="flex items-center justify-between gap-2 flex-wrap"><p class="text-xs text-slate-800"><span class="font-extrabold text-slate-600">الفحص:</span> ${escapeHtml(b.serviceName)}</p>${ptsBadge}</div>`;
+              })();
 
           const waInquiry = `مرحباً، أستفسر عن حجزي في ${state.settings.centerName}
 كود الحجز: ${b.code}

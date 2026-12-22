@@ -457,7 +457,7 @@
               </div>
               <div>
                 <h2 class="font-extrabold text-slate-800 text-base sm:text-lg leading-tight">العملاء والبوانص</h2>
-                <p class="text-xs text-slate-500 mt-0.5">تتبع تلقائي لكل مريض بعدد مرات الحجز وإجمالي الفواتير وترتيبهم للخصومات والبوانص</p>
+                <p class="text-xs text-slate-500 mt-0.5">تجميع تلقائي بكل رقم موبايل (مع عرض كل الأسماء المسجلة تحته) والترتيب التلقائي للبوانص حسب القيمة والعدد</p>
               </div>
             </div>
             <div class="flex items-center gap-2 flex-wrap">
@@ -477,13 +477,14 @@
               <p class="text-[11px] font-bold text-slate-500">إجمالي العملاء</p>
               <p id="clientsKpiTotal" class="text-xl font-extrabold text-slate-900 mt-0.5">0</p>
             </div>
-            <div class="rounded-2xl bg-amber-50/80 border border-amber-200/70 p-3">
-              <p class="text-[11px] font-bold text-amber-800">عملاء متكررين (2+)</p>
-              <p id="clientsKpiRepeat" class="text-xl font-extrabold text-amber-900 mt-0.5">0</p>
+            <div class="rounded-2xl bg-amber-50/80 border border-amber-200/70 p-3 min-w-0">
+              <p class="text-[11px] font-bold text-amber-800">الأعلى تردداً</p>
+              <p id="clientsKpiTopVisitorName" class="text-sm sm:text-base font-extrabold text-amber-900 mt-0.5 truncate">—</p>
+              <p id="clientsKpiTopVisitorCount" class="text-[11px] font-bold text-amber-700 mt-0.5">0 زيارة</p>
             </div>
             <div class="rounded-2xl bg-emerald-50/80 border border-emerald-200/70 p-3">
-              <p class="text-[11px] font-bold text-emerald-800">إجمالي الفواتير</p>
-              <p id="clientsKpiRevenue" class="text-xl font-extrabold text-emerald-900 mt-0.5">0 ج.م</p>
+              <p class="text-[11px] font-bold text-emerald-800">أعلى 10 مترددين (إجمالي الفواتير)</p>
+              <p id="clientsKpiTop10Revenue" class="text-xl font-extrabold text-emerald-900 mt-0.5">0 ج.م</p>
             </div>
             <div class="rounded-2xl bg-brand-50/80 border border-brand-200/70 p-3">
               <p class="text-[11px] font-bold text-brand-800">متوسط العميل</p>
@@ -505,8 +506,25 @@
             </select>
           </div>
           <p class="text-[11px] text-slate-500">
-            يتم احتساب <strong>النقاط المقترحة</strong> تلقائياً بمعدل <strong>نقطة واحدة لكل 100 ج.م</strong> من الفواتير غير الملغاة لتسهيل منح البوانص والخصومات.
+            يتم احتساب <strong>النقاط المستحقة</strong> تلقائياً (كل نقطة = 1 ج.م خصم): <strong>3% (3 نقاط لكل 100 ج.م)</strong> حتى 5 زيارات، وترتفع إلى <strong>5% (5 نقاط لكل 100 ج.م)</strong> لأكثر من 5 زيارات.
           </p>
+        </div>
+
+        <!-- Top 10 Frequent Visitors Table -->
+        <div class="bg-white rounded-3xl p-4 sm:p-5 shadow-sm border border-amber-200/80 space-y-3">
+          <div class="flex items-center justify-between gap-2 flex-wrap">
+            <div class="flex items-center gap-2">
+              <div class="w-8 h-8 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center shrink-0">
+                <i data-lucide="trophy" class="w-4 h-4"></i>
+              </div>
+              <div>
+                <h3 class="font-extrabold text-slate-900 text-sm sm:text-base">أعلى 10 مترددين</h3>
+                <p class="text-[11px] text-slate-500">مرتبين حسب عدد الزيارات ثم إجمالي الفواتير (3% حتى 5 زيارات • 5% لأكثر من 5 زيارات)</p>
+              </div>
+            </div>
+            <span id="top10BadgeCount" class="px-2.5 py-1 rounded-full bg-amber-100 text-amber-900 text-[11px] font-extrabold">0 عميل</span>
+          </div>
+          <div id="clientsTop10Container" class="overflow-x-auto"></div>
         </div>
 
         <div id="clientsListContainer" class="space-y-3"></div>
@@ -3117,6 +3135,17 @@
         }
       }
 
+      function normalizePatientNameKey(name) {
+        return String(name || '')
+          .trim()
+          .toLowerCase()
+          .replace(/[\u064B-\u065F\u0670]/g, '')
+          .replace(/[أإآ]/g, 'ا')
+          .replace(/ة/g, 'ه')
+          .replace(/ى/g, 'ي')
+          .replace(/\s+/g, ' ');
+      }
+
       function computeClientProfiles() {
         const scope = (document.getElementById('clientsScopeSelect')?.value || 'active');
         const map = new Map();
@@ -3126,8 +3155,9 @@
           if (!map.has(phoneNorm)) {
             map.set(phoneNorm, {
               key: phoneNorm,
-              name: b.customerName || 'غير محدد',
+              name: String(b.customerName || 'غير محدد').trim(),
               phone: b.customerPhone || phoneNorm,
+              memberNamesSet: new Set(),
               bookings: [],
               totalSpent: 0,
               activeCount: 0,
@@ -3139,6 +3169,8 @@
             });
           }
           const c = map.get(phoneNorm);
+          const cleanName = String(b.customerName || '').trim();
+          if (cleanName) c.memberNamesSet.add(cleanName);
           c.bookings.push(b);
           const priceNum = Number(b.price) || 0;
           const st = b.status || 'pending';
@@ -3162,8 +3194,11 @@
         });
 
         const list = Array.from(map.values()).map(c => {
+          c.memberNames = Array.from(c.memberNamesSet || []);
           c.bookings.sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')));
-          c.points = Math.floor(c.totalSpent / 100);
+          c.bonusRate = c.activeCount > 5 ? 5 : 3;
+          c.points = Math.floor(c.totalSpent / 100) * c.bonusRate;
+          c.discountEgp = c.points;
           // Combined loyalty score: spend + bonus weight per repeat visit
           c.loyaltyScore = c.totalSpent + (c.activeCount * 350);
           if (c.totalSpent >= 3000 || c.activeCount >= 4) {
@@ -3211,18 +3246,88 @@
 
         const allProfiles = computeClientProfiles();
         const totalClients = allProfiles.length;
-        const repeatClients = allProfiles.filter(c => c.activeCount >= 2).length;
         const totalRevenue = allProfiles.reduce((s, c) => s + c.totalSpent, 0);
         const avgPerClient = totalClients > 0 ? Math.round(totalRevenue / totalClients) : 0;
 
+        // Top 10 strictly by visit count desc, then total spent desc
+        const top10List = allProfiles.slice().sort((a, b) => {
+          return (b.activeCount - a.activeCount) || (b.totalSpent - a.totalSpent);
+        }).slice(0, 10);
+        const topVisitor = top10List[0] || null;
+        const top10Revenue = top10List.reduce((s, c) => s + c.totalSpent, 0);
+
         const elTotal = document.getElementById('clientsKpiTotal');
-        const elRepeat = document.getElementById('clientsKpiRepeat');
-        const elRev = document.getElementById('clientsKpiRevenue');
+        const elTopName = document.getElementById('clientsKpiTopVisitorName');
+        const elTopCount = document.getElementById('clientsKpiTopVisitorCount');
+        const elTop10Rev = document.getElementById('clientsKpiTop10Revenue');
         const elAvg = document.getElementById('clientsKpiAvg');
+        const elTop10Badge = document.getElementById('top10BadgeCount');
+        const elTop10Box = document.getElementById('clientsTop10Container');
+
         if (elTotal) elTotal.textContent = String(totalClients);
-        if (elRepeat) elRepeat.textContent = String(repeatClients);
-        if (elRev) elRev.textContent = `${totalRevenue.toLocaleString('en-US')} ج.م`;
+        if (elTopName) elTopName.textContent = topVisitor ? topVisitor.name : '—';
+        if (elTopCount) elTopCount.textContent = topVisitor ? `${topVisitor.activeCount} زيارة` : '0 زيارة';
+        if (elTop10Rev) elTop10Rev.textContent = `${top10Revenue.toLocaleString('en-US')} ج.م`;
         if (elAvg) elAvg.textContent = `${avgPerClient.toLocaleString('en-US')} ج.م`;
+        if (elTop10Badge) elTop10Badge.textContent = `${top10List.length} عميل`;
+
+        if (elTop10Box) {
+          if (top10List.length === 0) {
+            elTop10Box.innerHTML = `<p class="text-xs text-slate-500 text-center py-4">لا توجد بيانات عملاء بعد.</p>`;
+          } else {
+            elTop10Box.innerHTML = `
+              <table class="w-full text-right border-collapse min-w-[460px]">
+                <thead>
+                  <tr class="border-b border-slate-200 text-[11px] font-extrabold text-slate-500">
+                    <th class="py-2 px-2 w-12 text-center">#</th>
+                    <th class="py-2 px-2">الاسم</th>
+                    <th class="py-2 px-2 text-center">عدد الزيارات</th>
+                    <th class="py-2 px-2 text-center">إجمالي الفواتير</th>
+                    <th class="py-2 px-2 text-center">النسبة</th>
+                    <th class="py-2 px-2 text-center">النقاط / الخصم</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100 text-xs">
+                  ${top10List.map((c, idx) => {
+                    const rk = idx + 1;
+                    const rkCls = rk === 1
+                      ? 'bg-amber-400 text-slate-900'
+                      : rk === 2
+                        ? 'bg-slate-300 text-slate-900'
+                        : rk === 3
+                          ? 'bg-orange-300 text-slate-900'
+                          : 'bg-slate-100 text-slate-700';
+                    const subNames = c.memberNames && c.memberNames.length > 1
+                      ? `<span class="block text-[10px] text-brand-700 font-bold truncate max-w-[200px]">${c.memberNames.map(n => escapeHtml(n)).join(' • ')}</span>`
+                      : '';
+                    return `
+                      <tr class="hover:bg-slate-50/80 transition">
+                        <td class="py-2.5 px-2 text-center">
+                          <span class="inline-flex items-center justify-center w-6 h-6 rounded-lg text-[11px] font-extrabold ${rkCls}">${rk}</span>
+                        </td>
+                        <td class="py-2.5 px-2">
+                          <span class="font-extrabold text-slate-900">${escapeHtml(c.name)}</span>
+                          ${subNames}
+                        </td>
+                        <td class="py-2.5 px-2 text-center">
+                          <span class="px-2 py-0.5 rounded-full bg-brand-50 text-brand-800 font-extrabold">${c.activeCount}</span>
+                        </td>
+                        <td class="py-2.5 px-2 text-center font-extrabold text-emerald-700">${c.totalSpent.toLocaleString('en-US')} ج.م</td>
+                        <td class="py-2.5 px-2 text-center">
+                          <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold ${c.bonusRate === 5 ? 'bg-emerald-100 text-emerald-900' : 'bg-slate-100 text-slate-700'}">${c.bonusRate}%</span>
+                        </td>
+                        <td class="py-2.5 px-2 text-center">
+                          <span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 font-extrabold">${c.points} نقطة</span>
+                          <span class="block text-[10px] text-emerald-700 font-bold mt-0.5">= ${c.discountEgp} ج.م خصم</span>
+                        </td>
+                      </tr>
+                    `;
+                  }).join('')}
+                </tbody>
+              </table>
+            `;
+          }
+        }
 
         const rawQ = (document.getElementById('clientsSearchInput')?.value || '').trim();
         const qNorm = (typeof normalizeArabicSearch === 'function' ? normalizeArabicSearch(rawQ) : rawQ.toLowerCase());
@@ -3258,7 +3363,7 @@
           const waBonusMsg =
             `مرحباً أ/ ${c.name}،\n` +
             `نشكرك على ثقتك الدائمة في ${state.settings.centerName} 🌟\n` +
-            `بمناسبة كونك من عملائنا المميزين (${c.activeCount} زيارة)، يسعدنا تقديم عرض/بونص خاص لك في حجزك القادم!`;
+            `بمناسبة كونك من عملائنا المميزين (${c.activeCount} زيارة — فئة ${c.bonusRate}% — رصيدك: ${c.points} نقطة = ${c.discountEgp} ج.م خصم)، يسعدنا تقديم البونص لك في حجزك القادم!`;
 
           const bookingsRows = c.bookings.map(b => {
             const stLabel = b.status === 'confirmed' ? 'مؤكد' : (b.status === 'cancelled' ? 'ملغي' : 'قيد المراجعة');
@@ -3273,7 +3378,7 @@
                     <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold ${stCls}">${stLabel}</span>
                     <span class="text-slate-500">${escapeHtml(b.date || '')}${b.time ? ` — ${formatTime12Ar(b.time)}` : ''}</span>
                   </div>
-                  <p class="text-slate-700 mt-0.5 truncate">${escapeHtml(b.serviceName || '')}</p>
+                  <p class="text-slate-700 mt-0.5 truncate">${c.memberNames && c.memberNames.length > 1 ? `<span class="font-extrabold text-slate-900">${escapeHtml(b.customerName || '')}: </span>` : ''}${escapeHtml(b.serviceName || '')}</p>
                 </div>
                 <span class="font-extrabold text-brand-800 shrink-0">${(Number(b.price) || 0).toLocaleString('en-US')} ج.م</span>
               </div>
@@ -3291,11 +3396,12 @@
                       <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold border ${c.tier.cls}">${c.tier.label}</span>
                     </div>
                     <p class="text-xs text-slate-500 mt-0.5 font-mono" dir="ltr">${escapeHtml(c.phone)}</p>
+                    ${c.memberNames && c.memberNames.length > 1 ? `<p class="text-[11px] text-brand-700 font-bold mt-0.5">الأسماء المسجلة بالرقم: ${c.memberNames.map(n => escapeHtml(n)).join(' • ')}</p>` : ''}
                   </div>
                 </div>
                 <div class="text-left shrink-0">
                   <p class="text-lg font-extrabold text-emerald-700 leading-tight">${c.totalSpent.toLocaleString('en-US')} ج.م</p>
-                  <p class="text-[11px] font-bold text-slate-500">${c.activeCount} حجز نشط • ${c.points} نقطة</p>
+                  <p class="text-[11px] font-bold text-slate-500">${c.activeCount} زيارة • نسبة ${c.bonusRate}% • ${c.points} نقطة (${c.discountEgp} ج.م خصم)</p>
                 </div>
               </div>
 
@@ -3333,7 +3439,7 @@
           return;
         }
         const list = computeClientProfiles();
-        const header = ['الترتيب', 'الاسم', 'الموبايل', 'التصنيف', 'عدد الحجوزات النشطة', 'مؤكد', 'قيد المراجعة', 'ملغي', 'إجمالي الفواتير (ج.م)', 'النقاط المقترحة', 'آخر حجز'];
+        const header = ['الترتيب', 'الاسم', 'الموبايل', 'التصنيف', 'عدد الحجوزات النشطة', 'مؤكد', 'قيد المراجعة', 'ملغي', 'إجمالي الفواتير (ج.م)', 'نسبة البونص (%)', 'النقاط المستحقة (= ج.م خصم)', 'آخر حجز'];
         const rows = list.map((c, idx) => [
           idx + 1,
           c.name,
@@ -3344,6 +3450,7 @@
           c.pendingCount,
           c.cancelledCount,
           c.totalSpent,
+          c.bonusRate + '%',
           c.points,
           c.lastDate
         ]);

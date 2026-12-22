@@ -3,7 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <meta name="theme-color" content="#0f766e">
+  <meta name="theme-color" content="#16305a">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Crect width=%2764%27 height=%2764%27 rx=%2714%27 fill=%27%2316305a%27/%3E%3Cpolygon points=%2732,12 52,32 32,52 12,32%27 fill=%27%231f9fd9%27 stroke=%27%23ffffff%27 stroke-width=%273%27 stroke-linejoin=%27round%27/%3E%3C/svg%3E">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -23,13 +24,13 @@
           },
           colors: {
             brand: {
-              50: '#f0fdfa',
-              100: '#ccfbf1',
-              500: '#14b8a6',
-              600: '#0d9488',
-              700: '#0f766e',
-              800: '#115e59',
-              900: '#134e4a'
+              50: '#eaf4fb',
+              100: '#d3e8f6',
+              500: '#1f9fd9',
+              600: '#1d4e89',
+              700: '#16305a',
+              800: '#0f2342',
+              900: '#0a1a33'
             }
           }
         }
@@ -50,7 +51,7 @@
       margin: 0 auto;
     }
     .glass-header {
-      background: linear-gradient(135deg, #0f766e 0%, #0d9488 65%, #14b8a6 100%);
+      background: linear-gradient(135deg, #0f2342 0%, #16305a 60%, #1d4e89 100%);
     }
     .slot-btn {
       transition: all 0.16s ease;
@@ -93,12 +94,12 @@
   <header class="glass-header text-white shadow-md sticky top-0 z-30">
     <div class="app-shell px-4 py-3.5 flex items-center justify-between gap-3">
       <div class="flex items-center gap-3 min-w-0">
-        <div id="headerLogoTrigger" class="w-10 h-10 rounded-xl bg-white/20 backdrop-blur-sm flex items-center justify-center shrink-0 cursor-pointer select-none" title="مركز الماسة للأشعة">
-          <i data-lucide="scan-line" class="w-5 h-5 text-white"></i>
+        <div id="headerLogoTrigger" class="bg-white rounded-xl px-2.5 py-1.5 shadow-sm flex items-center justify-center shrink-0 cursor-pointer select-none" title="مركز الماسة للأشعة">
+          <img src="data:image/webp;base64,UklGRuAWAABXRUJQVlA4INQWAAAQVgCdASrNAIwAPj0ai0OiIaET2XaMIAPEsQBqYuWubyK/Uf2T8Uvdyq/90/tH7H/uXuA7HOjfL58v/Tv9r9zXwI/Tj3E/pT2A/1N/Y31jvU15gP2n/cP3hP9F+3nun/qn+99gD+bf2z///vp77Hsc+gT+6/pp/t18L39a/5P7c+0p///YA//+wvf2Xth/uv49+Jf6l+3/kvzIOpPNT+OfX37n+WPtP9pPm76iPyZ+AL8r/m3+H/MX8svJm8PwAH6P/Zv9B9vvqJfwHoX9lf9N7gH8h/on+U/sv7i/2z//+73/kvGu+8f87/Qe4B/JP6V/u/7Z+VH0xfy//G/xn+i/bz3B/nf+R/5v+i+A7+Xf1v/gf4j98PjY9pX7e+zh+1CJCUJRA+GUdZMMDweejz5/qsoHS1oHe6uMSPl6B9Aq+2QiC8mweie3rZsQ3WtcD6ooky1FXpMwTU9N5XIDhNcEEH4CTQKvXdBkd1q3nnA14TyNirfwEmUWRHuUXaw9JoJ33ApNRMmkHjJDx73inWLltAbNq+pqmI//aJ4b7/kgX1nwdjODOFv7WEbbhY+hqHyVOzogWbO4QsXV7ylC2nFOegUPe5vrPFMoHodPCMMST7NZKkv5yv9Ov+ZozMhbKcGLuLDwpnc4q3l7LQ1PeFPYkcsTS4HrSBufCgf2MRoGO18SAYcXXg2zGoJHMDm2fjSeBnSr914MgJEaAQQxiPLuCnwgIzk8Gf5RrCFHF1k3e7W08Qqvw82trrv0J3EvuqKzmBrdW+YtK2XumHy1alaoi0ig+FHgXpW/pfRtiZihaLthAAw6rFf2uNDIUfAjmmXQqYhzZn9YUQ7KA9h6ohd8Jqs9u4p9h2BB3FGqGft+eDyxz+1fgzOS2y9oG819SB1r2bhENhem+7fFOB09AbY6hkQgyePz6+TQAP7+iRg1z/xz9tf/a0uUfczGDdhHpO4kTvgT2baSfQt/gTvyIalUZ4dvOahaVpWoexg/ynmePPyeEAAb/++JTJQ1qi9vN6K4BBjJmMlDS+625guK4StvWEeAIBDN6MJnjMwDOmik5sfCnRtWZfx84HST2BFcd6OLE9F69OMAPruVctsS9pAw3BOl49jEOAZSvAZ+Bcb0s8zWwUPN8hZTOI68bsmMRK1120YUFQ3zt6G++z/zvYakURBZF4drcHSDkHOs9X9YVXt+JgPX0+vLZx4RRs1qzMmCvG8nNVrjIQnSx9NNTQAm54988C6JvNiuRYkKGyrXKvz5XCsSODkkSOsFzf1eyx9GlpzvjrGde3IsCduImEtq6vFa7Z52joKwKW0Hbl7095pcoMRzf68AI6cngEC1oPp9NECxAaCjGRCCIu1FySaBm3VXy0LqtUc5P3+s0uXuJH1PZjDKuUKSIz3qGHRHy3lG8JYX3JoPOjA2/W1RIPjWNPflESDLzAfQKGhq3XRavFIfpz76u3yndfCudWNecpdxcCICozdFR/itQWwaM+dzoC0hYDE7WaOGUfy0Iav0QqqU/ee47yU7Wr6KbGTKvkDy3VymyV/ueT19DXr6AqvTd5c6J0Zx+B04TcAW3/MMBzcdvErmIrgI0ZJIOFBJSMByXTm6HKQqg9fJDlJ298q+8//VZw7zabuMMm64hR9z/vWJUe7Pia/71i7bBQ3E3HZ5j8JsrUBSl/+ENszuoA3LAt4KsOpqlXbjc7ccrXJNvJvk1XbznuVxL2TqaSEBlfH9GLgGpyJYfJXvMpCCPTT5QVkg72ja/+7PvjRO9BLeseUAFb3Z26A/D5ub2oDShst/xY+mLRvq/Z1ophcIDJYoqggSMk7v7Hj7uBAnolF6VQKE8TKH00G/Mf9JhOFlQEE59HwGOdiMBxK3DXvmKIrz69OrR3hPxTx9AG1bvM0VL97BSgcdD9T0TpCmSIoqZ/Zn94HAVW6uXhDGpKpM6Hse+MnaoDg8RyICFydD7xsJS6PZNw1kMzZOuNRuhbvS+EIuKzKUkoOrQo21utoZ2FHMhN6KcKWRN8LZnRiJ3EHPhYgLYec11N6tgTh/vQ6sDKXA2QrEIlDsk8tNNRtFbpiBgtSmRRKuruqoUFBlQkMAr6b6Nx3baIfwbwULgryNTurTUsroANS+3iR9+itLPfkcfiX6V010bD7gwi8S7Tp4eKdD6gomPNZqF1xstXXSFkcq0s+EgBbHurvB7m3Q9GoBIongV/3bMV5FmDdtTjzhopfHeMgkWuUT5elfHJ194gLvYr41TliJvragsHMi4cDXXMEjhiN+SP+7YRj1e0+wt58WwRoyxHva5o/PZQ/q5qQSYuH+cZ1ZJv6mDXM6oEg6EZpwJ6i2zXoDY5wHGaOz3a+OYFCcrq9eYaqWTPsBGIyc8fHIxNq9tFth5d+96LqkbJ5xepkypR5bqPSG8V2SlY3qBxNAUpYUL1riYtgT9u9+b/TrjHB/4JX9YJ82llLRN3fpz/a0oUT0eejv4k0m6P0LzXeHzA6fIY1Njy+cJaKBR107Xj9/jjDvlRiWKFD/6dj32Gh/ImSGjSdAFTGb70Tu2gw8hhRY1/lMqHId3CFNKjpxO5o9CuyKMMqmosL0Q99f4bQmFAeLVOdtZI9mrPBfM6V1UVZhv5AJE/b8n1nzx+TxuKoes16BCZXCL1TPtwrEM26tgvxM1BMIr4yQzMMK3zl7lTdjIDVHdIizx3PNUivDanWTCVbFSZvZZck2c666Sue9IBtNrd4aiQmIJWne3jPTtQ5HBEw00stI83RAw04kT5FDGw35TO/Opn7jfSGKvgvu/PL3Qo1VcdjrEJ4m1CFth5ZG7hRXFkN2x60R1jxvfUqHv0lH7sA+IjsyL2Q7DNRjBJsu9xYdnnExBZG2KHqSaojFFRqIVAve93dVTvjzITB/Du9J7J9vCylg3yuopEk1mdP9T284z3e+0+3r3SLc39gGXg1zk8kDUUggnSne1LhAhhI8FxgGE9hpO4vZaxxOuSeENvG/Ox+By4nzEEHvkO/+HyHVQTQA00bw4EqPj8TiU89JMC30XvEVTp+WGXqMb7BEn2yd0HrkmsWB8Sbzl5OZzFCkChde9kNBgSe8mKe/rfp02OG7eCOpn/xcFpZpMQZLBf5LVubIABOGOcUZiWuqP99RYLKia/+9YUhxTt5OGYlep2ByFS4N+NVTqjY6sGMVMhkuYFPxgBTbwkr4AZ/hl3adIxRyardWOEw9M9pvuOnj4F7mmMfPQJj2xppJz39J4E/g1LrLo0RYwpBin0cXZ9g+60Et/bLl2FfRwvOWdrBJyZvPrRHw+7YB8MAcGD4eUUvsNrJl2QFnC/2WoETAaOoeAuvmLAvzn8E2Q5pntdG19xVHE2/k2c2rxndCbCNhKOZcVnuV67R8GSH1raMB7Ax6sTJWoQ6WzZoPM9LrF3w1maFl+XwLCdfuMGdsnJzf6X2npzXN1qLo1uzaTixSC67ICdBY89mEBE1p5B+G4LT4c7gydhrZ1sD+C7Dwz3v1DF0E+F+ts8Y0ftxZg9jH50JRv87+7GHbXHyQ3wNRX1E2TNF/orZ5EZ+DLVF6NzWDd203EXfLF3DfcIZrkOvj2wbulgQI3js3CdQQYVs+/kN++ixLjVb+Kt3w4ky29V4hzOb/sHNeyiCF/OMxJCpKXdd4V72ZJuM/5OSovEhuPg617IeG0Webfkh+As/R0tir35wOI9rni6WSjq1AvOG9bmCBwagwoqyog/j9Wx2N/guCw3K9vKYOIk74RsDfKhK5k0CCvckmWBrZzfDK66Iq/2hynf+z2uP9X8eCZVJObOozFEuGQikxFZLjir8pdDbP5bkfJItratimO+HzbEzhmoYImW89g4iemGbjOH8LKeaVkkb0L6OBCFKRaL012XLEbOFKiUHuJF2IhJr/oq+1vnRy1rZKc03Z22x6ebDvS7vzToyevFjGXPCrrmQUZzHI6be0sLZXSe8fPZQYA/yZxY5ouytK0NyW/UF6i4skBadAtNMcuGvMSs99qIJ5lgc5t93ey8smjbrv0W7zqDReUW/uFAdPaE5il1ui82Hta9vF08UduS2rEoItwF5FW347RKc6dg2oytHrKvC3whK6exIRs7zj6BOkUG+vH8j7mgUxhcu2sX2oD1oso2tfF+rENUWOCFNBUSTdDapKPYpZGx/phAMAJySJf/3NEacLmnBmoiBFgO70Mfp0zGc+VuExq0leHZpWrY5ML8DFyw3+H/gXT8VMfJmBaBi8VtPmNFy6RGcQYTW/XvIy2rY1NmN//kgL9RxIOd/18jeGcRC/guNGf3Se70ciKpitcOuJkyIa9NwwKv5o7V2HGq4KzZesd3JWzR51g2Rc7QMAubuHinvG4Yf/9aMT5DyKiGgmsUZMg3ZEbRGpUwOP3jkfm/RKJ1cHodSaXODnAf7KiHZw2yDsoNkZar+WNJvHO6ePdXuhTUl3Fo09rpFhxKY8KH03F7pKu90P0nCWA+5UbAfMhOKr58fELZCZDhRpVnYLRcBkVpDvaM/iSb9k09wWfJo9+7slS1T32QevUbKMNekBtkBvflBY1cifZ2DGqS4aGaLftAIrHEin0y83CZ8tpk/VVnxX1FCes5vjCJefGQPkZBU/KDMjZFy8Ml87k2O/aqKGY9wwLLr6FQSz0RmIepxgGpzG6CaUD4HkTTcA8GIm9QZgxMwWTYUD+GVE11/Khy/J1/ODUp3mboL/xp0//a5kpDQQfE/SWX80srlUhd8TAVJwwijTjO+ExDtUkamqkewuOXZWeQU5MOlTzdyB/XofaoCpIi+TdYp+6d84fjddYfgFGFlbl30fb3bEYU9GOzwyCDd1828RK5USraggHDpq7QUWirHPe5uPM6i6vFpZ+A+44mWJVrLnrTlbjQQb4lKoog47iYOtNS41eIqj63iePb4RGNztc49zeiyGWVwGqjSapck97v9jhs74bPBrr/m7uHZCBvhBjDOtpzsxKVVqSL34EHcIl0MX1P6O+xLZO/LoLJkz2x44ByM5P8AJ+J24Qy6p4+lC+OojMM17cUfS7s0wS3mNzeMrtvdBbPhrb6uawv+4bDPD/XOzrJNR0JCuf9SZi61xgoMPomvyKKPQdtm9SU57WBM/Z6/Z9F5QgynuqG7ohpgvIxiOrf7WrDyyGm7piTXxL1Rx4jcDBC967DBLSqP3Kczc8Bd6wTt4YEi4lQjSt1TvtRcbmC7Ru6utwGt3v5QgQlTh2vXlEEPoM5ILCTb+ICsCJTraqArso5idZySOkuY+eezDvh29BIGJeGkxj8kCYm3pU7zpefq5OkYhoIRDPqExamCerxFwfT6ayOVat9/E/CB9VseLdh0S1Tk2sCJg7u1qivls/zMLToPDfGT6dc9zayazg/+ha2/rPTmDV00IOgicHe4xEGOtNhcEZX3leKoqkzXv0ryo/HQwdbdWfXNKlRfJAsL9XWEah7LkFkAkVcBmtfj6Ukdqbzz4YxZx9MPdHCqy6DOcPMQef0DUQLn1mPHAi74M2rcoCAmAJmNtQiwKmJE+9KmWhRGAEFgczO74zxNyIztVPdyditegKQMWfcRcGZZHtyG/yH3vNB0W2TbnsUEVvNx7jzLWtAu4+Ewv6AKa7gtcyfELNQmE5bFYiAC+VHWj3HUzFA5XeF8kUaiSu0tPvggCGSzYLUsXgco4JcGZXcaJUqtFkV/x3vbg2A+W6R8WJceK7ZPNDAWCjW7oRWtZN26Tcqrh71ioZD8HeybRbW3WCq6vMoYOaHn/SEipIxTcrsLPKGi5oDtsqukCpAu15cchfwjWRkM+x7g4OzrkjgEF0Q7sm/TMkcZ5s257ABaW8vBqXILTmF4gO90r7TFlcvrLvo0xnxgaXpMuu0qoal6kXIdIDoIwGkeIGfh367tIuvkOvhGARC2oBHN6dtZnh4MnVGcacwvCkHLH1SG/eXY9RxzOO9KbuCyLugHpQHLN2xlLi7eRdds8R5RfFoDQruEOprKgWOxN5x7PUowYvR+l7MWcuDFdRcpu7eaP12Q0WVJTZyS8jjHXDDcKGWSZUT4C1JBpXqjZAzNQqlCE5/p23wIA6NExB1ealorTMheWewr61HDj3laJzFm7u0Huqs0aVLtEskDV9c632/uLqFnWgaSu/Sa5naDfmP9hYkXQxmwSyOjGApf1/8kguiww35fGFBD6PwJDwEZnfRDTIJ9qkNysLcHcSApDnOX3cK/PXrKVr+NvQAl/l5V1hRDrNt3g7EHy/He4tp5uq5tIPlGV1loUX7HkQ8R9HTuGvH9dY4Rz1DJi08B/Dq0THqhx5K5gNkO5ubuvIjtUqZKsZDrKgHXvzkJPszOi+Fb+Rue1LECu0c+x3Z3RAZgb+FKlkJ3MB94dcZSWzG/PbWLX8pQrKyHAMWcmHKSCwvQCHlsbEy6Ecgp4tKIy0Go1ZeJ7E/11e86D/jRZGLDLy9fXDqBQ8XMsenXzKJ28CjcgN0ce9EqWB2rSgpPzpU76IlyEpl0i3fcAHt+fHWdiHUOb9QpYa4LuMzFUyGswDxxoVg9NiLN54YhJZHQ/qTRXMncOWeT0PESOOjM2uxexUt7uJQxJzZKSn4LheXb4ksWqtvw+4/lDWuXfRzeXIwKLZ4s+69zo4wRNl77Rcqyzr9qOixdD6G+AQUYnzSyWIP9K2mwQFhE9dPDmFEJfpfAAAAAK8E4N//Bm4C4jRYqeY90BHDJNvAHKhLAsI82IibAW9Ca9/4eRiyUhynSTCVraPG/KC7fo5ejM2um8GXoQxob/8cWxzogyxZxRvEqMRPzJToDtCF5Q0nL02LFPik+8gktyFJPTS0pMfRj5SZ5e/kuj7toYnszr9VHccyE9oesk2CEc5zOwZjzo/4M+OEiOu9Ln+sOQrEbUbBxGlZo/4wH6LVd+XaARW3u/7g7qTne1QOBoUs5YGv6aZNlAeUcpQzGIcRCM3Q+N9hgASarJy4wJgIJ72mia0cMoadcUwYYkfAr6pz0qIKFdgpN74+LHomvxt88jmw28WLxDnc4mavT2Hk6VImCFhNuy9tx/iWIz9u7p3l6N6FuNRO9AYiwhKN8fCEqROsMCeK69CfKy8nWG3eXcMKErqJq/cmtlXWYIf0gvHsNZHckvPEaCAHDgMOUcvbFcYPy2RvTOWp3UGd4hZqt2X2SGvE4T/jlnPn3oqr9Ss9b20VFIEImHpc531Y9jXF7iW3ntn10OGYMiDOzITjdR3jofiSY9g79OAAAAAW4KwmnGbt8BCWeFhU5KoFBKGEpSrtaH23GTLyfhnPy4YiLi/zr3l9bB5Hctm99nlMHq7SXTQvpk8tAHg6/iLY+4SSQU8yMmRMYyHpceSj6CjdGyHdjqUCDxwicvb3C3xWKvC3MTv136eFh2DvTyoOXHQnr5HSM3UAFzyZL50fkcH6tFX0UdXsE5Hg8D0RYXif7W/1NHGkudQZ2Vw386sL9X5oXsY+Lf6QyJK5z/Hsf6mQugslmt0DB4Trp3URLCxJ8YeXvwohm8VT+tSq+HkLsGcrrizx/skp0WIHnOQpUSdlhtla83bYvOzfwRHQD9nGuZ/dGWrj0lllM/H4XaD1D1ceENXk+5fvadoDQhVoNRkjhASh6U9KcT5jyR4Hv1bfBjvY7N4k+Ga1L+w4/ZIDSsNZ4Y6ltGiQ/kvAAHsbsXXlywOHKgAAAKVpTPo0hFIpB/7AdiFHSoBcK9SUTRxy4WOokZV/GvhCvzkBDBzykWlBaf+I9qbQc/gvD7u+91etDgt9gg43AuHw74qPChezLWzJTwLbc5A+dLV4pppxD/GUwLcSa/DTUAAAAAAAA=" alt="شعار مركز الماسة للأشعة" class="h-8 sm:h-9 w-auto object-contain block">
         </div>
         <div class="min-w-0">
           <h1 id="headerCenterName" class="font-bold text-base sm:text-lg leading-tight truncate">مركز الماسة للأشعة</h1>
-          <p id="headerCenterSub" class="text-xs text-teal-100 truncate">موعدي | الماسة — حجز فحوصات الأشعة التشخيصية</p>
+          <p id="headerCenterSub" class="text-xs text-sky-100 truncate">موعدي | الماسة — حجز فحوصات الأشعة التشخيصية</p>
         </div>
       </div>
 
@@ -138,11 +139,11 @@
       <div class="bg-white rounded-2xl p-3.5 shadow-sm border border-slate-200/80 flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm text-slate-600">
         <div class="flex items-center gap-1.5">
           <i data-lucide="clock" class="w-4 h-4 text-brand-600 shrink-0"></i>
-          <span id="infoHours">ساعات العمل: 10:00 ص - 08:00 م</span>
+          <span id="infoHours">ساعات العمل: 10:00 ص - 11:00 م</span>
         </div>
         <div class="flex items-center gap-1.5">
           <i data-lucide="map-pin" class="w-4 h-4 text-brand-600 shrink-0"></i>
-          <span id="infoAddress">الفرع الرئيسي - وسط المدينة</span>
+          <span id="infoAddress">حي أول، 105 شارع التحرير وحسين حجازي، خلف البنك العقاري المصري</span>
         </div>
       </div>
 
@@ -306,9 +307,9 @@
               <div class="flex flex-wrap items-center gap-1.5 mt-2">
                 <button type="button" data-quick-time="10:30" class="px-2.5 py-1 rounded-full bg-slate-100 hover:bg-brand-50 hover:text-brand-700 border border-slate-200 text-[11px] font-bold transition">صباحاً (10:30 ص)</button>
                 <button type="button" data-quick-time="14:00" class="px-2.5 py-1 rounded-full bg-slate-100 hover:bg-brand-50 hover:text-brand-700 border border-slate-200 text-[11px] font-bold transition">ظهراً (2:00 م)</button>
-                <button type="button" data-quick-time="18:00" class="px-2.5 py-1 rounded-full bg-slate-100 hover:bg-brand-50 hover:text-brand-700 border border-slate-200 text-[11px] font-bold transition">مساءً (6:00 م)</button>
+                <button type="button" data-quick-time="19:30" class="px-2.5 py-1 rounded-full bg-slate-100 hover:bg-brand-50 hover:text-brand-700 border border-slate-200 text-[11px] font-bold transition">مساءً (7:30 م)</button>
               </div>
-              <p class="text-[11px] text-slate-400 mt-1.5">ده وقت مقترح — المركز هيأكدلك الموعد النهائي حسب جدول الجهاز.</p>
+              <p class="text-[11px] text-slate-500 mt-1.5">ده وقت مقترح — المركز هيأكدلك الموعد النهائي حسب جدول الجهاز. <span class="font-bold text-brand-700">السونار والدوبلر من 7 م إلى 11 م.</span></p>
             </div>
           </div>
         </div>
@@ -365,7 +366,7 @@
       <!-- Track Booking Status Card -->
       <div class="bg-white rounded-2xl p-4 sm:p-5 shadow-sm border border-slate-200/80 space-y-3">
         <div class="flex items-center gap-2">
-          <div class="w-8 h-8 rounded-xl bg-teal-50 text-brand-700 flex items-center justify-center shrink-0">
+          <div class="w-8 h-8 rounded-xl bg-brand-50 text-brand-700 flex items-center justify-center shrink-0">
             <i data-lucide="search-check" class="w-4 h-4"></i>
           </div>
           <div>
@@ -833,7 +834,7 @@
               <div class="flex items-center gap-2">
                 <i data-lucide="list-checks" class="w-5 h-5 text-brand-700"></i>
                 <h2 class="font-bold text-slate-800 text-base">قائمة الفحوصات المسجّلة</h2>
-                <span id="adminExamCountBadge" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-teal-50 text-brand-700">0</span>
+                <span id="adminExamCountBadge" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-brand-50 text-brand-700">0</span>
               </div>
               <div class="relative w-full sm:w-64">
                 <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
@@ -1008,7 +1009,7 @@
           <!-- Data Tools & APK Tip -->
           <div class="bg-white rounded-2xl p-4 sm:p-5 shadow-sm border border-slate-200/80 space-y-3">
             <div class="flex items-start gap-3">
-              <div class="w-9 h-9 rounded-xl bg-teal-50 text-brand-700 flex items-center justify-center shrink-0 mt-0.5">
+              <div class="w-9 h-9 rounded-xl bg-brand-50 text-brand-700 flex items-center justify-center shrink-0 mt-0.5">
                 <i data-lucide="smartphone" class="w-5 h-5"></i>
               </div>
               <div class="text-sm text-slate-600 space-y-1">
@@ -1270,7 +1271,7 @@
           settings: {
             centerName: 'مركز الماسة للأشعة',
             centerSub: 'موعدي | الماسة — حجز فحوصات الأشعة التشخيصية',
-            address: 'الفرع الرئيسي - وسط المدينة',
+            address: 'حي أول، 105 شارع التحرير وحسين حجازي، خلف البنك العقاري المصري',
             whatsapp: '201002915573',
             smsPhone: '01002915573',
             sheetUrl: 'https://script.google.com/macros/s/AKfycbz7x5QhW4QGwBtc-tHJv79NMZKNgy5dmNvtOBj7BPubul5T3aZWejdhh1e9XjPPGToQ/exec',
@@ -1279,7 +1280,7 @@
               { id: 'st-1', name: 'سكرتارية 1', password: '1111' }
             ],
             openHour: 10,
-            closeHour: 20,
+            closeHour: 23,
             slotStep: 30,
             currency: 'ج.م'
           },
@@ -1346,6 +1347,12 @@
           }
           if (!Array.isArray(parsed.settings.staffAccounts) || parsed.settings.staffAccounts.length === 0) {
             parsed.settings.staffAccounts = [{ id: 'st-1', name: 'سكرتارية 1', password: '1111' }];
+          }
+          if (!parsed.settings.address || parsed.settings.address === 'الفرع الرئيسي - وسط المدينة') {
+            parsed.settings.address = 'حي أول، 105 شارع التحرير وحسين حجازي، خلف البنك العقاري المصري';
+          }
+          if (parseInt(parsed.settings.closeHour, 10) === 20) {
+            parsed.settings.closeHour = 23;
           }
           parsed.services = parsed.services.map(s => ({
             ...s,
@@ -1818,8 +1825,18 @@
       }
 
       function buildWhatsappLink(phone, message) {
-        const clean = String(phone || '').replace(/[^\d]/g, '');
-        return `https://wa.me/${clean}?text=${encodeURIComponent(message)}`;
+        let clean = String(phone || '').replace(/[^\d]/g, '');
+        // Auto-format Egyptian local mobile numbers to international format (201xxxxxxxxx)
+        if (clean.startsWith('0020')) clean = clean.slice(2);
+        else if (clean.startsWith('0') && clean.length === 11) clean = '2' + clean;
+        else if (clean.startsWith('1') && clean.length === 10) clean = '20' + clean;
+        const encoded = encodeURIComponent(message || '');
+        const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent || '');
+        // On desktop/laptop, jump directly into WhatsApp Web (skips the intermediate api.whatsapp.com page)
+        if (!isMobile) {
+          return `https://web.whatsapp.com/send?phone=${clean}&text=${encoded}`;
+        }
+        return `https://wa.me/${clean}?text=${encoded}`;
       }
 
       function buildSmsLink(phone, message) {
@@ -4010,6 +4027,24 @@
         if (!dateVal) {
           showToast('يرجى اختيار اليوم المناسب أولاً');
           return;
+        }
+        if (suggestedTimeVal) {
+          const isSonarOrDoppler = chosenItems.length > 0
+            ? chosenItems.some(x => /سونار|دوبلر|ultrasound|doppler/i.test(`${x.name || ''} ${x.category || ''}`))
+            : /سونار|دوبلر|ultrasound|doppler/i.test(chosenServiceName);
+          if (isSonarOrDoppler) {
+            const [hh, mm] = suggestedTimeVal.split(':').map(n => parseInt(n, 10));
+            if (!Number.isNaN(hh) && !Number.isNaN(mm)) {
+              const mins = hh * 60 + mm;
+              const closeH = Math.min(24, Math.max(20, parseInt(state.settings.closeHour, 10) || 23));
+              const closeM = closeH * 60;
+              if (mins < 19 * 60 || mins > closeM) {
+                showToast(`مواعيد السونار والدوبلر من 7:00 م إلى ${formatHour12Ar(closeH)} فقط`);
+                document.getElementById('suggestedTime').focus();
+                return;
+              }
+            }
+          }
         }
         selectedTime = suggestedTimeVal || '';
         if (!name || !phone) {

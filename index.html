@@ -6929,7 +6929,7 @@
 
         const btn = document.getElementById('trackBookingBtn');
         btn.disabled = true;
-        btn.textContent = 'جاري البحث...';
+        btn.innerHTML = 'جاري البحث...';
 
         if ((state.settings.sheetUrl || '').trim()) {
           await syncBookingsFromSheet(true);
@@ -8442,7 +8442,7 @@
       setupQuickDayButtons();
       window.__almasaGetPatientInbox = function() {
         try {
-          if (typeof isStaffAuthorized === 'function' && isStaffAuthorized()) return [];
+          if (typeof window.__almasaIsStaffAuthorized === 'function' && window.__almasaIsStaffAuthorized()) return [];
           const rawAuth = localStorage.getItem('almasa_active_patient_v1');
           const authObj = rawAuth ? JSON.parse(rawAuth) : null;
           const myPhone = String((authObj && authObj.phone) || '').replace(/\D/g, '');
@@ -8491,6 +8491,8 @@
       window.saveState = typeof saveState === 'function' ? saveState : undefined;
       window.renderAll = typeof renderAll === 'function' ? renderAll : undefined;
       window.showToast = typeof showToast === 'function' ? showToast : undefined;
+      window.__almasaGetBookings = () => (Array.isArray(state.bookings) ? state.bookings : []);
+      window.__almasaIsStaffAuthorized = () => (typeof isStaffAuthorized === 'function' ? isStaffAuthorized() : false);
       window.__almasaRenderBookings = renderBookings;
       window.__almasaRefreshSheetSilent = function() {
         if ((state.settings.sheetUrl || '').trim()) syncBookingsFromSheet(true);
@@ -9243,15 +9245,15 @@
 
       const getUnreadCancels = () => {
         try {
-          if (typeof isStaffAuthorized === 'function' && isStaffAuthorized()) return [];
+          if (typeof window.__almasaIsStaffAuthorized === 'function' && window.__almasaIsStaffAuthorized()) return [];
           const rawAuth = localStorage.getItem('almasa_active_patient_v1');
           const authObj = rawAuth ? JSON.parse(rawAuth) : null;
           const myPhone = String((authObj && authObj.phone) || '').replace(/\D/g, '');
           if (!myPhone) return [];
           const seen = loadSeen();
-          const allBookings = (typeof state !== 'undefined' && Array.isArray(state.bookings)) ? state.bookings : [];
+          const allBookings = (typeof window.__almasaGetBookings === 'function') ? window.__almasaGetBookings() : ((typeof state !== 'undefined' && Array.isArray(state.bookings)) ? state.bookings : []);
           return allBookings.filter(b => {
-            if (!b || b.status !== 'cancelled') return false;
+            if (!b || (b.status !== 'cancelled' && b.status !== 'ملغي')) return false;
             const bp = String(b.customerPhone || '').replace(/\D/g, '');
             const matchPhone = bp && (bp === myPhone || bp.endsWith(myPhone.slice(-10)) || myPhone.endsWith(bp.slice(-10)));
             if (!matchPhone) return false;
@@ -9268,27 +9270,45 @@
         const totalBadge = unreadCancels.length + unreadReschedules.length;
 
         const trackBtnEl = document.getElementById('trackBookingBtn');
-        if (trackBadge) {
+        let badgeEl = document.getElementById('trackBookingNotifBadge');
+        if (trackBtnEl && !badgeEl) {
+          badgeEl = document.createElement('span');
+          badgeEl.id = 'trackBookingNotifBadge';
+          badgeEl.className = 'hidden absolute -top-2 -left-1.5 min-w-[19px] h-[19px] px-1 rounded-full bg-rose-600 text-white text-[10px] font-extrabold flex items-center justify-center border-2 border-white shadow-sm animate-pulse leading-none';
+          trackBtnEl.classList.add('relative');
+          trackBtnEl.appendChild(badgeEl);
+        }
+        if (badgeEl) {
           if (totalBadge > 0) {
-            trackBadge.textContent = String(totalBadge);
-            trackBadge.classList.remove('hidden');
+            badgeEl.textContent = String(totalBadge);
+            badgeEl.classList.remove('hidden');
+            badgeEl.style.display = 'flex';
+            badgeEl.style.backgroundColor = unreadCancels.length > 0 ? '#dc2626' : '#d97706';
           } else {
-            trackBadge.classList.add('hidden');
+            badgeEl.classList.add('hidden');
+            badgeEl.style.display = 'none';
           }
         }
         if (trackBtnEl) {
           const hasCancel = unreadCancels.length > 0;
           const hasResch = !hasCancel && unreadReschedules.length > 0;
-          trackBtnEl.classList.toggle('bg-rose-600', hasCancel);
-          trackBtnEl.classList.toggle('hover:bg-rose-700', hasCancel);
-          trackBtnEl.classList.toggle('ring-2', hasCancel || hasResch);
-          trackBtnEl.classList.toggle('ring-rose-300', hasCancel);
           trackBtnEl.classList.toggle('animate-pulse', hasCancel);
-          trackBtnEl.classList.toggle('bg-amber-600', hasResch);
-          trackBtnEl.classList.toggle('hover:bg-amber-700', hasResch);
-          trackBtnEl.classList.toggle('ring-amber-300', hasResch);
-          trackBtnEl.classList.toggle('bg-brand-700', !hasCancel && !hasResch);
-          trackBtnEl.classList.toggle('hover:bg-brand-800', !hasCancel && !hasResch);
+          if (hasCancel) {
+            trackBtnEl.style.backgroundColor = '#e11d48';
+            trackBtnEl.style.borderColor = '#be123c';
+            trackBtnEl.style.boxShadow = '0 0 0 3px rgba(244,63,94,0.35)';
+            trackBtnEl.style.color = '#ffffff';
+          } else if (hasResch) {
+            trackBtnEl.style.backgroundColor = '#d97706';
+            trackBtnEl.style.borderColor = '#b45309';
+            trackBtnEl.style.boxShadow = '0 0 0 3px rgba(251,191,36,0.35)';
+            trackBtnEl.style.color = '#ffffff';
+          } else {
+            trackBtnEl.style.backgroundColor = '';
+            trackBtnEl.style.borderColor = '';
+            trackBtnEl.style.boxShadow = '';
+            trackBtnEl.style.color = '';
+          }
         }
 
         if (!unreadCancels.length) {

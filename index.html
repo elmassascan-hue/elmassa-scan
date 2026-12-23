@@ -312,9 +312,11 @@
               <span>استعلم عن فحصك</span>
             </button>
           </form>
-          <div id="trackBookingResultWrap" class="hidden relative mt-1.5">
-            <button type="button" id="clearTrackResultBtn" aria-label="إخفاء نتيجة البحث" title="إخفاء" class="absolute top-1.5 left-1.5 z-10 w-6 h-6 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center text-xs font-bold leading-none transition">×</button>
-            <div id="trackBookingResult" class="text-xs"></div>
+          <div id="trackBookingResultWrap" class="hidden mt-1.5 overflow-hidden">
+            <div class="flex items-start justify-between gap-2 bg-slate-50 border border-slate-200 rounded-xl p-2">
+              <div id="trackBookingResult" class="text-xs flex-1 min-w-0"></div>
+              <button type="button" id="clearTrackResultBtn" aria-label="إخفاء نتيجة البحث" title="إخفاء" class="w-6 h-6 rounded-full bg-slate-200/80 hover:bg-slate-300 text-slate-600 flex items-center justify-center text-xs font-bold leading-none shrink-0 transition">×</button>
+            </div>
           </div>
         </div>
       </div>
@@ -1695,7 +1697,7 @@
             address: 'حي أول، 105 شارع التحرير وحسين حجازي، خلف البنك العقاري المصري',
             whatsapp: '201002915573',
             smsPhone: '01002915573',
-            sheetUrl: 'https://script.google.com/macros/s/AKfycbwjUhHglI3cbyeiZIg_QA4dOOCq6d0_9jRCKlmbTgdezeWhuBsk3ADnogseHmcgsSu-qQ/exec',
+            sheetUrl: 'https://script.google.com/macros/s/AKfycbySuyRHuWXapX7trIuI_u1FnmLSEK0MEdNqo9iPfkx-_mEtJk512xzpUxf3r-4BkO4T/exec',
             appUrl: 'https://elmassascan-hue.github.io/elmassa-scan/',
             staffAccounts: [
               { id: 'st-1', name: 'سكرتارية 1', password: '1111' }
@@ -1764,13 +1766,16 @@
             parsed.admin = { username: 'admin', password: '1234' };
           }
           if (typeof parsed.settings.sheetUrl !== 'string' || !parsed.settings.sheetUrl.trim() || !parsed.settings.sheetUrl.includes('/exec') || parsed.settings.sheetUrl.includes('/library/') || parsed.settings.sheetUrl.includes('AKfycbz7x5QhW4QGwBtc-') || parsed.settings.sheetUrl.includes('AKfycbyToNN8_')) {
-            parsed.settings.sheetUrl = 'https://script.google.com/macros/s/AKfycbwjUhHglI3cbyeiZIg_QA4dOOCq6d0_9jRCKlmbTgdezeWhuBsk3ADnogseHmcgsSu-qQ/exec';
+            parsed.settings.sheetUrl = 'https://script.google.com/macros/s/AKfycbySuyRHuWXapX7trIuI_u1FnmLSEK0MEdNqo9iPfkx-_mEtJk512xzpUxf3r-4BkO4T/exec';
           }
           if (typeof parsed.settings.appUrl !== 'string' || !parsed.settings.appUrl.trim() || parsed.settings.appUrl.includes('script.google.com') || parsed.settings.appUrl.includes('/editor/') || parsed.settings.appUrl.includes('tiiny.site') || parsed.settings.appUrl.includes('/elmassascan/')) {
             parsed.settings.appUrl = 'https://elmassascan-hue.github.io/elmassa-scan/';
           }
           if (!Array.isArray(parsed.settings.staffAccounts) || parsed.settings.staffAccounts.length === 0) {
             parsed.settings.staffAccounts = [{ id: 'st-1', name: 'سكرتارية 1', password: '1111' }];
+          }
+          if (!parsed.settings.sheetUrl || String(parsed.settings.sheetUrl).includes('AKfycbwjUhHglI3cbyeiZIg')) {
+            parsed.settings.sheetUrl = 'https://script.google.com/macros/s/AKfycbySuyRHuWXapX7trIuI_u1FnmLSEK0MEdNqo9iPfkx-_mEtJk512xzpUxf3r-4BkO4T/exec';
           }
           if (!parsed.settings.address || parsed.settings.address === 'الفرع الرئيسي - وسط المدينة') {
             parsed.settings.address = 'حي أول، 105 شارع التحرير وحسين حجازي، خلف البنك العقاري المصري';
@@ -7297,10 +7302,11 @@
 
       const staffLoginForm = document.getElementById('staffLoginForm');
       if (staffLoginForm) {
-        staffLoginForm.addEventListener('submit', (e) => {
+        staffLoginForm.addEventListener('submit', async (e) => {
           e.preventDefault();
           const nameInput = document.getElementById('staffLoginName').value.trim();
-          const pass = document.getElementById('staffLoginPass').value.trim();
+          const rawPass = document.getElementById('staffLoginPass').value.trim();
+          const pass = rawPass.replace(/[٠-٩]/g, c => String(c.charCodeAt(0) - 1632));
           const errEl = document.getElementById('staffLoginError');
           errEl.classList.add('hidden');
 
@@ -7310,12 +7316,24 @@
             return;
           }
 
-          const norm = s => String(s || '').trim().toLowerCase().replace(/[أإآ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي');
+          const norm = s => String(s || '').trim().toLowerCase().replace(/[أإآ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي').replace(/\s+/g, ' ');
+          const normPwd = p => String(p || '').trim().replace(/[٠-٩]/g, c => String(c.charCodeAt(0) - 1632));
           const nName = norm(nameInput);
 
-          const matchedStaff = (state.settings.staffAccounts || []).find(
-            a => norm(a.name) === nName && String(a.password).trim() === pass
+          let matchedStaff = (state.settings.staffAccounts || []).find(
+            a => norm(a.name) === nName && normPwd(a.password) === pass
           );
+          if (!matchedStaff && (state.settings.sheetUrl || '').trim()) {
+            const btn = staffLoginForm.querySelector('button[type="submit"]');
+            if (btn) btn.disabled = true;
+            try {
+              await syncBookingsFromSheet(true);
+            } catch (err) {}
+            if (btn) btn.disabled = false;
+            matchedStaff = (state.settings.staffAccounts || []).find(
+              a => norm(a.name) === nName && normPwd(a.password) === pass
+            );
+          }
           if (matchedStaff) {
             setActiveStaff({ name: matchedStaff.name, role: 'secretary' });
             document.getElementById('staffLoginName').value = '';

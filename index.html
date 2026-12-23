@@ -951,16 +951,16 @@
           </button>
         </div>
 
-        <!-- Compact Date + Device + Status Row -->
+        <!-- Compact Date + Device Row -->
         <div class="grid grid-cols-1 sm:grid-cols-12 gap-1.5 pt-1.5 border-t border-slate-100 items-center">
-          <div class="sm:col-span-5 flex items-center gap-1">
+          <div class="sm:col-span-6 flex items-center gap-1">
             <input type="date" id="filterBookingDate" class="flex-1 min-w-0 border border-slate-200 rounded-lg px-2 py-1 text-xs bg-slate-50 font-medium focus:outline-none focus:ring-2 focus:ring-brand-500">
             <button type="button" id="filterTodayBtn" class="px-2.5 py-1 rounded-lg bg-teal-600 hover:bg-teal-700 text-white text-[11px] font-bold whitespace-nowrap transition shrink-0">اليوم</button>
             <button type="button" id="filterAllDatesBtn" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-bold whitespace-nowrap transition shrink-0">الكل</button>
           </div>
-          <div class="sm:col-span-4">
+          <div class="sm:col-span-6">
             <select id="filterDevice" class="w-full border border-slate-200 rounded-lg px-2 py-1 text-xs bg-slate-50 font-semibold focus:outline-none focus:ring-2 focus:ring-brand-500">
-              <option value="all">كل الأجهزة</option>
+              <option value="all">كل الأجهزة (عرض الكل)</option>
               <option value="رنين مفتوح">رنين مفتوح (Open MRI)</option>
               <option value="رنين مغلق">رنين مغلق (Closed MRI)</option>
               <option value="أشعة مقطعية">أشعة مقطعية (CT Scan)</option>
@@ -971,24 +971,23 @@
               <option value="غير متأكد / روشتة">غير متأكد / روشتة</option>
             </select>
           </div>
-          <div class="sm:col-span-3">
-            <select id="filterStatus" class="w-full border border-slate-200 rounded-lg px-2 py-1 text-xs bg-slate-50 font-semibold focus:outline-none focus:ring-2 focus:ring-brand-500">
-              <option value="all">كل الحالات</option>
-              <option value="pending">قيد الانتظار</option>
-              <option value="confirmed">مؤكد</option>
-              <option value="cancelled">ملغي</option>
-            </select>
-          </div>
         </div>
 
-        <div class="flex flex-wrap items-center gap-1 pt-0.5">
-          <span class="text-[10.5px] font-bold text-slate-500 ml-1">الترتيب:</span>
-          <input type="hidden" id="sortBookingsMode" value="created_desc">
-          <button type="button" data-sort-bookings="created_desc" class="sort-bk-btn px-2 py-0.5 rounded-md text-[10.5px] font-extrabold border bg-brand-700 text-white border-brand-700 transition whitespace-nowrap">الأحدث حجزاً ↓</button>
-          <button type="button" data-sort-bookings="created_asc" class="sort-bk-btn px-2 py-0.5 rounded-md text-[10.5px] font-bold border bg-slate-50 text-slate-700 border-slate-200 hover:border-brand-400 transition whitespace-nowrap">الأقدم حجزاً ↑</button>
-          <button type="button" data-sort-bookings="date_asc" class="sort-bk-btn px-2 py-0.5 rounded-md text-[10.5px] font-bold border bg-slate-50 text-slate-700 border-slate-200 hover:border-brand-400 transition whitespace-nowrap">الموعد: تصاعدي ↑</button>
-          <button type="button" data-sort-bookings="date_desc" class="sort-bk-btn px-2 py-0.5 rounded-md text-[10.5px] font-bold border bg-slate-50 text-slate-700 border-slate-200 hover:border-brand-400 transition whitespace-nowrap">الموعد: تنازلي ↓</button>
-          <button type="button" data-sort-bookings="name_asc" class="sort-bk-btn px-2 py-0.5 rounded-md text-[10.5px] font-bold border bg-slate-50 text-slate-700 border-slate-200 hover:border-brand-400 transition whitespace-nowrap">الاسم (أ-ي)</button>
+        <!-- One-Tap Sort (2 buttons) + Status Pills (4 buttons) with Instant Refresh (v103) -->
+        <div class="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-slate-100">
+          <div class="flex flex-wrap items-center gap-1">
+            <span class="text-[10.5px] font-bold text-slate-500 ml-0.5">الترتيب:</span>
+            <input type="hidden" id="sortBookingsMode" value="created_desc">
+            <button type="button" data-sort-bookings="created_desc" class="sort-bk-btn px-2.5 py-1 rounded-lg text-[11px] font-extrabold border bg-brand-700 text-white border-brand-700 transition whitespace-nowrap">الأحدث حجزاً ↓</button>
+            <button type="button" data-sort-bookings="created_asc" class="sort-bk-btn px-2.5 py-1 rounded-lg text-[11px] font-bold border bg-slate-50 text-slate-700 border-slate-200 hover:border-brand-400 transition whitespace-nowrap">الأقدم ↑</button>
+          </div>
+          <div class="flex flex-wrap items-center gap-1">
+            <input type="hidden" id="filterStatus" value="all">
+            <button type="button" data-status-filter="all" class="status-pill-btn px-2.5 py-1 rounded-lg text-[11px] font-extrabold border bg-slate-800 text-white border-slate-800 transition whitespace-nowrap">كل الحالات</button>
+            <button type="button" data-status-filter="pending" class="status-pill-btn px-2.5 py-1 rounded-lg text-[11px] font-bold border bg-amber-50 text-amber-800 border-amber-200 hover:bg-amber-100 transition whitespace-nowrap">قيد الانتظار</button>
+            <button type="button" data-status-filter="confirmed" class="status-pill-btn px-2.5 py-1 rounded-lg text-[11px] font-bold border bg-emerald-50 text-emerald-800 border-emerald-200 hover:bg-emerald-100 transition whitespace-nowrap">مؤكد</button>
+            <button type="button" data-status-filter="cancelled" class="status-pill-btn px-2.5 py-1 rounded-lg text-[11px] font-bold border bg-rose-50 text-rose-700 border-rose-200 hover:bg-rose-100 transition whitespace-nowrap">ملغي</button>
+          </div>
         </div>
       </div>
 
@@ -8155,6 +8154,9 @@
               x.classList.toggle('font-bold', !active);
             });
             if (typeof renderBookings === 'function') renderBookings();
+            if (typeof state !== 'undefined' && (state.settings.sheetUrl || '').trim() && typeof syncBookingsFromSheet === 'function') {
+              syncBookingsFromSheet(true);
+            }
           });
         });
       })();
@@ -8348,6 +8350,44 @@
         closeModal();
       });
     })();
+  </script>
+  <script>
+      (function initStatusPillFilters() {
+        const pills = document.querySelectorAll('.status-pill-btn');
+        const statusInput = document.getElementById('filterStatus');
+        if (!pills.length || !statusInput) return;
+
+        const styleMap = {
+          all: { on: ['bg-slate-800', 'text-white', 'border-slate-800', 'font-extrabold'], off: ['bg-slate-50', 'text-slate-700', 'border-slate-200', 'font-bold'] },
+          pending: { on: ['bg-amber-500', 'text-white', 'border-amber-500', 'font-extrabold'], off: ['bg-amber-50', 'text-amber-800', 'border-amber-200', 'font-bold'] },
+          confirmed: { on: ['bg-emerald-600', 'text-white', 'border-emerald-600', 'font-extrabold'], off: ['bg-emerald-50', 'text-emerald-800', 'border-emerald-200', 'font-bold'] },
+          cancelled: { on: ['bg-rose-600', 'text-white', 'border-rose-600', 'font-extrabold'], off: ['bg-rose-50', 'text-rose-700', 'border-rose-200', 'font-bold'] }
+        };
+
+        const applyVisuals = (val) => {
+          pills.forEach(p => {
+            const key = p.getAttribute('data-status-filter') || 'all';
+            const st = styleMap[key] || styleMap.all;
+            const act = key === val;
+            p.classList.remove(...st.on, ...st.off);
+            p.classList.add(...(act ? st.on : st.off));
+          });
+        };
+
+        pills.forEach(btn => {
+          btn.addEventListener('click', () => {
+            const val = btn.getAttribute('data-status-filter') || 'all';
+            statusInput.value = val;
+            applyVisuals(val);
+            if (typeof renderBookings === 'function') renderBookings();
+            if (typeof state !== 'undefined' && (state.settings.sheetUrl || '').trim() && typeof syncBookingsFromSheet === 'function') {
+              syncBookingsFromSheet(true);
+            }
+          });
+        });
+
+        applyVisuals(statusInput.value || 'all');
+      })();
   </script>
 </body>
 </html>

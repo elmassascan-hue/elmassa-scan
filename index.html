@@ -319,6 +319,26 @@
       <span id="infoAddress" class="hidden"></span><span id="infoHours" class="hidden"></span>
 
       <!-- Inline Compact Track Bar (v76 single row) -->
+            <!-- Patient Reschedule Inbox Banner (v107) -->
+      <div id="patientRescheduleInboxBanner" class="hidden mb-2.5 bg-gradient-to-l from-amber-50 to-orange-50 border-2 border-amber-300 rounded-2xl p-3 shadow-sm">
+        <button type="button" id="openPatientRescheduleInboxBtn" class="w-full flex items-center justify-between gap-2.5 text-right">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <span class="relative w-9 h-9 rounded-xl bg-amber-500 text-white flex items-center justify-center shrink-0 shadow-sm">
+              <i data-lucide="bell-ring" class="w-4 h-4"></i>
+              <span class="absolute -top-1 -right-1 w-3 h-3 rounded-full bg-rose-500 border-2 border-white animate-pulse"></span>
+            </span>
+            <div class="min-w-0">
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <span class="text-xs font-extrabold text-amber-900">رسالة جديدة من المركز</span>
+                <span id="patientRescheduleInboxCount" class="text-[10px] font-extrabold bg-rose-500 text-white px-1.5 py-0.5 rounded-full leading-none">1</span>
+              </div>
+              <p class="text-[11px] font-semibold text-amber-800 truncate">تم اقتراح تعديل موعد فحصك — اضغط للموافقة أو طلب تعديل</p>
+            </div>
+          </div>
+          <span class="px-2.5 py-1.5 rounded-xl bg-amber-600 text-white text-[11px] font-extrabold shrink-0 whitespace-nowrap">فتح الرسالة</span>
+        </button>
+      </div>
+
       <div id="todayTrackCardWrapper" class="bg-white rounded-2xl border border-slate-200/80 shadow-xs p-1.5 sm:p-2 space-y-1.5">
         <button type="button" id="toggleTodayTrackBtn" class="hidden" aria-hidden="true"></button>
         <i data-lucide="chevron-down" id="toggleTodayTrackIcon" class="hidden"></i>
@@ -1559,24 +1579,85 @@
   </div>
 
   <!-- Prescription Preview Modal (restored in v69) -->
-  <div id="prescriptionModal" class="fixed inset-0 bg-slate-900/75 backdrop-blur-xs z-50 hidden items-center justify-center p-3 sm:p-4">
-    <div class="bg-white rounded-3xl max-w-2xl w-full max-h-[92vh] overflow-hidden shadow-2xl flex flex-col">
-      <div class="flex items-center justify-between gap-2 px-4 py-3 border-b border-slate-200 bg-slate-50 shrink-0">
+  <div id="prescriptionModal" class="fixed inset-0 bg-slate-900/65 backdrop-blur-xs z-50 hidden items-center justify-center p-2 sm:p-4">
+    <div class="bg-white rounded-3xl max-w-5xl w-full overflow-hidden shadow-2xl flex flex-col max-h-[94vh]">
+      <div class="flex items-center justify-between gap-2 px-4 py-2.5 border-b border-slate-200 bg-slate-50 shrink-0">
         <div class="flex items-center gap-2 min-w-0">
           <i data-lucide="file-image" class="w-4.5 h-4.5 text-brand-700 shrink-0"></i>
-          <h3 id="prescriptionModalCaption" class="font-extrabold text-slate-800 text-sm truncate">معاينة الروشتة</h3>
+          <h3 id="prescriptionModalCaption" class="font-extrabold text-slate-800 text-xs sm:text-sm truncate">معاينة الروشتة</h3>
         </div>
-        <button type="button" id="prescriptionModalCloseBtn" class="p-1.5 rounded-lg text-slate-500 hover:bg-slate-200 transition shrink-0" aria-label="إغلاق">
-          <i data-lucide="x" class="w-5 h-5"></i>
-        </button>
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button type="button" id="rxRotateLeftBtn" class="px-2 py-1 rounded-lg bg-white border border-slate-200 hover:bg-slate-100 text-slate-700 text-xs font-bold transition" title="تدوير لليسار">↶</button>
+          <button type="button" id="rxRotateRightBtn" class="px-2 py-1 rounded-lg bg-white border border-slate-200 hover:bg-slate-100 text-slate-700 text-xs font-bold transition" title="تدوير لليمين">↷</button>
+          <button type="button" id="prescriptionModalCloseBtn" class="p-1.5 rounded-lg text-slate-500 hover:bg-slate-200 transition shrink-0" aria-label="إغلاق">
+            <i data-lucide="x" class="w-5 h-5"></i>
+          </button>
+        </div>
       </div>
-      <div id="prescriptionModalSwitcher" class="hidden flex items-center gap-1.5 px-4 py-2 bg-slate-100 border-b border-slate-200 overflow-x-auto shrink-0"></div>
-      <div class="flex-1 overflow-auto bg-slate-900/5 p-3 flex items-center justify-center min-h-[260px]">
-        <img id="prescriptionModalImg" src="" alt="صورة الروشتة" class="max-w-full max-h-[68vh] object-contain rounded-xl shadow-sm bg-white hidden">
-        <iframe id="prescriptionModalFrame" src="" title="معاينة الروشتة" class="w-full h-[65vh] rounded-xl border border-slate-200 bg-white hidden"></iframe>
+      <div id="prescriptionModalSwitcher" class="hidden flex items-center gap-1.5 px-4 py-1.5 bg-slate-100 border-b border-slate-200 overflow-x-auto shrink-0"></div>
+
+      <!-- Split-Screen Body (v108): Image (Right) + AI Reader/Translator (Left) -->
+      <div class="flex-1 grid grid-cols-1 lg:grid-cols-12 min-h-0 overflow-y-auto lg:overflow-hidden">
+        <!-- Image Viewer Column -->
+        <div class="lg:col-span-7 overflow-auto bg-slate-900/5 p-3 flex items-center justify-center min-h-[260px] lg:min-h-[65vh] border-b lg:border-b-0 lg:border-l border-slate-200">
+          <img id="prescriptionModalImg" src="" alt="صورة الروشتة" class="max-w-full max-h-[68vh] object-contain rounded-xl shadow-sm bg-white transition-transform duration-200 hidden">
+          <iframe id="prescriptionModalFrame" src="" title="معاينة الروشتة" class="w-full h-[65vh] rounded-xl border border-slate-200 bg-white hidden"></iframe>
+        </div>
+
+        <!-- AI Prescription Reader & Translator Column -->
+        <div class="lg:col-span-5 flex flex-col bg-white p-3.5 sm:p-4 gap-3 overflow-y-auto lg:max-h-[75vh]">
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <span class="w-8 h-8 rounded-xl bg-gradient-to-br from-brand-700 to-sky-500 text-white flex items-center justify-center shrink-0">
+                <i data-lucide="sparkles" class="w-4 h-4"></i>
+              </span>
+              <div>
+                <h4 class="font-extrabold text-slate-800 text-xs sm:text-sm leading-tight">قارئ ومترجم الروشتة (AI)</h4>
+                <p class="text-[10.5px] text-slate-500 font-semibold">قراءة الخط الإنجليزي وترجمة الفحوصات</p>
+              </div>
+            </div>
+            <button type="button" id="rxAiKeyToggleBtn" class="px-2 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 text-[10.5px] font-bold flex items-center gap-1 transition shrink-0" title="إعداد مفتاح Gemini API">
+              <i data-lucide="key-round" class="w-3.5 h-3.5"></i>
+              <span>API</span>
+            </button>
+          </div>
+
+          <!-- Hidden Gemini API Key Setup Box -->
+          <div id="rxAiKeyBox" class="hidden bg-slate-50 border border-slate-200 rounded-xl p-2.5 space-y-2">
+            <label for="rxAiKeyInput" class="block text-[11px] font-bold text-slate-700">مفتاح Gemini API المجاني (يُحفظ على هذا الجهاز فقط):</label>
+            <div class="flex gap-1.5">
+              <input type="password" id="rxAiKeyInput" dir="ltr" placeholder="AIza..." class="flex-1 min-w-0 border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs bg-white focus:outline-none focus:ring-2 focus:ring-brand-500">
+              <button type="button" id="rxAiKeySaveBtn" class="px-3 py-1.5 rounded-lg bg-brand-700 hover:bg-brand-800 text-white text-xs font-bold shrink-0">حفظ</button>
+            </div>
+            <p class="text-[10px] text-slate-500 leading-relaxed">يمكنك الحصول على مفتاح مجاني من Google AI Studio (`aistudio.google.com`) لتفعيل قراءة خط الطبيب مباشرة من الصورة.</p>
+          </div>
+
+          <button type="button" id="rxAiAnalyzeBtn" class="w-full py-2.5 px-3 rounded-xl bg-gradient-to-l from-brand-700 to-sky-600 hover:from-brand-800 hover:to-sky-700 text-white text-xs font-extrabold flex items-center justify-center gap-1.5 shadow-sm transition">
+            <i data-lucide="sparkles" class="w-4 h-4"></i>
+            <span>اقرأ وترجم الروشتة بالذكاء الاصطناعي</span>
+          </button>
+
+          <div id="rxAiResultBox" class="hidden bg-sky-50/70 border border-sky-200 rounded-2xl p-3 space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-[11px] font-extrabold text-brand-800">الترجمة والتحليل:</span>
+              <button type="button" id="rxAiCopyBtn" class="px-2 py-0.5 rounded-md bg-white border border-sky-200 hover:bg-sky-100 text-brand-700 text-[10.5px] font-bold">نسخ</button>
+            </div>
+            <div id="rxAiResultText" class="text-xs text-slate-800 whitespace-pre-wrap leading-relaxed font-medium"></div>
+          </div>
+
+          <p id="rxAiStatusText" class="hidden text-[11px] font-bold rounded-xl px-3 py-2 border"></p>
+
+          <!-- Instant Offline Radiology Abbreviation Translator -->
+          <div class="pt-2 border-t border-slate-100 space-y-1.5 mt-auto">
+            <label for="rxQuickDictInput" class="block text-[11px] font-extrabold text-slate-700">ترجمة سريعة لاختصارات الأشعة (بدون نت):</label>
+            <input type="text" id="rxQuickDictInput" dir="ltr" placeholder="مثال: US RT thumb flexor / MRI C/S" class="w-full border border-slate-200 rounded-xl px-3 py-1.5 text-xs bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-500">
+            <div id="rxQuickDictResult" class="hidden text-xs font-bold text-emerald-800 bg-emerald-50 border border-emerald-200 rounded-xl px-3 py-2 leading-relaxed"></div>
+          </div>
+        </div>
       </div>
-      <div id="prescriptionModalFooter" class="hidden px-4 py-2.5 border-t border-slate-200 bg-white flex items-center justify-end gap-2 shrink-0">
-        <a id="prescriptionModalExternalLink" href="#" target="_blank" rel="noopener noreferrer" class="px-3.5 py-2 rounded-xl bg-brand-700 hover:bg-brand-800 text-white text-xs font-extrabold flex items-center gap-1.5 transition">
+
+      <div id="prescriptionModalFooter" class="hidden px-4 py-2 border-t border-slate-200 bg-white flex items-center justify-end gap-2 shrink-0">
+        <a id="prescriptionModalExternalLink" href="#" target="_blank" rel="noopener noreferrer" class="px-3.5 py-1.5 rounded-xl bg-brand-700 hover:bg-brand-800 text-white text-xs font-extrabold flex items-center gap-1.5 transition">
           <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
           فتح في نافذة جديدة
         </a>
@@ -2207,9 +2288,13 @@
         item.lastActionAt = actorTs;
         if (autoConfirm) item.status = 'confirmed';
 
-        const cleanNotes = stripScheduleFromNotes(item.notes);
+        const cleanNotes = stripScheduleFromNotes(item.notes)
+          .replace(/\s*—?\s*\[مقترح تعديل موعد[^\]]*\]/g, '')
+          .replace(/\s*—?\s*\[رد المريض:[^\]]*\]/g, '')
+          .trim();
         const schedSummary = buildScheduleNotesSummary(updatedSchedules);
-        item.notes = updateAuditInNotes([cleanNotes, schedSummary].filter(Boolean).join(' — '), 'تعديل الموعد', actorName, actorTs);
+        const pendingMarker = '[مقترح تعديل موعد — بانتظار موافقة المريض]';
+        item.notes = updateAuditInNotes([cleanNotes, schedSummary, pendingMarker].filter(Boolean).join(' — '), 'تعديل الموعد', actorName, actorTs);
 
         saveState();
         renderAll();
@@ -2238,8 +2323,12 @@
           waLines.push(`الموعد المحدد: ${s.date} الساعة ${formatTime12Ar(s.time)}`);
         }
         if (reason) waLines.push(`ملاحظة / سبب التعديل: ${reason}`);
-        if (autoConfirm) waLines.push(`حالة الحجز: مؤكد.`);
-        waLines.push(`يرجى الرد للتأكيد إذا كانت المواعيد مناسبة لحضرتك.`);
+        waLines.push(``);
+        waLines.push(`العنوان: الإسماعيلية، حي أول، شارع التحرير`);
+        waLines.push(`للاستفسار: ${String(state.settings.whatsapp || '01002915573').replace(/^20/, '0')}`);
+        waLines.push(``);
+        waLines.push(`للموافقة على الموعد أو طلب تعديله عبر التطبيق:`);
+        waLines.push(`https://elmassascan-hue.github.io/elmassa-scan/`);
         const waMsg = waLines.join('\n');
 
         closeRescheduleModal();
@@ -8097,6 +8186,47 @@
       })();
 
       setupQuickDayButtons();
+      window.__almasaGetPatientInbox = function() {
+        try {
+          if (typeof isStaffAuthorized === 'function' && isStaffAuthorized()) return [];
+          const rawAuth = localStorage.getItem('almasa_patient_auth_v1');
+          const authObj = rawAuth ? JSON.parse(rawAuth) : null;
+          const myPhone = String((authObj && authObj.phone) || '').replace(/\D/g, '');
+          if (!myPhone) return [];
+          return (state.bookings || []).filter(b => {
+            const bp = String(b.customerPhone || '').replace(/\D/g, '');
+            const matchPhone = bp && (bp === myPhone || bp.endsWith(myPhone.slice(-10)) || myPhone.endsWith(bp.slice(-10)));
+            const hasProposal = String(b.notes || '').includes('[مقترح تعديل موعد');
+            return matchPhone && hasProposal && b.status !== 'cancelled';
+          });
+        } catch (e) { return []; }
+      };
+      window.__almasaPatientRespondReschedule = function(bookingId, decision, noteText) {
+        const item = (state.bookings || []).find(x => x.id === bookingId);
+        if (!item) return false;
+        const ts = formatAuditTimestamp();
+        const cleaned = String(item.notes || '')
+          .replace(/\s*—?\s*\[مقترح تعديل موعد[^\]]*\]/g, '')
+          .replace(/\s*—?\s*\[رد المريض:[^\]]*\]/g, '')
+          .trim();
+        if (decision === 'approve') {
+          item.status = 'confirmed';
+          item.notes = updateAuditInNotes([cleaned, `[رد المريض: موافق على الموعد الجديد (${ts})]`].filter(Boolean).join(' — '), 'موافقة المريض', item.customerName || 'المريض', ts);
+        } else {
+          const safeReq = String(noteText || '').trim() || 'طلب تعديل الموعد';
+          item.status = 'pending';
+          item.notes = updateAuditInNotes([cleaned, `[رد المريض: طلب تعديل — ${safeReq} (${ts})]`].filter(Boolean).join(' — '), 'طلب تعديل من المريض', item.customerName || 'المريض', ts);
+        }
+        saveState();
+        renderAll();
+        pushBookingActionToSheet({ action: 'updateStatus', code: item.code, status: item.status, notes: item.notes });
+        if (typeof window.__almasaRenderPatientInbox === 'function') window.__almasaRenderPatientInbox();
+        return item;
+      };
+      window.__almasaOpenCenterWa = function(msg) {
+        const cPhone = String(state.settings.whatsapp || '201002915573').replace(/\D/g, '');
+        openWhatsappUrl(buildWhatsappLink(cPhone.startsWith('0') ? `2${cPhone}` : cPhone, msg));
+      };
       window.__almasaRenderBookings = renderBookings;
       window.__almasaRefreshSheetSilent = function() {
         if ((state.settings.sheetUrl || '').trim()) syncBookingsFromSheet(true);
@@ -8401,6 +8531,326 @@
         }
         closeModal();
       });
+    })();
+  </script>
+
+  <!-- Patient Reschedule Proposal Modal (v107: Approve or Request Edit only) -->
+  <div id="patientRescheduleModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl shadow-2xl border border-slate-200 w-full max-w-md p-5 space-y-4 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-start justify-between gap-2">
+        <div class="flex items-center gap-2.5">
+          <div class="w-10 h-10 rounded-2xl bg-amber-100 text-amber-700 flex items-center justify-center shrink-0">
+            <i data-lucide="calendar-clock" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <h3 class="font-extrabold text-slate-800 text-base">تعديل موعد الفحص</h3>
+            <p id="patientReschSubtitle" class="text-xs text-slate-500 font-semibold"></p>
+          </div>
+        </div>
+        <button type="button" id="patientReschCloseBtn" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-500 flex items-center justify-center text-sm font-bold shrink-0">×</button>
+      </div>
+
+      <div id="patientReschScheduleBox" class="bg-slate-50 border border-slate-200 rounded-2xl p-3 space-y-2 text-xs text-slate-700"></div>
+
+      <!-- Inline Edit Request Box (shown when patient taps طلب تعديل) -->
+      <div id="patientReschEditBox" class="hidden space-y-2 bg-sky-50 border border-sky-200 rounded-2xl p-3">
+        <label for="patientReschEditInput" class="block text-xs font-extrabold text-sky-900">اكتب اليوم أو الساعة المناسبة لحضرتك:</label>
+        <textarea id="patientReschEditInput" rows="2" placeholder="مثال: يفضل يوم الخميس بعد الساعة 5 مساءً..." class="w-full border border-sky-200 rounded-xl px-3 py-2 text-xs bg-white focus:outline-none focus:ring-2 focus:ring-sky-500"></textarea>
+        <button type="button" id="patientReschSendEditBtn" class="w-full py-2.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-extrabold transition flex items-center justify-center gap-1.5">
+          <i data-lucide="send" class="w-3.5 h-3.5"></i>
+          <span>إرسال طلب التعديل للمركز</span>
+        </button>
+      </div>
+
+      <!-- ONLY 2 Buttons: Approve or Request Edit (no Reject) -->
+      <div id="patientReschActionsRow" class="grid grid-cols-2 gap-2 pt-1">
+        <button type="button" id="patientReschApproveBtn" class="py-2.5 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-extrabold flex items-center justify-center gap-1.5 transition shadow-sm">
+          <i data-lucide="check-circle" class="w-4 h-4 shrink-0"></i>
+          <span>موافق على الموعد</span>
+        </button>
+        <button type="button" id="patientReschRequestEditBtn" class="py-2.5 px-3 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs sm:text-sm font-extrabold flex items-center justify-center gap-1.5 transition shadow-sm">
+          <i data-lucide="calendar-plus" class="w-4 h-4 shrink-0"></i>
+          <span>طلب تعديل</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function initPatientRescheduleInbox() {
+      const banner = document.getElementById('patientRescheduleInboxBanner');
+      const openBtn = document.getElementById('openPatientRescheduleInboxBtn');
+      const countEl = document.getElementById('patientRescheduleInboxCount');
+      const modal = document.getElementById('patientRescheduleModal');
+      const subEl = document.getElementById('patientReschSubtitle');
+      const boxEl = document.getElementById('patientReschScheduleBox');
+      const editBox = document.getElementById('patientReschEditBox');
+      const editInp = document.getElementById('patientReschEditInput');
+      const sendEditBtn = document.getElementById('patientReschSendEditBtn');
+      const approveBtn = document.getElementById('patientReschApproveBtn');
+      const reqEditBtn = document.getElementById('patientReschRequestEditBtn');
+      const closeBtn = document.getElementById('patientReschCloseBtn');
+      if (!banner || !modal || !openBtn) return;
+
+      let activeBooking = null;
+
+      window.__almasaRenderPatientInbox = function() {
+        const items = (typeof window.__almasaGetPatientInbox === 'function') ? window.__almasaGetPatientInbox() : [];
+        if (!items.length) {
+          banner.classList.add('hidden');
+          return;
+        }
+        banner.classList.remove('hidden');
+        if (countEl) countEl.textContent = String(items.length);
+      };
+
+      const renderProposalDetails = (b) => {
+        if (subEl) subEl.textContent = `كود الحجز: ${b.code || ''}`;
+        const rawNotes = String(b.notes || '');
+        const mSched = rawNotes.match(/\[مواعيد الفحوصات:\s*([^\]]+)\]/);
+        if (mSched && mSched[1]) {
+          const parts = mSched[1].split('|').map(x => x.trim()).filter(Boolean);
+          boxEl.innerHTML = `<p class="font-extrabold text-slate-800 mb-1.5">المواعيد المقترحة من المركز:</p>` +
+            parts.map(p => `<div class="bg-white border border-slate-200 rounded-xl px-2.5 py-2 font-bold text-slate-800">${p}</div>`).join('');
+        } else {
+          boxEl.innerHTML = `<div class="bg-white border border-slate-200 rounded-xl px-3 py-2 space-y-1">
+            <p class="font-extrabold text-slate-800">الفحص: ${b.serviceName || ''}</p>
+            <p class="font-bold text-brand-700">التاريخ: ${b.date || ''} ${b.time ? '— الساعة: ' + b.time : ''}</p>
+          </div>`;
+        }
+      };
+
+      openBtn.addEventListener('click', () => {
+        const items = (typeof window.__almasaGetPatientInbox === 'function') ? window.__almasaGetPatientInbox() : [];
+        if (!items.length) return;
+        activeBooking = items[0];
+        renderProposalDetails(activeBooking);
+        editBox.classList.add('hidden');
+        editInp.value = '';
+        modal.classList.remove('hidden');
+        if (typeof window.lucide !== 'undefined') window.lucide.createIcons();
+      });
+
+      const closeModal = () => {
+        modal.classList.add('hidden');
+        activeBooking = null;
+      };
+      if (closeBtn) closeBtn.addEventListener('click', closeModal);
+      modal.addEventListener('click', (e) => { if (e.target === modal) closeModal(); });
+
+      if (approveBtn) {
+        approveBtn.addEventListener('click', () => {
+          if (!activeBooking) return;
+          const b = activeBooking;
+          if (typeof window.__almasaPatientRespondReschedule === 'function') {
+            window.__almasaPatientRespondReschedule(b.id, 'approve', '');
+          }
+          closeModal();
+          if (typeof window.__almasaOpenCenterWa === 'function') {
+            window.__almasaOpenCenterWa(`مرحباً مركز الماسة للأشعة، أنا ${b.customerName} (كود الحجز: ${b.code}).\nأؤكد موافقتي على الموعد الجديد المقترح.`);
+          }
+        });
+      }
+
+      if (reqEditBtn) {
+        reqEditBtn.addEventListener('click', () => {
+          editBox.classList.remove('hidden');
+          setTimeout(() => editInp.focus(), 50);
+        });
+      }
+
+      if (sendEditBtn) {
+        sendEditBtn.addEventListener('click', () => {
+          if (!activeBooking) return;
+          const reqTxt = editInp.value.trim();
+          if (!reqTxt) { editInp.focus(); return; }
+          const b = activeBooking;
+          if (typeof window.__almasaPatientRespondReschedule === 'function') {
+            window.__almasaPatientRespondReschedule(b.id, 'edit', reqTxt);
+          }
+          closeModal();
+          if (typeof window.__almasaOpenCenterWa === 'function') {
+            window.__almasaOpenCenterWa(`مرحباً مركز الماسة للأشعة، أنا ${b.customerName} (كود الحجز: ${b.code}).\nأرغب في تعديل الموعد المقترح إلى: ${reqTxt}`);
+          }
+        });
+      }
+
+      setTimeout(() => { window.__almasaRenderPatientInbox && window.__almasaRenderPatientInbox(); }, 500);
+    })();
+  </script>
+
+  <script>
+    (function initRxAiSplitModal() {
+      const KEY_STORE = 'almasa_gemini_key_v1';
+      const img = document.getElementById('prescriptionModalImg');
+      const frame = document.getElementById('prescriptionModalFrame');
+      const rotL = document.getElementById('rxRotateLeftBtn');
+      const rotR = document.getElementById('rxRotateRightBtn');
+      const keyToggle = document.getElementById('rxAiKeyToggleBtn');
+      const keyBox = document.getElementById('rxAiKeyBox');
+      const keyInput = document.getElementById('rxAiKeyInput');
+      const keySave = document.getElementById('rxAiKeySaveBtn');
+      const analyzeBtn = document.getElementById('rxAiAnalyzeBtn');
+      const resBox = document.getElementById('rxAiResultBox');
+      const resText = document.getElementById('rxAiResultText');
+      const copyBtn = document.getElementById('rxAiCopyBtn');
+      const statusEl = document.getElementById('rxAiStatusText');
+      const dictInp = document.getElementById('rxQuickDictInput');
+      const dictRes = document.getElementById('rxQuickDictResult');
+      if (!img || !analyzeBtn) return;
+
+      let deg = 0;
+      const applyRot = () => { img.style.transform = `rotate(${deg}deg)`; };
+      if (rotL) rotL.addEventListener('click', () => { deg = (deg - 90) % 360; applyRot(); });
+      if (rotR) rotR.addEventListener('click', () => { deg = (deg + 90) % 360; applyRot(); });
+
+      // Reset rotation when image source changes
+      new MutationObserver(() => {
+        deg = 0;
+        applyRot();
+        if (resBox) resBox.classList.add('hidden');
+        if (statusEl) statusEl.classList.add('hidden');
+      }).observe(img, { attributes: true, attributeFilter: ['src'] });
+
+      const setStatus = (msg, kind) => {
+        if (!statusEl) return;
+        statusEl.textContent = msg;
+        statusEl.className = 'text-[11px] font-bold rounded-xl px-3 py-2 border ' + (
+          kind === 'ok' ? 'bg-emerald-50 border-emerald-200 text-emerald-800' :
+          kind === 'err' ? 'bg-rose-50 border-rose-200 text-rose-700' :
+          'bg-amber-50 border-amber-200 text-amber-800'
+        );
+      };
+
+      if (keyInput) keyInput.value = localStorage.getItem(KEY_STORE) || '';
+      if (keyToggle) keyToggle.addEventListener('click', () => keyBox && keyBox.classList.toggle('hidden'));
+      if (keySave) {
+        keySave.addEventListener('click', () => {
+          const val = (keyInput && keyInput.value.trim()) || '';
+          if (val) {
+            localStorage.setItem(KEY_STORE, val);
+            setStatus('تم حفظ مفتاح Gemini على هذا الجهاز بنجاح.', 'ok');
+            if (keyBox) keyBox.classList.add('hidden');
+          } else {
+            localStorage.removeItem(KEY_STORE);
+            setStatus('تم مسح المفتاح.', 'warn');
+          }
+        });
+      }
+
+      if (copyBtn) {
+        copyBtn.addEventListener('click', () => {
+          if (!resText || !resText.textContent.trim()) return;
+          navigator.clipboard && navigator.clipboard.writeText(resText.textContent.trim());
+          setStatus('تم نسخ الترجمة.', 'ok');
+        });
+      }
+
+      analyzeBtn.addEventListener('click', async () => {
+        const apiKey = (localStorage.getItem(KEY_STORE) || '').trim();
+        if (!apiKey) {
+          if (keyBox) keyBox.classList.remove('hidden');
+          setStatus('أضف مفتاح Gemini API المجاني أولاً ثم اضغط حفظ.', 'warn');
+          return;
+        }
+        const isImgVisible = !img.classList.contains('hidden') && img.src && img.src.startsWith('data:image');
+        if (!isImgVisible) {
+          if (frame && !frame.classList.contains('hidden')) {
+            setStatus('هذه الصورة مرفوعة كرابط Google Drive — اضغط "فتح في نافذة جديدة" أو احفظها لعرضها مباشرة، أو استخدم الترجمة السريعة بالأسفل.', 'warn');
+          } else {
+            setStatus('لا توجد صورة مباشرة متاحة للقراءة الآن.', 'warn');
+          }
+          return;
+        }
+        const m = img.src.match(/^data:([^;]+);base64,(.+)$/);
+        if (!m) {
+          setStatus('تعذّر تجهيز الصورة للتحليل.', 'err');
+          return;
+        }
+        analyzeBtn.disabled = true;
+        setStatus('جارٍ قراءة وترجمة الروشتة بالذكاء الاصطناعي...', 'warn');
+        try {
+          const resp = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              contents: [{
+                parts: [
+                  { text: 'أنت مساعد في مركز أشعة بمصر. اقرأ خط الطبيب في هذه الروشتة الطبية بدقة، ثم اعرض: 1) النص المكتوب كما هو (بالإنجليزية إن وُجد)، 2) الترجمة العربية الواضحة لكل فحص أشعة مطلوب في نقاط مرقّمة، 3) أي ملاحظة هامة للريسيبشن مثل صبغة أو اتجاه يمين/شمال. لو كلمة غير واضحة اكتب بجانبها (غير واضحة تماماً — يُرجى التأكيد من الطبيب).' },
+                  { inline_data: { mime_type: m[1], data: m[2] } }
+                ]
+              }]
+            })
+          });
+          const data = await resp.json();
+          if (!resp.ok) throw new Error((data && data.error && data.error.message) || 'فشل الاتصال بـ Gemini API');
+          const txt = data && data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts
+            ? data.candidates[0].content.parts.map(p => p.text || '').join('\n').trim()
+            : '';
+          if (!txt) throw new Error('لم يتم استخراج نص من الصورة.');
+          if (resText) resText.textContent = txt;
+          if (resBox) resBox.classList.remove('hidden');
+          if (statusEl) statusEl.classList.add('hidden');
+        } catch (err) {
+          setStatus('تعذّرت القراءة: ' + String(err.message || err), 'err');
+        } finally {
+          analyzeBtn.disabled = false;
+        }
+      });
+
+      // Built-in instant offline radiology dictionary
+      const DICT = [
+        [/\bmri\b/gi, 'رنين مغناطيسي (MRI)'],
+        [/\bct\b/gi, 'أشعة مقطعية (CT)'],
+        [/\bus\b|\bu\/s\b|\bultrasound\b/gi, 'سونار / موجات فوق صوتية'],
+        [/\bdoppler\b/gi, 'دوبلر على الأوعية الدموية'],
+        [/\becho\b/gi, 'إيكو على القلب'],
+        [/\bx[-\s]?ray\b|\bcxr\b/gi, 'أشعة عادية'],
+        [/\beeg\b/gi, 'رسم مخ'],
+        [/\bemg\b|\bncs\b/gi, 'رسم عصب وعضلات'],
+        [/\brt\b|\bright\b/gi, 'يمين'],
+        [/\blt\b|\bleft\b/gi, 'شمال'],
+        [/\bbil\b|\bbilateral\b/gi, 'بالجانبين'],
+        [/\bc\/s\b|\bcervical\b/gi, 'الفقرات العنقية'],
+        [/\bl\/s\b|\blumbar\b|\blumbosacral\b/gi, 'الفقرات القطنية والعجزية'],
+        [/\bd\/s\b|\bdorsal\b/gi, 'الفقرات الظهرية'],
+        [/\bbrain\b/gi, 'المخ'],
+        [/\bchest\b/gi, 'الصدر'],
+        [/\babdomen\b|\babd\b/gi, 'البطن'],
+        [/\bpelvis\b/gi, 'الحوض'],
+        [/\bknee\b/gi, 'الركبة'],
+        [/\bshoulder\b/gi, 'الكتف'],
+        [/\bankle\b/gi, 'الكاحل'],
+        [/\bwrist\b/gi, 'الرسغ'],
+        [/\bthumb\b/gi, 'الإبهام'],
+        [/\bfinger\b/gi, 'إصبع'],
+        [/\bflexor\b/gi, 'وتر قابض'],
+        [/\bextensor\b/gi, 'وتر باسط'],
+        [/\btendon\b/gi, 'وتر'],
+        [/\bcontrast\b|\biv contrast\b|\bwith dye\b/gi, 'بالصبغة'],
+        [/\bnon[-\s]?contrast\b|\bwithout contrast\b/gi, 'بدون صبغة'],
+        [/\bfracture\b/gi, 'كسر'],
+        [/\bsuspected\b|\bquery\b/gi, 'اشتباه']
+      ];
+
+      if (dictInp && dictRes) {
+        dictInp.addEventListener('input', () => {
+          const q = dictInp.value.trim();
+          if (!q) { dictRes.classList.add('hidden'); return; }
+          const hits = [];
+          DICT.forEach(([re, ar]) => {
+            if (re.test(q)) hits.push(ar);
+            re.lastIndex = 0;
+          });
+          if (hits.length) {
+            dictRes.textContent = hits.join(' • ');
+            dictRes.classList.remove('hidden');
+          } else {
+            dictRes.textContent = 'لم يتم العثور على اختصار مطابق — استخدم القراءة بالـ AI بالأعلى.';
+            dictRes.classList.remove('hidden');
+          }
+        });
+      }
     })();
   </script>
 </body>

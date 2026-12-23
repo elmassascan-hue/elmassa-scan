@@ -4002,7 +4002,7 @@
           const _exBlock = _exPts.length > 1
             ? _exPts.map((ex, i) => `${i + 1}- ${ex}${_tmPts[i] ? ` — الحضور الساعة: ${formatTime12Ar(_tmPts[i])}` : ''}`).join('\n')
             : `الفحص: ${b.serviceName}${_tmPts[0] ? `\nالحضور الساعة: ${formatTime12Ar(_tmPts[0])}` : ''}`;
-          const waMsg = `مرحباً ${b.customerName}،\n${b.status === 'confirmed' ? 'تم تأكيد حجزك بنجاح في' : 'تذكير بحجزك في'} ${state.settings.centerName}.\nكود الحجز: ${b.code}\nالتاريخ: ${b.date}\n\n${_exBlock}\n\nالعنوان: الإسماعيلية، حي أول، شارع التحرير\nللاستفسار: ${state.settings.whatsapp || '01002915573'}\n\nسجّل حسابك الآن على تطبيق الماسة لمتابعة حجوزاتك وكسب نقاط المكافآت:\nhttps://elmassascan-hue.github.io/elmassa-scan/\n\nنتمنى لك دوام الصحة والعافية.`;
+          const waMsg = `مرحباً ${b.customerName}،\n${b.status === 'confirmed' ? 'تم تأكيد حجزك بنجاح في' : 'تذكير بحجزك في'} ${state.settings.centerName}.\nكود الحجز: ${b.code}\nالتاريخ: ${b.date}\n\n${_exBlock}\n\nالعنوان: الإسماعيلية، حي أول، شارع التحرير\nللاستفسار: ${String(state.settings.whatsapp || '01002915573').replace(/^20/, '0')}\n\nسجّل حسابك الآن على تطبيق الماسة لمتابعة حجوزاتك وكسب نقاط المكافآت:\nhttps://elmassascan-hue.github.io/elmassa-scan/\n\nنتمنى لك دوام الصحة والعافية.`;
           const waUrl = buildWhatsappLink(
             b.customerPhone.startsWith('0') ? `2${b.customerPhone}` : b.customerPhone,
             waMsg
@@ -4144,22 +4144,35 @@
               pushBookingActionToSheet({ action: 'updateStatus', code: item.code, status: 'confirmed', notes: item.notes });
               const pPhone = String(item.customerPhone || '').startsWith('0') ? `2${item.customerPhone}` : String(item.customerPhone || '');
               const scheds = Array.isArray(item.examSchedules) && item.examSchedules.length ? item.examSchedules : [];
-              let cLines = [
-                `مرحباً ${item.customerName}،`,
-                `تم تأكيد حجزك في ${state.settings.centerName} بنجاح (كود: ${item.code}).`
-              ];
+              const _exPtsC = String(item.serviceName || '').split(/\s*\+\s*/).map(x => x.trim()).filter(Boolean);
+              const _tmPtsC = String(item.time || '').split(',').map(x => x.trim()).filter(Boolean);
+              let _exBlockC = '';
               if (scheds.length > 1) {
-                cLines.push('مواعيد الفحوصات:');
-                scheds.forEach((s, i) => {
-                  cLines.push(`${i + 1}. ${s.name} — ${s.date} الساعة ${formatTime12Ar(s.time)}`);
-                });
+                _exBlockC = scheds.map((s, i) => `${i + 1}- ${s.name}${s.date ? ` — ${s.date}` : ''}${s.time ? ` — الحضور الساعة: ${formatTime12Ar(s.time)}` : ''}`).join('\n');
+              } else if (_exPtsC.length > 1) {
+                _exBlockC = _exPtsC.map((ex, i) => `${i + 1}- ${ex}${_tmPtsC[i] ? ` — الحضور الساعة: ${formatTime12Ar(_tmPtsC[i])}` : ''}`).join('\n');
               } else {
-                cLines.push(`الفحص: ${item.serviceName}`);
-                cLines.push(`الموعد: ${item.date}${item.time ? ' الساعة ' + formatTime12Ar(item.time) : ''}`);
+                _exBlockC = `الفحص: ${item.serviceName}${_tmPtsC[0] ? `\nالحضور الساعة: ${formatTime12Ar(_tmPtsC[0])}` : ''}`;
               }
-              cLines.push('في انتظار تشريف حضرتك!');
+              const _displayWaPhone = String(state.settings.whatsapp || '01002915573').replace(/^20/, '0');
+              const cMsg = [
+                `مرحباً ${item.customerName}،`,
+                `تم تأكيد حجزك بنجاح في ${state.settings.centerName}.`,
+                `كود الحجز: ${item.code}`,
+                `التاريخ: ${item.date}`,
+                ``,
+                _exBlockC,
+                ``,
+                `العنوان: الإسماعيلية، حي أول، شارع التحرير`,
+                `للاستفسار: ${_displayWaPhone}`,
+                ``,
+                `سجّل حسابك الآن على تطبيق الماسة لمتابعة حجوزاتك وكسب نقاط المكافآت:`,
+                `https://elmassascan-hue.github.io/elmassa-scan/`,
+                ``,
+                `نتمنى لك دوام الصحة والعافية.`
+              ].join('\n');
               if (pPhone) {
-                openWhatsappUrl(buildWhatsappLink(pPhone, cLines.join('\n')));
+                openWhatsappUrl(buildWhatsappLink(pPhone, cMsg));
               }
               showToast(`تم تأكيد حجز ${item.customerName} وفتح واتساب المريض`);
             } else if (action === 'view-rx') {

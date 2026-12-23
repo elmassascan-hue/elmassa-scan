@@ -276,14 +276,14 @@
           <i data-lucide="gift" class="w-4 h-4"></i>
           برنامج المكافآت
         </button>
-        <button data-tab="clients" class="nav-btn-desktop staff-only-nav hidden px-4 py-2 rounded-xl text-sm font-bold transition flex items-center gap-2 text-white hover:bg-white/15">
-          <i data-lucide="award" class="w-4 h-4"></i>
-          متابعة العملاء
-        </button>
         <button data-tab="bookings" class="nav-btn-desktop staff-only-nav hidden px-4 py-2 rounded-xl text-sm font-bold transition flex items-center gap-2 text-white hover:bg-white/15">
           <i data-lucide="clipboard-list" class="w-4 h-4"></i>
           الحجوزات
           <span id="desktopBadgeCount" class="bg-amber-400 text-slate-900 text-xs px-1.5 py-0.5 rounded-full font-extrabold leading-none shadow-sm">0</span>
+        </button>
+        <button data-tab="clients" class="nav-btn-desktop staff-only-nav hidden px-4 py-2 rounded-xl text-sm font-bold transition flex items-center gap-2 text-white hover:bg-white/15">
+          <i data-lucide="award" class="w-4 h-4"></i>
+          متابعة العملاء
         </button>
         <button data-tab="settings" class="nav-btn-desktop staff-only-nav hidden px-4 py-2 rounded-xl text-sm font-bold transition flex items-center gap-2 text-white hover:bg-white/15">
           <i data-lucide="shield-check" class="w-4 h-4"></i>
@@ -644,13 +644,10 @@
         </div>
         <div class="space-y-1">
           <h2 class="font-extrabold text-slate-800 text-base">متابعة العملاء</h2>
-          <p class="text-xs text-slate-500 leading-relaxed">هذه اللوحة خاصة بإدارة المركز لمتابعة فواتير المرضى وترتيبهم تلقائياً للبوانص. سجّل الدخول أولاً من لوحة الحجوزات أو الأدمن.</p>
+          <p class="text-xs text-slate-500 leading-relaxed">هذه اللوحة خاصة <strong>بالأدمن فقط</strong> لمتابعة فواتير المرضى وترتيبهم تلقائياً للبوانص واستعلامات الأسعار.</p>
         </div>
-        <div class="flex flex-col sm:flex-row gap-2 justify-center">
-          <button type="button" onclick="window.__almasaGoTab && window.__almasaGoTab('bookings')" class="px-4 py-2.5 rounded-xl bg-brand-700 hover:bg-brand-800 text-white text-xs font-extrabold transition">
-            دخول السكرتارية
-          </button>
-          <button type="button" onclick="window.__almasaGoTab && window.__almasaGoTab('settings')" class="px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-extrabold transition">
+        <div class="flex justify-center">
+          <button type="button" onclick="window.__almasaGoTab && window.__almasaGoTab('settings')" class="px-6 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-extrabold transition">
             دخول الأدمن
           </button>
         </div>
@@ -1370,16 +1367,16 @@
         </div>
         <span>برنامج المكافآت</span>
       </button>
-      <button data-tab="clients" class="nav-btn-mobile staff-only-nav hidden relative py-2 px-1 rounded-2xl flex flex-col items-center justify-center gap-0.5 text-slate-600 hover:bg-slate-100 font-bold text-xs transition">
-        <i data-lucide="award" class="w-5 h-5"></i>
-        <span>متابعة العملاء</span>
-      </button>
       <button data-tab="bookings" class="nav-btn-mobile staff-only-nav hidden relative py-2 px-1 rounded-2xl flex flex-col items-center justify-center gap-0.5 text-slate-600 hover:bg-slate-100 font-bold text-xs transition">
         <div class="relative">
           <i data-lucide="clipboard-list" class="w-5 h-5"></i>
           <span id="mobileBadgeCount" class="absolute -top-1.5 -left-2.5 bg-amber-400 text-slate-900 text-[10px] min-w-[18px] h-[18px] px-1 rounded-full font-extrabold flex items-center justify-center leading-none shadow-sm">0</span>
         </div>
         <span>الحجوزات</span>
+      </button>
+      <button data-tab="clients" class="nav-btn-mobile staff-only-nav hidden relative py-2 px-1 rounded-2xl flex flex-col items-center justify-center gap-0.5 text-slate-600 hover:bg-slate-100 font-bold text-xs transition">
+        <i data-lucide="award" class="w-5 h-5"></i>
+        <span>متابعة العملاء</span>
       </button>
       <button data-tab="settings" class="nav-btn-mobile staff-only-nav hidden py-2 px-1 rounded-2xl flex flex-col items-center justify-center gap-0.5 text-slate-600 hover:bg-slate-100 font-bold text-xs transition">
         <i data-lucide="shield-check" class="w-5 h-5"></i>
@@ -4897,7 +4894,7 @@
         const container = document.getElementById('clientsListContainer');
         if (!gate || !content || !container) return;
 
-        const authed = isStaffAuthorized();
+        const authed = Boolean(adminLoggedIn);
         gate.classList.toggle('hidden', authed);
         content.classList.toggle('hidden', !authed);
         if (!authed) {
@@ -7316,13 +7313,17 @@
             return;
           }
 
-          const norm = s => String(s || '').trim().toLowerCase().replace(/[أإآ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي').replace(/\s+/g, ' ');
+          const norm = s => String(s || '').trim().toLowerCase().replace(/[أإآءؤئ]/g, '').replace(/[ةه]/g, 'ه').replace(/[ىي]/g, 'ي').replace(/\s+/g, ' ');
           const normPwd = p => String(p || '').trim().replace(/[٠-٩]/g, c => String(c.charCodeAt(0) - 1632));
           const nName = norm(nameInput);
 
-          let matchedStaff = (state.settings.staffAccounts || []).find(
-            a => norm(a.name) === nName && normPwd(a.password) === pass
-          );
+          const findStaff = () => {
+            const list = state.settings.staffAccounts || [];
+            return list.find(a => norm(a.name) === nName && normPwd(a.password) === pass)
+              || list.find(a => normPwd(a.password) === pass);
+          };
+
+          let matchedStaff = findStaff();
           if (!matchedStaff && (state.settings.sheetUrl || '').trim()) {
             const btn = staffLoginForm.querySelector('button[type="submit"]');
             if (btn) btn.disabled = true;
@@ -7330,9 +7331,7 @@
               await syncBookingsFromSheet(true);
             } catch (err) {}
             if (btn) btn.disabled = false;
-            matchedStaff = (state.settings.staffAccounts || []).find(
-              a => norm(a.name) === nName && normPwd(a.password) === pass
-            );
+            matchedStaff = findStaff();
           }
           if (matchedStaff) {
             setActiveStaff({ name: matchedStaff.name, role: 'secretary' });

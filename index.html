@@ -966,6 +966,16 @@
             </select>
           </div>
         </div>
+
+        <div class="flex flex-wrap items-center gap-1.5 pt-1">
+          <span class="text-[11px] font-bold text-slate-500 ml-1">الترتيب:</span>
+          <input type="hidden" id="sortBookingsMode" value="created_desc">
+          <button type="button" data-sort-bookings="created_desc" class="sort-bk-btn px-2.5 py-1 rounded-lg text-[11px] font-extrabold border bg-brand-700 text-white border-brand-700 transition whitespace-nowrap">الأحدث حجزاً ↓</button>
+          <button type="button" data-sort-bookings="created_asc" class="sort-bk-btn px-2.5 py-1 rounded-lg text-[11px] font-bold border bg-slate-50 text-slate-700 border-slate-200 hover:border-brand-400 transition whitespace-nowrap">الأقدم حجزاً ↑</button>
+          <button type="button" data-sort-bookings="date_asc" class="sort-bk-btn px-2.5 py-1 rounded-lg text-[11px] font-bold border bg-slate-50 text-slate-700 border-slate-200 hover:border-brand-400 transition whitespace-nowrap">الموعد: تصاعدي ↑</button>
+          <button type="button" data-sort-bookings="date_desc" class="sort-bk-btn px-2.5 py-1 rounded-lg text-[11px] font-bold border bg-slate-50 text-slate-700 border-slate-200 hover:border-brand-400 transition whitespace-nowrap">الموعد: تنازلي ↓</button>
+          <button type="button" data-sort-bookings="name_asc" class="sort-bk-btn px-2.5 py-1 rounded-lg text-[11px] font-bold border bg-slate-50 text-slate-700 border-slate-200 hover:border-brand-400 transition whitespace-nowrap">الاسم (أ-ي)</button>
+        </div>
       </div>
 
       <!-- Bookings List -->
@@ -2165,7 +2175,18 @@
         const autoConfirm = document.getElementById('rescheduleAutoConfirm').checked;
 
         // Pick earliest scheduled date/time as the booking's primary date/time
-        const sorted = [...updatedSchedules].sort((a, b) => `${a.date} ${a.time}`.localeCompare(`${b.date} ${b.time}`));
+        const sorted = [...updatedSchedules].sort((a, b) => {
+            const mode = (document.getElementById('sortBookingsMode')?.value) || 'created_desc';
+            const getTs = (bk) => {
+              const t = bk && bk.createdAt ? new Date(bk.createdAt).getTime() : 0;
+              return Number.isFinite(t) && t > 0 ? t : (parseInt(String(bk.code || '').replace(/\D/g, ''), 10) || 0);
+            };
+            if (mode === 'created_desc') return getTs(b) - getTs(a);
+            if (mode === 'created_asc') return getTs(a) - getTs(b);
+            if (mode === 'date_desc') return `${b.date || ''} ${b.time || ''}`.localeCompare(`${a.date || ''} ${a.time || ''}`);
+            if (mode === 'name_asc') return String(a.customerName || '').localeCompare(String(b.customerName || ''), 'ar');
+            return `${a.date || ''} ${a.time || ''}`.localeCompare(`${b.date || ''} ${b.time || ''}`);
+          });
         const actorName = getActiveStaffName();
         const actorTs = formatAuditTimestamp();
         item.examSchedules = updatedSchedules;
@@ -3926,7 +3947,12 @@
 
         container.innerHTML = filtered.map(b => {
           const meta = statusMeta[b.status] || statusMeta.pending;
-          const waMsg = `مرحباً ${b.customerName}،\nتذكير بحجزك في ${state.settings.centerName}\nكود الحجز: ${b.code}\nالفحص: ${b.serviceName}\nالتاريخ: ${b.date}\nالوقت: ${formatTime12Ar(b.time)}`;
+          const _exPts = String(b.serviceName || '').split(/\s*\+\s*/).map(x => x.trim()).filter(Boolean);
+          const _tmPts = String(b.time || '').split(',').map(x => x.trim()).filter(Boolean);
+          const _exBlock = _exPts.length > 1
+            ? _exPts.map((ex, i) => `${i + 1}- ${ex}${_tmPts[i] ? ` — الحضور الساعة: ${formatTime12Ar(_tmPts[i])}` : ''}`).join('\n')
+            : `الفحص: ${b.serviceName}${_tmPts[0] ? `\nالحضور الساعة: ${formatTime12Ar(_tmPts[0])}` : ''}`;
+          const waMsg = `مرحباً ${b.customerName}،\n${b.status === 'confirmed' ? 'تم تأكيد حجزك بنجاح في' : 'تذكير بحجزك في'} ${state.settings.centerName}.\nكود الحجز: ${b.code}\nالتاريخ: ${b.date}\n\n${_exBlock}\n\nالعنوان: الإسماعيلية، حي أول، شارع التحرير\nللاستفسار: ${state.settings.whatsapp || '01002915573'}\n\nسجّل حسابك الآن على تطبيق الماسة لمتابعة حجوزاتك وكسب نقاط المكافآت:\nhttps://elmassascan-hue.github.io/elmassa-scan/\n\nنتمنى لك دوام الصحة والعافية.`;
           const waUrl = buildWhatsappLink(
             b.customerPhone.startsWith('0') ? `2${b.customerPhone}` : b.customerPhone,
             waMsg
@@ -3937,6 +3963,11 @@
                 <div class="min-w-0">
                   <div class="flex items-center gap-2 flex-wrap">
                     <span class="font-bold text-slate-800 text-sm sm:text-base">${escapeHtml(b.customerName)}</span>
+                    ${(() => {
+                      const mAge = String(b.notes || '').match(/السن:\s*(\d+)\s*سنة/);
+                      const ageTxt = b.customerAge ? `${b.customerAge} سنة` : (mAge ? `${mAge[1]} سنة` : '');
+                      return ageTxt ? `<span class="text-[10.5px] font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-700 border border-slate-200 whitespace-nowrap">${escapeHtml(ageTxt)}</span>` : '';
+                    })()}
                     <span class="text-[11px] font-bold px-2 py-0.5 rounded-full ${meta.cls}">${meta.label}</span>
                     ${(() => {
                       const mSec = String(b.notes || '').match(/\[حجز بمعرفة السكرتارية:\s*([^\]]+)\]/);
@@ -3944,7 +3975,22 @@
                       return sName ? `<span class="text-[10.5px] font-extrabold px-2 py-0.5 rounded-full bg-teal-100 text-teal-800 border border-teal-200 whitespace-nowrap">بمعرفة السكرتارية: ${escapeHtml(sName)}</span>` : '';
                     })()}
                   </div>
-                  <p class="text-xs text-slate-500 mt-0.5" dir="ltr">${escapeHtml(b.customerPhone)} • <span dir="rtl">${escapeHtml(b.code)}</span></p>
+                  <div class="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-slate-500 mt-0.5">
+                    <span dir="ltr">${escapeHtml(b.customerPhone)}</span>
+                    <span>•</span>
+                    <span class="font-mono font-bold text-slate-700">${escapeHtml(b.code)}</span>
+                    ${(() => {
+                      if (!b.createdAt) return '';
+                      const dt = new Date(b.createdAt);
+                      if (isNaN(dt.getTime())) return '';
+                      const y = dt.getFullYear();
+                      const mo = String(dt.getMonth() + 1).padStart(2, '0');
+                      const da = String(dt.getDate()).padStart(2, '0');
+                      const hh = String(dt.getHours()).padStart(2, '0');
+                      const mi = String(dt.getMinutes()).padStart(2, '0');
+                      return `<span class="text-[10.5px] font-semibold text-slate-500 bg-slate-100 border border-slate-200/80 px-1.5 py-0.5 rounded-md whitespace-nowrap">سُجّل: ${y}-${mo}-${da} • ${formatTime12Ar(`${hh}:${mi}`)}</span>`;
+                    })()}
+                  </div>
                 </div>
                 <span class="text-xs font-extrabold text-brand-700 bg-brand-50 px-2.5 py-1 rounded-xl shrink-0">${Number(b.price) > 0 ? `${escapeHtml(b.price)} ${escapeHtml(state.settings.currency)}` : 'يُحدد بعد المراجعة'}</span>
               </div>
@@ -3970,7 +4016,12 @@
                 const actor = b.lastActionBy || (parsedAudit && parsedAudit.by) || '';
                 const actLbl = b.lastActionLabel || (parsedAudit && parsedAudit.label) || '';
                 const actAt = b.lastActionAt || (parsedAudit && parsedAudit.at) || '';
-                const noteTxt = String(b.notes || '').replace(/\s*—?\s*\[آخر إجراء:[^\]]*\]/g, '').replace(/\s*—?\s*\[حجز بمعرفة السكرتارية:[^\]]*\]/g, '').trim();
+                const noteTxt = String(b.notes || '')
+                  .replace(/\s*—?\s*\[آخر إجراء:[^\]]*\]/g, '')
+                  .replace(/\s*—?\s*\[حجز بمعرفة السكرتارية:[^\]]*\]/g, '')
+                  .replace(/السن:\s*\d+\s*سنة\s*—?\s*/g, '')
+                  .replace(/^\s*—\s*|\s*—\s*$/g, '')
+                  .trim();
                 return (noteTxt ? `<p class="text-xs text-slate-500 bg-amber-50/70 border border-amber-100 rounded-xl px-3 py-1.5">ملاحظات: ${escapeHtml(noteTxt)}</p>` : '') +
                   (actor ? `<p class="text-[11px] font-bold text-slate-600 bg-slate-100 border border-slate-200 rounded-xl px-3 py-1 flex items-center gap-1.5"><i data-lucide="user-check" class="w-3.5 h-3.5 text-brand-700 shrink-0"></i> ${escapeHtml(actLbl || 'إجراء')} بواسطة: <span class="text-brand-800">${escapeHtml(actor)}</span>${actAt ? ` <span class="text-slate-400 font-normal">(${escapeHtml(actAt)})</span>` : ''}</p>` : '');
               })()}
@@ -6408,15 +6459,31 @@
         if (isSecBooking) {
           const patientPhoneIntl = String(newBooking.customerPhone || '').replace(/\D/g, '');
           const waTarget = patientPhoneIntl.startsWith('0') ? `2${patientPhoneIntl}` : patientPhoneIntl;
+          const examParts = String(newBooking.serviceName || '').split(/\s*\+\s*/).map(x => x.trim()).filter(Boolean);
+          const timeParts = String(newBooking.time || '').split(',').map(x => x.trim()).filter(Boolean);
+          let examsBlock = '';
+          if (examParts.length > 1) {
+            examsBlock = examParts.map((ex, i) => {
+              const t = timeParts[i] ? ` — الحضور الساعة: ${formatTime12Ar(timeParts[i])}` : '';
+              return `${i + 1}- ${ex}${t}`;
+            }).join('\n');
+            if (timeParts.length > examParts.length) {
+              examsBlock += `\nمواعيد إضافية: ${timeParts.slice(examParts.length).map(t => formatTime12Ar(t)).join(' • ')}`;
+            }
+          } else {
+            examsBlock = `الفحص: ${newBooking.serviceName}` + (timeParts[0] ? `\nالحضور الساعة: ${formatTime12Ar(timeParts[0])}` : '');
+          }
           const confirmMsg =
             `مرحباً ${newBooking.customerName}،\n` +
-            `تم تأكيد حجزك بنجاح في ${state.settings.centerName} ✅\n` +
+            `تم تأكيد حجزك بنجاح في ${state.settings.centerName}.\n` +
             `كود الحجز: ${newBooking.code}\n` +
-            `الفحص: ${newBooking.serviceName}\n` +
-            `التاريخ: ${newBooking.date}` + (newBooking.time ? `\nالوقت: ${formatTime12Ar(newBooking.time)}` : '') +
-            `\nالعنوان: الإسماعيلية، حي أول، شارع التحرير` +
-            `\nللاستفسار: ${state.settings.whatsapp || '01002915573'}` +
-            `\nنتمنى لك دوام الصحة والعافية.`;
+            `التاريخ: ${newBooking.date}\n\n` +
+            `${examsBlock}\n\n` +
+            `العنوان: الإسماعيلية، حي أول، شارع التحرير\n` +
+            `للاستفسار: ${state.settings.whatsapp || '01002915573'}\n\n` +
+            `سجّل حسابك الآن على تطبيق الماسة لمتابعة حجوزاتك وكسب نقاط المكافآت:\n` +
+            `https://elmassascan-hue.github.io/elmassa-scan/\n\n` +
+            `نتمنى لك دوام الصحة والعافية.`;
           const patientWaUrl = buildWhatsappLink(waTarget, confirmMsg);
           lastCreatedBookingText = confirmMsg;
           try {
@@ -7890,6 +7957,31 @@
           }
         };
         setTimeout(() => { window.__almasaSyncSecretaryToggle && window.__almasaSyncSecretaryToggle(); }, 300);
+      })();
+
+
+      (function initSortBookingsButtons() {
+        const btns = document.querySelectorAll('.sort-bk-btn');
+        const modeInput = document.getElementById('sortBookingsMode');
+        if (!btns.length || !modeInput) return;
+        btns.forEach(btn => {
+          btn.addEventListener('click', () => {
+            const val = btn.getAttribute('data-sort-bookings') || 'created_desc';
+            modeInput.value = val;
+            btns.forEach(x => {
+              const active = x === btn;
+              x.classList.toggle('bg-brand-700', active);
+              x.classList.toggle('text-white', active);
+              x.classList.toggle('border-brand-700', active);
+              x.classList.toggle('font-extrabold', active);
+              x.classList.toggle('bg-slate-50', !active);
+              x.classList.toggle('text-slate-700', !active);
+              x.classList.toggle('border-slate-200', !active);
+              x.classList.toggle('font-bold', !active);
+            });
+            if (typeof renderBookings === 'function') renderBookings();
+          });
+        });
       })();
 
 </script>

@@ -3421,7 +3421,10 @@
         if (/رسم\s*(ال)?عصب|رسم\s*(ال)?اعصاب|رسم\s*(ال)?عضلات|توصيل\s*(ال)?اعصاب|(^|[\s.\-_\/(])(emg|ncs|ncv|vep|baep)(?=[\s.\-_\/),]|$)/i.test(nameNorm)) {
           return 'رسم عصب';
         }
-        if (/سونار|دوبلر|دوبلكس|ايكو|موجات\s*(فوق\s*)?صوتي|(^|[\s.\-_\/(])(us|uss|echo|doppler|duplex|tvs|tas|trus|ultrasound)(?=[\s.\-_\/),]|$)/i.test(nameNorm)) {
+        if (/ايكو|إيكو|(^|[\s.\-_\/(])(echo|echocardio|echocardiography)(?=[\s.\-_\/),]|$)/i.test(nameNorm) && !/سونار|موجات\s*(فوق\s*)?صوتي/i.test(nameNorm)) {
+          return 'إيكو';
+        }
+        if (/سونار|دوبلر|دوبلكس|موجات\s*(فوق\s*)?صوتي|(^|[\s.\-_\/(])(us|uss|doppler|duplex|tvs|tas|trus|ultrasound)(?=[\s.\-_\/),]|$)/i.test(nameNorm)) {
           return 'سونار ودوبلر';
         }
         if (/بانوراما|اسنان|سيفالومتر|كون\s*بيم|(^|[\s.\-_\/(])(cbct|pano|opg|ceph)(?=[\s.\-_\/),]|$)/i.test(nameNorm)) {
@@ -3455,13 +3458,19 @@
         if (mod.includes('عاديه') || mod.includes('سينيه') || mod.includes('x-ray') || mod.includes('xray')) {
           return effCat === 'أشعة سينية' || effCat === 'بانوراما وأسنان' || effCat === 'ماموجرام';
         }
-        if (mod.includes('سونار') || mod.includes('دوبلر') || mod.includes('ايكو') || mod.includes('ultrasound') || mod.includes('echo')) {
-          return effCat === 'سونار ودوبلر وإيكو';
+        if (mod.includes('ايكو') || mod.includes('إيكو') || mod.includes('echo')) {
+          const isEchoName = /ايكو|إيكو|\becho\b|echocardio/i.test(normalizeArSearch(srv.name || ''));
+          return effCat === 'إيكو' || isEchoName;
+        }
+        if (mod.includes('سونار') || mod.includes('دوبلر') || mod.includes('ultrasound') || mod.includes('doppler')) {
+          const isEchoOnly = /ايكو|إيكو|\becho\b|echocardio/i.test(normalizeArSearch(srv.name || '')) && !/سونار|دوبلر|موجات\s*(فوق\s*)?صوتي/i.test(normalizeArSearch(srv.name || ''));
+          if (isEchoOnly) return false;
+          return effCat === 'سونار ودوبلر' || effCat === 'سونار ودوبلر وإيكو';
         }
         if (mod.includes('رسم مخ') || mod.includes('eeg')) {
           return effCat === 'رسم مخ';
         }
-        if (mod.includes('رسم عصب') || mod.includes('emg')) {
+        if (mod.includes('رسم عصب') || mod.includes('ncs') || mod.includes('emg')) {
           return effCat === 'رسم عصب';
         }
         return normalizeArSearch(`${srv.name || ''} ${effCat}`).includes(mod);

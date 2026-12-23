@@ -2441,7 +2441,7 @@
           }
           if (typeof renderInquiriesDashboard === 'function') renderInquiriesDashboard();
           if (!silent) {
-            setSheetStatusBanner(`تمت المزامنة بنجاح: ${state.bookings.length} حجز و${state.services.length} فحص من شيت المركز.`, 'success');
+            setSheetStatusBanner(`تمت المزامنة بنجاح: ${state.bookings.length} حجز و${state.services.length} فحص و${(state.settings.staffAccounts || []).length} حساب سكرتارية.`, 'success');
             showToast('تم تحديث الحجوزات والمواعيد من الشيت');
           }
           return { ok: true, count: state.bookings.length };
@@ -6724,6 +6724,9 @@
           return;
         }
         setSheetStatusBanner('جاري الاتصال والمزامنة مع الشيت...', 'warn');
+        if (Array.isArray(state.settings.staffAccounts) && state.settings.staffAccounts.length > 0) {
+          await pushBookingActionToSheet({ action: 'saveStaffAccounts', staffAccounts: state.settings.staffAccounts });
+        }
         await syncBookingsFromSheet(false);
       });
 

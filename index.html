@@ -479,10 +479,21 @@
           <div class="bg-white rounded-2xl p-3 sm:p-4 shadow-sm border border-slate-200/80 space-y-2">
             <div class="flex items-center justify-between gap-2">
               <h2 class="font-extrabold text-slate-800 text-xs sm:text-sm">بيانات المريض</h2>
-              <button type="button" id="cancelBookingFormBtn" class="px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 active:scale-[0.98] text-rose-700 border border-rose-200 text-[11px] font-extrabold flex items-center gap-1 transition whitespace-nowrap shrink-0">
-                <i data-lucide="x-circle" class="w-3.5 h-3.5 shrink-0"></i>
-                <span>إلغاء</span>
-              </button>
+              <div class="flex items-center gap-1.5 shrink-0">
+                <button type="button" id="secretaryBookingToggleBtn" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-teal-50 text-slate-600 border border-slate-200 text-[10.5px] font-extrabold flex items-center gap-1 transition whitespace-nowrap">
+                  <i data-lucide="user-check" class="w-3.5 h-3.5 shrink-0"></i>
+                  <span id="secretaryBookingToggleLabel">حجز بمعرفة السكرتارية</span>
+                </button>
+                <button type="button" id="cancelBookingFormBtn" class="px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 active:scale-[0.98] text-rose-700 border border-rose-200 text-[11px] font-extrabold flex items-center gap-1 transition whitespace-nowrap shrink-0">
+                  <i data-lucide="x-circle" class="w-3.5 h-3.5 shrink-0"></i>
+                  <span>إلغاء</span>
+                </button>
+              </div>
+            </div>
+            <div id="secretaryBookingNameRow" class="hidden bg-teal-50 border border-teal-200 rounded-xl px-2.5 py-1.5 flex items-center gap-2">
+              <span class="text-[11px] font-extrabold text-teal-800 whitespace-nowrap shrink-0">تم الحجز بواسطة:</span>
+              <input type="text" id="secretaryBookedByInput" placeholder="اسم السكرتيرة أو الموظف..." class="flex-1 min-w-0 bg-white border border-teal-200 rounded-lg px-2 py-1 text-xs font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-teal-500">
+              <input type="hidden" id="isSecretaryBookingFlag" value="0">
             </div>
 
             <div class="space-y-2">
@@ -929,13 +940,14 @@
           <div class="sm:col-span-4">
             <select id="filterDevice" class="w-full border border-slate-200 rounded-xl px-3 py-2 text-xs sm:text-sm bg-slate-50 font-semibold focus:outline-none focus:ring-2 focus:ring-brand-500">
               <option value="all">كل الأجهزة (عرض الكل)</option>
-              <option value="رنين مغناطيسي">رنين مغناطيسي (MRI)</option>
-              <option value="أشعة مقطعية">أشعة مقطعية (CT)</option>
-              <option value="سونار ودوبلر">سونار ودوبلر (Ultrasound)</option>
-              <option value="أشعة سينية">أشعة سينية (X-Ray)</option>
-              <option value="بانوراما وأسنان">بانوراما وأسنان</option>
-              <option value="ماموجرام">ماموجرام</option>
-              <option value="فحوصات أخرى">أخرى / روشتة</option>
+              <option value="رنين مفتوح">رنين مفتوح (Open MRI)</option>
+              <option value="رنين مغلق">رنين مغلق (Closed MRI)</option>
+              <option value="أشعة مقطعية">أشعة مقطعية (CT Scan)</option>
+              <option value="أشعة عادية">أشعة عادية (X-Ray)</option>
+              <option value="سونار ودوبلر وإيكو">سونار ودوبلر وإيكو</option>
+              <option value="رسم مخ">رسم مخ (EEG)</option>
+              <option value="رسم عصب">رسم عصب (EMG)</option>
+              <option value="غير متأكد / روشتة">غير متأكد / روشتة</option>
             </select>
           </div>
 
@@ -1934,7 +1946,13 @@
 
       function formatTime12Ar(time24) {
         const s = String(time24 || '').trim();
-        if (!s || !s.includes(':')) return s || 'يُحدد عند التأكيد';
+        if (!s) return 'يُحدد عند التأكيد';
+        if (s.includes(',')) {
+          const list = s.split(',').map(x => x.trim()).filter(Boolean);
+          if (list.length > 1) return list.map(x => formatTime12Ar(x)).join(' • ');
+          if (list.length === 1) return formatTime12Ar(list[0]);
+        }
+        if (!s.includes(':')) return s;
         const parts = s.split(':');
         const h = parseInt(parts[0], 10);
         const m = (parts[1] || '00').slice(0, 2);
@@ -2623,20 +2641,19 @@
           slots.push({ val, hh, label: formatTime24To12Ar(val) });
         }
 
-        const currentVal = (hiddenInput.value || '').trim();
-        if (currentVal && !slots.some(s => s.val === currentVal)) {
-          hiddenInput.value = '';
-          selectedTime = '';
-        }
         const dateVal = (document.getElementById('bookingDate')?.value || '').trim();
         const modCount = Array.isArray(window.__almasaSelectedModalities) ? window.__almasaSelectedModalities.length : 1;
         const examCount = typeof getCurrentBookingExams === 'function' ? getCurrentBookingExams().length : 0;
         const maxSlots = Math.max(1, modCount, examCount);
 
-        const activeList = (hiddenInput.value || '').split(',').map(x => x.trim()).filter(x => x && slots.some(s => s.val === x));
+        const rawVals = (hiddenInput.value || '').split(',').map(x => x.trim()).filter(Boolean);
+        const activeList = [];
+        rawVals.forEach(x => {
+          if (slots.some(s => s.val === x) && !activeList.includes(x)) activeList.push(x);
+        });
         if (activeList.length > maxSlots) activeList.length = maxSlots;
         hiddenInput.value = activeList.join(',');
-        selectedTime = activeList[0] || '';
+        selectedTime = activeList.join(',');
 
         const pendingTimes = new Set();
         const confirmedTimes = new Set();
@@ -2654,10 +2671,14 @@
           const modsTxt = (Array.isArray(window.__almasaSelectedModalities) && window.__almasaSelectedModalities.length)
             ? window.__almasaSelectedModalities.join(' + ')
             : selectedModality;
-          rangeBadge.textContent = `${modsTxt} (حتى ${maxSlots} ${maxSlots > 1 ? 'مواعيد' : 'ميعاد'})`;
+          rangeBadge.textContent = maxSlots > 1
+            ? `${modsTxt} (${activeList.length}/${maxSlots} مواعيد)`
+            : modsTxt;
         }
         if (selText) {
-          selText.textContent = activeList.length ? `المختار: ${activeList.map(t => formatTime24To12Ar(t)).join(' • ')}` : '';
+          selText.textContent = activeList.length
+            ? `المختار (${activeList.length}/${maxSlots}): ${activeList.map(t => formatTime24To12Ar(t)).join(' • ')}`
+            : (maxSlots > 1 ? `اختر حتى ${maxSlots} مواعيد (ميعاد لكل فحص)` : '');
         }
         if (clearBtn) {
           clearBtn.classList.toggle('hidden', activeList.length === 0);
@@ -2705,7 +2726,7 @@
               }
             }
             hiddenInput.value = activeList.join(',');
-            selectedTime = activeList[0] || '';
+            selectedTime = activeList.join(',');
             renderSuggestedTimeSlots();
             updateBookingSummary();
           });
@@ -3657,13 +3678,14 @@
 
       function detectDeviceFromText(text) {
         const name = String(text || '').toLowerCase();
-        if (name.includes('رنين') || name.includes('mri')) return 'رنين مغناطيسي';
-        if (name.includes('مقطعية') || name.includes('مقطعيه') || name.includes('ct')) return 'أشعة مقطعية';
-        if (name.includes('سونار') || name.includes('دوبلر') || name.includes('موجات') || name.includes('ultrasound') || name.includes('doppler')) return 'سونار ودوبلر';
-        if (name.includes('سينية') || name.includes('سينيه') || name.includes('x-ray') || name.includes('xray') || name.includes('صدر') || name.includes('فقرات')) return 'أشعة سينية';
-        if (name.includes('بانوراما') || name.includes('أسنان') || name.includes('اسنان')) return 'بانوراما وأسنان';
-        if (name.includes('ماموجرام') || name.includes('ثدي')) return 'ماموجرام';
-        return 'فحوصات أخرى';
+        if (name.includes('رنين مغلق') || name.includes('closed mri') || (name.includes('رنين') && name.includes('مغلق'))) return 'رنين مغلق';
+        if (name.includes('رنين') || name.includes('mri')) return 'رنين مفتوح';
+        if (name.includes('مقطعية') || name.includes('مقطعيه') || /\bct\b/i.test(name)) return 'أشعة مقطعية';
+        if (name.includes('رسم مخ') || name.includes('رسم المخ') || name.includes('eeg')) return 'رسم مخ';
+        if (name.includes('رسم عصب') || name.includes('رسم العصب') || name.includes('اعصاب') || name.includes('أعصاب') || name.includes('emg')) return 'رسم عصب';
+        if (name.includes('سونار') || name.includes('دوبلر') || name.includes('إيكو') || name.includes('ايكو') || name.includes('موجات') || name.includes('ultrasound') || name.includes('doppler') || name.includes('echo')) return 'سونار ودوبلر وإيكو';
+        if (name.includes('عادية') || name.includes('عاديه') || name.includes('سينية') || name.includes('سينيه') || name.includes('x-ray') || name.includes('xray') || name.includes('صدر') || name.includes('فقرات') || name.includes('بانوراما') || name.includes('أسنان') || name.includes('اسنان') || name.includes('ماموجرام') || name.includes('مامو')) return 'أشعة عادية';
+        return 'غير متأكد / روشتة';
       }
 
       function detectBookingDevices(b) {
@@ -3714,21 +3736,19 @@
       function detectBookingDevice(b) {
         if (b.serviceId) {
           if (String(b.serviceId).startsWith('type-')) {
-            const label = String(b.serviceId).replace('type-', '');
-            if (label.includes('غير متأكد')) return 'فحوصات أخرى';
-            return label;
+            const label = String(b.serviceId).replace('type-', '').trim();
+            if (MODALITIES.some(m => m.label === label)) return label;
+            return detectDeviceFromText(label);
           }
           const matchedSrv = state.services.find(s => s.id === b.serviceId);
-          if (matchedSrv && matchedSrv.category) return matchedSrv.category;
+          if (matchedSrv) {
+            const cat = String(matchedSrv.category || '').trim();
+            if (cat && cat !== 'فحوصات أخرى') {
+              return detectDeviceFromText(cat === 'رنين مغناطيسي' && /مغلق|closed/i.test(String(b.serviceName || '')) ? 'رنين مغلق' : cat);
+            }
+          }
         }
-        const name = String(b.serviceName || '').toLowerCase();
-        if (name.includes('رنين') || name.includes('mri')) return 'رنين مغناطيسي';
-        if (name.includes('مقطعية') || name.includes('مقطعيه') || name.includes('ct')) return 'أشعة مقطعية';
-        if (name.includes('سونار') || name.includes('دوبلر') || name.includes('موجات') || name.includes('ultrasound') || name.includes('doppler')) return 'سونار ودوبلر';
-        if (name.includes('سينية') || name.includes('سينيه') || name.includes('x-ray') || name.includes('xray') || name.includes('صدر') || name.includes('فقرات')) return 'أشعة سينية';
-        if (name.includes('بانوراما') || name.includes('أسنان') || name.includes('اسنان')) return 'بانوراما وأسنان';
-        if (name.includes('ماموجرام') || name.includes('ثدي')) return 'ماموجرام';
-        return 'فحوصات أخرى';
+        return detectDeviceFromText(b.serviceName);
       }
 
       function getFilteredBookings() {
@@ -3912,6 +3932,11 @@
                   <div class="flex items-center gap-2 flex-wrap">
                     <span class="font-bold text-slate-800 text-sm sm:text-base">${escapeHtml(b.customerName)}</span>
                     <span class="text-[11px] font-bold px-2 py-0.5 rounded-full ${meta.cls}">${meta.label}</span>
+                    ${(() => {
+                      const mSec = String(b.notes || '').match(/\[حجز بمعرفة السكرتارية:\s*([^\]]+)\]/);
+                      const sName = b.bookedByStaff || (mSec ? mSec[1].trim() : '');
+                      return sName ? `<span class="text-[10.5px] font-extrabold px-2 py-0.5 rounded-full bg-teal-100 text-teal-800 border border-teal-200 whitespace-nowrap">بمعرفة السكرتارية: ${escapeHtml(sName)}</span>` : '';
+                    })()}
                   </div>
                   <p class="text-xs text-slate-500 mt-0.5" dir="ltr">${escapeHtml(b.customerPhone)} • <span dir="rtl">${escapeHtml(b.code)}</span></p>
                 </div>
@@ -3939,7 +3964,7 @@
                 const actor = b.lastActionBy || (parsedAudit && parsedAudit.by) || '';
                 const actLbl = b.lastActionLabel || (parsedAudit && parsedAudit.label) || '';
                 const actAt = b.lastActionAt || (parsedAudit && parsedAudit.at) || '';
-                const noteTxt = String(b.notes || '').replace(/\s*—?\s*\[آخر إجراء:[^\]]*\]/g, '').trim();
+                const noteTxt = String(b.notes || '').replace(/\s*—?\s*\[آخر إجراء:[^\]]*\]/g, '').replace(/\s*—?\s*\[حجز بمعرفة السكرتارية:[^\]]*\]/g, '').trim();
                 return (noteTxt ? `<p class="text-xs text-slate-500 bg-amber-50/70 border border-amber-100 rounded-xl px-3 py-1.5">ملاحظات: ${escapeHtml(noteTxt)}</p>` : '') +
                   (actor ? `<p class="text-[11px] font-bold text-slate-600 bg-slate-100 border border-slate-200 rounded-xl px-3 py-1 flex items-center gap-1.5"><i data-lucide="user-check" class="w-3.5 h-3.5 text-brand-700 shrink-0"></i> ${escapeHtml(actLbl || 'إجراء')} بواسطة: <span class="text-brand-800">${escapeHtml(actor)}</span>${actAt ? ` <span class="text-slate-400 font-normal">(${escapeHtml(actAt)})</span>` : ''}</p>` : '');
               })()}
@@ -6302,6 +6327,15 @@
         }
 
         const hasRx = Boolean(uploadedPrescriptionDataUrl);
+        const secFlagEl = document.getElementById('isSecretaryBookingFlag');
+        const secNameEl = document.getElementById('secretaryBookedByInput');
+        const isSecBooking = (secFlagEl && secFlagEl.value === '1') || (typeof isStaffAuthorized === 'function' && isStaffAuthorized());
+        const secActor = isSecBooking
+          ? ((secNameEl && secNameEl.value.trim()) || (typeof getActiveStaffName === 'function' && getActiveStaffName() !== 'غير محدد' ? getActiveStaffName() : 'السكرتارية'))
+          : '';
+        const notesWithSource = isSecBooking
+          ? [notes, `[حجز بمعرفة السكرتارية: ${secActor}]`].filter(Boolean).join(' — ')
+          : notes;
         const codeNum = 1043 + state.bookings.length;
         const newBooking = {
           id: 'bk-' + Date.now(),
@@ -6314,7 +6348,8 @@
           customerName: name,
           customerPhone: phone,
           customerAge,
-          notes,
+          notes: notesWithSource,
+          bookedByStaff: secActor,
           prescriptionImage: uploadedPrescriptionDataUrl || '',
           prescriptionImages: uploadedPrescriptions.map(x => ({ dataUrl: x.dataUrl, name: x.name })),
           prescriptionName: uploadedPrescriptionName || '',
@@ -6396,6 +6431,7 @@
 
         document.getElementById('bookingForm').reset();
         if (document.getElementById('suggestedTime')) document.getElementById('suggestedTime').value = '';
+        if (window.__almasaSyncSecretaryToggle) window.__almasaSyncSecretaryToggle();
         if (typeof renderSuggestedTimeSlots === 'function') renderSuggestedTimeSlots();
         bookingDateInput.value = dateVal;
         selectedServiceId = null;
@@ -7791,6 +7827,41 @@
         syncBookingsFromSheet(true);
       }
     })();
-  </script>
+  
+      (function initSecretaryBookingToggle() {
+        const btn = document.getElementById('secretaryBookingToggleBtn');
+        const row = document.getElementById('secretaryBookingNameRow');
+        const flag = document.getElementById('isSecretaryBookingFlag');
+        const inp = document.getElementById('secretaryBookedByInput');
+        if (!btn || !row || !flag || !inp) return;
+
+        function setSecMode(on, staffName) {
+          flag.value = on ? '1' : '0';
+          row.classList.toggle('hidden', !on);
+          btn.classList.toggle('bg-teal-600', on);
+          btn.classList.toggle('text-white', on);
+          btn.classList.toggle('border-teal-600', on);
+          btn.classList.toggle('bg-slate-100', !on);
+          btn.classList.toggle('text-slate-600', !on);
+          btn.classList.toggle('border-slate-200', !on);
+          if (on && staffName && !inp.value.trim()) inp.value = staffName;
+        }
+
+        btn.addEventListener('click', () => {
+          const next = flag.value !== '1';
+          const autoName = (typeof isStaffAuthorized === 'function' && isStaffAuthorized()) ? getActiveStaffName() : '';
+          setSecMode(next, autoName !== 'غير محدد' ? autoName : '');
+        });
+
+        window.__almasaSyncSecretaryToggle = function() {
+          if (typeof isStaffAuthorized === 'function' && isStaffAuthorized()) {
+            const nm = getActiveStaffName();
+            setSecMode(true, nm !== 'غير محدد' ? nm : 'السكرتارية');
+          }
+        };
+        setTimeout(() => { window.__almasaSyncSecretaryToggle && window.__almasaSyncSecretaryToggle(); }, 300);
+      })();
+
+</script>
 </body>
 </html>

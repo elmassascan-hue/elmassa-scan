@@ -682,13 +682,13 @@
               </div>
             </div>
             <div class="flex items-center gap-2 flex-wrap">
-              <button type="button" id="refreshClientsBtn" class="px-3.5 py-2 rounded-xl bg-brand-50 hover:bg-brand-100 text-brand-800 text-xs font-extrabold transition flex items-center gap-1.5">
-                <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
-                تحديث الآن
+              <button type="button" id="refreshClientsBtn" class="px-3.5 py-2 rounded-xl bg-brand-700 hover:bg-brand-800 active:scale-[0.97] text-white text-xs font-extrabold shadow-sm transition flex items-center gap-1.5 disabled:opacity-80 disabled:cursor-wait">
+                <i data-lucide="refresh-cw" class="w-3.5 h-3.5 shrink-0" id="refreshClientsIcon"></i>
+                <span id="refreshClientsLabel">تحديث الآن</span>
               </button>
-              <button type="button" id="exportClientsCsvBtn" class="px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-extrabold transition flex items-center gap-1.5">
-                <i data-lucide="download" class="w-3.5 h-3.5"></i>
-                تصدير CSV
+              <button type="button" id="exportClientsCsvBtn" class="px-3.5 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 active:scale-[0.97] text-white text-xs font-extrabold shadow-sm transition flex items-center gap-1.5">
+                <i data-lucide="file-spreadsheet" class="w-3.5 h-3.5 shrink-0"></i>
+                <span>تصدير Excel</span>
               </button>
             </div>
           </div>
@@ -5424,33 +5424,100 @@
           return;
         }
         const list = computeClientProfiles();
-        const header = ['الترتيب', 'الاسم', 'الموبايل', 'التصنيف', 'عدد الحجوزات النشطة', 'مؤكد', 'قيد المراجعة', 'ملغي', 'إجمالي الفواتير (ج.م)', 'نسبة البونص (%)', 'النقاط المستحقة (= ج.م خصم)', 'آخر حجز'];
-        const rows = list.map((c, idx) => [
-          idx + 1,
-          c.name,
-          c.phone,
-          c.tier.label,
-          c.activeCount,
-          c.confirmedCount,
-          c.pendingCount,
-          c.cancelledCount,
-          c.totalSpent,
-          c.bonusRate + '%',
-          c.points,
-          c.lastDate
-        ]);
-        const esc = v => `"${String(v ?? '').replace(/"/g, '""')}"`;
-        const csv = '\uFEFF' + [header, ...rows].map(r => r.map(esc).join(',')).join('\n');
-        const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+        const today = new Date().toISOString().slice(0, 10);
+        const totalActive = list.reduce((s, c) => s + (Number(c.activeCount) || 0), 0);
+        const totalConfirmed = list.reduce((s, c) => s + (Number(c.confirmedCount) || 0), 0);
+        const totalPending = list.reduce((s, c) => s + (Number(c.pendingCount) || 0), 0);
+        const totalCancelled = list.reduce((s, c) => s + (Number(c.cancelledCount) || 0), 0);
+        const totalSpent = list.reduce((s, c) => s + (Number(c.totalSpent) || 0), 0);
+        const totalPoints = list.reduce((s, c) => s + (Number(c.points) || 0), 0);
+
+        const bodyRows = list.map((c, idx) => {
+          const bg = idx % 2 === 1 ? '#f8fafc' : '#ffffff';
+          return `<tr style="background:${bg};">
+            <td style="text-align:center;border:1px solid #cbd5e1;padding:6px 8px;">${idx + 1}</td>
+            <td style="text-align:right;font-weight:bold;border:1px solid #cbd5e1;padding:6px 10px;">${escapeHtml(c.name)}</td>
+            <td style="text-align:center;mso-number-format:'\@';border:1px solid #cbd5e1;padding:6px 8px;">${escapeHtml(c.phone)}</td>
+            <td style="text-align:center;border:1px solid #cbd5e1;padding:6px 8px;">${escapeHtml(c.tier.label)}</td>
+            <td style="text-align:center;border:1px solid #cbd5e1;padding:6px 8px;">${c.activeCount}</td>
+            <td style="text-align:center;color:#047857;font-weight:bold;border:1px solid #cbd5e1;padding:6px 8px;">${c.confirmedCount}</td>
+            <td style="text-align:center;color:#b45309;border:1px solid #cbd5e1;padding:6px 8px;">${c.pendingCount}</td>
+            <td style="text-align:center;color:#b91c1c;border:1px solid #cbd5e1;padding:6px 8px;">${c.cancelledCount}</td>
+            <td style="text-align:center;font-weight:bold;mso-number-format:'#,##0';border:1px solid #cbd5e1;padding:6px 8px;">${c.totalSpent}</td>
+            <td style="text-align:center;border:1px solid #cbd5e1;padding:6px 8px;">${c.bonusRate}%</td>
+            <td style="text-align:center;font-weight:bold;color:#0f2942;mso-number-format:'#,##0';border:1px solid #cbd5e1;padding:6px 8px;">${c.points}</td>
+            <td style="text-align:center;mso-number-format:'\@';border:1px solid #cbd5e1;padding:6px 8px;">${escapeHtml(c.lastDate || '')}</td>
+          </tr>`;
+        }).join('');
+
+        const excelHtml = `
+<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel" xmlns="http://www.w3.org/TR/REC-html40" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <!--[if gte mso 9]><xml>
+    <x:ExcelWorkbook><x:ExcelWorksheets><x:ExcelWorksheet>
+      <x:Name>نقاط العملاء</x:Name>
+      <x:WorksheetOptions><x:DisplayRightToLeft/><x:FreezePanes/><x:FrozenNoSplit/><x:SplitHorizontal>3</x:SplitHorizontal><x:TopRowBottomPane>3</x:TopRowBottomPane></x:WorksheetOptions>
+    </x:ExcelWorksheet></x:ExcelWorksheets></x:ExcelWorkbook>
+  </xml><![endif]-->
+</head>
+<body style="font-family:Calibri,Tahoma,Arial,sans-serif;direction:rtl;">
+  <table style="border-collapse:collapse;width:100%;">
+    <colgroup>
+      <col width="55"><col width="190"><col width="125"><col width="110">
+      <col width="85"><col width="70"><col width="85"><col width="65">
+      <col width="125"><col width="85"><col width="115"><col width="105">
+    </colgroup>
+    <tr>
+      <td colspan="12" style="background:#0f2942;color:#ffffff;font-size:15pt;font-weight:bold;text-align:center;padding:12px;border:1px solid #0f2942;">
+        تقرير نقاط العملاء — مركز الماسة للأشعة
+      </td>
+    </tr>
+    <tr>
+      <td colspan="12" style="background:#e2e8f0;color:#1e293b;font-size:10pt;font-weight:bold;text-align:center;padding:6px;border:1px solid #cbd5e1;">
+        تاريخ التصدير: ${today} &nbsp;|&nbsp; إجمالي العملاء: ${list.length} &nbsp;|&nbsp; إجمالي الفواتير: ${totalSpent.toLocaleString()} ج.م
+      </td>
+    </tr>
+    <tr style="background:#1e3a5f;color:#ffffff;font-weight:bold;font-size:10.5pt;">
+      <th style="border:1px solid #0f2942;padding:8px;">الترتيب</th>
+      <th style="border:1px solid #0f2942;padding:8px;">اسم العميل</th>
+      <th style="border:1px solid #0f2942;padding:8px;">رقم الموبايل</th>
+      <th style="border:1px solid #0f2942;padding:8px;">التصنيف</th>
+      <th style="border:1px solid #0f2942;padding:8px;">الحجوزات النشطة</th>
+      <th style="border:1px solid #0f2942;padding:8px;">مؤكد</th>
+      <th style="border:1px solid #0f2942;padding:8px;">قيد المراجعة</th>
+      <th style="border:1px solid #0f2942;padding:8px;">ملغي</th>
+      <th style="border:1px solid #0f2942;padding:8px;">إجمالي الفواتير (ج.م)</th>
+      <th style="border:1px solid #0f2942;padding:8px;">نسبة البونص</th>
+      <th style="border:1px solid #0f2942;padding:8px;">النقاط المستحقة</th>
+      <th style="border:1px solid #0f2942;padding:8px;">آخر حجز</th>
+    </tr>
+    ${bodyRows}
+    <tr style="background:#dbeafe;font-weight:bold;font-size:10.5pt;">
+      <td colspan="4" style="text-align:center;border:1px solid #94a3b8;padding:8px;">الإجمالي الكلي</td>
+      <td style="text-align:center;border:1px solid #94a3b8;padding:8px;">${totalActive}</td>
+      <td style="text-align:center;border:1px solid #94a3b8;padding:8px;">${totalConfirmed}</td>
+      <td style="text-align:center;border:1px solid #94a3b8;padding:8px;">${totalPending}</td>
+      <td style="text-align:center;border:1px solid #94a3b8;padding:8px;">${totalCancelled}</td>
+      <td style="text-align:center;mso-number-format:'#,##0';border:1px solid #94a3b8;padding:8px;">${totalSpent}</td>
+      <td style="text-align:center;border:1px solid #94a3b8;padding:8px;">—</td>
+      <td style="text-align:center;mso-number-format:'#,##0';border:1px solid #94a3b8;padding:8px;">${totalPoints}</td>
+      <td style="text-align:center;border:1px solid #94a3b8;padding:8px;">—</td>
+    </tr>
+  </table>
+</body>
+</html>`;
+
+        const blob = new Blob(['\uFEFF' + excelHtml], { type: 'application/vnd.ms-excel;charset=utf-8;' });
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
         a.href = url;
-        a.download = `almasa_clients_loyalty_${new Date().toISOString().slice(0, 10)}.csv`;
+        a.download = `almasa_clients_loyalty_${today}.xls`;
         document.body.appendChild(a);
         a.click();
         a.remove();
         URL.revokeObjectURL(url);
-        showToast('تم تصدير تقرير نقاط العملاء بنجاح');
+        showToast('✓ تم تصدير ملف Excel منسّق لنقاط العملاء');
       }
 
       function getMyBookingsMatches() {
@@ -7365,13 +7432,25 @@
       const refreshClientsBtn = document.getElementById('refreshClientsBtn');
       if (refreshClientsBtn) {
         refreshClientsBtn.addEventListener('click', async () => {
+          const iconEl = refreshClientsBtn.querySelector('svg, i');
+          const lblEl = document.getElementById('refreshClientsLabel');
           refreshClientsBtn.disabled = true;
-          if ((state.settings.sheetUrl || '').trim()) {
-            await syncBookingsFromSheet(true);
-            showToast('تم تحديث بيانات العملاء والفواتير');
+          if (iconEl) iconEl.classList.add('animate-spin');
+          if (lblEl) lblEl.textContent = 'جارٍ التحديث...';
+          const startedAt = Date.now();
+          try {
+            if ((state.settings.sheetUrl || '').trim()) {
+              await syncBookingsFromSheet(true);
+            }
+            renderClientsDashboard();
+            const elapsed = Date.now() - startedAt;
+            if (elapsed < 550) await new Promise(r => setTimeout(r, 550 - elapsed));
+            showToast('✓ تم تحديث بيانات العملاء والفواتير');
+          } finally {
+            if (iconEl) iconEl.classList.remove('animate-spin');
+            if (lblEl) lblEl.textContent = 'تحديث الآن';
+            refreshClientsBtn.disabled = false;
           }
-          renderClientsDashboard();
-          refreshClientsBtn.disabled = false;
         });
       }
 

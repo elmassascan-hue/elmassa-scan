@@ -3165,6 +3165,7 @@
 
       function normalizeArSearch(str) {
         return String(str || '')
+          .replace(/\u0640/g, '')
           .trim()
           .toLowerCase()
           .replace(/[أإآ]/g, 'ا')
@@ -3193,7 +3194,7 @@
         if (/سونار|دوبلر|دوبلكس|ايكو|موجات\s*(فوق\s*)?صوتي|(^|[\s.\-_\/(])(us|uss|echo|doppler|duplex|tvs|tas|trus)(?=[\s.\-_\/),]|$)/i.test(c)) return 'سونار ودوبلر وإيكو';
         if (/بانوراما|اسنان|سيفالومتر|(^|[\s.\-_\/(])(cbct|pano|opg|ceph)(?=[\s.\-_\/),]|$)/i.test(c)) return 'بانوراما وأسنان';
         if (/ماموجرام|مامو|(^|[\s.\-_\/(])(mammo|mammogram|mammography)(?=[\s.\-_\/),]|$)/i.test(c)) return 'ماموجرام';
-        if (/سيني|عادي|(^|[\s.\-_\/(])(ا\.?\s*ش|x-?ray|xray|xr|cxr|kub|ivu|hsg)(?=[\s.\-_\/),]|$)/i.test(c)) return 'أشعة سينية';
+        if (/سيني|عادي|(^|[\s.\-_\/(])(ا\.?\s*ش|cr|dr|dx|x-?ray|xray|xr|cxr|kub|ivu|hsg)(?=[\s.\-_\/),]|$)/i.test(c)) return 'أشعة سينية';
         return String(rawCat || 'فحوصات أخرى').trim() || 'فحوصات أخرى';
       }
 
@@ -3224,7 +3225,7 @@
         if (/ماموجرام|مامو|تصوير\s*(ال)?ثدي|اشع[هة]\s*(علي\s*)?(ال)?ثدي|(^|[\s.\-_\/(])(mammo|mammogram|mammography)(?=[\s.\-_\/),]|$)/i.test(nameNorm)) {
           return 'ماموجرام';
         }
-        if (/سيني|اشع[هة]\s*عادي|عادي[هة]\s*علي|ا\.?\s*ش\.|وضعين|وضع\s*واحد|ثلاث\s*اوضاع|(^|[\s.\-_\/(])(x-?ray|xray|xr|cxr|kub|ivu|hsg)(?=[\s.\-_\/),]|$)/i.test(nameNorm)) {
+        if (/سيني|اشع[هة]\s*عادي|عادي[هة]\s*علي|ا\.?\s*ش\.|وضعين|وضع\s*واحد|ثلاث\s*اوضاع|(^|[\s.\-_\/(])(cr|dr|dx|x-?ray|xray|xr|cxr|kub|ivu|hsg)(?=[\s.\-_\/),]|$)/i.test(nameNorm)) {
           return 'أشعة سينية';
         }
 
@@ -7093,15 +7094,19 @@
             rows.forEach((row) => {
               const rawName = pickColumnValue(row, ['اسم الفحص', 'الفحص', 'الخدمة', 'الاسم', 'name', 'exam', 'service']);
               const rawPrice = pickColumnValue(row, ['السعر', 'القيمة', 'التكلفة', 'price', 'cost', 'amount']);
-              const rawCat = pickColumnValue(row, ['القسم', 'التصنيف', 'النوع', 'category', 'type', 'department']);
+              const rawCat = pickColumnValue(row, ['جهاز الاشعة', 'جهاز الأشعة', 'القسم', 'التصنيف', 'النوع', 'الجهاز', 'الرمز', 'الكود', 'رمز الجهاز', 'modality', 'mod', 'code', 'category', 'type', 'department']);
+              const rawCode = pickColumnValue(row, ['الرمز', 'الكود', 'modality', 'mod', 'code']);
               const rawDur = pickColumnValue(row, ['المدة', 'مدة الفحص', 'الدقائق', 'duration', 'minutes', 'time']);
 
-              const name = String(rawName || '').trim();
+              const name = String(rawName || '').replace(/\u0640/g, '').replace(/\s+/g, ' ').trim();
               const cleanPriceStr = String(rawPrice !== undefined ? rawPrice : '').replace(/[^0-9.]/g, '');
               const price = parseFloat(cleanPriceStr);
               const rawCategory = String(rawCat || '').trim() || 'فحوصات أخرى';
-              const normCat = normalizeServiceCategory(rawCategory);
-              const category = normCat !== 'فحوصات أخرى' ? normCat : detectServiceCategory({ name, category: rawCategory });
+              const normFromCat = normalizeServiceCategory(rawCategory);
+              const normFromCode = rawCode ? normalizeServiceCategory(String(rawCode).trim()) : 'فحوصات أخرى';
+              const category = normFromCode !== 'فحوصات أخرى'
+                ? normFromCode
+                : (normFromCat !== 'فحوصات أخرى' ? normFromCat : detectServiceCategory({ name, category: rawCategory }));
               const cleanDurStr = String(rawDur !== undefined ? rawDur : '').replace(/[^0-9]/g, '');
               const duration = parseInt(cleanDurStr, 10);
 

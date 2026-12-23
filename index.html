@@ -86,22 +86,185 @@
     @media (min-width: 768px) {
       body { padding-bottom: 32px; }
     }
+    @media print {
+      body.almasa-print-label-mode > *:not(#almasaPrintLabelSheet) { display: none !important; }
+      body.almasa-print-label-mode { background: #fff !important; margin: 0 !important; padding: 0 !important; }
+      body.almasa-print-label-mode #almasaPrintLabelSheet { display: flex !important; }
+    }
   </style>
 </head>
 <body class="font-cairo antialiased min-h-screen">
 
-  <!-- Header -->
-  <header class="glass-header text-white shadow-md sticky top-0 z-30">
-    <div class="app-shell px-4 py-3.5 flex items-center justify-between gap-3">
-      <div class="flex items-center gap-3 min-w-0">
-        <div id="headerLogoTrigger" class="bg-white rounded-xl px-2.5 py-1.5 shadow-sm flex items-center justify-center shrink-0 cursor-pointer select-none" title="مركز الماسة للأشعة">
-          <img src="data:image/webp;base64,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" alt="شعار مركز الماسة للأشعة" class="h-8 sm:h-9 w-auto object-contain block">
+  <!-- Full-Screen Patient Auth Gate (v64) -->
+  <div id="patientAuthGate" class="hidden fixed inset-0 z-50 bg-gradient-to-b from-[#0b2347] via-[#133262] to-[#0f2950] overflow-y-auto px-3.5 py-3 flex flex-col items-center justify-center">
+    <div class="w-full max-w-sm space-y-2.5">
+      <div class="text-center space-y-1">
+        <div id="gateLogoTrigger" class="inline-flex bg-white rounded-2xl px-3.5 py-1.5 shadow-lg cursor-pointer select-none mx-auto" title="مركز الماسة للأشعة">
+          <img src="data:image/webp;base64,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" alt="شعار مركز الماسة للأشعة" class="h-7 sm:h-8 w-auto object-contain block">
         </div>
-        <div class="min-w-0">
-          <h1 id="headerCenterName" class="font-extrabold text-lg sm:text-xl leading-tight truncate tracking-tight">موعدي</h1>
-          <p id="headerCenterSub" class="text-xs text-sky-100 truncate">مركز الماسة للأشعة — حجز الفحوصات</p>
+        <div class="leading-tight">
+          <h1 class="text-white font-extrabold text-xl leading-normal pb-0.5 tracking-tight">موعدي</h1>
+          <p class="text-sky-100 text-[11px] font-semibold whitespace-nowrap">مركز الماسة للأشعة — الإسماعيلية</p>
         </div>
       </div>
+
+      <div class="bg-white rounded-3xl p-4 shadow-2xl border border-white/20 space-y-3">
+        <div class="text-center space-y-0.5">
+          <h2 class="text-slate-900 font-extrabold text-sm sm:text-base whitespace-nowrap">بوابة دخول العملاء</h2>
+          <p class="text-[11px] text-slate-500 whitespace-nowrap">سجّل دخولك برقم الموبايل وكلمة المرور.</p>
+        </div>
+
+        <div class="grid grid-cols-2 gap-1.5 bg-slate-100 p-1 rounded-xl">
+          <button type="button" id="gateTabLogin" class="py-1.5 px-2 rounded-lg text-xs font-extrabold bg-white text-brand-800 shadow-xs transition whitespace-nowrap">تسجيل الدخول</button>
+          <button type="button" id="gateTabRegister" class="py-1.5 px-2 rounded-lg text-xs font-bold text-slate-500 hover:text-slate-700 transition whitespace-nowrap">حساب جديد</button>
+        </div>
+
+        <!-- Login Form -->
+        <form id="gateLoginForm" class="space-y-2.5">
+          <div class="space-y-1">
+            <label for="gateLoginPhone" class="block text-[11.5px] font-bold text-slate-700 whitespace-nowrap">رقم الموبايل</label>
+            <input type="tel" id="gateLoginPhone" placeholder="01xxxxxxxxx" dir="ltr" required autocomplete="tel" class="w-full text-right px-3 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-brand-500 focus:border-brand-500 outline-none bg-slate-50/70">
+          </div>
+          <div class="space-y-1">
+            <label for="gateLoginPass" class="block text-[11.5px] font-bold text-slate-700 whitespace-nowrap">كلمة المرور</label>
+            <div class="relative">
+              <input type="password" id="gateLoginPass" placeholder="كلمة المرور" required autocomplete="current-password" class="w-full px-3 py-2 pl-12 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-brand-500 focus:border-brand-500 outline-none bg-slate-50/70">
+              <button type="button" data-toggle-pass="gateLoginPass" aria-label="إظهار كلمة المرور" class="absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 text-[11px] font-bold px-1 whitespace-nowrap">إظهار</button>
+            </div>
+          </div>
+          <button type="submit" id="gateLoginSubmitBtn" class="w-full py-2.5 rounded-xl bg-brand-700 hover:bg-brand-800 text-white text-sm font-extrabold transition shadow-sm flex items-center justify-center gap-1.5 whitespace-nowrap">
+            <i data-lucide="log-in" class="w-4 h-4 shrink-0"></i>
+            <span>دخول</span>
+          </button>
+          <div class="flex items-center justify-between gap-2 px-1 text-[11px] font-bold">
+            <button type="button" id="gateOpenForgotBtn" class="text-brand-700 hover:underline whitespace-nowrap">نسيت كلمة السر؟</button>
+            <button type="button" id="gateOpenChangePassBtn" class="text-slate-600 hover:underline whitespace-nowrap">تغيير كلمة السر</button>
+          </div>
+          <button type="button" id="gateOpenBarcodeBtn" class="w-full py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 text-xs font-extrabold transition flex items-center justify-center gap-1.5 whitespace-nowrap">
+            <i data-lucide="qr-code" class="w-4 h-4 shrink-0"></i>
+            <span>دخول بكود QR / باركود</span>
+          </button>
+        </form>
+
+        <!-- Change Password Form inside Gate (v73) -->
+        <form id="gateChangePassForm" class="hidden space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-extrabold text-slate-800">تغيير كلمة المرور</span>
+            <button type="button" id="gateBackFromChangeBtn" class="text-[11px] font-bold text-brand-700 hover:underline">رجوع</button>
+          </div>
+          <input type="tel" id="gateChgPhone" placeholder="رقم الموبايل *" dir="ltr" required class="w-full text-right px-3 py-1.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-brand-500 outline-none bg-slate-50/70">
+          <input type="password" id="gateChgOldPass" placeholder="كلمة المرور الحالية *" required class="w-full px-3 py-1.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-brand-500 outline-none bg-slate-50/70">
+          <input type="password" id="gateChgNewPass" placeholder="كلمة المرور الجديدة (4+ أحرف) *" minlength="4" required class="w-full px-3 py-1.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-brand-500 outline-none bg-slate-50/70">
+          <button type="submit" class="w-full py-2 rounded-xl bg-brand-700 hover:bg-brand-800 text-white text-xs font-extrabold transition">حفظ كلمة المرور الجديدة</button>
+        </form>
+
+        <!-- Forgot Password Panel inside Gate (v73) -->
+        <div id="gateForgotPanel" class="hidden space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-extrabold text-slate-800">استعادة كلمة المرور</span>
+            <button type="button" id="gateBackFromForgotBtn" class="text-[11px] font-bold text-brand-700 hover:underline">رجوع</button>
+          </div>
+          <input type="tel" id="gateForgotPhone" placeholder="رقم الموبايل المسجل" dir="ltr" class="w-full text-right px-3 py-1.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-brand-500 outline-none bg-slate-50/70">
+          <button type="button" id="gateSendResetWaBtn" class="w-full py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold transition flex items-center justify-center gap-1.5">
+            <i data-lucide="message-circle" class="w-3.5 h-3.5"></i>
+            طلب استعادة عبر واتساب المركز
+          </button>
+        </div>
+
+        <!-- QR / Barcode Login Panel inside Gate (v74: Scan + Upload + Paste) -->
+        <div id="gateBarcodePanel" class="hidden space-y-2.5">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-extrabold text-slate-800">دخول بكود QR / باركود</span>
+            <button type="button" id="gateBackFromBarcodeBtn" class="text-[11px] font-bold text-brand-700 hover:underline">رجوع</button>
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <button type="button" id="gateQrScanCamBtn" class="py-2 rounded-xl bg-brand-700 hover:bg-brand-800 text-white text-xs font-extrabold flex items-center justify-center gap-1 transition whitespace-nowrap">
+              <i data-lucide="camera" class="w-3.5 h-3.5 shrink-0"></i>
+              <span>مسح بالكاميرا</span>
+            </button>
+            <button type="button" id="gateQrUploadBtn" class="py-2 rounded-xl bg-sky-50 hover:bg-sky-100 text-brand-800 border border-brand-200 text-xs font-extrabold flex items-center justify-center gap-1 transition whitespace-nowrap">
+              <i data-lucide="upload" class="w-3.5 h-3.5 shrink-0"></i>
+              <span>رفع صورة QR</span>
+            </button>
+          </div>
+          <input type="file" id="gateQrFileInput" accept="image/*" class="hidden">
+          <div id="gateQrVideoWrap" class="hidden relative rounded-2xl overflow-hidden bg-slate-900 border border-slate-300">
+            <video id="gateQrVideo" playsinline muted class="w-full h-44 object-cover"></video>
+            <button type="button" id="gateQrStopCamBtn" class="absolute top-2 left-2 px-2.5 py-1 rounded-lg bg-rose-600 text-white text-[11px] font-bold">إيقاف</button>
+          </div>
+          <input type="text" id="gateBarcodeInput" placeholder="أو الصق الكود هنا (ALMASA|...)" dir="ltr" class="w-full text-center px-3 py-1.5 rounded-xl border border-slate-300 text-xs font-mono focus:ring-2 focus:ring-brand-500 outline-none bg-slate-50/70">
+          <button type="button" id="gateBarcodeSubmitBtn" class="w-full py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold transition">تأكيد الدخول</button>
+        </div>
+
+        <!-- Register Form -->
+        <form id="gateRegisterForm" class="hidden space-y-2">
+          <div class="grid grid-cols-12 gap-2">
+            <div class="col-span-9 space-y-0.5">
+              <label for="gateRegName" class="block text-[11px] font-bold text-slate-700 whitespace-nowrap">الاسم بالكامل *</label>
+              <input type="text" id="gateRegName" placeholder="الاسم ثلاثي أو ثنائي" required autocomplete="name" class="w-full px-3 py-1.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-brand-500 outline-none bg-slate-50/70">
+            </div>
+            <div class="col-span-3 space-y-0.5">
+              <label for="gateRegAge" class="block text-[11px] font-bold text-slate-700 text-center whitespace-nowrap">السن</label>
+              <input type="number" id="gateRegAge" placeholder="اختياري" min="0" max="120" class="w-full px-1.5 py-1.5 rounded-xl border border-slate-300 text-sm text-center focus:ring-2 focus:ring-brand-500 outline-none bg-slate-50/70">
+            </div>
+          </div>
+          <div class="space-y-0.5">
+            <label for="gateRegPhone" class="block text-[11px] font-bold text-slate-700 whitespace-nowrap">رقم الموبايل *</label>
+            <input type="tel" id="gateRegPhone" placeholder="01xxxxxxxxx" dir="ltr" required autocomplete="tel" class="w-full text-right px-3 py-1.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-brand-500 outline-none bg-slate-50/70">
+          </div>
+          <div class="space-y-0.5">
+            <label for="gateRegPass" class="block text-[11px] font-bold text-slate-700 whitespace-nowrap">كلمة المرور * (4 أحرف على الأقل)</label>
+            <div class="relative">
+              <input type="password" id="gateRegPass" placeholder="كلمة المرور" required minlength="4" autocomplete="new-password" class="w-full px-3 py-1.5 pl-12 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-brand-500 outline-none bg-slate-50/70">
+              <button type="button" data-toggle-pass="gateRegPass" aria-label="إظهار كلمة المرور" class="absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 text-[11px] font-bold px-1 whitespace-nowrap">إظهار</button>
+            </div>
+          </div>
+          <div class="space-y-0.5">
+            <label for="gateRegPassConfirm" class="block text-[11px] font-bold text-slate-700 whitespace-nowrap">تأكيد كلمة المرور *</label>
+            <input type="password" id="gateRegPassConfirm" placeholder="أعد كتابة كلمة المرور" required minlength="4" autocomplete="new-password" class="w-full px-3 py-1.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-brand-500 outline-none bg-slate-50/70">
+          </div>
+          <button type="submit" id="gateRegSubmitBtn" class="w-full py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-extrabold transition shadow-sm flex items-center justify-center gap-1.5 whitespace-nowrap">
+            <i data-lucide="user-plus" class="w-4 h-4 shrink-0"></i>
+            <span>إنشاء الحساب والدخول</span>
+          </button>
+        </form>
+
+        <p id="gateAuthStatus" class="hidden text-[11px] font-bold rounded-xl px-2.5 py-1.5 border text-center leading-tight"></p>
+      </div>
+
+      <div id="gateCenterInfoStrip" class="bg-white/12 backdrop-blur-sm rounded-xl px-3.5 py-1.5 border border-white/20 flex justify-center">
+        <div class="inline-flex flex-col items-start gap-0.5 text-right max-w-full">
+          <p class="text-[11px] font-bold text-white leading-tight flex items-center gap-1.5 whitespace-nowrap">
+            <i data-lucide="map-pin" class="w-3.5 h-3.5 text-sky-200 shrink-0"></i>
+            <span>الإسماعيلية، حي أول، شارع التحرير</span>
+          </p>
+          <p class="text-[10.5px] font-semibold text-sky-100 leading-tight flex items-center gap-1.5 whitespace-nowrap">
+            <i data-lucide="clock" class="w-3.5 h-3.5 text-sky-200 shrink-0"></i>
+            <span>يومياً: 10:00 ص - 11:00 م</span>
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Header -->
+  <header class="glass-header text-white shadow-md sticky top-0 z-30">
+    <div class="app-shell px-3 sm:px-4 py-2 sm:py-3.5 flex items-center justify-between gap-2.5 sm:gap-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <div id="headerLogoTrigger" class="bg-white rounded-xl px-2.5 py-1.5 shadow-sm flex items-center justify-center shrink-0 cursor-pointer select-none" title="مركز الماسة للأشعة">
+          <img src="data:image/webp;base64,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" alt="شعار مركز الماسة للأشعة" class="h-7 sm:h-9 w-auto object-contain block">
+        </div>
+        <div class="min-w-0">
+          <h1 id="headerCenterName" class="font-extrabold text-lg sm:text-xl leading-normal pb-0.5 whitespace-nowrap tracking-tight">موعدي</h1>
+          <p id="headerCenterSub" class="text-xs text-sky-100 truncate">مركز الماسة للأشعة</p>
+        </div>
+      </div>
+
+      <!-- Patient Logout Button (v63) -->
+      <button type="button" id="patientLogoutBtn" class="hidden patient-only-nav px-2.5 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 text-white border border-white/25 text-xs font-extrabold whitespace-nowrap transition flex items-center gap-1 shrink-0" title="تسجيل الخروج">
+        <i data-lucide="log-out" class="w-3.5 h-3.5"></i>
+        <span>خروج</span>
+      </button>
 
       <!-- Desktop Navigation -->
       <nav class="hidden md:flex items-center gap-1.5 bg-black/15 backdrop-blur-sm p-1.5 rounded-2xl shrink-0 border border-white/15">
@@ -131,294 +294,312 @@
   </header>
 
   <!-- Main Content -->
-  <main class="app-shell px-4 pt-5 pb-6 space-y-5">
+  <main class="app-shell px-3 sm:px-4 pt-2.5 sm:pt-5 pb-4 sm:pb-6 space-y-3 sm:space-y-5">
 
-    <!-- TAB 1: BOOKING FORM -->
-    <section id="tab-book" class="tab-pane space-y-4">
-      <!-- Info strip -->
-      <div class="bg-white rounded-2xl p-3.5 shadow-sm border border-slate-200/80 flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm text-slate-600">
-        <div class="flex items-center gap-1.5">
-          <i data-lucide="clock" class="w-4 h-4 text-brand-600 shrink-0"></i>
-          <span id="infoHours">ساعات العمل: 10:00 ص - 11:00 م</span>
+    <!-- TAB 1: BOOKING FORM (3-STEP WIZARD) -->
+    <section id="tab-book" class="tab-pane space-y-2 pb-20 sm:pb-4">
+      <span id="infoAddress" class="hidden"></span><span id="infoHours" class="hidden"></span>
+
+      <!-- Inline Compact Track Bar (v76 single row) -->
+      <div id="todayTrackCardWrapper" class="bg-white rounded-2xl border border-slate-200/80 shadow-xs p-1.5 sm:p-2 space-y-1.5">
+        <button type="button" id="toggleTodayTrackBtn" class="hidden" aria-hidden="true"></button>
+        <i data-lucide="chevron-down" id="toggleTodayTrackIcon" class="hidden"></i>
+        <div id="todayTrackBody">
+          <form id="trackBookingForm" class="flex items-center gap-1.5">
+            <input type="text" id="trackBookingInput" placeholder="الموبايل أو كود الحجز" class="flex-1 min-w-0 px-3 py-1.5 rounded-xl border border-slate-300 text-xs sm:text-sm focus:ring-2 focus:ring-brand-500 focus:border-brand-500 outline-none bg-slate-50/70" dir="auto" />
+            <button type="submit" id="trackBookingBtn" class="px-3 py-1.5 rounded-xl bg-brand-700 hover:bg-brand-800 text-white text-[11px] sm:text-xs font-extrabold transition flex items-center justify-center gap-1 shrink-0 whitespace-nowrap">
+              <i data-lucide="search" class="w-3.5 h-3.5 shrink-0"></i>
+              <span>استعلم عن فحصك</span>
+            </button>
+          </form>
+          <div id="trackBookingResultWrap" class="hidden relative mt-1.5">
+            <button type="button" id="clearTrackResultBtn" aria-label="إخفاء نتيجة البحث" title="إخفاء" class="absolute top-1.5 left-1.5 z-10 w-6 h-6 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center text-xs font-bold leading-none transition">×</button>
+            <div id="trackBookingResult" class="text-xs"></div>
+          </div>
         </div>
-        <div class="flex items-center gap-1.5">
-          <i data-lucide="map-pin" class="w-4 h-4 text-brand-600 shrink-0"></i>
-          <span id="infoAddress">حي أول، 105 شارع التحرير وحسين حجازي، خلف البنك العقاري المصري</span>
+      </div>
+
+      <!-- Minimal Step Progress Bar -->
+      <div id="wizardProgressBar" class="space-y-1.5 px-1">
+        <div class="flex items-center justify-between gap-2">
+          <p id="wizardStepTitle" class="text-sm font-extrabold text-slate-800 leading-tight">اختر نوع الفحص</p>
+          <span id="wizardStepCounter" class="text-[11px] font-extrabold text-brand-700 bg-brand-50 border border-brand-200 px-2.5 py-0.5 rounded-full whitespace-nowrap shrink-0">خطوة 1 من 3</span>
+        </div>
+        <div class="grid grid-cols-3 gap-1.5">
+          <button type="button" data-wizard-go="1" aria-label="الخطوة 1" class="wizard-step-tab h-1.5 rounded-full bg-brand-700 transition cursor-pointer"></button>
+          <button type="button" data-wizard-go="2" aria-label="الخطوة 2" class="wizard-step-tab h-1.5 rounded-full bg-slate-200 transition cursor-pointer"></button>
+          <button type="button" data-wizard-go="3" aria-label="الخطوة 3" class="wizard-step-tab h-1.5 rounded-full bg-slate-200 transition cursor-pointer"></button>
         </div>
       </div>
 
       <form id="bookingForm" class="space-y-4" novalidate>
-        <!-- Step 1: Searchable Exam Selection -->
-        <div class="bg-white rounded-2xl p-4 sm:p-5 shadow-sm border border-slate-200/80 space-y-3.5">
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <div class="flex items-center gap-2">
-              <span class="w-6 h-6 rounded-full bg-brand-700 text-white text-xs font-bold flex items-center justify-center shrink-0">1</span>
-              <h2 class="font-bold text-slate-800 text-base">اختر نوع الفحص</h2>
-            </div>
+        <!-- ===== STEP 1: MODALITY SELECTION ===== -->
+        <div id="bookingStep1" class="space-y-4">
+          <div class="space-y-2">
             <span id="examTotalCountBadge" class="hidden"></span>
-          </div>
-
-          <!-- Mode toggle removed per user request: modality + autocomplete + prescription always visible -->
-
-          <!-- Mode A: Modality Type + Manual Name + Prescription Upload -->
-          <div id="examModeTypeWrapper" class="space-y-4 pt-1">
-            <div>
-              
-              <div id="modalityGrid" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
-                <!-- Populated by JS -->
-              </div>
-            </div>
-
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 items-start">
-              <div>
-                <label for="manualExamName" class="block text-xs font-bold text-slate-700 mb-1">اسم الفحص (اختياري لو تعرفه)</label>
-                <div class="relative">
-                  <div class="flex gap-1.5">
-                    <div class="relative flex-1 min-w-0">
-                      <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
-                      <input type="text" id="manualExamName" autocomplete="off" placeholder="اكتب حرفاً أو اسم الفحص..." class="w-full pr-9 pl-3 py-2.5 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-brand-500">
-                    </div>
-                    <button type="button" id="addManualExamBtn" class="px-3.5 py-2.5 rounded-xl bg-brand-700 hover:bg-brand-800 text-white text-xs font-bold whitespace-nowrap flex items-center gap-1 transition shrink-0 shadow-xs">
-                      <i data-lucide="plus" class="w-4 h-4"></i>
-                      إضافة
-                    </button>
-                  </div>
-                  <div id="manualExamSuggestions" class="hidden absolute inset-x-0 top-full mt-1.5 z-40 bg-white border border-slate-200 rounded-2xl shadow-xl max-h-60 overflow-y-auto results-scroll divide-y divide-slate-100"></div>
-                </div>
-                <p class="text-[11px] text-slate-400 mt-1">تقدر تضيف أكتر من فحص فوق بعض، أو ترفع صورة الروشتة.</p>
-              </div>
-
-              <div>
-                <div class="flex items-center justify-between gap-2 mb-1.5">
-                  <p class="text-xs font-bold text-slate-700">أو ارفع صور الروشتة (حتى 3 صور)</p>
-                  <button type="button" id="removePrescriptionBtn" class="hidden text-[11px] font-bold text-rose-600 hover:underline">مسح الكل</button>
-                </div>
-                <input type="file" id="prescriptionUploadInput" accept="image/*" multiple class="hidden">
-                <span id="prescriptionDropLabel" class="hidden"></span>
-                <span id="prescriptionDropText" class="hidden"></span>
-                <div id="prescriptionPreviewBox" class="space-y-1.5">
-                  <div id="prescriptionThumbsGrid" class="grid grid-cols-3 gap-2"></div>
-                  <p id="prescriptionFileName" class="text-[11px] font-bold text-emerald-700 min-h-[14px]"></p>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <!-- Mode B: Search in Price List Wrapper -->
-          <div id="examModeSearchWrapper" class="hidden space-y-3">
-
-          <!-- Selected Exam Preview -->
-          <div id="selectedExamCard" class="hidden rounded-2xl border-2 border-brand-600 bg-brand-50 p-3.5 flex items-center justify-between gap-3">
-            <div class="min-w-0">
-              <div class="flex items-center gap-2 flex-wrap">
-                <span class="inline-flex items-center gap-1 text-[11px] font-bold text-brand-700 bg-white px-2 py-0.5 rounded-full border border-brand-200">
-                  <i data-lucide="check-circle-2" class="w-3.5 h-3.5"></i>
-                  تم اختيار الفحص
-                </span>
-                <span id="selectedExamCategory" class="text-[11px] font-semibold text-slate-600"></span>
-              </div>
-              <p id="selectedExamName" class="font-extrabold text-sm sm:text-base text-slate-900 mt-1 truncate"></p>
-              <p id="selectedExamMeta" class="text-xs text-brand-800 mt-0.5"></p>
-            </div>
-            <button type="button" id="changeExamBtn" class="px-3 py-1.5 rounded-xl bg-white hover:bg-slate-50 border border-brand-200 text-brand-700 text-xs font-bold shrink-0 transition">
-              تغيير
-            </button>
-          </div>
-
-          <!-- Search Box -->
-          <div id="examSearchWrapper" class="space-y-2.5">
-            <div class="relative">
-              <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
-              <input
-                type="text"
-                id="examSearchInput"
-                autocomplete="off"
-                placeholder="اكتب اسم الفحص... مثال: رنين، سونار، مقطعية، صدر"
-                class="w-full pr-10 pl-10 py-3 border border-slate-300 rounded-xl text-sm font-medium bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-brand-500"
-              >
-              <button type="button" id="clearExamSearchBtn" class="hidden absolute left-3 top-1/2 -translate-y-1/2 w-6 h-6 rounded-full bg-slate-200 hover:bg-slate-300 text-slate-600 flex items-center justify-center transition" title="مسح البحث">
-                <i data-lucide="x" class="w-3.5 h-3.5"></i>
-              </button>
-            </div>
-
-            <!-- Category filter chips -->
-            <div id="examCategoryChips" class="flex items-center gap-1.5 overflow-x-auto pb-1">
+            <div id="modalityGrid" class="grid grid-cols-2 sm:grid-cols-4 gap-1.5 sm:gap-2.5">
               <!-- Populated by JS -->
             </div>
-
-            <!-- Search Results List -->
-            <div id="examSearchResults" class="results-scroll max-h-64 overflow-y-auto border border-slate-200 rounded-2xl divide-y divide-slate-100 bg-white">
-              <!-- Populated by JS -->
-            </div>
-          </div>
-          </div>
-          <!-- Multi-Exam Basket (Selected Exams for This Booking) -->
-          <div id="selectedExamsBasket" class="hidden pt-3 border-t border-slate-200 space-y-2">
-            <div class="flex items-center justify-between gap-2">
-              <p class="text-xs font-extrabold text-brand-800 flex items-center gap-1.5">
-                <i data-lucide="layers" class="w-4 h-4"></i>
-                الفحوصات المضافة للحجز (<span id="selectedExamsCount">0</span>)
-              </p>
-              <button type="button" id="clearBasketBtn" class="text-[11px] font-bold text-rose-600 hover:underline">مسح الكل</button>
-            </div>
-            <div id="selectedExamsList" class="space-y-1.5"></div>
           </div>
         </div>
 
-        <!-- Step 2: Day/Date + Dynamic Half-Hour Suggested Time Slots -->
-        <div class="bg-white rounded-2xl p-4 sm:p-5 shadow-sm border border-slate-200/80 space-y-4">
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <div class="flex items-center gap-2">
-              <span class="w-6 h-6 rounded-full bg-brand-700 text-white text-xs font-bold flex items-center justify-center shrink-0">2</span>
-              <h2 class="font-bold text-slate-800 text-base">اختر اليوم والوقت المقترح</h2>
-            </div>
-            
+        <!-- ===== STEP 2: EXAM NAME + RX + DATE & GROUPED TIME SLOTS ===== -->
+        <div id="bookingStep2" class="hidden space-y-4">
+          <div class="flex items-center justify-between gap-2">
+            <button type="button" data-wizard-go="1" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-white hover:bg-slate-50 border border-slate-300 text-slate-800 text-xs font-extrabold whitespace-nowrap shrink-0 transition shadow-xs">
+              <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+              رجوع
+            </button>
+            <span id="wizardActiveModalityBadge" class="px-3 py-1 rounded-full bg-brand-50 border border-brand-200 text-brand-800 text-xs font-extrabold whitespace-nowrap truncate"></span>
           </div>
 
-          <div class="space-y-3">
-            <div class="flex flex-col sm:flex-row sm:items-end gap-2.5">
-              <div class="sm:w-64">
-                <label for="bookingDate" class="block text-sm font-semibold text-slate-700 mb-1.5">اختر اليوم والتاريخ <span class="text-rose-500">*</span></label>
-                <input type="date" id="bookingDate" class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-brand-500 bg-slate-50 focus:bg-white">
+          <div class="bg-white rounded-2xl p-3 sm:p-5 shadow-sm border border-slate-200/80 space-y-3 sm:space-y-4 w-full min-w-0">
+            <!-- Mode A: Exam Name Autocomplete + 3 Rx Upload Slots -->
+            <div id="examModeTypeWrapper" class="grid grid-cols-1 sm:grid-cols-2 gap-4 items-start">
+              <div>
+                <div class="flex items-center justify-between gap-2 mb-1.5">
+                  <label for="manualExamName" class="text-xs font-extrabold text-slate-800 whitespace-nowrap">اسم الفحص (اختياري)</label>
+                  <button type="button" id="addManualExamBtn" class="px-3 py-1 rounded-lg bg-brand-700 hover:bg-brand-800 text-white text-[11px] font-bold whitespace-nowrap flex items-center gap-1 transition shrink-0 shadow-xs">
+                    <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+                    إضافة
+                  </button>
+                </div>
+                <div class="relative w-full">
+                  <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+                  <input type="text" id="manualExamName" autocomplete="off" placeholder="اكتب حرفاً أو اسم الفحص..." class="w-full pr-9 pl-3 py-2.5 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-brand-500">
+                  <div id="manualExamSuggestions" class="hidden absolute inset-x-0 top-full mt-1.5 z-40 bg-white border border-slate-200 rounded-2xl shadow-xl max-h-60 overflow-y-auto results-scroll divide-y divide-slate-100"></div>
+                </div>
+                <p class="text-[10px] text-slate-400 mt-1 truncate">أضف أكتر من فحص أو ارفع الروشتة</p>
               </div>
-              <div class="flex items-center gap-1.5 pb-0.5">
-                <button type="button" id="prevDayBtn" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-brand-50 hover:text-brand-700 border border-slate-200 text-xs font-bold transition flex items-center gap-1" title="اليوم السابق">
-                  <i data-lucide="chevron-right" class="w-4 h-4"></i>
-                  السابق
+
+              <div>
+                <input type="file" id="prescriptionUploadInput" accept="image/*" multiple class="hidden">
+                <input type="file" id="prescriptionCameraInput" accept="image/*" capture="environment" class="hidden">
+                <span id="prescriptionDropLabel" class="hidden"></span>
+                <span id="prescriptionDropText" class="hidden"></span>
+                <button type="button" id="removePrescriptionBtn" class="hidden"></button>
+                <div id="prescriptionPreviewBox" class="w-full">
+                  <div id="prescriptionThumbsGrid" class="w-full"></div>
+                  <p id="prescriptionFileName" class="hidden text-[10.5px] font-bold text-emerald-700 mt-1 px-1"></p>
+                </div>
+              </div>
+            </div>
+
+            <!-- Mode B (kept hidden for full compatibility) -->
+            <div id="examModeSearchWrapper" class="hidden space-y-3">
+              <div id="selectedExamCard" class="hidden rounded-2xl border-2 border-brand-600 bg-brand-50 p-3.5 flex items-center justify-between gap-3">
+                <div class="min-w-0">
+                  <div class="flex items-center gap-2 flex-wrap">
+                    <span class="inline-flex items-center gap-1 text-[11px] font-bold text-brand-700 bg-white px-2 py-0.5 rounded-full border border-brand-200">
+                      <i data-lucide="check-circle-2" class="w-3.5 h-3.5"></i>
+                      تم اختيار الفحص
+                    </span>
+                    <span id="selectedExamCategory" class="text-[11px] font-semibold text-slate-600"></span>
+                  </div>
+                  <p id="selectedExamName" class="font-extrabold text-sm sm:text-base text-slate-900 mt-1 truncate"></p>
+                  <p id="selectedExamMeta" class="text-xs text-brand-800 mt-0.5"></p>
+                </div>
+                <button type="button" id="changeExamBtn" class="px-3 py-1.5 rounded-xl bg-white hover:bg-slate-50 border border-brand-200 text-brand-700 text-xs font-bold shrink-0 transition">
+                  تغيير
                 </button>
-                <button type="button" data-quick-day="0" class="quick-day-btn px-3 py-2 rounded-xl bg-brand-50 hover:bg-brand-100 text-brand-800 border border-brand-200 text-xs font-bold transition">اليوم</button>
-                <button type="button" id="nextDayBtn" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-brand-50 hover:text-brand-700 border border-slate-200 text-xs font-bold transition flex items-center gap-1" title="اليوم التالي">
-                  التالي
+              </div>
+              <div id="examSearchWrapper" class="space-y-2.5">
+                <div class="relative">
+                  <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+                  <input type="text" id="examSearchInput" autocomplete="off" placeholder="اكتب اسم الفحص... مثال: رنين، سونار، مقطعية، صدر" class="w-full pr-10 pl-10 py-3 border border-slate-300 rounded-xl text-sm font-medium bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-brand-500">
+                  <button type="button" id="clearExamSearchBtn" class="hidden absolute left-3 top-1/2 -translate-y-1/2 w-6 h-6 rounded-full bg-slate-200 hover:bg-slate-300 text-slate-600 flex items-center justify-center transition" title="مسح البحث">
+                    <i data-lucide="x" class="w-3.5 h-3.5"></i>
+                  </button>
+                </div>
+                <div id="examCategoryChips" class="flex items-center gap-1.5 overflow-x-auto pb-1"></div>
+                <div id="examSearchResults" class="results-scroll max-h-64 overflow-y-auto border border-slate-200 rounded-2xl divide-y divide-slate-100 bg-white"></div>
+              </div>
+            </div>
+
+            <!-- Multi-Exam Basket -->
+            <div id="selectedExamsBasket" class="hidden pt-2.5 border-t border-slate-200 space-y-1.5">
+              <div class="flex items-center justify-between gap-2">
+                <p class="text-xs font-extrabold text-brand-800 flex items-center gap-1.5 whitespace-nowrap truncate">
+                  <i data-lucide="layers" class="w-3.5 h-3.5 shrink-0"></i>
+                  <span>الفحوصات المختارة (<span id="selectedExamsCount">0</span>)</span>
+                </p>
+                <button type="button" id="clearBasketBtn" class="text-[11px] font-bold text-rose-600 hover:underline whitespace-nowrap shrink-0">مسح الكل</button>
+              </div>
+              <div id="selectedExamsList" class="space-y-1.5"></div>
+            </div>
+          </div>
+
+          <!-- Day/Date + 7-Day Weekday Chips + Flat Uniform Time Slots -->
+          <div class="bg-white rounded-2xl p-3 sm:p-4 shadow-sm border border-slate-200/80 space-y-2.5 w-full min-w-0 overflow-hidden">
+            <div class="flex items-center justify-between gap-2 min-w-0">
+              <label for="bookingDate" class="text-xs font-extrabold text-slate-800 whitespace-nowrap shrink-0">اليوم والتاريخ <span class="text-rose-500">*</span></label>
+              <div class="flex items-center gap-1 shrink-0">
+                <button type="button" id="prevDayBtn" class="w-7 h-7 rounded-lg bg-slate-100 hover:bg-brand-50 border border-slate-200 text-slate-700 font-bold transition flex items-center justify-center" title="اليوم السابق" aria-label="اليوم السابق">
+                  <i data-lucide="chevron-right" class="w-4 h-4"></i>
+                </button>
+                <button type="button" data-quick-day="0" class="quick-day-btn px-2.5 h-7 rounded-lg bg-brand-50 hover:bg-brand-100 text-brand-800 border border-brand-200 text-[11px] font-bold whitespace-nowrap transition flex items-center justify-center">اليوم</button>
+                <button type="button" id="nextDayBtn" class="w-7 h-7 rounded-lg bg-slate-100 hover:bg-brand-50 border border-slate-200 text-slate-700 font-bold transition flex items-center justify-center" title="اليوم التالي" aria-label="اليوم التالي">
                   <i data-lucide="chevron-left" class="w-4 h-4"></i>
                 </button>
               </div>
             </div>
 
-            <div class="space-y-2 pt-1">
-              <div class="flex flex-wrap items-center justify-between gap-2">
-                <label for="suggestedTime" class="block text-sm font-semibold text-slate-700">اختر الوقت المقترح (اختياري)</label>
-                <div class="flex items-center gap-2">
-                  <span id="selectedSlotText" class="text-[11px] font-bold text-brand-700"></span>
-                  <button type="button" id="clearSuggestedTimeBtn" class="hidden text-[11px] font-bold text-rose-600 hover:underline">مسح الوقت</button>
+            <input type="date" id="bookingDate" class="w-full max-w-full min-w-0 border border-slate-300 rounded-xl px-3 py-2 text-sm font-bold focus:outline-none focus:ring-2 focus:ring-brand-500 bg-slate-50 focus:bg-white">
+
+            <!-- 7-day Quick Weekday Chips (wrap cleanly, zero clipping) -->
+            <div id="weekdayChipsRow" class="flex flex-wrap gap-1.5 sm:grid sm:grid-cols-7 w-full min-w-0"></div>
+
+            <div class="space-y-1.5 pt-1 border-t border-slate-100">
+              <div class="flex items-center justify-between gap-2">
+                <label for="suggestedTime" class="text-xs font-extrabold text-slate-800 whitespace-nowrap">الوقت المقترح</label>
+                <div class="flex items-center gap-2 shrink-0">
+                  <span id="selectedSlotText" class="text-[11px] font-extrabold text-brand-700 whitespace-nowrap"></span>
+                  <button type="button" id="clearSuggestedTimeBtn" class="hidden text-[11px] font-bold text-rose-600 whitespace-nowrap hover:underline">مسح</button>
                 </div>
               </div>
               <input type="hidden" id="suggestedTime" value="">
-              <div id="suggestedTimeSlotsGrid" class="grid grid-cols-3 sm:grid-cols-5 md:grid-cols-6 gap-2 p-0.5">
-                <!-- Populated dynamically by JS based on selected modality -->
+              <div id="suggestedTimeSlotsGrid" class="grid grid-cols-4 sm:grid-cols-6 gap-1.5 w-full min-w-0">
+                <!-- Populated dynamically by JS: flat 10:00 ص -> 11:00 م every 30 min -->
               </div>
-              <p id="suggestedTimeHelpText" class="text-[11px] text-slate-500">ده وقت مقترح — المركز هيأكدلك الموعد النهائي.</p>
+              <p id="suggestedTimeHelpText" class="text-[10px] text-slate-400 truncate">وقت مقترح — المركز هيأكدلك الموعد النهائي</p>
             </div>
           </div>
         </div>
 
-        <!-- Step 3: Customer Info -->
-        <div class="bg-white rounded-2xl p-4 sm:p-5 shadow-sm border border-slate-200/80 space-y-4">
-          <div class="flex items-center gap-2">
-            <span class="w-6 h-6 rounded-full bg-brand-700 text-white text-xs font-bold flex items-center justify-center shrink-0">3</span>
-            <h2 class="font-bold text-slate-800 text-base">بيانات المريض</h2>
+        <!-- ===== STEP 3: PATIENT INFO & CONFIRMATION (v65 compact single-screen) ===== -->
+        <div id="bookingStep3" class="hidden space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <button type="button" data-wizard-go="2" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-white hover:bg-slate-50 border border-slate-300 text-slate-800 text-[11.5px] font-extrabold transition shadow-xs whitespace-nowrap">
+              <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+              رجوع للميعاد
+            </button>
+            <span class="px-2.5 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-800 text-[11px] font-extrabold whitespace-nowrap">الخطوة الأخيرة</span>
           </div>
 
-          <div class="grid grid-cols-1 sm:grid-cols-12 gap-3.5">
-            <div class="sm:col-span-5">
-              <label for="customerName" class="block text-sm font-semibold text-slate-700 mb-1">الاسم بالكامل <span class="text-rose-500">*</span></label>
-              <input type="text" id="customerName" placeholder="مثال: أحمد محمد علي" required class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-brand-500">
-            </div>
-            <div class="sm:col-span-5">
-              <label for="customerPhone" class="block text-sm font-semibold text-slate-700 mb-1">رقم الموبايل / الواتساب <span class="text-rose-500">*</span></label>
-              <input type="tel" id="customerPhone" dir="ltr" placeholder="01012345678" required class="w-full text-right border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-brand-500">
-            </div>
-            <div class="sm:col-span-2">
-              <label for="customerAge" class="block text-sm font-semibold text-slate-700 mb-1">السن</label>
-              <input type="number" id="customerAge" min="0" max="120" inputmode="numeric" placeholder="مثال: 35" class="w-full border border-slate-300 rounded-xl px-3 py-2.5 text-sm text-center focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-brand-500">
-            </div>
-          </div>
-
-          <div>
-            <label for="customerNotes" class="block text-sm font-semibold text-slate-700 mb-1">ملاحظات إضافية (اختياري)</label>
-            <textarea id="customerNotes" rows="2" placeholder="مثال: الفحص بصبغة أو بدون، أو أي ملاحظات من الطبيب..." class="w-full border border-slate-300 rounded-xl px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-brand-500 resize-none"></textarea>
-          </div>
-        </div>
-
-        <!-- Summary & Submit -->
-        <div class="bg-brand-50 border border-brand-200 rounded-2xl p-4 flex flex-col gap-3">
-          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <div class="space-y-0.5 text-sm">
-              <p class="font-bold text-brand-900" id="summaryService">ابحث واختر فحصاً لعرض ملخص الحجز</p>
-              <p class="text-brand-700 text-xs sm:text-sm" id="summaryDateTime">لم يتم تحديد موعد بعد</p>
-            </div>
-            <div class="flex flex-wrap items-center gap-2 shrink-0">
-              <button type="submit" class="flex-1 sm:flex-none px-5 py-2.5 rounded-xl bg-brand-700 hover:bg-brand-800 active:scale-[0.98] text-white font-bold text-sm shadow-sm flex items-center justify-center gap-1.5 transition">
-                <i data-lucide="check-circle-2" class="w-4 h-4"></i>
-                تأكيد الحجز
+          <div class="bg-white rounded-2xl p-3 sm:p-4 shadow-sm border border-slate-200/80 space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <h2 class="font-extrabold text-slate-800 text-xs sm:text-sm">بيانات المريض</h2>
+              <button type="button" id="cancelBookingFormBtn" class="px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 active:scale-[0.98] text-rose-700 border border-rose-200 text-[11px] font-extrabold flex items-center gap-1 transition whitespace-nowrap shrink-0">
+                <i data-lucide="x-circle" class="w-3.5 h-3.5 shrink-0"></i>
+                <span>إلغاء</span>
               </button>
-              <button type="button" id="checkPriceBtn" class="flex-1 sm:flex-none px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 active:scale-[0.98] text-white font-bold text-sm shadow-sm flex items-center justify-center gap-1.5 transition">
-                <i data-lucide="receipt" class="w-4 h-4"></i>
-                معرفة السعر
+            </div>
+
+            <div class="space-y-2">
+              <div class="grid grid-cols-12 gap-2">
+                <div class="col-span-9">
+                  <label for="customerName" class="block text-[11.5px] font-bold text-slate-700 mb-0.5 whitespace-nowrap">الاسم بالكامل <span class="text-rose-500">*</span></label>
+                  <input type="text" id="customerName" placeholder="مثال: أحمد محمد علي" required class="w-full border border-slate-300 rounded-xl px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-brand-500 bg-slate-50/40">
+                </div>
+                <div class="col-span-3">
+                  <label for="customerAge" class="block text-[11.5px] font-bold text-slate-700 mb-0.5 text-center whitespace-nowrap">السن</label>
+                  <input type="number" id="customerAge" min="0" max="120" inputmode="numeric" placeholder="35" class="w-full border border-slate-300 rounded-xl px-2 py-1.5 text-sm text-center focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-brand-500 bg-slate-50/40">
+                </div>
+              </div>
+
+              <div>
+                <label for="customerPhone" class="block text-[11.5px] font-bold text-slate-700 mb-0.5 whitespace-nowrap">رقم الموبايل / واتساب <span class="text-rose-500">*</span></label>
+                <input type="tel" id="customerPhone" dir="ltr" placeholder="01012345678" required class="w-full text-right border border-slate-300 rounded-xl px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-brand-500 bg-slate-50/40">
+              </div>
+
+              <div>
+                <label for="customerNotes" class="block text-[11.5px] font-bold text-slate-700 mb-0.5 whitespace-nowrap">ملاحظات (اختياري)</label>
+                <textarea id="customerNotes" rows="1" placeholder="صبغة / بدون صبغة أو ملاحظات الطبيب..." class="w-full border border-slate-300 rounded-xl px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-brand-500 resize-none bg-slate-50/40"></textarea>
+              </div>
+            </div>
+          </div>
+
+          <!-- Compact Summary & Submit Card (max 2 lines + 1-row buttons) -->
+          <div class="bg-brand-50 border border-brand-200 rounded-2xl p-2.5 sm:p-3.5 space-y-2">
+            <div class="space-y-0.5 min-w-0">
+              <p class="font-extrabold text-brand-900 text-xs leading-snug truncate" id="summaryService">أضف فحصاً أو روشتة لعرض الملخص</p>
+              <p class="text-brand-700 text-[11px] font-semibold leading-tight truncate" id="summaryDateTime">لم يتم تحديد اليوم بعد</p>
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+              <button type="submit" class="px-2 py-2.5 rounded-xl bg-brand-700 hover:bg-brand-800 active:scale-[0.98] text-white font-extrabold text-xs sm:text-sm shadow-sm flex items-center justify-center gap-1.5 transition whitespace-nowrap overflow-hidden">
+                <i data-lucide="check-circle-2" class="w-4 h-4 shrink-0"></i>
+                <span>تأكيد الحجز</span>
               </button>
-              <button type="button" id="cancelBookingFormBtn" class="flex-1 sm:flex-none px-4 py-2.5 rounded-xl bg-rose-50 hover:bg-rose-100 active:scale-[0.98] text-rose-700 border border-rose-200 font-bold text-sm flex items-center justify-center gap-1.5 transition">
-                <i data-lucide="x-circle" class="w-4 h-4"></i>
-                إلغاء
+              <button type="button" id="checkPriceBtn" class="px-2 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 active:scale-[0.98] text-white font-extrabold text-xs sm:text-sm shadow-sm flex items-center justify-center gap-1.5 transition whitespace-nowrap overflow-hidden">
+                <i data-lucide="receipt" class="w-4 h-4 shrink-0"></i>
+                <span>معرفة السعر</span>
               </button>
             </div>
           </div>
         </div>
       </form>
 
-      <!-- Track Booking Status Card -->
-      <div class="bg-white rounded-2xl p-4 sm:p-5 shadow-sm border border-slate-200/80 space-y-3">
-        <div class="flex items-center gap-2">
-          <div class="w-8 h-8 rounded-xl bg-brand-50 text-brand-700 flex items-center justify-center shrink-0">
-            <i data-lucide="search-check" class="w-4 h-4"></i>
+      <div id="wizardFooterBar" class="sticky bottom-16 sm:bottom-2 z-30 bg-white/95 backdrop-blur border border-slate-200/90 rounded-xl sm:rounded-2xl shadow-md p-1.5 sm:p-2 flex items-center gap-2">
+        <button type="button" id="wizardNextBtn" class="flex-1 min-h-[44px] px-4 rounded-xl bg-brand-700 hover:bg-brand-800 active:scale-[0.98] text-white font-extrabold text-sm shadow-xs transition flex items-center justify-center gap-1.5">
+          <span>التالي: الميعاد</span>
+          <i data-lucide="arrow-left" class="w-4 h-4"></i>
+        </button>
+        <a id="wizardWaBtn" href="https://wa.me/201002915573" target="_blank" rel="noopener" class="min-h-[44px] px-3.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs flex items-center justify-center gap-1 shrink-0 transition shadow-xs">
+          <i data-lucide="message-circle" class="w-4 h-4"></i>
+          واتساب
+        </a>
+        <span id="wizardFooterSummary" class="hidden"></span>
+      </div>
+        </section>
+
+    <!-- TAB: PATIENT PREVIOUS BOOKINGS -->
+    <section id="tab-mybookings" class="tab-pane hidden space-y-4">
+      <div class="bg-white rounded-3xl p-4 sm:p-5 shadow-sm border border-slate-200/80 space-y-3.5">
+        <div class="space-y-2">
+          <div class="flex items-center justify-between gap-2 flex-nowrap">
+            <div class="flex items-center gap-2 min-w-0">
+              <div class="w-9 h-9 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center shrink-0">
+                <i data-lucide="gift" class="w-4.5 h-4.5"></i>
+              </div>
+              <h2 class="font-extrabold text-slate-800 text-base sm:text-lg leading-normal pb-0.5 whitespace-nowrap">برنامج المكافآت</h2>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <button type="button" id="openMyQrCardBtn" class="px-2.5 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 text-[11px] font-extrabold whitespace-nowrap transition flex items-center gap-1 shrink-0" title="كارت QR الخاص بي">
+                <i data-lucide="qr-code" class="w-3.5 h-3.5"></i>
+                QR
+              </button>
+              <button type="button" id="refreshMyBookingsBtn" class="px-2.5 py-1.5 rounded-xl bg-brand-50 hover:bg-brand-100 text-brand-800 text-[11px] font-extrabold whitespace-nowrap transition flex items-center gap-1 shrink-0">
+                <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+                تحديث
+              </button>
+              <button type="button" id="clearMyBookingsFilterBtn" class="hidden px-2.5 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-[11px] font-extrabold whitespace-nowrap transition flex items-center gap-1 shrink-0">
+                <i data-lucide="log-out" class="w-3.5 h-3.5"></i>
+                خروج
+              </button>
+            </div>
           </div>
-          <div>
-            <h2 class="font-bold text-slate-800 text-sm sm:text-base">استعلام عن حالة حجزك (اليوم فقط)</h2>
-            <p class="text-[11px] text-slate-500">للاطمئنان على حالة الطلبات المرسلة خلال اليوم — للسجل السابق والنقاط افتح تبويب برنامج المكافآت</p>
-          </div>
+          <p class="text-xs text-slate-500 leading-snug">اكتب موبايلك أو كود الحجز للاستعلام عن زياراتك ورصيد نقاطك.</p>
         </div>
 
-        <form id="trackBookingForm" class="flex flex-col sm:flex-row gap-2">
-          <input type="text" id="trackBookingInput" placeholder="كود الحجز أو رقم الموبايل..." class="flex-1 border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-500">
-          <button type="submit" id="trackBookingBtn" class="px-5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-sm font-bold flex items-center justify-center gap-1.5 transition shrink-0">
+        <!-- Mode Switcher: Lookup/Login vs New Patient Account -->
+        <div class="grid grid-cols-2 gap-1.5 bg-slate-100 p-1 rounded-xl">
+          <button type="button" id="rewardsModeLookupBtn" class="py-1.5 px-2 rounded-lg text-xs font-extrabold bg-white text-brand-800 shadow-xs transition">استعلام / دخول</button>
+          <button type="button" id="rewardsModeRegisterBtn" class="py-1.5 px-2 rounded-lg text-xs font-bold text-slate-500 hover:text-slate-700 transition">حساب جديد</button>
+        </div>
+
+        <form id="myBookingsSearchForm" class="flex flex-col sm:flex-row gap-2">
+          <input type="text" id="myBookingsQueryInput" placeholder="رقم الموبايل أو كود الحجز" class="flex-1 min-w-0 px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-brand-500 focus:border-brand-500 outline-none bg-slate-50/60" dir="auto" />
+          <button type="submit" id="myBookingsSearchBtn" class="px-5 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-sm font-extrabold transition flex items-center justify-center gap-1.5 shrink-0">
             <i data-lucide="search" class="w-4 h-4"></i>
             استعلام
           </button>
         </form>
 
-        <div id="trackBookingResult" class="hidden rounded-2xl p-3.5 border text-sm space-y-1.5"></div>
-      </div>
-    </section>
-
-    <!-- TAB: PATIENT PREVIOUS BOOKINGS -->
-    <section id="tab-mybookings" class="tab-pane hidden space-y-4">
-      <div class="bg-white rounded-3xl p-4 sm:p-5 shadow-sm border border-slate-200/80 space-y-3.5">
-        <div class="flex items-start justify-between gap-3 flex-wrap">
-          <div class="flex items-center gap-2.5">
-            <div class="w-10 h-10 rounded-2xl bg-amber-100 text-amber-700 flex items-center justify-center shrink-0">
-              <i data-lucide="gift" class="w-5 h-5"></i>
-            </div>
-            <div>
-              <h2 class="font-extrabold text-slate-800 text-base sm:text-lg leading-tight">برنامج المكافآت</h2>
-              <p class="text-xs text-slate-500 mt-0.5">استعلم برقم موبايلك عن عدد زياراتك ونقاط المكافآت المكتسبة لكل فحص في مركز الماسة للأشعة</p>
-            </div>
+        <!-- New Patient Account Registration Form -->
+        <form id="patientRegisterForm" class="hidden space-y-2.5 pt-0.5">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <input type="text" id="regPatientName" placeholder="الاسم بالكامل *" required class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-brand-500 outline-none bg-slate-50/60">
+            <input type="tel" id="regPatientPhone" placeholder="رقم الموبايل (01xxxxxxxxx) *" dir="ltr" required class="w-full text-right px-3 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-brand-500 outline-none bg-slate-50/60">
           </div>
-          <div class="flex items-center gap-2 shrink-0 flex-wrap">
-            <button type="button" id="refreshMyBookingsBtn" class="px-3.5 py-2 rounded-xl bg-brand-50 hover:bg-brand-100 text-brand-800 text-xs font-extrabold transition flex items-center gap-1.5 shrink-0">
-              <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
-              تحديث الآن
-            </button>
-            <button type="button" id="clearMyBookingsFilterBtn" class="hidden px-3.5 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-extrabold transition flex items-center gap-1.5 shrink-0">
-              <i data-lucide="log-out" class="w-3.5 h-3.5"></i>
-              خروج
-            </button>
+          <div class="grid grid-cols-2 gap-2">
+            <input type="number" id="regPatientAge" placeholder="السن (اختياري)" min="0" max="120" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm text-center focus:ring-2 focus:ring-brand-500 outline-none bg-slate-50/60">
+            <input type="password" id="regPatientPin" placeholder="كلمة المرور *" required minlength="4" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm text-center focus:ring-2 focus:ring-brand-500 outline-none bg-slate-50/60">
           </div>
-        </div>
-
-        <form id="myBookingsSearchForm" class="flex flex-col sm:flex-row gap-2">
-          <input type="text" id="myBookingsQueryInput" placeholder="اكتب رقم الموبايل أو كود الحجز (مثل: 01012345678 أو BK-1043)" class="flex-1 px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-brand-500 focus:border-brand-500 outline-none bg-slate-50/60" dir="auto" />
-          <button type="submit" id="myBookingsSearchBtn" class="px-5 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-sm font-extrabold transition flex items-center justify-center gap-1.5 shrink-0">
-            <i data-lucide="search" class="w-4 h-4"></i>
-            استعلام
+          <button type="submit" id="regPatientSubmitBtn" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-extrabold transition flex items-center justify-center gap-1.5 shadow-xs">
+            <i data-lucide="user-plus" class="w-4 h-4"></i>
+            إنشاء حساب وحفظ النقاط
           </button>
+          <p id="regPatientStatus" class="hidden text-xs font-bold rounded-xl px-3 py-2 border text-center"></p>
         </form>
 
         <p class="text-[11px] text-slate-500 leading-relaxed">
@@ -524,8 +705,10 @@
               <option value="recent">الأحدث حجزاً</option>
             </select>
             <select id="clientsScopeSelect" class="sm:col-span-3 px-3 py-2.5 rounded-xl border border-slate-300 text-xs sm:text-sm font-bold text-slate-700 bg-white focus:ring-2 focus:ring-brand-500 outline-none">
-              <option value="active">النشطة (بدون الملغي)</option>
-              <option value="confirmed">المؤكدة فقط</option>
+              <option value="month_active" selected>الشهر الحالي (نشطة)</option>
+              <option value="month_confirmed">الشهر الحالي (المؤكدة)</option>
+              <option value="active">كل الفترات (نشطة)</option>
+              <option value="confirmed">كل الفترات (المؤكدة)</option>
             </select>
           </div>
           <p class="text-[11px] text-slate-500">
@@ -550,6 +733,19 @@
           <div id="clientsTop10Container" class="overflow-x-auto"></div>
         </div>
 
+        <div id="clientsEligibleBar" class="bg-amber-50/80 border border-amber-200 rounded-2xl p-3 flex flex-wrap items-center justify-between gap-2 text-xs">
+          <div class="flex items-center gap-1.5 flex-wrap">
+            <button type="button" data-cli-filter="all" class="cli-filter-btn px-3 py-1.5 rounded-lg font-extrabold bg-brand-700 text-white transition">الكل</button>
+            <button type="button" data-cli-filter="eligible" class="cli-filter-btn px-3 py-1.5 rounded-lg font-bold bg-white text-amber-900 border border-amber-300 hover:bg-amber-100 transition">مؤهلون للمكافأة (<span id="cliEligibleCount">0</span>)</button>
+            <button type="button" data-cli-filter="unnotified" class="cli-filter-btn px-3 py-1.5 rounded-lg font-bold bg-white text-emerald-900 border border-emerald-300 hover:bg-emerald-50 transition">لم يُبلغوا بعد (<span id="cliUnnotifiedCount">0</span>)</button>
+            <span class="px-2.5 py-1 rounded-lg bg-white/80 text-slate-600 font-bold border border-slate-200">المسجلون: <span id="cliRegisteredCount">0</span></span>
+          </div>
+          <label class="flex items-center gap-1.5 font-bold text-amber-950 shrink-0">
+            <span>حد المكافأة:</span>
+            <input type="number" id="rewardThresholdInput" min="10" step="10" value="100" class="w-16 px-2 py-1 rounded-lg border border-amber-300 bg-white text-center font-extrabold text-xs">
+            <span>نقطة</span>
+          </label>
+        </div>
         <div id="clientsListContainer" class="space-y-3"></div>
         </div> <!-- /#clientsLoyaltyView -->
 
@@ -1163,39 +1359,41 @@
   </nav>
 
   <!-- Success Modal -->
-  <div id="successModal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
-    <div class="bg-white rounded-3xl max-w-sm w-full p-6 shadow-2xl space-y-4 text-center">
-      <div class="w-14 h-14 rounded-2xl bg-emerald-100 text-emerald-600 mx-auto flex items-center justify-center">
-        <i data-lucide="check-circle-2" class="w-8 h-8"></i>
+  <div id="successModal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-50 hidden items-center justify-center p-3">
+    <div class="bg-white rounded-2xl sm:rounded-3xl max-w-xs sm:max-w-sm w-full p-3.5 sm:p-5 shadow-2xl space-y-2.5 sm:space-y-3 text-center max-h-[88vh] overflow-y-auto">
+      <div class="flex items-center justify-center gap-2">
+        <div class="w-9 h-9 sm:w-11 sm:h-11 rounded-xl bg-emerald-100 text-emerald-600 flex items-center justify-center shrink-0">
+          <i data-lucide="check-circle-2" class="w-5 h-5 sm:w-6 sm:h-6"></i>
+        </div>
+        <h3 class="text-base sm:text-lg font-extrabold text-slate-800">تم تسجيل الحجز بنجاح!</h3>
       </div>
-      <div class="space-y-1">
-        <h3 class="text-lg font-extrabold text-slate-800">تم تسجيل الحجز بنجاح!</h3>
-        <p class="text-xs text-slate-500">كود الحجز الخاص بك:</p>
-        <p id="modalBookingCode" class="inline-block px-4 py-1.5 rounded-xl bg-slate-100 text-brand-700 font-extrabold text-base tracking-wider mt-1">BK-1001</p>
+      <div class="flex items-center justify-center gap-2">
+        <span class="text-[11px] text-slate-500 font-semibold">كود الحجز:</span>
+        <span id="modalBookingCode" class="px-3 py-0.5 rounded-lg bg-slate-100 text-brand-700 font-extrabold text-sm tracking-wider">MRC-1001</span>
       </div>
-      <div id="modalBookingSummary" class="bg-slate-50 border border-slate-200 rounded-2xl p-3 text-right text-xs text-slate-700 space-y-1">
+      <div id="modalBookingSummary" class="bg-slate-50 border border-slate-200 rounded-xl p-2.5 text-right text-[11px] sm:text-xs text-slate-700 space-y-0.5 leading-snug">
         <!-- Populated by JS -->
       </div>
-      <div class="space-y-2 pt-1">
-        <p class="text-[11px] text-slate-600 font-semibold">أرسل بيانات الحجز مباشرة لتليفون المركز لتأكيد الموعد (<span id="modalCenterPhoneLabel" dir="ltr" class="text-brand-700 font-bold"></span>):</p>
-        <button type="button" id="modalShareRxBtn" class="hidden w-full py-2.5 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm flex items-center justify-center gap-2 transition shadow-sm">
+      <div class="space-y-1.5 pt-0.5">
+        <p class="text-[10.5px] text-slate-500 font-semibold leading-snug">أرسل الحجز لتأكيد الموعد (<span id="modalCenterPhoneLabel" dir="ltr" class="text-brand-700 font-bold"></span>):</p>
+        <button type="button" id="modalShareRxBtn" class="hidden w-full py-2 px-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs sm:text-sm flex items-center justify-center gap-1.5 transition shadow-xs">
           <i data-lucide="share-2" class="w-4 h-4"></i>
-          إرسال الروشتة مع تفاصيل الحجز للمركز
+          إرسال الروشتة مع التفاصيل
         </button>
-        <a id="modalWhatsappBtn" href="#" target="_blank" rel="noopener noreferrer" class="w-full py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm flex items-center justify-center gap-2 transition">
+        <a id="modalWhatsappBtn" href="#" target="_blank" rel="noopener noreferrer" class="w-full py-2 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs sm:text-sm flex items-center justify-center gap-1.5 whitespace-nowrap transition">
           <i data-lucide="message-circle" class="w-4 h-4"></i>
-          إرسال التأكيد على واتساب المركز
+          إرسال على واتساب المركز
         </a>
-        <a id="modalSmsBtn" href="#" class="w-full py-2.5 px-4 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-bold text-sm flex items-center justify-center gap-2 transition">
+        <a id="modalSmsBtn" href="#" class="w-full py-2 px-3 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-bold text-xs sm:text-sm flex items-center justify-center gap-1.5 whitespace-nowrap transition">
           <i data-lucide="message-square-text" class="w-4 h-4"></i>
-          إرسال رسالة SMS لتليفون المركز
+          إرسال رسالة SMS
         </a>
-        <div class="grid grid-cols-2 gap-2">
-          <button type="button" id="modalCopyBtn" class="py-2.5 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs flex items-center justify-center gap-1.5 transition">
+        <div class="grid grid-cols-2 gap-1.5 pt-0.5">
+          <button type="button" id="modalCopyBtn" class="py-2 px-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs flex items-center justify-center gap-1 transition">
             <i data-lucide="copy" class="w-3.5 h-3.5"></i>
-            نسخ التفاصيل
+            نسخ
           </button>
-          <button type="button" id="modalCloseBtn" class="py-2.5 px-3 rounded-xl bg-brand-700 hover:bg-brand-800 text-white font-bold text-xs transition">
+          <button type="button" id="modalCloseBtn" class="py-2 px-2 rounded-xl bg-brand-700 hover:bg-brand-800 text-white font-bold text-xs transition">
             حسناً
           </button>
         </div>
@@ -1274,77 +1472,173 @@
     </div>
   </div>
 
-  <!-- Price / Invoice Estimate Modal -->
-  <div id="priceModal" class="fixed inset-0 bg-slate-900/55 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
-    <div class="bg-white rounded-3xl max-w-sm w-full p-5 sm:p-6 shadow-2xl space-y-4">
-      <div class="flex items-start justify-between gap-2">
-        <div class="flex items-center gap-2.5">
-          <div class="w-10 h-10 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center shrink-0">
-            <i data-lucide="receipt" class="w-5 h-5"></i>
+  <!-- Price / Invoice Estimate Modal (v68 compact single-line) -->
+  <div id="priceModal" class="fixed inset-0 bg-slate-900/55 backdrop-blur-xs z-50 hidden items-center justify-center p-3">
+    <div class="bg-white rounded-3xl max-w-md w-full p-4 shadow-2xl space-y-3">
+      <div class="flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2 min-w-0">
+          <div class="w-9 h-9 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center shrink-0">
+            <i data-lucide="receipt" class="w-4.5 h-4.5"></i>
           </div>
-          <div>
-            <h3 class="font-extrabold text-slate-800 text-base">قيمة الفاتورة التقديرية</h3>
-            <p id="priceModalSubtitle" class="text-xs text-slate-500">مركز الماسة للأشعة</p>
+          <div class="min-w-0">
+            <h3 class="font-extrabold text-slate-800 text-sm sm:text-base whitespace-nowrap leading-tight">الفاتورة التقديرية</h3>
+            <p id="priceModalSubtitle" class="text-[11px] text-slate-500 whitespace-nowrap leading-tight">مركز الماسة للأشعة</p>
           </div>
         </div>
-        <button type="button" id="priceModalCloseBtn" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100 transition">
+        <button type="button" id="priceModalCloseBtn" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100 transition shrink-0">
           <i data-lucide="x" class="w-5 h-5"></i>
         </button>
       </div>
 
-      <div id="priceModalBody" class="bg-slate-50 border border-slate-200 rounded-2xl p-3 text-sm text-slate-700 space-y-2"></div>
+      <div id="priceModalBody" class="bg-slate-50 border border-slate-200 rounded-2xl p-2.5 text-sm text-slate-700 space-y-2"></div>
 
-      <p class="text-[11px] text-slate-400 text-center leading-relaxed">
-        * الأسعار تقديرية وقد تختلف حسب استخدام الصبغة أو تعاقدات التأمين أو مراجعة الروشتة.
+      <p class="text-[10.5px] text-slate-400 text-center leading-snug">
+        * أسعار تقديرية وقد تختلف حسب الصبغة أو مراجعة الروشتة.
       </p>
 
-      <div class="space-y-2 pt-1">
-        <button type="button" id="priceModalConfirmBtn" class="w-full py-2.5 px-4 rounded-xl bg-brand-700 hover:bg-brand-800 text-white font-bold text-sm flex items-center justify-center gap-1.5 transition shadow-sm">
-          <i data-lucide="check-circle-2" class="w-4 h-4"></i>
-          موافق — تأكيد الحجز
+      <div class="space-y-2">
+        <button type="button" id="priceModalConfirmBtn" class="w-full py-2.5 px-3 rounded-xl bg-brand-700 hover:bg-brand-800 text-white font-extrabold text-xs sm:text-sm flex items-center justify-center gap-1.5 transition shadow-sm whitespace-nowrap">
+          <i data-lucide="check-circle-2" class="w-4 h-4 shrink-0"></i>
+          <span>موافق — تأكيد الحجز</span>
         </button>
         <div class="grid grid-cols-2 gap-2">
-          <a id="priceModalAskWaBtn" href="#" target="_blank" rel="noopener noreferrer" class="py-2 px-3 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 font-bold text-xs flex items-center justify-center gap-1 transition">
-            <i data-lucide="message-circle" class="w-3.5 h-3.5"></i>
-            استفسار واتساب
+          <a id="priceModalAskWaBtn" href="#" target="_blank" rel="noopener noreferrer" class="py-2 px-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 font-extrabold text-xs flex items-center justify-center gap-1.5 transition whitespace-nowrap">
+            <i data-lucide="message-circle" class="w-3.5 h-3.5 shrink-0"></i>
+            <span>واتساب</span>
           </a>
-          <button type="button" id="priceModalCancelBtn" class="py-2 px-3 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-bold text-xs flex items-center justify-center gap-1 transition">
-            <i data-lucide="x-circle" class="w-3.5 h-3.5"></i>
-            إلغاء الطلب
+          <button type="button" id="priceModalCancelBtn" class="py-2 px-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-extrabold text-xs flex items-center justify-center gap-1.5 transition whitespace-nowrap">
+            <i data-lucide="x-circle" class="w-3.5 h-3.5 shrink-0"></i>
+            <span>إلغاء</span>
           </button>
         </div>
       </div>
     </div>
   </div>
 
-  <!-- Prescription Image Lightbox Modal -->
-  <div id="prescriptionModal" class="fixed inset-0 bg-slate-900/80 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
-    <div class="bg-white rounded-3xl max-w-lg w-full p-4 shadow-2xl space-y-3">
-      <div class="flex items-center justify-between gap-2">
-        <div>
-          <h3 class="font-bold text-slate-800 text-sm">صورة الروشتة المرفقة</h3>
-          <p id="prescriptionModalCaption" class="text-xs text-slate-500"></p>
+  <!-- Prescription Preview Modal (restored in v69) -->
+  <div id="prescriptionModal" class="fixed inset-0 bg-slate-900/75 backdrop-blur-xs z-50 hidden items-center justify-center p-3 sm:p-4">
+    <div class="bg-white rounded-3xl max-w-2xl w-full max-h-[92vh] overflow-hidden shadow-2xl flex flex-col">
+      <div class="flex items-center justify-between gap-2 px-4 py-3 border-b border-slate-200 bg-slate-50 shrink-0">
+        <div class="flex items-center gap-2 min-w-0">
+          <i data-lucide="file-image" class="w-4.5 h-4.5 text-brand-700 shrink-0"></i>
+          <h3 id="prescriptionModalCaption" class="font-extrabold text-slate-800 text-sm truncate">معاينة الروشتة</h3>
         </div>
-        <button type="button" id="prescriptionModalCloseBtn" class="p-1.5 rounded-lg text-slate-500 hover:bg-slate-100 transition">
+        <button type="button" id="prescriptionModalCloseBtn" class="p-1.5 rounded-lg text-slate-500 hover:bg-slate-200 transition shrink-0" aria-label="إغلاق">
           <i data-lucide="x" class="w-5 h-5"></i>
         </button>
       </div>
-      <div id="prescriptionModalSwitcher" class="hidden flex items-center gap-1.5 flex-wrap"></div>
-      <div class="bg-slate-100 rounded-2xl overflow-hidden flex items-center justify-center max-h-[72vh] min-h-[200px]">
-        <img id="prescriptionModalImg" src="" alt="صورة الروشتة" class="max-w-full max-h-[72vh] object-contain">
-        <iframe id="prescriptionModalFrame" src="" class="hidden w-full h-[65vh] border-0 bg-white" title="معاينة الروشتة"></iframe>
+      <div id="prescriptionModalSwitcher" class="hidden flex items-center gap-1.5 px-4 py-2 bg-slate-100 border-b border-slate-200 overflow-x-auto shrink-0"></div>
+      <div class="flex-1 overflow-auto bg-slate-900/5 p-3 flex items-center justify-center min-h-[260px]">
+        <img id="prescriptionModalImg" src="" alt="صورة الروشتة" class="max-w-full max-h-[68vh] object-contain rounded-xl shadow-sm bg-white hidden">
+        <iframe id="prescriptionModalFrame" src="" title="معاينة الروشتة" class="w-full h-[65vh] rounded-xl border border-slate-200 bg-white hidden"></iframe>
       </div>
-      <div id="prescriptionModalFooter" class="hidden flex items-center justify-between gap-2 pt-1">
-        <span class="text-[11px] text-slate-400">معاينة مباشرة داخل التطبيق</span>
-        <a id="prescriptionModalExternalLink" href="#" target="_blank" rel="noopener noreferrer" class="text-xs font-bold text-indigo-700 hover:underline flex items-center gap-1">
+      <div id="prescriptionModalFooter" class="hidden px-4 py-2.5 border-t border-slate-200 bg-white flex items-center justify-end gap-2 shrink-0">
+        <a id="prescriptionModalExternalLink" href="#" target="_blank" rel="noopener noreferrer" class="px-3.5 py-2 rounded-xl bg-brand-700 hover:bg-brand-800 text-white text-xs font-extrabold flex items-center gap-1.5 transition">
           <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
-          فتح في Drive
+          فتح في نافذة جديدة
         </a>
       </div>
     </div>
   </div>
 
-  <!-- Toast -->
+  <!-- Redeem / Reset Points Modal (v73) -->
+  <div id="redeemModal" class="fixed inset-0 bg-slate-900/55 backdrop-blur-xs z-50 hidden items-center justify-center p-3">
+    <div class="bg-white rounded-3xl max-w-sm w-full p-5 shadow-2xl space-y-3">
+      <div class="flex items-center justify-between gap-2">
+        <h3 class="font-extrabold text-slate-900 text-sm">صرف وتصفير رصيد النقاط</h3>
+        <button type="button" id="redeemModalCloseBtn" class="p-1 rounded-lg text-slate-400 hover:bg-slate-100">
+          <i data-lucide="x" class="w-4.5 h-4.5"></i>
+        </button>
+      </div>
+      <p id="redeemPatientLabel" class="text-xs font-bold text-brand-800 bg-brand-50 rounded-xl px-3 py-2 border border-brand-100"></p>
+      <div class="space-y-2">
+        <div>
+          <label class="block text-[11px] font-bold text-slate-700 mb-0.5">كود كشف المكافأة *</label>
+          <input type="text" id="redeemVoucherCodeInput" placeholder="RWD-202612-XXXX" dir="ltr" class="w-full text-center font-mono text-xs px-3 py-2 rounded-xl border border-slate-300 bg-slate-50">
+        </div>
+        <div>
+          <label class="block text-[11px] font-bold text-slate-700 mb-0.5">رفع صورة الكشف الموقّع (اختياري)</label>
+          <input type="file" id="redeemDocInput" accept="image/*,.pdf" class="w-full text-xs text-slate-600 file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-brand-50 file:text-brand-800 file:font-bold">
+        </div>
+      </div>
+      <button type="button" id="redeemConfirmBtn" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold transition shadow-sm">
+        تأكيد الصرف وتصفير الرصيد
+      </button>
+    </div>
+  </div>
+
+  <!-- Patient QR Card & Label Print Modal (v74) -->
+  <div id="patientQrModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden items-center justify-center p-3">
+    <div class="bg-white rounded-3xl max-w-xs w-full p-5 shadow-2xl space-y-3 text-center">
+      <div class="flex items-center justify-between gap-2">
+        <h3 class="font-extrabold text-slate-900 text-sm">كارت QR الخاص بالمريض</h3>
+        <button type="button" id="patientQrCloseBtn" class="p-1 rounded-lg text-slate-400 hover:bg-slate-100">
+          <i data-lucide="x" class="w-4.5 h-4.5"></i>
+        </button>
+      </div>
+      <div class="bg-sky-50/70 border border-sky-200 rounded-2xl p-3 space-y-2">
+        <img id="patientQrImg" src="" alt="QR Code" class="w-40 h-40 mx-auto rounded-xl bg-white p-1.5 border border-slate-200 shadow-xs">
+        <div>
+          <p id="patientQrName" class="font-extrabold text-slate-900 text-sm leading-tight"></p>
+          <p id="patientQrPhone" class="text-xs font-bold text-brand-700 mt-0.5" dir="ltr"></p>
+        </div>
+      </div>
+      <div class="grid grid-cols-2 gap-2">
+        <button type="button" id="patientQrSaveBtn" class="py-2 rounded-xl bg-brand-700 hover:bg-brand-800 text-white text-xs font-extrabold transition flex items-center justify-center gap-1 whitespace-nowrap">
+          <i data-lucide="download" class="w-3.5 h-3.5"></i>
+          حفظ الصورة
+        </button>
+        <button type="button" id="patientQrPrintLabelBtn" class="py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-extrabold transition flex items-center justify-center gap-1 whitespace-nowrap">
+          <i data-lucide="printer" class="w-3.5 h-3.5"></i>
+          طباعة ليبول
+        </button>
+      </div>
+      <div class="grid grid-cols-2 gap-2">
+        <a id="patientQrWaBtn" href="#" target="_blank" rel="noopener noreferrer" class="py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold transition flex items-center justify-center gap-1 whitespace-nowrap">
+          <i data-lucide="message-circle" class="w-3.5 h-3.5"></i>
+          إرسال واتساب
+        </a>
+        <button type="button" id="patientQrCopyBtn" class="py-2 rounded-xl bg-sky-50 hover:bg-sky-100 text-brand-800 border border-brand-200 text-xs font-extrabold transition flex items-center justify-center gap-1 whitespace-nowrap">
+          <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+          نسخ الكود
+        </button>
+      </div>
+      <button type="button" id="patientQrContinueBtn" class="w-full py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition">متابعة إلى التطبيق</button>
+    </div>
+  </div>
+
+  <!-- In-App Live Camera Capture Modal for Prescription (v76) -->
+  <div id="rxCameraModal" class="fixed inset-0 bg-slate-950/90 z-50 hidden flex-col items-center justify-center p-3">
+    <div class="w-full max-w-sm bg-slate-900 rounded-3xl overflow-hidden shadow-2xl border border-white/15 flex flex-col">
+      <div class="flex items-center justify-between px-4 py-2.5 text-white">
+        <span class="text-xs font-extrabold flex items-center gap-1.5">
+          <i data-lucide="camera" class="w-4 h-4 text-sky-300"></i>
+          تصوير الروشتة
+        </span>
+        <button type="button" id="rxCameraCloseBtn" class="px-2.5 py-1 rounded-lg bg-white/15 hover:bg-white/25 text-white text-xs font-bold">إغلاق</button>
+      </div>
+      <div class="relative bg-black">
+        <video id="rxCameraVideo" playsinline autoplay muted class="w-full max-h-[60vh] object-cover block"></video>
+      </div>
+      <div class="p-4 flex items-center justify-center bg-slate-900">
+        <button type="button" id="rxCameraCaptureBtn" class="px-6 py-2.5 rounded-full bg-white hover:bg-sky-50 text-slate-900 font-extrabold text-sm shadow-lg flex items-center gap-2 active:scale-95 transition">
+          <i data-lucide="aperture" class="w-5 h-5 text-brand-700"></i>
+          التقاط الصورة
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- In-page Printable Thermal QR Label (v77, popup-free) -->
+  <div id="almasaPrintLabelSheet" class="hidden fixed inset-0 bg-white z-[999] items-center justify-center p-2">
+    <div class="border border-dashed border-slate-500 rounded-xl p-3 text-center space-y-1 bg-white w-[220px]">
+      <p class="text-[11px] font-extrabold text-brand-900">مركز الماسة للأشعة — موعدي</p>
+      <img id="printLabelQrImg" src="" alt="QR" class="w-32 h-32 mx-auto block">
+      <p id="printLabelName" class="text-xs font-extrabold text-slate-900"></p>
+      <p id="printLabelPhone" class="text-[11px] font-bold text-slate-700" dir="ltr"></p>
+    </div>
+  </div>
+
   <div id="toast" class="fixed bottom-20 md:bottom-6 left-1/2 -translate-x-1/2 bg-slate-900 text-white text-xs sm:text-sm font-semibold px-4 py-2.5 rounded-xl shadow-xl z-50 hidden items-center gap-2 whitespace-nowrap">
     <i data-lucide="info" class="w-4 h-4 text-teal-300 shrink-0"></i>
     <span id="toastText"></span>
@@ -1381,6 +1675,7 @@
             openHour: 10,
             closeHour: 23,
             slotStep: 30,
+            rewardThreshold: 100,
             currency: 'ج.م'
           },
           services: [
@@ -1395,6 +1690,7 @@
             { id: 'srv-9', name: 'أشعة بانوراما أسنان', category: 'بانوراما وأسنان', price: 220, duration: 15 }
           ],
           priceInquiries: [],
+          clients: [],
           bookings: [
             {
               id: 'bk-1',
@@ -1461,6 +1757,12 @@
           });
           if (!Array.isArray(parsed.priceInquiries)) {
             parsed.priceInquiries = [];
+          }
+          if (!Array.isArray(parsed.clients)) {
+            parsed.clients = [];
+          }
+          if (!parsed.settings.rewardThreshold || isNaN(parsed.settings.rewardThreshold)) {
+            parsed.settings.rewardThreshold = 100;
           }
           return parsed;
         } catch (err) {
@@ -1937,11 +2239,6 @@
         else if (clean.startsWith('0') && clean.length === 11) clean = '2' + clean;
         else if (clean.startsWith('1') && clean.length === 10) clean = '20' + clean;
         const encoded = encodeURIComponent(message || '');
-        const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent || '');
-        // On desktop with WhatsApp Desktop installed, use native whatsapp:// protocol to skip api.whatsapp.com completely
-        if (!isMobile) {
-          return `whatsapp://send?phone=${clean}&text=${encoded}`;
-        }
         return `https://wa.me/${clean}?text=${encoded}`;
       }
 
@@ -2047,8 +2344,45 @@
               };
             }).filter(s => s.name);
           }
+          if (Array.isArray(data.clients)) {
+            const byPhone = new Map((state.clients || []).map(c => [normalizeEgyptMobile(c.phone), c]));
+            data.clients.forEach(c => {
+              const ph = normalizeEgyptMobile(c.phone);
+              if (ph) byPhone.set(ph, { ...(byPhone.get(ph) || {}), ...c, phone: ph });
+            });
+            state.clients = Array.from(byPhone.values());
+          }
+          if (Array.isArray(data.inquiries)) {
+            const makeKey = (inq) => {
+              const ph = normalizeEgyptMobile(inq.phone) || 'unknown';
+              const ev = inq.eventType === 'cancelled' ? 'cancelled' : 'price_check';
+              const dt = String(inq.timestamp || '').slice(0, 16);
+              const ex = Array.isArray(inq.exams) ? inq.exams.join('|') : '';
+              return `${ph}|${ev}|${dt}|${ex}`;
+            };
+            const mergedMap = new Map();
+            (Array.isArray(state.priceInquiries) ? state.priceInquiries : []).forEach(inq => {
+              mergedMap.set(makeKey(inq), inq);
+            });
+            data.inquiries.forEach(inq => {
+              const normInq = {
+                ...inq,
+                phone: normalizeEgyptMobile(inq.phone),
+                total: Number(inq.total) || 0,
+                exams: Array.isArray(inq.exams) ? inq.exams : []
+              };
+              mergedMap.set(makeKey(normInq), normInq);
+            });
+            state.priceInquiries = Array.from(mergedMap.values())
+              .sort((a, b) => String(b.timestamp || '').localeCompare(String(a.timestamp || '')))
+              .slice(0, 500);
+          }
           saveState();
           renderAll();
+          if (Array.isArray(data.redemptions)) {
+            state.redemptions = data.redemptions;
+          }
+          if (typeof renderInquiriesDashboard === 'function') renderInquiriesDashboard();
           if (!silent) {
             setSheetStatusBanner(`تمت المزامنة بنجاح: ${state.bookings.length} حجز و${state.services.length} فحص من شيت المركز.`, 'success');
             showToast('تم تحديث الحجوزات والمواعيد من الشيت');
@@ -2108,9 +2442,9 @@
 
       function updateHeaderAndInfo() {
         document.getElementById('headerCenterName').textContent = 'موعدي';
-        document.getElementById('headerCenterSub').textContent = `${state.settings.centerName || 'مركز الماسة للأشعة'} — حجز الفحوصات`;
-        document.getElementById('infoHours').textContent = `ساعات العمل: ${formatHour12Ar(state.settings.openHour)} - ${formatHour12Ar(state.settings.closeHour)}`;
-        document.getElementById('infoAddress').textContent = state.settings.address;
+        document.getElementById('headerCenterSub').textContent = state.settings.centerName || 'مركز الماسة للأشعة';
+        document.getElementById('infoHours').textContent = `يومياً: ${formatHour12Ar(state.settings.openHour)} - ${formatHour12Ar(state.settings.closeHour)}`;
+        document.getElementById('infoAddress').textContent = 'الإسماعيلية، حي أول، شارع التحرير';
 
         const pendingCount = state.bookings.filter(b => b.status === 'pending').length;
         const desktopBadge = document.getElementById('desktopBadgeCount');
@@ -2146,10 +2480,11 @@
         if (!grid) return;
         grid.innerHTML = MODALITIES.map(m => {
           const isDisabled = Boolean(m.disabled);
-          const isSelected = !isDisabled && m.label === selectedModality;
+          const _selList = Array.isArray(window.__almasaSelectedModalities) && window.__almasaSelectedModalities.length ? window.__almasaSelectedModalities : [selectedModality];
+          const isSelected = !isDisabled && _selList.includes(m.label);
           return `
             <button type="button" ${isDisabled ? 'disabled aria-disabled="true"' : `data-modality="${escapeHtml(m.label)}"`}
-              class="relative p-2.5 sm:p-3 rounded-2xl border-2 text-center flex flex-col items-center gap-1.5 transition-all ${
+              class="relative px-1.5 py-1 sm:p-3 rounded-xl sm:rounded-2xl border-2 text-center flex flex-col items-center gap-0.5 sm:gap-1.5 transition-all ${
                 isDisabled
                   ? 'border-slate-200 bg-slate-50 text-slate-400 cursor-not-allowed opacity-80'
                   : isSelected
@@ -2157,27 +2492,38 @@
                     : 'border-slate-200 bg-white text-slate-800 hover:border-brand-400 hover:shadow-sm active:scale-[0.97]'
               }">
               ${isDisabled && m.badge ? `
-                <span class="absolute top-2 left-2 z-10 px-2 py-0.5 rounded-full bg-amber-500 text-white text-[9px] font-extrabold tracking-wider shadow-xs uppercase">${escapeHtml(m.badge)}</span>
+                <span class="absolute top-1 left-1 sm:top-2 sm:left-2 z-10 px-1.5 sm:px-2 py-0.5 rounded-full bg-amber-500 text-white text-[8px] sm:text-[9px] font-extrabold tracking-wider shadow-xs uppercase">${escapeHtml(m.badge)}</span>
               ` : ''}
               ${isSelected ? `
-                <span class="absolute top-2 left-2 z-10 w-5 h-5 rounded-full bg-white text-brand-700 flex items-center justify-center shadow-xs">
+                <span class="absolute top-1 left-1 sm:top-2 sm:left-2 z-10 w-4 h-4 sm:w-5 sm:h-5 rounded-full bg-white text-brand-700 flex items-center justify-center shadow-xs">
                   <i data-lucide="check" class="w-3.5 h-3.5"></i>
                 </span>
               ` : ''}
-              <div class="w-full h-20 sm:h-24 rounded-xl bg-white p-1 flex items-center justify-center overflow-hidden ${isSelected ? 'shadow-sm' : 'border border-slate-100'} ${isDisabled ? 'grayscale opacity-70' : ''}">
+              <div class="w-full h-9 sm:h-24 rounded-lg sm:rounded-xl bg-white p-0.5 sm:p-1 flex items-center justify-center overflow-hidden ${isSelected ? 'shadow-sm' : 'border border-slate-100'} ${isDisabled ? 'grayscale opacity-70' : ''}">
                 ${m.img
                   ? `<img src="${m.img}" alt="${escapeHtml(m.label)}" class="w-full h-full object-contain">`
                   : `<i data-lucide="${m.icon}" class="w-7 h-7 text-brand-700"></i>`}
               </div>
-              <span class="font-extrabold text-xs sm:text-sm leading-tight mt-0.5">${escapeHtml(m.label)}</span>
-              <span class="text-[10px] font-semibold ${isSelected ? 'text-sky-100' : 'text-slate-400'}">${escapeHtml(m.sub)}</span>
+              <span class="font-extrabold text-[10.5px] sm:text-sm leading-tight">${escapeHtml(m.label)}</span>
+              <span class="text-[8.5px] sm:text-[10px] font-semibold leading-none pb-0.5 ${isSelected ? 'text-sky-100' : 'text-slate-400'}">${escapeHtml(m.sub)}</span>
             </button>
           `;
         }).join('');
 
+        if (!Array.isArray(window.__almasaSelectedModalities) || window.__almasaSelectedModalities.length === 0) {
+          window.__almasaSelectedModalities = [selectedModality || 'رنين مفتوح'];
+        }
         grid.querySelectorAll('[data-modality]').forEach(btn => {
           btn.addEventListener('click', () => {
-            selectedModality = btn.getAttribute('data-modality');
+            const val = btn.getAttribute('data-modality');
+            const arr = window.__almasaSelectedModalities;
+            const i = arr.indexOf(val);
+            if (i >= 0) {
+              if (arr.length > 1) arr.splice(i, 1);
+            } else {
+              arr.push(val);
+            }
+            selectedModality = arr[0];
             renderModalityGrid();
             renderSuggestedTimeSlots();
             updateBookingSummary();
@@ -2213,6 +2559,44 @@
         return `${h12}:${mPad} ${period}`;
       }
 
+      function renderWeekdayChips() {
+        const row = document.getElementById('weekdayChipsRow');
+        const dateEl = document.getElementById('bookingDate');
+        if (!row || !dateEl) return;
+        const dayNames = ['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
+        const order = [6, 0, 1, 2, 3, 4, 5]; // السبت -> الجمعة
+        const now = new Date();
+        const curVal = dateEl.value || '';
+        let selectedWeekday = -1;
+        if (curVal) {
+          const parts = curVal.split('-').map(Number);
+          if (parts.length === 3 && !parts.some(isNaN)) {
+            selectedWeekday = new Date(parts[0], parts[1] - 1, parts[2]).getDay();
+          }
+        }
+        const items = order.map(w => {
+          const d = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+          d.setDate(d.getDate() + ((w - d.getDay() + 7) % 7));
+          const iso = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+          const active = w === selectedWeekday;
+          return `<button type="button" data-chip-date="${iso}" class="flex-1 min-w-[21%] sm:min-w-0 py-1.5 px-1.5 rounded-lg border text-center transition ${
+            active
+              ? 'bg-brand-700 border-brand-700 text-white shadow-xs'
+              : 'bg-slate-50 border-slate-200 text-slate-700 hover:border-brand-400 hover:bg-brand-50'
+          }"><span class="block text-[11px] font-extrabold leading-none whitespace-nowrap">${dayNames[w]}</span></button>`;
+        });
+        row.innerHTML = items.join('');
+        row.querySelectorAll('[data-chip-date]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            dateEl.value = btn.getAttribute('data-chip-date');
+            renderWeekdayChips();
+            renderSuggestedTimeSlots();
+            if (typeof renderTimeSlots === 'function') renderTimeSlots();
+            updateBookingSummary();
+          });
+        });
+      }
+
       function renderSuggestedTimeSlots() {
         const grid = document.getElementById('suggestedTimeSlotsGrid');
         const rangeBadge = document.getElementById('suggestedSlotRangeBadge');
@@ -2220,6 +2604,8 @@
         const selText = document.getElementById('selectedSlotText');
         const clearBtn = document.getElementById('clearSuggestedTimeBtn');
         if (!grid || !hiddenInput) return;
+
+        renderWeekdayChips();
 
         const isSonar = isBookingSonarMode();
         const openH = Math.min(22, Math.max(0, parseInt(state.settings.openHour, 10) || 10));
@@ -2234,7 +2620,7 @@
           const mm = m % 60;
           if (hh >= 24) continue;
           const val = `${String(hh).padStart(2, '0')}:${String(mm).padStart(2, '0')}`;
-          slots.push({ val, label: formatTime24To12Ar(val) });
+          slots.push({ val, hh, label: formatTime24To12Ar(val) });
         }
 
         const currentVal = (hiddenInput.value || '').trim();
@@ -2242,44 +2628,84 @@
           hiddenInput.value = '';
           selectedTime = '';
         }
-        const activeVal = (hiddenInput.value || '').trim();
+        const dateVal = (document.getElementById('bookingDate')?.value || '').trim();
+        const modCount = Array.isArray(window.__almasaSelectedModalities) ? window.__almasaSelectedModalities.length : 1;
+        const examCount = typeof getCurrentBookingExams === 'function' ? getCurrentBookingExams().length : 0;
+        const maxSlots = Math.max(1, modCount, examCount);
+
+        const activeList = (hiddenInput.value || '').split(',').map(x => x.trim()).filter(x => x && slots.some(s => s.val === x));
+        if (activeList.length > maxSlots) activeList.length = maxSlots;
+        hiddenInput.value = activeList.join(',');
+        selectedTime = activeList[0] || '';
+
+        const pendingTimes = new Set();
+        const confirmedTimes = new Set();
+        if (dateVal && Array.isArray(state.bookings)) {
+          state.bookings.forEach(b => {
+            if (!b || b.date !== dateVal || b.status === 'cancelled' || b.status === 'ملغي') return;
+            String(b.time || '').split(',').map(t => t.trim()).filter(Boolean).forEach(t => {
+              if (b.status === 'confirmed' || b.status === 'مؤكد') confirmedTimes.add(t);
+              else pendingTimes.add(t);
+            });
+          });
+        }
 
         if (rangeBadge) {
-          rangeBadge.textContent = isSonar
-            ? `سونار ودوبلر: 7:00 م – ${formatHour12Ar(closeH)} (كل نصف ساعة)`
-            : `${selectedModality}: ${formatHour12Ar(openH)} – ${formatHour12Ar(closeH)} (كل نصف ساعة)`;
+          const modsTxt = (Array.isArray(window.__almasaSelectedModalities) && window.__almasaSelectedModalities.length)
+            ? window.__almasaSelectedModalities.join(' + ')
+            : selectedModality;
+          rangeBadge.textContent = `${modsTxt} (حتى ${maxSlots} ${maxSlots > 1 ? 'مواعيد' : 'ميعاد'})`;
         }
         if (selText) {
-          selText.textContent = activeVal ? `المختار: ${formatTime24To12Ar(activeVal)}` : '';
+          selText.textContent = activeList.length ? `المختار: ${activeList.map(t => formatTime24To12Ar(t)).join(' • ')}` : '';
         }
         if (clearBtn) {
-          clearBtn.classList.toggle('hidden', !activeVal);
+          clearBtn.classList.toggle('hidden', activeList.length === 0);
         }
 
         grid.innerHTML = slots.map(s => {
-          const active = s.val === activeVal;
+          const active = activeList.includes(s.val);
+          const isConfirmed = confirmedTimes.has(s.val);
+          const isPending = !isConfirmed && pendingTimes.has(s.val);
+          const locked = isConfirmed || isPending;
+          const cls = active
+            ? 'bg-brand-700 border-brand-700 text-white shadow-xs'
+            : isConfirmed
+              ? 'bg-emerald-50 border-emerald-200 text-emerald-700 cursor-not-allowed'
+              : isPending
+                ? 'bg-rose-50 border-rose-200 text-rose-600 cursor-not-allowed'
+                : 'bg-slate-50 border-slate-200 text-slate-700 hover:border-brand-400 hover:bg-brand-50 hover:text-brand-800';
           return `
-            <button type="button" data-slot-time="${s.val}"
-              class="slot-btn px-2.5 py-2 rounded-xl border text-xs font-extrabold transition text-center ${
-                active
-                  ? 'bg-brand-700 border-brand-700 text-white shadow-sm'
-                  : 'bg-slate-50 border-slate-200 text-slate-700 hover:border-brand-400 hover:bg-brand-50 hover:text-brand-800'
-              }">
+            <button type="button" ${locked ? 'disabled' : `data-slot-time="${s.val}"`}
+              title="${isConfirmed ? 'موعد مؤكد' : isPending ? 'موعد قيد الانتظار' : ''}"
+              class="slot-btn w-full min-w-0 px-0.5 py-1.5 sm:py-2 rounded-lg sm:rounded-xl border text-[10.5px] sm:text-xs font-extrabold whitespace-nowrap transition text-center ${cls}">
               ${s.label}
             </button>
           `;
-        }).join('');
+        }).join('') + `
+          <div class="col-span-4 sm:col-span-6 flex items-center justify-center gap-3 pt-1 text-[10px] font-bold text-slate-500 flex-wrap">
+            <span class="flex items-center gap-1"><i class="w-2.5 h-2.5 rounded-sm bg-slate-100 border border-slate-300 inline-block"></i>متاح</span>
+            <span class="flex items-center gap-1"><i class="w-2.5 h-2.5 rounded-sm bg-brand-700 inline-block"></i>مختار</span>
+            <span class="flex items-center gap-1"><i class="w-2.5 h-2.5 rounded-sm bg-rose-100 border border-rose-300 inline-block"></i>انتظار</span>
+            <span class="flex items-center gap-1"><i class="w-2.5 h-2.5 rounded-sm bg-emerald-100 border border-emerald-300 inline-block"></i>مؤكد</span>
+          </div>`;
 
         grid.querySelectorAll('[data-slot-time]').forEach(btn => {
           btn.addEventListener('click', () => {
             const val = btn.getAttribute('data-slot-time');
-            if (hiddenInput.value === val) {
-              hiddenInput.value = '';
-              selectedTime = '';
+            const idx = activeList.indexOf(val);
+            if (idx >= 0) {
+              activeList.splice(idx, 1);
             } else {
-              hiddenInput.value = val;
-              selectedTime = val;
+              if (activeList.length >= maxSlots) {
+                if (maxSlots === 1) activeList[0] = val;
+                else { showToast(`يمكنك اختيار حتى ${maxSlots} مواعيد كحد أقصى`); return; }
+              } else {
+                activeList.push(val);
+              }
             }
+            hiddenInput.value = activeList.join(',');
+            selectedTime = activeList[0] || '';
             renderSuggestedTimeSlots();
             updateBookingSummary();
           });
@@ -2357,36 +2783,58 @@
 
         syncLegacyRxFields();
         const count = uploadedPrescriptions.length;
-        if (clearAllBtn) clearAllBtn.classList.toggle('hidden', count === 0);
+        if (clearAllBtn) clearAllBtn.classList.add('hidden');
         if (infoTxt) {
           infoTxt.textContent = count > 0
-            ? `تم إرفاق ${count} من ${MAX_RX_IMAGES} صور — اضغط على أي صورة للمعاينة`
+            ? `اضغط على أي صورة للمعاينة`
             : '';
+          infoTxt.classList.toggle('hidden', count === 0);
         }
 
-        const slotCells = [];
-        for (let idx = 0; idx < MAX_RX_IMAGES; idx++) {
-          const rx = uploadedPrescriptions[idx];
-          if (rx && rx.dataUrl) {
-            slotCells.push(`
-              <div class="relative aspect-square rounded-xl overflow-hidden border-2 border-brand-500 bg-white shadow-xs group">
-                <button type="button" data-preview-rx-idx="${idx}" class="w-full h-full block" title="معاينة الصورة ${idx + 1}">
-                  <img src="${rx.dataUrl}" alt="صورة ${idx + 1}" class="w-full h-full object-cover">
-                </button>
-                <button type="button" data-remove-rx-idx="${idx}" class="absolute top-1 left-1 w-5 h-5 rounded-full bg-rose-600 hover:bg-rose-700 text-white text-[11px] font-extrabold flex items-center justify-center shadow" title="حذف الصورة">×</button>
-                <span class="absolute bottom-0 right-0 bg-brand-700/85 text-white text-[10px] font-extrabold px-1.5 py-0.5 rounded-tl-lg">${idx + 1}</span>
-              </div>
-            `);
-          } else {
-            slotCells.push(`
-              <button type="button" data-upload-rx-slot="${idx}" class="aspect-square rounded-xl border-2 border-dashed border-brand-300 bg-brand-50/40 hover:bg-brand-50 hover:border-brand-500 text-brand-700 flex flex-col items-center justify-center gap-0.5 transition active:scale-[0.97]" title="رفع صورة رقم ${idx + 1}">
-                <i data-lucide="camera" class="w-4 h-4 opacity-80"></i>
-                <span class="text-xs font-extrabold leading-none">${idx + 1}</span>
+        if (count === 0) {
+          grid.innerHTML = `
+            <div class="w-full p-2.5 sm:p-3 rounded-2xl border-2 border-dashed border-brand-200 bg-gradient-to-l from-sky-50/60 to-white hover:border-brand-500 flex items-center gap-2.5 transition text-right">
+              <button type="button" data-camera-rx="1" title="التقاط بالكاميرا" class="w-10 h-10 rounded-xl bg-brand-700 hover:bg-brand-800 text-white flex items-center justify-center shrink-0 transition shadow-xs active:scale-95">
+                <i data-lucide="camera" class="w-5 h-5"></i>
               </button>
-            `);
-          }
+              <button type="button" data-upload-rx-slot="0" class="flex-1 min-w-0 text-right">
+                <p class="text-xs sm:text-sm font-extrabold text-slate-800 leading-tight truncate">ارفع صورة الروشتة</p>
+                <p class="text-[10.5px] font-semibold text-slate-500 leading-tight mt-0.5 truncate">صوّر بالكاميرا أو اختر صورة</p>
+              </button>
+              <button type="button" data-upload-rx-slot="0" class="px-3 py-1.5 rounded-xl bg-brand-50 hover:bg-brand-100 text-brand-800 border border-brand-200 text-[11px] font-extrabold shrink-0 transition whitespace-nowrap">اختيار</button>
+            </div>
+          `;
+        } else {
+          const thumbsHtml = uploadedPrescriptions.map((rx, idx) => `
+            <div class="relative w-16 h-16 shrink-0 rounded-xl overflow-hidden border border-brand-300 bg-white shadow-xs">
+              <button type="button" data-preview-rx-idx="${idx}" class="w-full h-full block" title="معاينة الصورة ${idx + 1}">
+                <img src="${rx.dataUrl}" alt="صورة ${idx + 1}" class="w-full h-full object-cover">
+              </button>
+              <button type="button" data-remove-rx-idx="${idx}" class="absolute top-1 left-1 w-4.5 h-4.5 rounded-full bg-rose-600/95 hover:bg-rose-700 text-white text-[10px] font-extrabold flex items-center justify-center shadow" title="حذف الصورة">×</button>
+            </div>
+          `).join('');
+          const addMoreHtml = count < MAX_RX_IMAGES ? `
+            <button type="button" data-upload-rx-slot="${count}" class="w-16 h-16 shrink-0 rounded-xl border-2 border-dashed border-brand-200 bg-white hover:bg-brand-50 hover:border-brand-500 text-brand-700 flex flex-col items-center justify-center gap-0.5 transition active:scale-[0.97]" title="إضافة صورة أخرى">
+              <i data-lucide="plus" class="w-4 h-4"></i>
+              <span class="text-[9.5px] font-extrabold leading-none">إضافة</span>
+            </button>
+          ` : '';
+          grid.innerHTML = `
+            <div class="rounded-2xl bg-sky-50/50 border border-brand-200/80 p-2.5 space-y-2">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-[11.5px] font-extrabold text-brand-900 flex items-center gap-1.5 whitespace-nowrap">
+                  <i data-lucide="check-circle-2" class="w-3.5 h-3.5 text-emerald-600 shrink-0"></i>
+                  الروشتة المرفقة (${count}/${MAX_RX_IMAGES})
+                </span>
+                <button type="button" data-clear-all-rx="1" class="text-[11px] font-bold text-rose-600 hover:underline whitespace-nowrap">مسح الكل</button>
+              </div>
+              <div class="flex items-center gap-2 flex-wrap">${thumbsHtml}${addMoreHtml}</div>
+            </div>
+          `;
+          grid.querySelector('[data-clear-all-rx]')?.addEventListener('click', () => {
+            if (clearAllBtn) clearAllBtn.click();
+          });
         }
-        grid.innerHTML = slotCells.join('');
 
         grid.querySelectorAll('[data-upload-rx-slot]').forEach(btn => {
           btn.addEventListener('click', () => {
@@ -2394,6 +2842,17 @@
             if (fileInput) {
               fileInput.value = '';
               fileInput.click();
+            }
+          });
+        });
+        grid.querySelectorAll('[data-camera-rx]').forEach(btn => {
+          btn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            if (typeof window.__almasaOpenRxCamera === 'function') {
+              window.__almasaOpenRxCamera();
+            } else {
+              const camInp = document.getElementById('prescriptionCameraInput');
+              if (camInp) { camInp.value = ''; camInp.click(); }
             }
           });
         });
@@ -2765,7 +3224,11 @@
           return;
         }
 
-        const modServices = state.services.filter(s => doesServiceMatchModality(s, selectedModality));
+        const _activeMods = (Array.isArray(window.__almasaSelectedModalities) && window.__almasaSelectedModalities.length)
+          ? window.__almasaSelectedModalities
+          : [selectedModality];
+        const _activeModsLabel = _activeMods.join(' + ');
+        const modServices = state.services.filter(s => _activeMods.some(m => doesServiceMatchModality(s, m)));
         const q = normalizeArSearch(raw);
 
         const matches = q
@@ -2779,14 +3242,14 @@
           if (!raw) {
             box.innerHTML = `
               <div class="px-3.5 py-3 text-xs text-slate-500 text-center leading-relaxed">
-                لا توجد فحوصات مسجلة حالياً تحت <strong class="text-slate-700">${escapeHtml(selectedModality)}</strong> في قائمة أسعار المركز — أضفها من لوحة الأدمن لتظهر هنا تلقائياً، أو اكتب اسم الفحص يدوياً أو ارفع صورة الروشتة.
+                لا توجد فحوصات مسجلة حالياً تحت <strong class="text-slate-700">${escapeHtml(_activeModsLabel)}</strong> في قائمة أسعار المركز — أضفها من لوحة الأدمن لتظهر هنا تلقائياً، أو اكتب اسم الفحص يدوياً أو ارفع صورة الروشتة.
               </div>
             `;
             box.classList.remove('hidden');
             return;
           }
           const otherMatches = state.services.filter(s =>
-            !doesServiceMatchModality(s, selectedModality) &&
+            !_activeMods.some(m => doesServiceMatchModality(s, m)) &&
             (normalizeArSearch(s.name).includes(q) || normalizeArSearch(s.category).includes(q))
           ).slice(0, 8);
           const otherHtml = otherMatches.length > 0 ? `
@@ -2805,7 +3268,7 @@
           ` : '';
           box.innerHTML = `
             <button type="button" id="suggestAddCustomBtn" class="w-full text-right px-3.5 py-3 hover:bg-brand-50 flex items-center justify-between gap-2 text-xs">
-              <span class="text-slate-600">لا يوجد تطابق في فحوصات <strong class="text-slate-800">${escapeHtml(selectedModality)}</strong> — اضغط لإضافة "<strong class="text-slate-800">${escapeHtml(raw)}</strong>" يدوياً</span>
+              <span class="text-slate-600">لا يوجد تطابق في فحوصات <strong class="text-slate-800">${escapeHtml(_activeModsLabel)}</strong> — اضغط لإضافة "<strong class="text-slate-800">${escapeHtml(raw)}</strong>" يدوياً</span>
               <span class="px-2 py-0.5 rounded-lg bg-brand-700 text-white font-bold shrink-0">+ إضافة</span>
             </button>
             ${otherHtml}
@@ -3020,6 +3483,144 @@
         });
       }
 
+      let currentBookingStep = 1;
+
+      function updateWizardFooter() {
+        const footerBar = document.getElementById('wizardFooterBar');
+        const footerSummary = document.getElementById('wizardFooterSummary');
+        const nextBtn = document.getElementById('wizardNextBtn');
+        const waBtn = document.getElementById('wizardWaBtn');
+        const modBadge = document.getElementById('wizardActiveModalityBadge');
+        if (modBadge) {
+          const _bm = (Array.isArray(window.__almasaSelectedModalities) && window.__almasaSelectedModalities.length)
+            ? window.__almasaSelectedModalities.join(' + ')
+            : (selectedModality || 'رنين مفتوح');
+          modBadge.textContent = _bm;
+        }
+        if (waBtn) {
+          const waNum = String(state.settings.whatsapp || '01002915573').replace(/\D/g, '');
+          const intl = waNum.startsWith('0') ? '2' + waNum : waNum;
+          waBtn.href = `https://wa.me/${intl}`;
+        }
+        if (!footerBar || !footerSummary || !nextBtn) return;
+
+        const items = getCurrentBookingExams();
+        const dateVal = document.getElementById('bookingDate')?.value || '';
+        const sugTime = (document.getElementById('suggestedTime')?.value) || selectedTime || '';
+        const timePart = sugTime ? ` · ${formatTime12Ar(sugTime)}` : '';
+        const rxPart = uploadedPrescriptionDataUrl ? ' + روشتة' : '';
+
+        if (currentBookingStep === 1) {
+          footerSummary.textContent = `اختيارك: ${selectedModality}${items.length ? ' (' + items.length + ' فحص)' : ''}${rxPart}`;
+          nextBtn.innerHTML = '<span>التالي: الميعاد</span><i data-lucide="arrow-left" class="w-4 h-4"></i>';
+          nextBtn.classList.remove('hidden');
+          if (waBtn) waBtn.classList.remove('hidden');
+        } else if (currentBookingStep === 2) {
+          const examTxt = items.length ? items.map(x => x.name).join(' + ') : (uploadedPrescriptionDataUrl ? 'روشتة مرفقة' : selectedModality);
+          footerSummary.textContent = `${examTxt}${dateVal ? ' · ' + dateVal : ' · اختر التاريخ'}${timePart}`;
+          nextBtn.innerHTML = '<span>التالي: بياناتك</span><i data-lucide="arrow-left" class="w-4 h-4"></i>';
+          nextBtn.classList.remove('hidden');
+          if (waBtn) waBtn.classList.add('hidden');
+        } else {
+          footerSummary.textContent = `راجع بياناتك واضغط «تأكيد الحجز» أو «معرفة السعر»`;
+          nextBtn.classList.add('hidden');
+        }
+        if (window.lucide && typeof window.lucide.createIcons === 'function') {
+          window.lucide.createIcons();
+        }
+      }
+
+      function setBookingStep(step, doScroll) {
+        currentBookingStep = Math.min(3, Math.max(1, Number(step) || 1));
+        [1, 2, 3].forEach(n => {
+          const panel = document.getElementById(`bookingStep${n}`);
+          if (panel) panel.classList.toggle('hidden', n !== currentBookingStep);
+        });
+        const trackWrap = document.getElementById('todayTrackCardWrapper');
+        if (trackWrap) trackWrap.classList.toggle('hidden', currentBookingStep !== 1);
+        const infoCard = document.getElementById('centerInfoCard');
+        if (infoCard) infoCard.classList.toggle('hidden', currentBookingStep !== 1);
+
+        const stepTitles = {
+          1: 'اختر نوع الفحص',
+          2: 'الروشتة والميعاد',
+          3: 'بياناتك والتأكيد'
+        };
+        const titleEl = document.getElementById('wizardStepTitle');
+        if (titleEl) titleEl.textContent = stepTitles[currentBookingStep] || stepTitles[1];
+        const counterEl = document.getElementById('wizardStepCounter');
+        if (counterEl) counterEl.textContent = `خطوة ${currentBookingStep} من 3`;
+
+        document.querySelectorAll('.wizard-step-tab').forEach(btn => {
+          const n = Number(btn.getAttribute('data-wizard-go'));
+          btn.className = n <= currentBookingStep
+            ? 'wizard-step-tab h-1.5 rounded-full bg-brand-700 transition cursor-pointer'
+            : 'wizard-step-tab h-1.5 rounded-full bg-slate-200 transition cursor-pointer';
+        });
+
+        const footerBarEl = document.getElementById('wizardFooterBar');
+        if (footerBarEl) footerBarEl.classList.toggle('hidden', currentBookingStep === 3);
+
+        if (currentBookingStep === 2) {
+          renderWeekdayChips();
+          renderSuggestedTimeSlots();
+        }
+        updateWizardFooter();
+        if (doScroll !== false) {
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+      }
+
+      document.querySelectorAll('[data-wizard-go]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const target = Number(btn.getAttribute('data-wizard-go'));
+          setBookingStep(target);
+        });
+      });
+
+      document.getElementById('clearTrackResultBtn')?.addEventListener('click', () => {
+        const resEl = document.getElementById('trackBookingResult');
+        const wrapEl = document.getElementById('trackBookingResultWrap');
+        const inpEl = document.getElementById('trackBookingInput');
+        if (resEl) { resEl.classList.add('hidden'); resEl.innerHTML = ''; }
+        if (wrapEl) wrapEl.classList.add('hidden');
+        if (inpEl) inpEl.value = '';
+      });
+
+      // Automatically keep trackBookingResultWrap in sync with trackBookingResult visibility
+      (() => {
+        const resEl = document.getElementById('trackBookingResult');
+        const wrapEl = document.getElementById('trackBookingResultWrap');
+        if (!resEl || !wrapEl || typeof MutationObserver === 'undefined') return;
+        const syncWrap = () => {
+          wrapEl.classList.toggle('hidden', resEl.classList.contains('hidden'));
+        };
+        new MutationObserver(syncWrap).observe(resEl, { attributes: true, attributeFilter: ['class'] });
+        syncWrap();
+      })();
+
+      document.getElementById('toggleTodayTrackBtn')?.addEventListener('click', () => {
+        const body = document.getElementById('todayTrackBody');
+        const icon = document.getElementById('toggleTodayTrackIcon');
+        if (!body) return;
+        const willOpen = body.classList.contains('hidden');
+        body.classList.toggle('hidden', !willOpen);
+        if (icon) icon.style.transform = willOpen ? 'rotate(180deg)' : '';
+      });
+
+      document.getElementById('wizardNextBtn')?.addEventListener('click', () => {
+        if (currentBookingStep === 1) {
+          setBookingStep(2);
+        } else if (currentBookingStep === 2) {
+          const dateVal = document.getElementById('bookingDate')?.value || '';
+          if (!dateVal) {
+            showToast('اختر التاريخ المطلوب أولاً');
+            return;
+          }
+          setBookingStep(3);
+        }
+      });
+
       function updateBookingSummary() {
         const srv = state.services.find(s => s.id === selectedServiceId);
         const dateVal = document.getElementById('bookingDate').value;
@@ -3033,17 +3634,18 @@
         } else if (uploadedPrescriptionDataUrl) {
           summaryService.textContent = `${selectedModality} (مع روشتة مرفقة)`;
         } else {
-          summaryService.textContent = 'أضف فحصاً أو أكثر (أو ارفع روشتة) لعرض ملخص الحجز';
+          summaryService.textContent = 'أضف فحصاً أو روشتة لعرض الملخص';
         }
 
         const sugTime = (document.getElementById('suggestedTime') && document.getElementById('suggestedTime').value) || selectedTime || '';
         if (dateVal && sugTime) {
-          summaryDateTime.textContent = `اليوم: ${dateVal} — الوقت المقترح: ${formatTime12Ar(sugTime)}`;
+          summaryDateTime.textContent = `اليوم: ${dateVal} • مقترح: ${formatTime12Ar(sugTime)}`;
         } else if (dateVal) {
-          summaryDateTime.textContent = `اليوم: ${dateVal} (الوقت يُحدد عند تأكيد المركز)`;
+          summaryDateTime.textContent = `اليوم: ${dateVal} • الوقت يحدده المركز`;
         } else {
           summaryDateTime.textContent = 'لم يتم تحديد اليوم بعد';
         }
+        if (typeof updateWizardFooter === 'function') updateWizardFooter();
       }
 
       function splitExamNames(serviceName) {
@@ -3196,7 +3798,9 @@
 <title>كشف حجوزات - ${escapeHtml(state.settings.centerName)}</title>
 <style>
   @page { size: A4 landscape; margin: 12mm; }
-  body { font-family: 'Cairo', 'Segoe UI', Tahoma, Arial, sans-serif; color: #0f172a; margin: 0; padding: 12px; }
+  html, body { max-width: 100%; overflow-x: hidden; }
+    *, *::before, *::after { box-sizing: border-box; }
+    body { font-family: 'Cairo', 'Segoe UI', Tahoma, Arial, sans-serif; color: #0f172a; margin: 0; padding: 12px; }
   .header { display: flex; justify-content: space-between; align-items: center; border-bottom: 3px solid #0f766e; padding-bottom: 10px; margin-bottom: 14px; }
   .header h1 { margin: 0; font-size: 20px; color: #0f766e; }
   .header p { margin: 3px 0 0; font-size: 12px; color: #475569; }
@@ -3614,6 +4218,9 @@
           mobGrid.classList.toggle('grid-cols-2', !isStaffMode);
           mobGrid.classList.toggle('grid-cols-4', isStaffMode);
         }
+        if (typeof window.__almasaUpdatePatientGate === 'function') {
+          window.__almasaUpdatePatientGate();
+        }
       }
 
       function normalizePatientNameKey(name) {
@@ -3628,8 +4235,17 @@
       }
 
       function computeClientProfiles() {
-        const scope = (document.getElementById('clientsScopeSelect')?.value || 'active');
+        const scope = (document.getElementById('clientsScopeSelect')?.value || 'month_active');
+        const isMonthScope = scope.startsWith('month_');
+        const effScope = scope.replace(/^month_/, '');
+        const curMonthPrefix = getTodayISO().slice(0, 7);
         const map = new Map();
+        const redeemedByPhone = new Map();
+        (Array.isArray(state.redemptions) ? state.redemptions : []).forEach(r => {
+          const ph = normalizePhoneKey(r.phone);
+          if (!ph) return;
+          redeemedByPhone.set(ph, (redeemedByPhone.get(ph) || 0) + (Number(r.pointsRedeemed) || 0));
+        });
 
         state.bookings.forEach(b => {
           const phoneNorm = normalizePhoneKey(b.customerPhone) || String(b.customerPhone || '').trim() || `unknown-${b.code}`;
@@ -3659,7 +4275,8 @@
           else if (st === 'cancelled') c.cancelledCount += 1;
           else c.pendingCount += 1;
 
-          const countsForTotal = scope === 'confirmed' ? (st === 'confirmed') : (st !== 'cancelled');
+          const inPeriod = !isMonthScope || String(b.date || '').startsWith(curMonthPrefix);
+          const countsForTotal = inPeriod && (effScope === 'confirmed' ? (st === 'confirmed') : (st !== 'cancelled'));
           if (countsForTotal) {
             c.activeCount += 1;
             c.totalSpent += priceNum;
@@ -3678,7 +4295,11 @@
           c.memberNames = Array.from(c.memberNamesSet || []);
           c.bookings.sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')));
           c.bonusRate = c.activeCount > 5 ? 5 : 3;
-          c.points = Math.floor(c.totalSpent / 100) * c.bonusRate;
+          const rawPts = Math.floor(c.totalSpent / 100) * c.bonusRate;
+          const usedPts = redeemedByPhone.get(c.key) || 0;
+          c.rawPoints = rawPts;
+          c.redeemedPoints = usedPts;
+          c.points = Math.max(0, rawPts - usedPts);
           c.discountEgp = c.points;
           // Combined loyalty score: spend + bonus weight per repeat visit
           c.loyaltyScore = c.totalSpent + (c.activeCount * 350);
@@ -3720,6 +4341,7 @@
         s = s.replace(/[^\d]/g, '');
         if (s.startsWith('0020') && s.length === 14) s = s.slice(3);
         else if (s.startsWith('20') && s.length === 12) s = s.slice(1);
+        if (s.length === 10 && /^1[0125]/.test(s)) s = '0' + s;
         return s;
       }
 
@@ -3734,7 +4356,15 @@
         const phone = normalizeEgyptMobile(extra.phone || '');
         const ageVal = (extra.age !== undefined && extra.age !== null && String(extra.age).trim() !== '') ? String(extra.age).trim() : '';
         const examNames = Array.isArray(items) ? items.map(x => String(x.name || '').trim()).filter(Boolean) : [];
-        const total = Array.isArray(items) ? items.reduce((s, x) => s + (Number(x.price) || 0), 0) : 0;
+        const lookupPriceByName = (nm) => {
+          const k = String(nm || '').trim().toLowerCase();
+          if (!k) return 0;
+          const m = (Array.isArray(state.services) ? state.services : []).find(sv => String(sv.name || '').trim().toLowerCase() === k);
+          return m ? (Number(m.price) || 0) : 0;
+        };
+        const total = Array.isArray(items)
+          ? items.reduce((s, x) => s + ((Number(x.price) > 0) ? Number(x.price) : lookupPriceByName(x.name)), 0)
+          : 0;
 
         const entry = {
           id: 'inq-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
@@ -3830,9 +4460,19 @@
           if (inq.name) rec.names.add(String(inq.name).trim());
           if (inq.age) rec.ages.add(String(inq.age).trim());
           if (Array.isArray(inq.exams)) inq.exams.forEach(e => { if (e) rec.examsSet.add(e); });
-          if (!rec.lastTimestamp || (inq.timestamp && inq.timestamp > rec.lastTimestamp)) {
+          let computedTotal = Number(inq.total) || 0;
+          if (computedTotal <= 0 && Array.isArray(inq.exams) && inq.exams.length > 0 && Array.isArray(state.services)) {
+            computedTotal = inq.exams.reduce((sum, exName) => {
+              const k = String(exName || '').trim().toLowerCase();
+              const match = state.services.find(sv => String(sv.name || '').trim().toLowerCase() === k);
+              return sum + (match ? (Number(match.price) || 0) : 0);
+            }, 0);
+          }
+          if (!rec.lastTimestamp || (inq.timestamp && inq.timestamp >= rec.lastTimestamp)) {
             rec.lastTimestamp = inq.timestamp || rec.lastTimestamp;
-            rec.lastTotal = Number(inq.total) || rec.lastTotal;
+            if (computedTotal > 0) rec.lastTotal = computedTotal;
+          } else if (rec.lastTotal <= 0 && computedTotal > 0) {
+            rec.lastTotal = computedTotal;
           }
           rec.events.push(inq);
         }
@@ -4098,6 +4738,56 @@
         showToast('تم تصدير سجل استعلامات الأسعار (CSV)');
       }
 
+      let __pendingRedeem = null;
+      window.__almasaOpenRedeem = (phone, name, pts) => {
+        if (!(pts > 0)) return showToast('رصيد المريض 0 نقطة بالفعل');
+        __pendingRedeem = { phone, name, pts };
+        const nowYm = getTodayISO().slice(0, 7).replace('-', '');
+        const rand = String(Math.floor(1000 + Math.random() * 9000));
+        const lbl = document.getElementById('redeemPatientLabel');
+        const vInp = document.getElementById('redeemVoucherCodeInput');
+        if (lbl) lbl.textContent = `${name || phone} — الرصيد المصفّر: ${pts} نقطة (= ${pts} ج.م)`;
+        if (vInp) vInp.value = `RWD-${nowYm}-${rand}`;
+        const m = document.getElementById('redeemModal');
+        if (m) { m.classList.remove('hidden'); m.classList.add('flex'); }
+      };
+      document.getElementById('redeemModalCloseBtn')?.addEventListener('click', () => {
+        const m = document.getElementById('redeemModal');
+        if (m) { m.classList.add('hidden'); m.classList.remove('flex'); }
+      });
+      document.getElementById('redeemConfirmBtn')?.addEventListener('click', async () => {
+        if (!__pendingRedeem) return;
+        const voucherCode = (document.getElementById('redeemVoucherCodeInput')?.value || '').trim();
+        if (!voucherCode) return showToast('اكتب كود كشف المكافأة');
+        const docFile = document.getElementById('redeemDocInput')?.files?.[0] || null;
+        let docDataUrl = '', docName = docFile ? docFile.name : '';
+        if (docFile) {
+          docDataUrl = await new Promise((res) => {
+            const fr = new FileReader();
+            fr.onload = () => res(String(fr.result || ''));
+            fr.onerror = () => res('');
+            fr.readAsDataURL(docFile);
+          });
+        }
+        const rec = {
+          phone: __pendingRedeem.phone,
+          name: __pendingRedeem.name,
+          voucherCode,
+          pointsRedeemed: __pendingRedeem.pts,
+          redeemedAt: new Date().toISOString(),
+          docName
+        };
+        if (!Array.isArray(state.redemptions)) state.redemptions = [];
+        state.redemptions.push(rec);
+        saveState();
+        await pushBookingActionToSheet({ action: 'redeemReward', ...rec, docDataUrl });
+        const m = document.getElementById('redeemModal');
+        if (m) { m.classList.add('hidden'); m.classList.remove('flex'); }
+        __pendingRedeem = null;
+        renderClientsDashboard();
+        showToast('تم صرف المكافأة وتصفير الرصيد بنجاح');
+      });
+
       function renderClientsDashboard() {
         const gate = document.getElementById('clientsLoginGate');
         const content = document.getElementById('clientsDashboardContent');
@@ -4218,7 +4908,40 @@
           return;
         }
 
-        container.innerHTML = filtered.map((c, idx) => {
+        const threshold = Math.max(10, Number(state.settings.rewardThreshold) || 100);
+        const regMap = new Map((state.clients || []).map(rc => [String(rc.phone || '').replace(/\D/g, ''), rc]));
+        const getCleanPh = (p) => String(p || '').replace(/\D/g, '');
+        const eligibleAll = allProfiles.filter(c => c.points >= threshold);
+        const unnotifiedAll = eligibleAll.filter(c => {
+          const rc = regMap.get(getCleanPh(c.phone));
+          return !rc || (Number(rc.notifiedPoints) || 0) < c.points;
+        });
+        const elEC = document.getElementById('cliEligibleCount');
+        const elUC = document.getElementById('cliUnnotifiedCount');
+        const elRC = document.getElementById('cliRegisteredCount');
+        const elTh = document.getElementById('rewardThresholdInput');
+        if (elEC) elEC.textContent = String(eligibleAll.length);
+        if (elUC) elUC.textContent = String(unnotifiedAll.length);
+        if (elRC) elRC.textContent = String((state.clients || []).length);
+        if (elTh && document.activeElement !== elTh) elTh.value = String(threshold);
+
+        const activeCliFilter = window.__almasaCliFilter || 'all';
+        const displayFiltered = activeCliFilter === 'eligible'
+          ? filtered.filter(c => c.points >= threshold)
+          : activeCliFilter === 'unnotified'
+            ? filtered.filter(c => {
+                if (c.points < threshold) return false;
+                const rc = regMap.get(getCleanPh(c.phone));
+                return !rc || (Number(rc.notifiedPoints) || 0) < c.points;
+              })
+            : filtered;
+
+        container.innerHTML = displayFiltered.map((c, idx) => {
+          const cliRec = regMap.get(getCleanPh(c.phone));
+          const isRegistered = Boolean(cliRec);
+          const isEligible = c.points >= threshold;
+          const isNotified = Boolean(cliRec && (Number(cliRec.notifiedPoints) || 0) >= c.points && c.points > 0);
+          const congratsMsg = `مبروك يا أ/ ${c.name} 🎉\nرصيدك وصل لـ ${c.points} نقطة (= ${c.discountEgp} ج.م خصم) في برنامج مكافآت ${state.settings.centerName}!\nتقدر تستفيد بالخصم في زيارتك الجاية — العنوان: ${state.settings.address}`;
           const rank = idx + 1;
           const rankCls = rank === 1
             ? 'bg-amber-400 text-slate-900 shadow-sm'
@@ -4262,6 +4985,11 @@
                     <div class="flex items-center gap-2 flex-wrap">
                       <h3 class="font-extrabold text-slate-900 text-sm sm:text-base truncate">${escapeHtml(c.name)}</h3>
                       <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold border ${c.tier.cls}">${c.tier.label}</span>
+                      ${isRegistered ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-sky-100 text-sky-800 border border-sky-200">حساب مسجل</span>` : ''}
+                      ${isEligible ? (isNotified
+                        ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-emerald-100 text-emerald-800 border border-emerald-200">✓ تم إبلاغه</span>`
+                        : `<span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-amber-100 text-amber-900 border border-amber-300">🎉 مؤهل للمكافأة</span>`
+                      ) : ''}
                     </div>
                     <p class="text-xs text-slate-500 mt-0.5 font-mono" dir="ltr">${escapeHtml(c.phone)}</p>
                     ${c.memberNames && c.memberNames.length > 1 ? `<p class="text-[11px] text-brand-700 font-bold mt-0.5">الأسماء المسجلة بالرقم: ${c.memberNames.map(n => escapeHtml(n)).join(' • ')}</p>` : ''}
@@ -4282,14 +5010,23 @@
 
               <div class="flex items-center justify-between gap-2 flex-wrap pt-0.5">
                 <div class="flex items-center gap-2 flex-wrap">
-                  <a href="${buildWhatsappLink(c.phone, waBonusMsg)}" target="_blank" rel="noopener" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold transition">
+                  ${isEligible ? `<a href="${buildWhatsappLink(c.phone, congratsMsg)}" target="_blank" rel="noopener" data-mark-notified="${escapeHtml(getCleanPh(c.phone))}" data-notified-pts="${c.points}" data-notified-name="${escapeHtml(c.name)}" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-extrabold transition shadow-xs">
+                    <i data-lucide="party-popper" class="w-3.5 h-3.5"></i>
+                    ${isNotified ? 'إعادة إرسال التهنئة' : 'إرسال تهنئة واتساب'}
+                  </a>` : `<a href="${buildWhatsappLink(c.phone, waBonusMsg)}" target="_blank" rel="noopener" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold transition">
                     <i data-lucide="gift" class="w-3.5 h-3.5"></i>
                     إرسال بونص واتساب
-                  </a>
+                  </a>`}
                   <button type="button" data-print-bonus="${escapeHtml(c.phone)}" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-brand-700 hover:bg-brand-800 text-white text-xs font-extrabold transition shadow-xs">
                     <i data-lucide="printer" class="w-3.5 h-3.5"></i>
                     طباعة إيصال البونص
                   </button>
+                    <button type="button" onclick="window.__almasaOpenPatientQr('${escapeHtml(c.phone)}','${escapeHtml(c.name)}')" class="px-2.5 py-1.5 rounded-xl bg-sky-50 hover:bg-sky-100 text-brand-800 border border-brand-200 text-[11px] font-extrabold transition whitespace-nowrap">
+                      QR / ليبول
+                    </button>
+                    <button type="button" onclick="window.__almasaOpenRedeem('${escapeHtml(c.phone)}','${escapeHtml(c.name)}',${c.points})" class="px-2.5 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-[11px] font-extrabold transition whitespace-nowrap">
+                      صرف / تصفير
+                    </button>
                 </div>
                 <details class="w-full sm:w-auto sm:flex-1 group">
                   <summary class="cursor-pointer select-none inline-flex items-center gap-1 text-xs font-extrabold text-brand-700 hover:text-brand-800 list-none">
@@ -4309,6 +5046,27 @@
           btn.addEventListener('click', () => {
             const ph = btn.getAttribute('data-print-bonus');
             printBonusVoucher(ph);
+          });
+        });
+
+        container.querySelectorAll('[data-mark-notified]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const ph = btn.getAttribute('data-mark-notified');
+            const pts = Number(btn.getAttribute('data-notified-pts')) || 0;
+            const nm = btn.getAttribute('data-notified-name') || '';
+            if (!ph) return;
+            const nowIso = new Date().toISOString();
+            const existing = (state.clients || []).find(rc => String(rc.phone || '').replace(/\D/g, '') === ph);
+            if (existing) {
+              existing.notifiedAt = nowIso;
+              existing.notifiedPoints = pts;
+            } else {
+              state.clients = state.clients || [];
+              state.clients.push({ phone: ph, name: nm, age: '', pin: '', notifiedAt: nowIso, notifiedPoints: pts, createdAt: nowIso, updatedAt: nowIso });
+            }
+            saveState();
+            pushBookingActionToSheet({ action: 'markClientNotified', phone: ph, name: nm, points: pts });
+            setTimeout(() => renderClientsDashboard(), 200);
           });
         });
 
@@ -4677,17 +5435,7 @@
             summaryCard.classList.add('hidden');
             summaryCard.innerHTML = '';
           }
-          listEl.innerHTML = `
-            <div class="bg-white rounded-3xl p-6 sm:p-8 shadow-sm border border-slate-200/80 text-center space-y-2.5">
-              <div class="w-12 h-12 rounded-2xl bg-amber-50 text-amber-600 mx-auto flex items-center justify-center">
-                <i data-lucide="search" class="w-6 h-6"></i>
-              </div>
-              <h3 class="font-extrabold text-slate-800 text-sm sm:text-base">استعلم عن رصيد نقاطك</h3>
-              <p class="text-xs text-slate-500 max-w-sm mx-auto leading-relaxed">
-                اكتب رقم موبايلك أو كود الحجز في خانة البحث بالأعلى واضغط <strong>استعلام</strong> لعرض عدد زياراتك ونقاط المكافآت الخاصة بك.
-              </p>
-            </div>
-          `;
+          listEl.innerHTML = '';
           refreshIcons();
           return;
         }
@@ -4908,7 +5656,120 @@
         refreshIcons();
       }
 
-      window.__almasaGoBook = () => switchTab('book');
+      // ===== PATIENT ACCOUNT REGISTRATION & ELIGIBLE REWARDS FILTER =====
+      const ACTIVE_PATIENT_KEY = 'almasa_active_patient_v1';
+      function getSavedActivePatient() {
+        try {
+          const raw = localStorage.getItem(ACTIVE_PATIENT_KEY);
+          return raw ? JSON.parse(raw) : null;
+        } catch (e) { return null; }
+      }
+      function setSavedActivePatient(obj) {
+        try {
+          if (obj) localStorage.setItem(ACTIVE_PATIENT_KEY, JSON.stringify(obj));
+          else localStorage.removeItem(ACTIVE_PATIENT_KEY);
+        } catch (e) {}
+      }
+      function autoFillBookingFromActivePatient() {
+        const p = getSavedActivePatient();
+        if (!p) return;
+        const nEl = document.getElementById('customerName');
+        const phEl = document.getElementById('customerPhone');
+        const agEl = document.getElementById('customerAge');
+        if (nEl && !nEl.value.trim() && p.name) nEl.value = p.name;
+        if (phEl && !phEl.value.trim() && p.phone) phEl.value = p.phone;
+        if (agEl && !agEl.value.trim() && p.age) agEl.value = p.age;
+      }
+
+      const modeLookupBtn = document.getElementById('rewardsModeLookupBtn');
+      const modeRegBtn = document.getElementById('rewardsModeRegisterBtn');
+      const lookupFormEl = document.getElementById('myBookingsSearchForm');
+      const regFormEl = document.getElementById('patientRegisterForm');
+      const setRewardsFormMode = (mode) => {
+        const isReg = mode === 'register';
+        if (lookupFormEl) lookupFormEl.classList.toggle('hidden', isReg);
+        if (regFormEl) regFormEl.classList.toggle('hidden', !isReg);
+        if (modeLookupBtn) modeLookupBtn.className = !isReg
+          ? 'py-1.5 px-2 rounded-lg text-xs font-extrabold bg-white text-brand-800 shadow-xs transition'
+          : 'py-1.5 px-2 rounded-lg text-xs font-bold text-slate-500 hover:text-slate-700 transition';
+        if (modeRegBtn) modeRegBtn.className = isReg
+          ? 'py-1.5 px-2 rounded-lg text-xs font-extrabold bg-white text-brand-800 shadow-xs transition'
+          : 'py-1.5 px-2 rounded-lg text-xs font-bold text-slate-500 hover:text-slate-700 transition';
+      };
+      modeLookupBtn?.addEventListener('click', () => setRewardsFormMode('lookup'));
+      modeRegBtn?.addEventListener('click', () => setRewardsFormMode('register'));
+
+      regFormEl?.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const name = (document.getElementById('regPatientName')?.value || '').trim();
+        const rawPhone = (document.getElementById('regPatientPhone')?.value || '').trim();
+        const phone = rawPhone.replace(/[٠-٩]/g, c => c.charCodeAt(0) - 1632).replace(/\D/g, '');
+        const age = (document.getElementById('regPatientAge')?.value || '').trim();
+        const pin = (document.getElementById('regPatientPin')?.value || '').trim();
+        const stEl = document.getElementById('regPatientStatus');
+        const showRegSt = (msg, ok) => {
+          if (!stEl) return;
+          stEl.textContent = msg;
+          stEl.className = 'text-xs font-bold rounded-xl px-3 py-2 border text-center ' + (ok ? 'bg-emerald-50 text-emerald-800 border-emerald-200' : 'bg-rose-50 text-rose-700 border-rose-200');
+        };
+        if (name.length < 2) return showRegSt('اكتب اسمك بالكامل.', false);
+        if (!/^01[0125]\d{8}$/.test(phone)) return showRegSt('اكتب موبايل مصري صحيح (11 رقم).', false);
+        if (pin.length < 4) return showRegSt('كلمة المرور 4 أحرف على الأقل.', false);
+
+        const nowIso = new Date().toISOString();
+        state.clients = state.clients || [];
+        const existing = state.clients.find(c => String(c.phone || '').replace(/\D/g, '') === phone);
+        if (existing) {
+          existing.name = name;
+          existing.age = age;
+          if (pin) existing.pin = pin;
+          existing.updatedAt = nowIso;
+        } else {
+          state.clients.push({ phone, name, age, pin, notifiedAt: '', notifiedPoints: 0, createdAt: nowIso, updatedAt: nowIso });
+        }
+        setSavedActivePatient({ phone, name, age, authenticated: true });
+        saveState();
+        autoFillBookingFromActivePatient();
+        showRegSt('تم تسجيل حسابك بنجاح! جاري عرض رصيد نقاطك...', true);
+
+        const btn = document.getElementById('regPatientSubmitBtn');
+        if (btn) btn.disabled = true;
+        await pushBookingActionToSheet({ action: 'registerClient', phone, name, age, pin });
+        if (btn) btn.disabled = false;
+
+        setTimeout(() => {
+          setRewardsFormMode('lookup');
+          const qi = document.getElementById('myBookingsQueryInput');
+          if (qi) qi.value = phone;
+          const lf = document.getElementById('myBookingsSearchForm');
+          if (lf) lf.dispatchEvent(new Event('submit', { cancelable: true }));
+        }, 500);
+      });
+
+      document.querySelectorAll('.cli-filter-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          window.__almasaCliFilter = btn.getAttribute('data-cli-filter') || 'all';
+          document.querySelectorAll('.cli-filter-btn').forEach(b => {
+            const act = b.getAttribute('data-cli-filter') === window.__almasaCliFilter;
+            b.className = act
+              ? 'cli-filter-btn px-3 py-1.5 rounded-lg font-extrabold bg-brand-700 text-white transition'
+              : 'cli-filter-btn px-3 py-1.5 rounded-lg font-bold bg-white text-slate-700 border border-slate-300 hover:bg-slate-50 transition';
+          });
+          renderClientsDashboard();
+        });
+      });
+
+      document.getElementById('rewardThresholdInput')?.addEventListener('change', (e) => {
+        const val = Math.max(10, parseInt(e.target.value, 10) || 100);
+        state.settings.rewardThreshold = val;
+        saveState();
+        renderClientsDashboard();
+      });
+
+      // Auto-fill booking form when a registered patient returns
+      autoFillBookingFromActivePatient();
+
+            window.__almasaGoBook = () => switchTab('book');
       window.__almasaGoTab = (t) => switchTab(t);
 
       function switchTab(tabName) {
@@ -4955,6 +5816,7 @@
           renderExamSearchResults();
           renderTimeSlots();
           updateBookingSummary();
+          setBookingStep(currentBookingStep, false);
         }
         window.scrollTo({ top: 0, behavior: 'smooth' });
       }
@@ -5009,6 +5871,7 @@
         selectedExams = [];
         selectedTime = '';
         clearPrescription();
+        if (typeof setBookingStep === 'function') setBookingStep(1, false);
         renderAll();
         if (showMsg) showToast('تم إلغاء الطلب وتفريغ البيانات');
       }
@@ -5038,7 +5901,35 @@
         `;
       }
 
+      function updateCheckPriceGuardBtn() {
+        const btn = document.getElementById('checkPriceBtn');
+        if (!btn) return;
+        const phoneNorm = normalizeEgyptMobile(document.getElementById('customerPhone')?.value || (getSavedActivePatient()?.phone || ''));
+        const bookedPhones = new Set((state.bookings || []).filter(b => b.status !== 'cancelled' && b.status !== 'ملغي').map(b => normalizeEgyptMobile(b.customerPhone)));
+        const checks = phoneNorm
+          ? (state.priceInquiries || []).filter(i => i.eventType !== 'cancelled' && normalizeEgyptMobile(i.phone) === phoneNorm).length
+          : 0;
+        const blocked = !!(phoneNorm && checks >= 3 && !bookedPhones.has(phoneNorm));
+        btn.setAttribute('data-wa-guard', blocked ? '1' : '0');
+        if (blocked) {
+          btn.className = 'px-2 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:scale-[0.98] text-white font-extrabold text-xs sm:text-sm shadow-sm flex items-center justify-center gap-1.5 transition whitespace-nowrap overflow-hidden';
+          btn.innerHTML = '<i data-lucide="message-circle" class="w-4 h-4 shrink-0"></i><span>كمّل على واتساب</span>';
+        } else {
+          btn.className = 'px-2 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 active:scale-[0.98] text-white font-extrabold text-xs sm:text-sm shadow-sm flex items-center justify-center gap-1.5 transition whitespace-nowrap overflow-hidden';
+          btn.innerHTML = '<i data-lucide="receipt" class="w-4 h-4 shrink-0"></i><span>معرفة السعر</span>';
+        }
+        refreshIcons();
+      }
+
       function openPriceModal() {
+        const guardBtn = document.getElementById('checkPriceBtn');
+        if (guardBtn && guardBtn.getAttribute('data-wa-guard') === '1') {
+          const items = getCurrentBookingExams();
+          const names = items.map(x => x.name).join('، ') || selectedModality;
+          const waMsg = `مرحباً ${state.settings.centerName}، أريد معرفة سعر وحجز: ${names}`;
+          window.open(buildWhatsappLink(state.settings.whatsapp, waMsg), '_blank', 'noopener');
+          return;
+        }
         const items = getCurrentBookingExams();
         if (items.length === 0) {
           showToast('من فضلك أضف الفحص أو الفحوصات المطلوبة أولاً لعرض السعر');
@@ -5094,27 +5985,27 @@
           const hasUnpriced = items.some(x => !(Number(x.price) > 0));
 
           const rowsHtml = items.map((item, idx) => `
-            <div class="flex items-center justify-between gap-2 px-3 py-2.5 text-xs">
-              <span class="font-bold text-slate-800 text-right leading-snug">${idx + 1}. ${escapeHtml(item.name)}</span>
-              <span class="font-extrabold whitespace-nowrap shrink-0 px-2.5 py-0.5 rounded-lg border ${
+            <div class="flex items-center justify-between gap-2 px-3 py-2 text-xs">
+              <span class="font-bold text-slate-800 text-right leading-snug min-w-0 flex-1">${idx + 1}. ${escapeHtml(item.name)}</span>
+              <span class="font-extrabold whitespace-nowrap shrink-0 px-2 py-0.5 rounded-lg border text-[11px] ${
                 Number(item.price) > 0
                   ? 'text-brand-700 bg-brand-50 border-brand-200'
                   : 'text-amber-700 bg-amber-50 border-amber-200'
-              }">${Number(item.price) > 0 ? `${escapeHtml(item.price)} ${escapeHtml(cur)}` : 'يُحدد بعد المراجعة'}</span>
+              }">${Number(item.price) > 0 ? `${escapeHtml(item.price)} ${escapeHtml(cur)}` : 'بعد المراجعة'}</span>
             </div>
           `).join('');
 
           body.innerHTML = `
             <div class="bg-white border border-slate-200 rounded-xl overflow-hidden max-h-56 overflow-y-auto results-scroll">
               <div class="flex items-center justify-between px-3 py-1.5 bg-brand-700 text-white text-[11px] font-bold">
-                <span>الفحوصات المطلوبة</span>
+                <span>الفحص</span>
                 <span>السعر</span>
               </div>
               <div class="divide-y divide-slate-100">${rowsHtml}</div>
             </div>
-            <div class="flex items-center justify-between px-3.5 py-2.5 rounded-xl bg-brand-700 text-white font-extrabold text-sm">
-              <span>إجمالي قيمة الفاتورة${hasUnpriced ? ' (المسعّر)' : ''}:</span>
-              <span>${total > 0 ? `${total} ${escapeHtml(cur)}` : 'يُحدد بعد المراجعة'}</span>
+            <div class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-brand-700 text-white font-extrabold text-xs sm:text-sm">
+              <span class="whitespace-nowrap">الإجمالي${hasUnpriced ? ' (المسعّر)' : ''}:</span>
+              <span class="whitespace-nowrap shrink-0">${total > 0 ? `${total} ${escapeHtml(cur)}` : 'بعد المراجعة'}</span>
             </div>
             ${hasUnpriced ? '<p class="text-[11px] text-amber-700 text-center font-semibold">بعض الفحوصات المضافة يدوياً يُحدد سعرها عند مراجعة المركز.</p>' : ''}
           `;
@@ -5203,6 +6094,9 @@
           state.priceInquiries = [];
           saveState();
           renderInquiriesDashboard();
+          if ((state.settings?.sheetUrl || '').trim()) {
+            pushBookingActionToSheet({ action: 'clearInquiries' });
+          }
           showToast('تم مسح سجل استعلامات الأسعار');
         });
       });
@@ -5256,6 +6150,13 @@
       });
 
       // Prescription Upload with client-side image compression for safe storage
+      document.getElementById('prescriptionCameraInput')?.addEventListener('change', (ev) => {
+        const up = document.getElementById('prescriptionUploadInput');
+        if (up && ev.target.files && ev.target.files.length) {
+          up.files = ev.target.files;
+          up.dispatchEvent(new Event('change'));
+        }
+      });
       document.getElementById('prescriptionUploadInput').addEventListener('change', (e) => {
         const files = Array.from(e.target.files || []);
         if (!files.length) return;
@@ -5404,7 +6305,7 @@
         const codeNum = 1043 + state.bookings.length;
         const newBooking = {
           id: 'bk-' + Date.now(),
-          code: `BK-${codeNum}`,
+          code: `MRC-${codeNum}`,
           serviceId: chosenServiceId,
           serviceName: chosenServiceName,
           price: chosenPrice,
@@ -5433,9 +6334,9 @@
               renderAll();
               if (syncBanner) {
                 syncBanner.className = 'rounded-xl p-2.5 text-xs font-bold mb-2 bg-amber-50 border border-amber-300 text-amber-900';
-                syncBanner.textContent = '⚠ هذا الوقت المقترح محجوز بالفعل في شيت المركز. من فضلك أرسل الطلب عبر واتساب بالأسفل أو اختر وقتاً آخر.';
+                syncBanner.textContent = '⚠ هذا الوقت محجوز بالفعل. من فضلك اختر وقتاً آخر أو أرسل الطلب عبر واتساب.';
               }
-              showToast('تنبيه: هذا الموعد محجوز في شيت المركز — أرسله عبر واتساب أو اختر وقت آخر');
+              showToast('هذا الموعد محجوز بالفعل — اختر وقتاً آخر');
               syncBookingsFromSheet(true);
             } else if (res && res.ok) {
               if (res.prescriptionUrl) {
@@ -5445,15 +6346,15 @@
               }
               if (syncBanner) {
                 syncBanner.className = 'rounded-xl p-2.5 text-xs font-bold mb-2 bg-emerald-50 border border-emerald-200 text-emerald-800';
-                syncBanner.textContent = '✓ تم تسجيل طلب الحجز في نظام المركز بنجاح.';
+                syncBanner.textContent = '✓ تم تسجيل حجزك بنجاح وفي انتظار تأكيد المركز.';
               }
-              showToast('تم تسجيل الحجز في شيت المركز تلقائياً');
+              showToast('تم تسجيل حجزك بنجاح وفي انتظار تأكيد المركز');
             } else {
               if (syncBanner) {
                 syncBanner.className = 'rounded-xl p-2.5 text-xs font-bold mb-2 bg-rose-50 border border-rose-300 text-rose-800';
                 syncBanner.textContent = '⚠ تعذّر التسجيل التلقائي في نظام المركز الآن. من فضلك اضغط زر واتساب بالأسفل لإرسال الحجز مباشرة.';
               }
-              showToast('تعذّر الحفظ التلقائي في الشيت — أرسل الحجز عبر واتساب');
+              showToast('من فضلك أرسل الحجز عبر واتساب بالأسفل للتأكيد');
             }
           });
         }
@@ -6341,6 +7242,492 @@
         });
       }
 
+      // Patient Auth Gate (v63) — requires login/register with password in patient mode
+      const normalizeEgPhone = (v) => String(v || '').replace(/[٠-٩]/g, c => c.charCodeAt(0) - 1632).replace(/\D/g, '');
+      const gateEl = document.getElementById('patientAuthGate');
+      const gateTabLogin = document.getElementById('gateTabLogin');
+      const gateTabRegister = document.getElementById('gateTabRegister');
+      const gateLoginForm = document.getElementById('gateLoginForm');
+      const gateRegisterForm = document.getElementById('gateRegisterForm');
+      const gateStatusEl = document.getElementById('gateAuthStatus');
+      const patientLogoutBtn = document.getElementById('patientLogoutBtn');
+
+      const showGateStatus = (msg, ok) => {
+        if (!gateStatusEl) return;
+        if (!msg) {
+          gateStatusEl.classList.add('hidden');
+          gateStatusEl.textContent = '';
+          return;
+        }
+        gateStatusEl.textContent = msg;
+        gateStatusEl.className = 'text-xs font-bold rounded-xl px-3 py-2 border text-center leading-snug ' + (
+          ok ? 'bg-emerald-50 text-emerald-800 border-emerald-200' : 'bg-rose-50 text-rose-700 border-rose-200'
+        );
+      };
+
+      const setGateMode = (mode) => {
+        const isReg = mode === 'register';
+        gateLoginForm?.classList.toggle('hidden', isReg);
+        gateRegisterForm?.classList.toggle('hidden', !isReg);
+        document.getElementById('gateChangePassForm')?.classList.add('hidden');
+        document.getElementById('gateForgotPanel')?.classList.add('hidden');
+        document.getElementById('gateBarcodePanel')?.classList.add('hidden');
+        if (typeof stopQrCamera === 'function') stopQrCamera();
+        showGateStatus('', true);
+        if (gateTabLogin) gateTabLogin.className = !isReg
+          ? 'py-2 px-2 rounded-lg text-xs font-extrabold bg-white text-brand-800 shadow-xs transition'
+          : 'py-2 px-2 rounded-lg text-xs font-bold text-slate-500 hover:text-slate-700 transition';
+        if (gateTabRegister) gateTabRegister.className = isReg
+          ? 'py-2 px-2 rounded-lg text-xs font-extrabold bg-white text-brand-800 shadow-xs transition'
+          : 'py-2 px-2 rounded-lg text-xs font-bold text-slate-500 hover:text-slate-700 transition';
+      };
+
+      gateTabLogin?.addEventListener('click', () => setGateMode('login'));
+      gateTabRegister?.addEventListener('click', () => setGateMode('register'));
+
+      // Show/Hide password toggles inside the gate
+      document.querySelectorAll('[data-toggle-pass]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const inp = document.getElementById(btn.getAttribute('data-toggle-pass'));
+          if (!inp) return;
+          const isPw = inp.type === 'password';
+          inp.type = isPw ? 'text' : 'password';
+          btn.textContent = isPw ? 'إخفاء' : 'إظهار';
+        });
+      });
+
+      const updatePatientGate = () => {
+        const active = getSavedActivePatient();
+        const isAuthed = !!(active && active.phone && active.authenticated);
+        const shouldShowGate = !isStaffMode && !isAuthed;
+        if (gateEl) gateEl.classList.toggle('hidden', !shouldShowGate);
+        if (patientLogoutBtn) patientLogoutBtn.classList.toggle('hidden', isStaffMode || !isAuthed);
+        document.body.classList.toggle('overflow-hidden', shouldShowGate);
+        if (isAuthed && !isStaffMode) {
+          autoFillBookingFromActivePatient();
+          const qi = document.getElementById('myBookingsQueryInput');
+          if (qi && !qi.value.trim()) qi.value = active.phone;
+        }
+      };
+      window.__almasaUpdatePatientGate = updatePatientGate;
+
+      // Secret 5-tap shortcut on the gate logo as well for Staff/Admin
+      const gateLogoTrigger = document.getElementById('gateLogoTrigger');
+      if (gateLogoTrigger) {
+        let gTap = 0;
+        let gTimer = null;
+        gateLogoTrigger.addEventListener('click', () => {
+          gTap += 1;
+          clearTimeout(gTimer);
+          gTimer = setTimeout(() => { gTap = 0; }, 3000);
+          if (gTap >= 5) {
+            gTap = 0;
+            clearTimeout(gTimer);
+            setStaffMode(true);
+            showToast('تم تفعيل وضع الموظفين (الحجوزات والأدمن)');
+            switchTab('bookings');
+          }
+        });
+      }
+
+      gateLoginForm?.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const phone = normalizeEgPhone(document.getElementById('gateLoginPhone')?.value);
+        const pass = (document.getElementById('gateLoginPass')?.value || '').trim();
+        if (!/^01[0125]\d{8}$/.test(phone)) return showGateStatus('اكتب موبايل مصري صحيح (11 رقم).', false);
+        if (!pass) return showGateStatus('اكتب كلمة المرور.', false);
+
+        const btn = document.getElementById('gateLoginSubmitBtn');
+        if (btn) btn.disabled = true;
+        showGateStatus('جاري التحقق من الحساب...', true);
+
+        state.clients = state.clients || [];
+        let client = state.clients.find(c => normalizeEgPhone(c.phone) === phone);
+        if (!client && (state.settings.sheetUrl || '').trim()) {
+          await syncBookingsFromSheet(true);
+          state.clients = state.clients || [];
+          client = state.clients.find(c => normalizeEgPhone(c.phone) === phone);
+        }
+        if (btn) btn.disabled = false;
+
+        if (!client) {
+          return showGateStatus('الرقم غير مسجل، اختر «حساب جديد».', false);
+        }
+        const savedPass = String(client.pin || '').trim();
+        if (!savedPass) {
+          return showGateStatus('فعّل حسابك بكلمة مرور من «حساب جديد».', false);
+        }
+        if (savedPass !== pass) {
+          return showGateStatus('كلمة المرور غير صحيحة. تأكد وحاول تاني.', false);
+        }
+
+        setSavedActivePatient({ phone, name: client.name || '', age: client.age || '', authenticated: true });
+        showGateStatus('', true);
+        updatePatientGate();
+        switchTab('book');
+        showToast(`أهلاً بيك يا ${client.name || 'ضيفنا'} 👋`);
+      });
+
+      gateRegisterForm?.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const name = (document.getElementById('gateRegName')?.value || '').trim();
+        const phone = normalizeEgPhone(document.getElementById('gateRegPhone')?.value);
+        const age = (document.getElementById('gateRegAge')?.value || '').trim();
+        const pass = (document.getElementById('gateRegPass')?.value || '').trim();
+        const passConfirm = (document.getElementById('gateRegPassConfirm')?.value || '').trim();
+
+        if (name.length < 2) return showGateStatus('اكتب اسمك بالكامل.', false);
+        if (!/^01[0125]\d{8}$/.test(phone)) return showGateStatus('اكتب موبايل مصري صحيح (11 رقم).', false);
+        if (pass.length < 4) return showGateStatus('كلمة المرور 4 أحرف على الأقل.', false);
+        if (pass !== passConfirm) return showGateStatus('كلمتا المرور غير متطابقتين.', false);
+
+        const btn = document.getElementById('gateRegSubmitBtn');
+        if (btn) btn.disabled = true;
+        showGateStatus('جاري إنشاء الحساب...', true);
+
+        state.clients = state.clients || [];
+        let existing = state.clients.find(c => normalizeEgPhone(c.phone) === phone);
+        if (!existing && (state.settings.sheetUrl || '').trim()) {
+          await syncBookingsFromSheet(true);
+          state.clients = state.clients || [];
+          existing = state.clients.find(c => normalizeEgPhone(c.phone) === phone);
+        }
+        if (existing && String(existing.pin || '').trim()) {
+          if (btn) btn.disabled = false;
+          return showGateStatus('الرقم مسجل بالفعل، سجّل الدخول.', false);
+        }
+
+        const nowIso = new Date().toISOString();
+        if (existing) {
+          existing.name = name;
+          existing.age = age;
+          existing.pin = pass;
+          existing.updatedAt = nowIso;
+        } else {
+          state.clients.push({ phone, name, age, pin: pass, notifiedAt: '', notifiedPoints: 0, createdAt: nowIso, updatedAt: nowIso });
+        }
+        saveState();
+        await pushBookingActionToSheet({ action: 'registerClient', phone, name, age, pin: pass });
+        if (btn) btn.disabled = false;
+
+        setSavedActivePatient({ phone, name, age, authenticated: true });
+        showGateStatus('', true);
+        updatePatientGate();
+        switchTab('book');
+        openPatientQrModal(phone, name, pass);
+        showToast('تم إنشاء حسابك بنجاح! احفظ كارت الـ QR بتاعك 🎉');
+      });
+
+      patientLogoutBtn?.addEventListener('click', () => {
+        try { localStorage.removeItem('almasa_active_patient_v1'); } catch (e) {}
+        const nEl = document.getElementById('customerName');
+        const phEl = document.getElementById('customerPhone');
+        const agEl = document.getElementById('customerAge');
+        if (nEl) nEl.value = '';
+        if (phEl) phEl.value = '';
+        if (agEl) agEl.value = '';
+        const lp = document.getElementById('gateLoginPass');
+        if (lp) lp.value = '';
+        setGateMode('login');
+        updatePatientGate();
+        showToast('تم تسجيل الخروج بنجاح');
+      });
+
+      // v73: Change Password / Forgot Password / Barcode Login inside Patient Auth Gate
+      const gateChgForm = document.getElementById('gateChangePassForm');
+      const gateForgotPanel = document.getElementById('gateForgotPanel');
+      const gateBarcodePanel = document.getElementById('gateBarcodePanel');
+      const showOnlyGatePanel = (which) => {
+        gateLoginForm?.classList.toggle('hidden', which !== 'login');
+        gateRegisterForm?.classList.toggle('hidden', which !== 'register');
+        gateChgForm?.classList.toggle('hidden', which !== 'change');
+        gateForgotPanel?.classList.toggle('hidden', which !== 'forgot');
+        gateBarcodePanel?.classList.toggle('hidden', which !== 'barcode');
+        showGateStatus('', true);
+      };
+      document.getElementById('gateOpenChangePassBtn')?.addEventListener('click', () => showOnlyGatePanel('change'));
+      document.getElementById('gateBackFromChangeBtn')?.addEventListener('click', () => showOnlyGatePanel('login'));
+      document.getElementById('gateOpenForgotBtn')?.addEventListener('click', () => showOnlyGatePanel('forgot'));
+      document.getElementById('gateBackFromForgotBtn')?.addEventListener('click', () => showOnlyGatePanel('login'));
+      document.getElementById('gateOpenBarcodeBtn')?.addEventListener('click', () => showOnlyGatePanel('barcode'));
+      document.getElementById('gateBackFromBarcodeBtn')?.addEventListener('click', () => showOnlyGatePanel('login'));
+
+      gateChgForm?.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const phone = normalizeEgPhone(document.getElementById('gateChgPhone')?.value);
+        const oldP = (document.getElementById('gateChgOldPass')?.value || '').trim();
+        const newP = (document.getElementById('gateChgNewPass')?.value || '').trim();
+        if (!/^01[0125]\d{8}$/.test(phone)) return showGateStatus('اكتب موبايل مصري صحيح (11 رقم).', false);
+        if (newP.length < 4) return showGateStatus('كلمة المرور الجديدة 4 أحرف على الأقل.', false);
+        const c = (state.clients || []).find(x => normalizeEgPhone(x.phone) === phone);
+        if (!c) return showGateStatus('الرقم غير مسجل.', false);
+        if (String(c.pin || '').trim() !== oldP) return showGateStatus('كلمة المرور الحالية غير صحيحة.', false);
+        c.pin = newP;
+        c.updatedAt = new Date().toISOString();
+        saveState();
+        await pushBookingActionToSheet({ action: 'registerClient', phone, name: c.name || '', age: c.age || '', pin: newP });
+        showOnlyGatePanel('login');
+        showGateStatus('تم تغيير كلمة المرور بنجاح، سجّل الدخول الآن.', true);
+      });
+
+      document.getElementById('gateSendResetWaBtn')?.addEventListener('click', () => {
+        const phone = normalizeEgPhone(document.getElementById('gateForgotPhone')?.value);
+        const waMsg = `مرحباً ${state.settings.centerName}، نسيت كلمة المرور لحسابي على تطبيق موعدي. رقم موبايلي: ${phone || 'غير مكتوب'}`;
+        window.open(buildWhatsappLink(state.settings.whatsapp, waMsg), '_blank', 'noopener');
+      });
+
+      document.getElementById('gateBarcodeSubmitBtn')?.addEventListener('click', async () => {
+        const raw = (document.getElementById('gateBarcodeInput')?.value || '').trim();
+        const parts = raw.split('|');
+        if (parts.length < 3 || parts[0].toUpperCase() !== 'ALMASA') {
+          return showGateStatus('كود الباركود غير صحيح (ALMASA|phone|pass).', false);
+        }
+        const phone = normalizeEgPhone(parts[1]);
+        const pass = parts[2].trim();
+        let c = (state.clients || []).find(x => normalizeEgPhone(x.phone) === phone);
+        if (!c && (state.settings.sheetUrl || '').trim()) {
+          await syncBookingsFromSheet(true);
+          c = (state.clients || []).find(x => normalizeEgPhone(x.phone) === phone);
+        }
+        if (!c || String(c.pin || '').trim() !== pass) {
+          return showGateStatus('الباركود غير مطابق لحساب مسجل.', false);
+        }
+        setSavedActivePatient({ phone, name: c.name || '', age: c.age || '', authenticated: true });
+        updatePatientGate();
+        switchTab('book');
+        showToast('تم الدخول بالباركود بنجاح 👋');
+      });
+
+      document.getElementById('customerPhone')?.addEventListener('blur', () => {
+        if (typeof updateCheckPriceGuardBtn === 'function') updateCheckPriceGuardBtn();
+      });
+
+      // ===== v74: Patient QR Card, Label Printing, Camera Scan & Image Upload =====
+      let __qrCamStream = null;
+      let __qrScanRaf = null;
+      let __currentQrInfo = null;
+
+      function stopQrCamera() {
+        if (__qrScanRaf) { cancelAnimationFrame(__qrScanRaf); __qrScanRaf = null; }
+        if (__qrCamStream) {
+          __qrCamStream.getTracks().forEach(t => t.stop());
+          __qrCamStream = null;
+        }
+        const wrap = document.getElementById('gateQrVideoWrap');
+        if (wrap) wrap.classList.add('hidden');
+      }
+
+      function openPatientQrModal(phone, name, pinOverride) {
+        const ph = normalizeEgPhone(phone);
+        const c = (state.clients || []).find(x => normalizeEgPhone(x.phone) === ph) || {};
+        const nm = name || c.name || 'مريض مركز الماسة';
+        const pin = pinOverride || c.pin || '';
+        const payload = `ALMASA|${ph}|${pin}`;
+        const qrUrl = `https://api.qrserver.com/v1/create-qr-code/?size=240x240&margin=6&data=${encodeURIComponent(payload)}`;
+        __currentQrInfo = { phone: ph, name: nm, payload, qrUrl };
+
+        const img = document.getElementById('patientQrImg');
+        const nameEl = document.getElementById('patientQrName');
+        const phoneEl = document.getElementById('patientQrPhone');
+        const waBtn = document.getElementById('patientQrWaBtn');
+        if (img) img.src = qrUrl;
+        if (nameEl) nameEl.textContent = nm;
+        if (phoneEl) phoneEl.textContent = ph;
+        if (waBtn) {
+          const msg = `كارت الدخول الخاص بك في تطبيق موعدي — مركز الماسة للأشعة\nالاسم: ${nm}\nالموبايل: ${ph}\nكود الدخول السريع: ${payload}\n(يمكنك فتح الكارت وحفظ صورة الـ QR لتسجيل الدخول بسهولة)`;
+          waBtn.href = buildWhatsappLink(ph, msg);
+        }
+        const m = document.getElementById('patientQrModal');
+        if (m) { m.classList.remove('hidden'); m.classList.add('flex'); }
+        refreshIcons();
+      }
+      window.__almasaOpenPatientQr = openPatientQrModal;
+
+      document.getElementById('patientQrCloseBtn')?.addEventListener('click', () => {
+        document.getElementById('patientQrModal')?.classList.add('hidden');
+        document.getElementById('patientQrModal')?.classList.remove('flex');
+      });
+      document.getElementById('patientQrContinueBtn')?.addEventListener('click', () => {
+        document.getElementById('patientQrModal')?.classList.add('hidden');
+        document.getElementById('patientQrModal')?.classList.remove('flex');
+      });
+      document.getElementById('patientQrSaveBtn')?.addEventListener('click', async () => {
+        if (!__currentQrInfo) return;
+        try {
+          const resp = await fetch(__currentQrInfo.qrUrl, { mode: 'cors' });
+          const blob = await resp.blob();
+          const objUrl = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = objUrl;
+          a.download = `almasa_qr_${__currentQrInfo.phone}.png`;
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          setTimeout(() => URL.revokeObjectURL(objUrl), 2500);
+          showToast('تم تحميل صورة الـ QR بنجاح');
+        } catch (err) {
+          window.open(__currentQrInfo.qrUrl, '_blank', 'noopener');
+          showToast('افتح الصورة واضغط حفظ الصورة');
+        }
+      });
+      document.getElementById('patientQrCopyBtn')?.addEventListener('click', async () => {
+        if (!__currentQrInfo) return;
+        try {
+          await navigator.clipboard.writeText(__currentQrInfo.payload);
+          showToast('تم نسخ كود الدخول السريع');
+        } catch (err) {
+          prompt('انسخ كود الدخول:', __currentQrInfo.payload);
+        }
+      });
+      document.getElementById('patientQrPrintLabelBtn')?.addEventListener('click', () => {
+        if (!__currentQrInfo) return;
+        const pImg = document.getElementById('printLabelQrImg');
+        const pNm = document.getElementById('printLabelName');
+        const pPh = document.getElementById('printLabelPhone');
+        if (pNm) pNm.textContent = __currentQrInfo.name;
+        if (pPh) pPh.textContent = __currentQrInfo.phone;
+        const triggerPrint = () => {
+          document.body.classList.add('almasa-print-label-mode');
+          setTimeout(() => {
+            window.print();
+            setTimeout(() => document.body.classList.remove('almasa-print-label-mode'), 600);
+          }, 150);
+        };
+        if (pImg) {
+          if (pImg.src === __currentQrInfo.qrUrl && pImg.complete) triggerPrint();
+          else {
+            pImg.onload = triggerPrint;
+            pImg.src = __currentQrInfo.qrUrl;
+          }
+        }
+      });
+
+      document.getElementById('openMyQrCardBtn')?.addEventListener('click', () => {
+        const active = getSavedActivePatient();
+        if (!active || !active.phone) return showToast('سجّل دخولك أولاً لعرض كارت QR');
+        openPatientQrModal(active.phone, active.name);
+      });
+
+      async function loginWithDecodedQrText(raw) {
+        const inp = document.getElementById('gateBarcodeInput');
+        if (inp) inp.value = raw;
+        document.getElementById('gateBarcodeSubmitBtn')?.click();
+      }
+
+      document.getElementById('gateQrStopCamBtn')?.addEventListener('click', stopQrCamera);
+      document.getElementById('gateBackFromBarcodeBtn')?.addEventListener('click', stopQrCamera);
+
+      document.getElementById('gateQrScanCamBtn')?.addEventListener('click', async () => {
+        if (!('BarcodeDetector' in window)) {
+          return showGateStatus('المتصفح لا يدعم المسح المباشر، ارفع صورة الـ QR أو الصق الكود.', false);
+        }
+        try {
+          stopQrCamera();
+          __qrCamStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
+          const video = document.getElementById('gateQrVideo');
+          const wrap = document.getElementById('gateQrVideoWrap');
+          if (!video || !wrap) return;
+          video.srcObject = __qrCamStream;
+          await video.play();
+          wrap.classList.remove('hidden');
+          const detector = new BarcodeDetector({ formats: ['qr_code'] });
+          const scanLoop = async () => {
+            if (!__qrCamStream) return;
+            try {
+              const codes = await detector.detect(video);
+              if (codes && codes.length && codes[0].rawValue) {
+                stopQrCamera();
+                await loginWithDecodedQrText(codes[0].rawValue);
+                return;
+              }
+            } catch (err) {}
+            __qrScanRaf = requestAnimationFrame(scanLoop);
+          };
+          scanLoop();
+        } catch (err) {
+          showGateStatus('تعذّر تشغيل الكاميرا. جرّب رفع صورة الـ QR.', false);
+        }
+      });
+
+      document.getElementById('gateQrUploadBtn')?.addEventListener('click', () => {
+        const fi = document.getElementById('gateQrFileInput');
+        if (fi) { fi.value = ''; fi.click(); }
+      });
+      document.getElementById('gateQrFileInput')?.addEventListener('change', async (e) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        if (!('BarcodeDetector' in window)) {
+          return showGateStatus('المتصفح لا يدعم قراءة صورة QR، الصق الكود يدوياً.', false);
+        }
+        try {
+          const bmp = await createImageBitmap(file);
+          const detector = new BarcodeDetector({ formats: ['qr_code'] });
+          const codes = await detector.detect(bmp);
+          if (codes && codes.length && codes[0].rawValue) {
+            await loginWithDecodedQrText(codes[0].rawValue);
+          } else {
+            showGateStatus('لم يتم العثور على كود QR واضح في الصورة.', false);
+          }
+        } catch (err) {
+          showGateStatus('تعذّر قراءة الصورة. تأكد أنها صورة QR واضحة.', false);
+        }
+      });
+
+      // v76: Real Live Camera Capture for Prescription via getUserMedia (works like QR scanner!)
+      let __rxCamStream = null;
+      const stopRxCamera = () => {
+        if (__rxCamStream) {
+          __rxCamStream.getTracks().forEach(t => t.stop());
+          __rxCamStream = null;
+        }
+        const m = document.getElementById('rxCameraModal');
+        if (m) { m.classList.add('hidden'); m.classList.remove('flex'); }
+      };
+      window.__almasaOpenRxCamera = async () => {
+        if (uploadedPrescriptions.length >= MAX_RX_IMAGES) {
+          return showToast(`تم الوصول للحد الأقصى (${MAX_RX_IMAGES} صور)`);
+        }
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+          const camInp = document.getElementById('prescriptionCameraInput');
+          if (camInp) { camInp.value = ''; camInp.click(); }
+          return;
+        }
+        try {
+          stopRxCamera();
+          __rxCamStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' } }, audio: false });
+          const video = document.getElementById('rxCameraVideo');
+          const m = document.getElementById('rxCameraModal');
+          if (!video || !m) return;
+          video.srcObject = __rxCamStream;
+          await video.play();
+          m.classList.remove('hidden');
+          m.classList.add('flex');
+          refreshIcons();
+        } catch (err) {
+          showToast('تعذّر فتح الكاميرا — اسمح بصلاحية الكاميرا أو اختر من المعرض');
+          const camInp = document.getElementById('prescriptionCameraInput');
+          if (camInp) { camInp.value = ''; camInp.click(); }
+        }
+      };
+      document.getElementById('rxCameraCloseBtn')?.addEventListener('click', stopRxCamera);
+      document.getElementById('rxCameraCaptureBtn')?.addEventListener('click', () => {
+        const video = document.getElementById('rxCameraVideo');
+        if (!video || !video.videoWidth) return;
+        const maxW = 1280;
+        const scale = Math.min(1, maxW / video.videoWidth);
+        const canvas = document.createElement('canvas');
+        canvas.width = Math.round(video.videoWidth * scale);
+        canvas.height = Math.round(video.videoHeight * scale);
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+        const dataUrl = canvas.toDataURL('image/jpeg', 0.85);
+        uploadedPrescriptions.push({ name: `rx_cam_${Date.now()}.jpg`, dataUrl });
+        stopRxCamera();
+        renderUploadedRxThumbs();
+        updateBookingSummary();
+        showToast('تم التقاط صورة الروشتة بنجاح');
+      });
+
       // Secret 5-tap shortcut on the header center logo to reveal staff/admin tabs
       const headerLogoTrigger = document.getElementById('headerLogoTrigger');
       if (headerLogoTrigger) {
@@ -6399,6 +7786,7 @@
 
       setupQuickDayButtons();
       renderAll();
+      if (typeof window.__almasaUpdatePatientGate === 'function') window.__almasaUpdatePatientGate();
       if ((state.settings.sheetUrl || '').trim()) {
         syncBookingsFromSheet(true);
       }

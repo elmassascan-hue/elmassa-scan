@@ -546,7 +546,7 @@
             <div class="flex items-center justify-between gap-2">
               <h2 class="font-extrabold text-slate-800 text-xs sm:text-sm">بيانات المريض</h2>
               <div class="flex items-center gap-1.5 shrink-0">
-                <button type="button" id="secretaryBookingToggleBtn" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-teal-50 text-slate-600 border border-slate-200 text-[10.5px] font-extrabold flex items-center gap-1 transition whitespace-nowrap">
+                <button type="button" id="secretaryBookingToggleBtn" class="hidden px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-teal-50 text-slate-600 border border-slate-200 text-[10.5px] font-extrabold flex items-center gap-1 transition whitespace-nowrap">
                   <i data-lucide="user-check" class="w-3.5 h-3.5 shrink-0"></i>
                   <span id="secretaryBookingToggleLabel">حجز بمعرفة السكرتارية</span>
                 </button>
@@ -1783,7 +1783,7 @@
     </div>
   </div>
 
-  <div id="toast" class="fixed bottom-20 md:bottom-6 left-1/2 -translate-x-1/2 bg-slate-900 text-white text-xs sm:text-sm font-semibold px-4 py-2.5 rounded-xl shadow-xl z-50 hidden items-center gap-2 whitespace-nowrap">
+  <div id="toast" class="fixed bottom-20 md:bottom-6 left-1/2 -translate-x-1/2 bg-slate-900 text-white text-xs sm:text-sm font-semibold px-4 py-2.5 rounded-xl shadow-xl z-[12000] hidden items-center gap-2 whitespace-nowrap">
     <i data-lucide="info" class="w-4 h-4 text-teal-300 shrink-0"></i>
     <span id="toastText"></span>
   </div>
@@ -8052,8 +8052,19 @@
         if (nameEl) nameEl.textContent = nm;
         if (phoneEl) phoneEl.textContent = ph;
         if (waBtn) {
-          const msg = `كارت الدخول الخاص بك في تطبيق موعدي — مركز الماسة للأشعة\nالاسم: ${nm}\nالموبايل: ${ph}\nكود الدخول السريع: ${payload}\n(يمكنك فتح الكارت وحفظ صورة الـ QR لتسجيل الدخول بسهولة)`;
+          const msg = [
+            `كارت الدخول الخاص بك في تطبيق موعدي — مركز الماسة للأشعة`,
+            `الاسم: ${nm}`,
+            `الموبايل: ${ph}`,
+            ``,
+            `صورة الباركود (QR):`,
+            `${qrUrl}`,
+            ``,
+            `كود الدخول السريع:`,
+            `${payload}`
+          ].join('\n');
           waBtn.href = buildWhatsappLink(ph, msg);
+          waBtn.dataset.waMsg = msg;
         }
         const m = document.getElementById('patientQrModal');
         if (m) { m.classList.remove('hidden'); m.classList.add('flex'); }
@@ -8069,6 +8080,113 @@
         document.getElementById('patientQrModal')?.classList.add('hidden');
         document.getElementById('patientQrModal')?.classList.remove('flex');
       });
+      // Send actual QR barcode PNG + code underneath on WhatsApp (v116)
+      async function buildQrCardBlob(info) {
+        const resp = await fetch(info.qrUrl, { mode: 'cors' });
+        const imgBlob = await resp.blob();
+        const bmp = await createImageBitmap(imgBlob);
+        const W = 440, H = 560;
+        const canvas = document.createElement('canvas');
+        canvas.width = W;
+        canvas.height = H;
+        const ctx = canvas.getContext('2d');
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, W, H);
+        // Header strip
+        ctx.fillStyle = '#0f766e';
+        ctx.fillRect(0, 0, W, 86);
+        ctx.fillStyle = '#ffffff';
+        ctx.textAlign = 'center';
+        ctx.font = 'bold 26px Tahoma, Arial, sans-serif';
+        ctx.fillText('مركز الماسة للأشعة', W / 2, 42);
+        ctx.font = 'bold 16px Tahoma, Arial, sans-serif';
+        ctx.fillStyle = '#ccfbf1';
+        ctx.fillText('كارت الدخول السريع — تطبيق موعدي', W / 2, 70);
+        // QR border & image
+        ctx.strokeStyle = '#cbd5e1';
+        ctx.lineWidth = 2;
+        ctx.strokeRect(86, 114, 268, 268);
+        ctx.drawImage(bmp, 100, 128, 240, 240);
+        // Patient info & code underneath
+        ctx.fillStyle = '#0f172a';
+        ctx.font = 'bold 24px Tahoma, Arial, sans-serif';
+        ctx.fillText(String(info.name || 'مريض مركز الماسة'), W / 2, 430);
+        ctx.fillStyle = '#0f766e';
+        ctx.font = 'bold 20px Tahoma, Arial, sans-serif';
+        ctx.fillText(String(info.phone || ''), W / 2, 464);
+        // Code pill
+        ctx.fillStyle = '#f1f5f9';
+        ctx.fillRect(46, 486, W - 92, 44);
+        ctx.strokeStyle = '#cbd5e1';
+        ctx.strokeRect(46, 486, W - 92, 44);
+        ctx.fillStyle = '#334155';
+        ctx.font = 'bold 18px Consolas, monospace';
+        ctx.fillText(String(info.payload || ''), W / 2, 515);
+        return await new Promise(resolve => canvas.toBlob(resolve, 'image/png'));
+      }
+
+      document.getElementById('patientQrWaBtn')?.addEventListener('click', async (e) => {
+        if (!__currentQrInfo) return;
+        e.preventDefault();
+        const info = __currentQrInfo;
+        const waBtn = document.getElementById('patientQrWaBtn');
+        const msg = (waBtn && waBtn.dataset && waBtn.dataset.waMsg) || [
+          `كارت الدخول الخاص بك في تطبيق موعدي — مركز الماسة للأشعة`,
+          `الاسم: ${info.name}`,
+          `الموبايل: ${info.phone}`,
+          ``,
+          `صورة الباركود (QR):`,
+          `${info.qrUrl}`,
+          ``,
+          `كود الدخول السريع:`,
+          `${info.payload}`
+        ].join('\n');
+        const waUrl = buildWhatsappLink(info.phone, msg);
+
+        try {
+          const cardBlob = await buildQrCardBlob(info);
+          const cardFile = new File([cardBlob], `almasa_qr_${info.phone}.png`, { type: 'image/png' });
+
+          // Mobile native share sends image + caption text straight into WhatsApp
+          if (navigator.canShare && navigator.canShare({ files: [cardFile] })) {
+            try {
+              await navigator.share({ files: [cardFile], text: msg, title: 'كارت QR — مركز الماسة للأشعة' });
+              showToast('✓ اختر واتساب لإرسال صورة الباركود والكود معاً');
+              return;
+            } catch (shareErr) {
+              if (shareErr && shareErr.name === 'AbortError') return;
+            }
+          }
+
+          // Desktop: copy PNG barcode card to clipboard so Ctrl+V pastes the actual QR image into WhatsApp Web!
+          let copiedImg = false;
+          if (navigator.clipboard && typeof ClipboardItem !== 'undefined' && navigator.clipboard.write) {
+            try {
+              await navigator.clipboard.write([new ClipboardItem({ 'image/png': cardBlob })]);
+              copiedImg = true;
+            } catch {}
+          }
+          if (!copiedImg) {
+            const dlUrl = URL.createObjectURL(cardBlob);
+            const a = document.createElement('a');
+            a.href = dlUrl;
+            a.download = `almasa_qr_${info.phone}.png`;
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+            URL.revokeObjectURL(dlUrl);
+          }
+
+          openWhatsappUrl(waUrl);
+          showToast(copiedImg
+            ? '✓ تم نسخ صورة الباركود وفتح واتساب — اضغط Ctrl+V للصق الصورة ثم إرسال!'
+            : '✓ تم تحميل صورة الباركود وفتح واتساب — اسحب الصورة وأرسلها مع الكود!');
+        } catch (err) {
+          openWhatsappUrl(waUrl);
+          showToast('تم فتح واتساب برابط الباركود والكود أسفله');
+        }
+      });
+
       document.getElementById('patientQrSaveBtn')?.addEventListener('click', async () => {
         if (!__currentQrInfo) return;
         try {
@@ -8393,17 +8511,33 @@
           }
         }
 
-        btn.addEventListener('click', () => {
-          const next = flag.value !== '1';
+        const isSecOrAdminAllowed = () => {
           const staffOk = (typeof isStaffAuthorized === 'function' && isStaffAuthorized());
-          const autoName = staffOk ? getActiveStaffName() : '';
-          setSecMode(next, autoName !== 'غير محدد' ? autoName : '', staffOk);
+          const adminOk = (typeof adminLoggedIn !== 'undefined' && adminLoggedIn);
+          return Boolean(staffOk || adminOk);
+        };
+
+        btn.addEventListener('click', () => {
+          if (!isSecOrAdminAllowed()) {
+            btn.classList.add('hidden');
+            setSecMode(false, '', false);
+            inp.value = '';
+            return;
+          }
+          const next = flag.value !== '1';
+          const autoName = (typeof getActiveStaffName === 'function') ? getActiveStaffName() : '';
+          setSecMode(next, autoName !== 'غير محدد' ? autoName : '', true);
         });
 
         window.__almasaSyncSecretaryToggle = function() {
-          if (typeof isStaffAuthorized === 'function' && isStaffAuthorized()) {
-            const nm = getActiveStaffName();
-            setSecMode(true, nm !== 'غير محدد' ? nm : 'السكرتارية', true);
+          const allowed = isSecOrAdminAllowed();
+          btn.classList.toggle('hidden', !allowed);
+          if (allowed) {
+            const nm = (typeof getActiveStaffName === 'function') ? getActiveStaffName() : '';
+            setSecMode(true, nm && nm !== 'غير محدد' ? nm : 'السكرتارية', true);
+          } else {
+            setSecMode(false, '', false);
+            inp.value = '';
           }
         };
         setTimeout(() => { window.__almasaSyncSecretaryToggle && window.__almasaSyncSecretaryToggle(); }, 300);
@@ -8536,6 +8670,7 @@
         <span class="text-xs font-extrabold text-emerald-800">إرسال سبب الإلغاء للمريض على واتساب</span>
       </label>
 
+      <div id="cancelInlineError" class="hidden bg-rose-50 border border-rose-300 text-rose-700 rounded-xl px-3 py-2 text-xs font-extrabold text-center">⚠️ اختر سبباً من الأزرار بالأعلى أو اكتب سبب الإلغاء أولاً.</div>
       <div class="flex items-center gap-2 pt-1">
         <button type="button" id="confirmCancelBookingBtn" class="flex-1 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs sm:text-sm font-extrabold flex items-center justify-center gap-1.5 transition">
           <i data-lucide="send" class="w-4 h-4"></i>
@@ -8555,6 +8690,7 @@
       const confirmBtn = document.getElementById('confirmCancelBookingBtn');
       const closeBtn = document.getElementById('cancelModalCloseBtn');
       const backBtn = document.getElementById('cancelModalBackBtn');
+      const inlineErrEl = document.getElementById('cancelInlineError');
       if (!modal || !inpEl || !confirmBtn) return;
 
       let targetItem = null;
@@ -8572,6 +8708,8 @@
       modal.querySelectorAll('.cancel-reason-chip').forEach(chip => {
         chip.addEventListener('click', () => {
           inpEl.value = chip.getAttribute('data-cancel-reason') || '';
+          if (inlineErrEl) inlineErrEl.classList.add('hidden');
+          inpEl.classList.remove('ring-2', 'ring-rose-500', 'border-rose-500', 'bg-rose-50/60');
           modal.querySelectorAll('.cancel-reason-chip').forEach(c => {
             const act = c === chip;
             c.classList.toggle('bg-rose-600', act);
@@ -8585,6 +8723,7 @@
       });
 
       if (waChk) waChk.addEventListener('change', updateConfirmLabel);
+      inpEl.addEventListener('input', () => { if (inpEl.value.trim()) { if (inlineErrEl) inlineErrEl.classList.add('hidden'); inpEl.classList.remove('ring-2', 'ring-rose-500', 'border-rose-500', 'bg-rose-50/60'); } });
       if (closeBtn) closeBtn.addEventListener('click', closeModal);
       if (backBtn) backBtn.addEventListener('click', closeModal);
       modal.addEventListener('click', (e) => { if (e.target === modal) closeModal(); });
@@ -8593,6 +8732,8 @@
         targetItem = item;
         if (subEl) subEl.textContent = `${item.customerName || ''} — ${item.code || ''}`;
         inpEl.value = '';
+        if (inlineErrEl) inlineErrEl.classList.add('hidden');
+        inpEl.classList.remove('ring-2', 'ring-rose-500', 'border-rose-500', 'bg-rose-50/60');
         if (waChk) waChk.checked = true;
         modal.querySelectorAll('.cancel-reason-chip').forEach(c => {
           c.classList.remove('bg-rose-600', 'text-white', 'border-rose-600');
@@ -8609,6 +8750,7 @@
         const item = targetItem;
         const reason = inpEl.value.trim();
         if (!reason) {
+          if (inlineErrEl) inlineErrEl.classList.remove('hidden');
           inpEl.classList.add('ring-2', 'ring-rose-500', 'border-rose-500', 'bg-rose-50/60');
           inpEl.placeholder = '⚠️ اختر سبباً من الأزرار بالأعلى أو اكتب سبب الإلغاء أولاً!';
           if (typeof window.showToast === 'function') window.showToast('من فضلك اختر أو اكتب سبب الإلغاء أولاً');

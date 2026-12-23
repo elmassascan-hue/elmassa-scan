@@ -8727,7 +8727,7 @@
       if (keyToggle) keyToggle.addEventListener('click', () => keyBox && keyBox.classList.toggle('hidden'));
       if (keySave) {
         keySave.addEventListener('click', () => {
-          const val = (keyInput && keyInput.value.trim()) || '';
+          const val = ((keyInput && keyInput.value) || '').replace(/[\s'"]+/g, '');
           if (val) {
             localStorage.setItem(KEY_STORE, val);
             setStatus('تم حفظ مفتاح Gemini على هذا الجهاز بنجاح.', 'ok');
@@ -8748,7 +8748,7 @@
       }
 
       analyzeBtn.addEventListener('click', async () => {
-        const apiKey = (localStorage.getItem(KEY_STORE) || '').trim();
+        const apiKey = (localStorage.getItem(KEY_STORE) || '').replace(/[\s'"]+/g, '');
         if (!apiKey) {
           if (keyBox) keyBox.classList.remove('hidden');
           setStatus('أضف مفتاح Gemini API المجاني أولاً ثم اضغط حفظ.', 'warn');
@@ -8785,9 +8785,12 @@
             imgB64 = drData.base64;
           }
           setStatus('جارٍ قراءة وترجمة الروشتة بالذكاء الاصطناعي...', 'warn');
-          const resp = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`, {
+          const resp = await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent', {
             method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
+            headers: {
+              'Content-Type': 'application/json',
+              'x-goog-api-key': apiKey
+            },
             body: JSON.stringify({
               contents: [{
                 parts: [
@@ -8798,7 +8801,14 @@
             })
           });
           const data = await resp.json();
-          if (!resp.ok) throw new Error((data && data.error && data.error.message) || 'فشل الاتصال بـ Gemini API');
+          if (!resp.ok) {
+            const rawMsg = (data && data.error && data.error.message) || 'فشل الاتصال بـ Gemini API';
+            const rawReason = (data && data.error && data.error.details && data.error.details[0] && data.error.details[0].reason) || '';
+            if (/API key not valid|API_KEY_INVALID|ACCESS_TOKEN_TYPE_UNSUPPORTED/i.test(rawMsg + ' ' + rawReason)) {
+              throw new Error('المفتاح غير مقبول من Google (' + rawMsg + '). تأكد من نسخ المفتاح الجديد كاملاً بدون مسافات، أو من Google AI Studio اضغط Create API key في مشروع جديد.');
+            }
+            throw new Error(rawMsg);
+          }
           const txt = data && data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts
             ? data.candidates[0].content.parts.map(p => p.text || '').join('\n').trim()
             : '';

@@ -8,7 +8,19 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
-  <title>موعدي | الماسة - حجز مركز الماسة للأشعة</title>
+  <title>موعدي | مركز الماسة للأشعة</title>
+  <meta name="description" content="احجز فحصك بسهولة وتابع مواعيدك واكسب نقاط المكافآت في مركز الماسة للأشعة.">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="ar_EG">
+  <meta property="og:site_name" content="مركز الماسة للأشعة">
+  <meta property="og:title" content="موعدي | مركز الماسة للأشعة">
+  <meta property="og:description" content="احجز فحصك بسهولة وتابع مواعيدك واكسب نقاط المكافآت.">
+  <meta property="og:url" content="https://elmassascan-hue.github.io/elmassa-scan/">
+  <meta property="og:image" content="https://elmassascan-hue.github.io/elmassa-scan/icon-512.png">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="موعدي | مركز الماسة للأشعة">
+  <meta name="twitter:description" content="احجز فحصك بسهولة وتابع مواعيدك واكسب نقاط المكافآت.">
+  <meta name="twitter:image" content="https://elmassascan-hue.github.io/elmassa-scan/icon-512.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -260,6 +272,12 @@
         </div>
       </div>
 
+      <!-- Live Egypt Clock (v98) -->
+      <div id="headerLiveClock" dir="ltr" class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-white/15 backdrop-blur-sm border border-white/25 text-white shadow-sm shrink-0 select-none" title="توقيت القاهرة الحالي">
+        <span class="w-1.5 h-1.5 rounded-full bg-emerald-300 animate-pulse shrink-0"></span>
+        <span id="headerLiveClockText" class="text-[11px] sm:text-xs font-extrabold tabular-nums tracking-tight whitespace-nowrap">--:--</span>
+      </div>
+
       <!-- Patient Logout Button (v63) -->
       <button type="button" id="patientLogoutBtn" class="hidden patient-only-nav px-2.5 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 text-white border border-white/25 text-xs font-extrabold whitespace-nowrap transition flex items-center gap-1 shrink-0" title="تسجيل الخروج">
         <i data-lucide="log-out" class="w-3.5 h-3.5"></i>
@@ -314,7 +332,7 @@
           </form>
           <div id="trackBookingResultWrap" class="hidden mt-1.5 overflow-hidden">
             <div class="flex items-start justify-between gap-2 bg-slate-50 border border-slate-200 rounded-xl p-2">
-              <div id="trackBookingResult" class="text-xs flex-1 min-w-0"></div>
+              <div id="trackBookingResult" class="hidden text-xs flex-1 min-w-0"></div>
               <button type="button" id="clearTrackResultBtn" aria-label="إخفاء نتيجة البحث" title="إخفاء" class="w-6 h-6 rounded-full bg-slate-200/80 hover:bg-slate-300 text-slate-600 flex items-center justify-center text-xs font-bold leading-none shrink-0 transition">×</button>
             </div>
           </div>
@@ -3654,7 +3672,8 @@
         const wrapEl = document.getElementById('trackBookingResultWrap');
         if (!resEl || !wrapEl || typeof MutationObserver === 'undefined') return;
         const syncWrap = () => {
-          wrapEl.classList.toggle('hidden', resEl.classList.contains('hidden'));
+          const hide = resEl.classList.contains('hidden') || !resEl.textContent.trim();
+          wrapEl.classList.toggle('hidden', hide);
         };
         new MutationObserver(syncWrap).observe(resEl, { attributes: true, attributeFilter: ['class'] });
         syncWrap();
@@ -3994,14 +4013,20 @@
                     <span class="font-mono font-bold text-slate-700">${escapeHtml(b.code)}</span>
                     ${(() => {
                       if (!b.createdAt) return '';
-                      const dt = new Date(b.createdAt);
+                      const raw = String(b.createdAt).trim();
+                      const mPlain = raw.match(/^(\d{4}-\d{2}-\d{2})[ T](\d{1,2}:\d{2})/);
+                      if (mPlain) {
+                        return `<span class="text-[10.5px] font-semibold text-slate-500 bg-slate-100 border border-slate-200/80 px-1.5 py-0.5 rounded-md whitespace-nowrap">حُجز: ${mPlain[1]} • ${formatTime12Ar(mPlain[2])}</span>`;
+                      }
+                      const dt = new Date(raw);
                       if (isNaN(dt.getTime())) return '';
-                      const y = dt.getFullYear();
-                      const mo = String(dt.getMonth() + 1).padStart(2, '0');
-                      const da = String(dt.getDate()).padStart(2, '0');
-                      const hh = String(dt.getHours()).padStart(2, '0');
-                      const mi = String(dt.getMinutes()).padStart(2, '0');
-                      return `<span class="text-[10.5px] font-semibold text-slate-500 bg-slate-100 border border-slate-200/80 px-1.5 py-0.5 rounded-md whitespace-nowrap">سُجّل: ${y}-${mo}-${da} • ${formatTime12Ar(`${hh}:${mi}`)}</span>`;
+                      try {
+                        const fmt = new Intl.DateTimeFormat('en-CA', { timeZone: 'Africa/Cairo', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hour12: false }).formatToParts(dt);
+                        const g = (t) => (fmt.find(p => p.type === t) || {}).value || '00';
+                        return `<span class="text-[10.5px] font-semibold text-slate-500 bg-slate-100 border border-slate-200/80 px-1.5 py-0.5 rounded-md whitespace-nowrap">حُجز: ${g('year')}-${g('month')}-${g('day')} • ${formatTime12Ar(`${g('hour')}:${g('minute')}`)}</span>`;
+                      } catch (e) {
+                        return '';
+                      }
                     })()}
                   </div>
                 </div>
@@ -4010,9 +4035,13 @@
 
               <div class="text-xs text-slate-600 bg-slate-50 rounded-xl px-3 py-2.5 space-y-2 border border-slate-100">
                 ${renderBookingExamsHtml(b.serviceName, b.examSchedules)}
-                <div class="flex flex-wrap items-center gap-x-4 gap-y-1 pt-1.5 border-t border-slate-200/70">
-                  <span class="flex items-center gap-1 font-semibold"><i data-lucide="calendar" class="w-3.5 h-3.5 text-brand-600"></i> ${escapeHtml(b.date)}</span>
-                  <span class="flex items-center gap-1 font-semibold"><i data-lucide="clock" class="w-3.5 h-3.5 text-brand-600"></i> ${formatTime12Ar(b.time)}</span>
+                <div class="flex flex-wrap items-center gap-x-3 gap-y-1 pt-1.5 border-t border-slate-200/70">
+                  <span class="text-[11px] font-bold text-slate-500">الموعد المختار:</span>
+                  <span class="flex items-center gap-1 font-semibold text-slate-800"><i data-lucide="calendar" class="w-3.5 h-3.5 text-brand-600"></i> ${escapeHtml(b.date)}</span>
+                  ${b.time && String(b.time).trim()
+                    ? `<span class="flex items-center gap-1 font-semibold text-slate-800"><i data-lucide="clock" class="w-3.5 h-3.5 text-brand-600"></i> ${formatTime12Ar(b.time)}</span>${b.status === 'pending' ? `<span class="text-[10.5px] font-bold text-amber-700 bg-amber-50 border border-amber-200 px-1.5 py-0.5 rounded-md">يُحدد عند التأكيد</span>` : ''}`
+                    : `<span class="flex items-center gap-1 font-semibold text-amber-700"><i data-lucide="clock" class="w-3.5 h-3.5 text-amber-600"></i> يُحدد عند التأكيد</span>`
+                  }
                 </div>
               </div>
 
@@ -8105,5 +8134,36 @@
       })();
 
 </script>
+  <script>
+    (function startHeaderLiveClock() {
+      const el = document.getElementById('headerLiveClockText');
+      if (!el) return;
+      const update = () => {
+        try {
+          const now = new Date();
+          const parts = new Intl.DateTimeFormat('en-GB', {
+            timeZone: 'Africa/Cairo',
+            hour: '2-digit',
+            minute: '2-digit',
+            second: '2-digit',
+            hour12: false
+          }).formatToParts(now);
+          const get = (t) => (parts.find(p => p.type === t) || {}).value || '00';
+          const h24 = parseInt(get('hour'), 10);
+          const mi = get('minute');
+          const sec = get('second');
+          const period = h24 >= 12 ? 'م' : 'ص';
+          const h12 = h24 % 12 === 0 ? 12 : h24 % 12;
+          const isWide = window.innerWidth >= 640;
+          el.textContent = isWide ? `${h12}:${mi}:${sec} ${period}` : `${h12}:${mi} ${period}`;
+        } catch (e) {
+          el.textContent = '';
+        }
+      };
+      update();
+      setInterval(update, 1000);
+      window.addEventListener('resize', update);
+    })();
+  </script>
 </body>
 </html>

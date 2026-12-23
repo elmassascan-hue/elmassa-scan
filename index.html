@@ -504,6 +504,22 @@
               </div>
             </div>
 
+            <!-- Dynamic Per-Exam Scheduling Tabs & Clinical Rules (v118) -->
+            <div id="perExamScheduleWrap" class="hidden space-y-1.5 pb-1.5 border-b border-slate-100">
+              <div class="flex items-center justify-between gap-2 flex-wrap">
+                <span class="text-[11px] font-extrabold text-slate-700">اختر ميعاد كل فحص:</span>
+                <button type="button" id="applySameSlotAllBtn" class="hidden px-2 py-0.5 rounded-lg bg-brand-50 hover:bg-brand-100 text-brand-800 border border-brand-200 text-[10.5px] font-extrabold transition">
+                  نفس الميعاد للفحوصات المتوافقة
+                </button>
+              </div>
+              <div id="perExamTabsRow" class="flex flex-wrap gap-1.5"></div>
+            </div>
+            <div id="clinicalScheduleNotice" class="hidden rounded-xl px-3 py-2 text-[11px] font-extrabold border"></div>
+            <div id="noSlotSpecialistCard" class="hidden rounded-2xl bg-violet-50 border border-violet-200 p-3 text-center space-y-1">
+              <p class="text-xs font-extrabold text-violet-900">هذا الفحص بدون ميعاد مسبق</p>
+              <p class="text-[11px] font-semibold text-violet-700">رسم المخ / رسم العصب يُحدد موعده بواسطة المركز حسب جدول الأخصائي — يمكنك المتابعة مباشرة.</p>
+            </div>
+
             <input type="date" id="bookingDate" class="w-full max-w-full min-w-0 border border-slate-300 rounded-xl px-3 py-2 text-sm font-bold focus:outline-none focus:ring-2 focus:ring-brand-500 bg-slate-50 focus:bg-white">
 
             <!-- 7-day Quick Weekday Chips (wrap cleanly, zero clipping) -->
@@ -3194,6 +3210,7 @@
             activeExamCategory = btn.getAttribute('data-exam-cat');
             renderExamCategoryChips();
             renderExamSearchResults();
+        if (typeof window.__almasaRenderPatientInbox === 'function') { try { window.__almasaRenderPatientInbox(); } catch {} }
           });
         });
       }
@@ -5893,7 +5910,7 @@
               label: 'ملغي',
               badge: 'bg-rose-600 text-white',
               border: 'border-rose-200',
-              note: 'تم إلغاء هذا الحجز. يمكنك حجز موعد جديد في أي وقت.'
+              note: (() => { const m = String(b.notes || '').match(/\[سبب الإلغاء:\s*([^\]]+)\]/); return m && m[1] ? `تم إلغاء هذا الحجز — السبب: ${m[1].trim()}` : 'تم إلغاء هذا الحجز. يمكنك حجز موعد جديد في أي وقت.'; })()
             },
             pending: {
               label: 'قيد المراجعة',
@@ -6643,9 +6660,11 @@
         const secActor = isSecBooking
           ? ((secNameEl && secNameEl.value.trim()) || (typeof getActiveStaffName === 'function' && getActiveStaffName() !== 'غير محدد' ? getActiveStaffName() : 'السكرتارية'))
           : '';
+        const perExamTag = (typeof window.__almasaGetPerExamNotesTag === 'function') ? window.__almasaGetPerExamNotesTag() : '';
+        const notesWithSched = [notes, perExamTag].filter(Boolean).join(' — ');
         const notesWithSource = isSecBooking
-          ? [notes, `[حجز بمعرفة السكرتارية: ${secActor}]`].filter(Boolean).join(' — ')
-          : notes;
+          ? [notesWithSched, `[حجز بمعرفة السكرتارية: ${secActor}]`].filter(Boolean).join(' — ')
+          : notesWithSched;
         const codeNum = 1043 + state.bookings.length;
         const newBooking = {
           id: 'bk-' + Date.now(),
@@ -8424,7 +8443,7 @@
       window.__almasaGetPatientInbox = function() {
         try {
           if (typeof isStaffAuthorized === 'function' && isStaffAuthorized()) return [];
-          const rawAuth = localStorage.getItem('almasa_patient_auth_v1');
+          const rawAuth = localStorage.getItem('almasa_active_patient_v1');
           const authObj = rawAuth ? JSON.parse(rawAuth) : null;
           const myPhone = String((authObj && authObj.phone) || '').replace(/\D/g, '');
           if (!myPhone) return [];
@@ -9225,7 +9244,7 @@
       const getUnreadCancels = () => {
         try {
           if (typeof isStaffAuthorized === 'function' && isStaffAuthorized()) return [];
-          const rawAuth = localStorage.getItem('almasa_patient_auth_v1');
+          const rawAuth = localStorage.getItem('almasa_active_patient_v1');
           const authObj = rawAuth ? JSON.parse(rawAuth) : null;
           const myPhone = String((authObj && authObj.phone) || '').replace(/\D/g, '');
           if (!myPhone) return [];
@@ -9248,6 +9267,7 @@
         const unreadReschedules = (typeof window.__almasaGetPatientInbox === 'function') ? window.__almasaGetPatientInbox() : [];
         const totalBadge = unreadCancels.length + unreadReschedules.length;
 
+        const trackBtnEl = document.getElementById('trackBookingBtn');
         if (trackBadge) {
           if (totalBadge > 0) {
             trackBadge.textContent = String(totalBadge);
@@ -9255,6 +9275,20 @@
           } else {
             trackBadge.classList.add('hidden');
           }
+        }
+        if (trackBtnEl) {
+          const hasCancel = unreadCancels.length > 0;
+          const hasResch = !hasCancel && unreadReschedules.length > 0;
+          trackBtnEl.classList.toggle('bg-rose-600', hasCancel);
+          trackBtnEl.classList.toggle('hover:bg-rose-700', hasCancel);
+          trackBtnEl.classList.toggle('ring-2', hasCancel || hasResch);
+          trackBtnEl.classList.toggle('ring-rose-300', hasCancel);
+          trackBtnEl.classList.toggle('animate-pulse', hasCancel);
+          trackBtnEl.classList.toggle('bg-amber-600', hasResch);
+          trackBtnEl.classList.toggle('hover:bg-amber-700', hasResch);
+          trackBtnEl.classList.toggle('ring-amber-300', hasResch);
+          trackBtnEl.classList.toggle('bg-brand-700', !hasCancel && !hasResch);
+          trackBtnEl.classList.toggle('hover:bg-brand-800', !hasCancel && !hasResch);
         }
 
         if (!unreadCancels.length) {
@@ -9328,6 +9362,352 @@
       }
 
       setTimeout(() => { window.__almasaRenderPatientCancelInbox && window.__almasaRenderPatientCancelInbox(); }, 650);
+    })();
+  </script>
+
+  <!-- Smart Per-Exam Scheduling Rules Engine (v118) -->
+  <script>
+    (function initSmartPerExamScheduling() {
+      const wrap = document.getElementById('perExamScheduleWrap');
+      const tabsRow = document.getElementById('perExamTabsRow');
+      const sameAllBtn = document.getElementById('applySameSlotAllBtn');
+      const noticeEl = document.getElementById('clinicalScheduleNotice');
+      const noSlotCard = document.getElementById('noSlotSpecialistCard');
+      const dateInp = document.getElementById('bookingDate');
+      const grid = document.getElementById('suggestedTimeSlotsGrid');
+      const hiddenTime = document.getElementById('suggestedTime');
+      const weekdayRow = document.getElementById('weekdayChipsRow');
+      if (!dateInp || !grid || !hiddenTime) return;
+
+      // Per-exam map: key -> { key, name, modality, kind: 'mri'|'sonar'|'noslot'|'other', date, time }
+      const schedMap = new Map();
+      let activeKey = null;
+
+      const classifyExam = (name, modality) => {
+        const txt = `${name || ''} ${modality || ''}`.trim();
+        if (/(رسم\s*(ال)?مخ|رسم\s*(ال)?عصب|تخطيط\s*(ال)?مخ|تخطيط\s*(ال)?عصب|\beeg\b|\bemg\b|\bncs\b|nerve\s*conduction)/i.test(txt)) return 'noslot';
+        if (/(رنين|مغناطيسي|\bmri\b)/i.test(txt)) return 'mri';
+        if (/(سونار|موجات\s*صوتية|تلفزيونية|\bus\b|ultrasound)/i.test(txt)) return 'sonar';
+        return 'other';
+      };
+
+      const toMins = (hhmm) => {
+        const m = String(hhmm || '').match(/^(\d{1,2}):(\d{2})$/);
+        return m ? (parseInt(m[1], 10) * 60 + parseInt(m[2], 10)) : -1;
+      };
+
+      const fmt12 = (hhmm) => {
+        if (typeof formatTime24To12Ar === 'function') return formatTime24To12Ar(hhmm);
+        const m = String(hhmm || '').match(/^(\d{1,2}):(\d{2})$/);
+        if (!m) return hhmm || '';
+        let h = parseInt(m[1], 10);
+        const min = m[2];
+        const ap = h >= 12 ? 'م' : 'ص';
+        h = h % 12 || 12;
+        return `${h}:${min} ${ap}`;
+      };
+
+      const isSaturday = (isoDate) => {
+        if (!isoDate) return false;
+        const d = new Date(isoDate + 'T12:00:00');
+        return !isNaN(d.getTime()) && d.getDay() === 6;
+      };
+
+      const getSelectedItems = () => {
+        let exams = [];
+        try {
+          if (typeof getCurrentBookingExams === 'function') exams = getCurrentBookingExams() || [];
+        } catch {}
+        if (exams.length > 0) {
+          return exams.map((ex, i) => {
+            const nm = String(ex.name || ex.serviceName || ex.title || `فحص ${i + 1}`).trim();
+            const mod = String(ex.modality || ex.category || ex.device || '').trim();
+            const key = `${ex.id || nm}__${i}`;
+            return { key, name: nm, modality: mod, kind: classifyExam(nm, mod) };
+          });
+        }
+        // Fallback: modalities selected before adding a specific exam name
+        const mods = Array.isArray(window.__almasaSelectedModalities) && window.__almasaSelectedModalities.length
+          ? window.__almasaSelectedModalities
+          : [];
+        if (mods.length > 0) {
+          return mods.map((mod, i) => ({
+            key: `mod__${mod}__${i}`,
+            name: String(mod).trim(),
+            modality: String(mod).trim(),
+            kind: classifyExam(mod, mod)
+          }));
+        }
+        return [];
+      };
+
+      const syncMap = () => {
+        const items = getSelectedItems();
+        const validKeys = new Set(items.map(x => x.key));
+        Array.from(schedMap.keys()).forEach(k => { if (!validKeys.has(k)) schedMap.delete(k); });
+        const defDate = (dateInp.value || '').trim();
+        items.forEach(it => {
+          if (!schedMap.has(it.key)) {
+            schedMap.set(it.key, { ...it, date: defDate, time: '' });
+          } else {
+            const cur = schedMap.get(it.key);
+            cur.name = it.name;
+            cur.modality = it.modality;
+            cur.kind = it.kind;
+            if (!cur.date && defDate) cur.date = defDate;
+          }
+        });
+        if (!activeKey || !validKeys.has(activeKey)) {
+          const firstSched = items.find(x => x.kind !== 'noslot');
+          activeKey = firstSched ? firstSched.key : (items[0] ? items[0].key : null);
+        }
+        return items;
+      };
+
+      const setNotice = (msg, tone) => {
+        if (!noticeEl) return;
+        if (!msg) { noticeEl.classList.add('hidden'); return; }
+        noticeEl.textContent = msg;
+        noticeEl.className = 'rounded-xl px-3 py-2 text-[11px] font-extrabold border ' + (
+          tone === 'amber' ? 'bg-amber-50 border-amber-300 text-amber-900' :
+          tone === 'violet' ? 'bg-violet-50 border-violet-200 text-violet-800' :
+          'bg-sky-50 border-sky-200 text-sky-900'
+        );
+      };
+
+      const applyClinicalRulesToGrid = () => {
+        const items = syncMap();
+        const active = activeKey ? schedMap.get(activeKey) : null;
+        if (!active) {
+          if (noSlotCard) noSlotCard.classList.add('hidden');
+          grid.classList.remove('hidden');
+          setNotice('', '');
+          return;
+        }
+
+        // Rule C: EEG / EMG / NCS -> No slot selection at all!
+        if (active.kind === 'noslot') {
+          grid.classList.add('hidden');
+          if (noSlotCard) noSlotCard.classList.remove('hidden');
+          setNotice('رسم المخ ورسم العصب بدون ميعاد مسبق — سيقوم المركز بتحديد الموعد حسب الأخصائي.', 'violet');
+          return;
+        } else {
+          grid.classList.remove('hidden');
+          if (noSlotCard) noSlotCard.classList.add('hidden');
+        }
+
+        const curDate = (active.date || dateInp.value || '').trim();
+
+        // Collect MRI times already picked by OTHER MRI exams on the same date
+        const otherMriMins = [];
+        if (active.kind === 'mri' && curDate) {
+          schedMap.forEach((entry, k) => {
+            if (k === activeKey) return;
+            if (entry.kind === 'mri' && entry.date === curDate && entry.time) {
+              const tm = toMins(entry.time);
+              if (tm >= 0) otherMriMins.push(tm);
+            }
+          });
+        }
+
+        const sonarSat = active.kind === 'sonar' && isSaturday(curDate);
+        if (sonarSat) {
+          setNotice('مواعيد السونار يوم السبت من 7:00 م حتى 11:00 م فقط.', 'amber');
+        } else if (active.kind === 'mri' && otherMriMins.length > 0) {
+          setNotice('الرنين المغناطيسي يتطلب فاصلاً ساعة على الأقل بين كل فحص وآخر.', 'sky');
+        } else {
+          setNotice('', '');
+        }
+
+        // Decorate & enforce rules on rendered slot buttons
+        grid.querySelectorAll('.slot-btn').forEach(btn => {
+          const val = btn.getAttribute('data-slot-time') || '';
+          const mins = toMins(val);
+          let blockedReason = '';
+
+          if (sonarSat && mins >= 0 && (mins < 19 * 60 || mins > 23 * 60)) {
+            blockedReason = 'مواعيد السونار يوم السبت: 7 م – 11 م فقط';
+          } else if (active.kind === 'mri' && mins >= 0 && otherMriMins.some(om => Math.abs(mins - om) < 60)) {
+            blockedReason = 'فاصل ساعة على الأقل بين فحوصات الرنين';
+          }
+
+          if (blockedReason) {
+            btn.disabled = true;
+            btn.setAttribute('data-rule-blocked', '1');
+            btn.title = blockedReason;
+            btn.className = 'slot-btn w-full min-w-0 px-0.5 py-1.5 sm:py-2 rounded-lg sm:rounded-xl border text-[10.5px] sm:text-xs font-extrabold whitespace-nowrap transition text-center bg-slate-100 border-slate-200 text-slate-300 line-through cursor-not-allowed';
+          } else if (btn.getAttribute('data-slot-time')) {
+            // Visually mark active exam's chosen slot clearly
+            const isChosen = active.time === val;
+            if (isChosen) {
+              btn.classList.add('ring-2', 'ring-teal-500', 'bg-brand-700', 'text-white', 'border-brand-700');
+            }
+          }
+        });
+      };
+
+      const renderTabs = () => {
+        const items = syncMap();
+        if (!wrap || !tabsRow) return;
+
+        // Show tabs whenever 2+ exams OR a single special exam (EEG/EMG or Sonar)
+        const showWrap = items.length >= 2 || items.some(x => x.kind === 'noslot');
+        wrap.classList.toggle('hidden', !showWrap);
+
+        // "Same time for compatible exams" button only when 2+ schedulable non-MRI-pair exams exist
+        const schedulable = items.filter(x => x.kind !== 'noslot');
+        const mriCount = items.filter(x => x.kind === 'mri').length;
+        if (sameAllBtn) {
+          const active = activeKey ? schedMap.get(activeKey) : null;
+          sameAllBtn.classList.toggle('hidden', !(schedulable.length >= 2 && mriCount < 2 && active && active.time));
+        }
+
+        tabsRow.innerHTML = items.map(it => {
+          const entry = schedMap.get(it.key) || {};
+          const isAct = it.key === activeKey;
+          const shortName = it.name.length > 26 ? it.name.slice(0, 26) + '…' : it.name;
+          let badge = 'لم يُحدد';
+          let cls = isAct
+            ? 'bg-brand-700 text-white border-brand-700 shadow-xs'
+            : 'bg-white text-slate-700 border-slate-300 hover:bg-slate-50';
+          if (it.kind === 'noslot') {
+            badge = 'حسب الأخصائي';
+            cls = isAct
+              ? 'bg-violet-700 text-white border-violet-700 shadow-xs'
+              : 'bg-violet-50 text-violet-800 border-violet-300';
+          } else if (entry.time) {
+            const dShort = entry.date ? entry.date.slice(5) : '';
+            badge = `✓ ${dShort ? dShort + ' ' : ''}${fmt12(entry.time)}`;
+            cls = isAct
+              ? 'bg-emerald-700 text-white border-emerald-700 shadow-xs'
+              : 'bg-emerald-50 text-emerald-800 border-emerald-300';
+          }
+          return `<button type="button" data-exam-tab-key="${it.key.replace(/"/g, '&quot;')}" class="px-2.5 py-1.5 rounded-xl border text-[11px] font-extrabold transition flex items-center gap-1.5 whitespace-nowrap">
+            <span>${shortName}</span>
+            <span class="opacity-90 text-[10px] font-bold">(${badge})</span>
+          </button>`;
+        }).join('');
+
+        tabsRow.querySelectorAll('[data-exam-tab-key]').forEach(tBtn => {
+          tBtn.addEventListener('click', () => {
+            activeKey = tBtn.getAttribute('data-exam-tab-key');
+            const entry = schedMap.get(activeKey);
+            if (entry && entry.date && dateInp.value !== entry.date) {
+              dateInp.value = entry.date;
+            }
+            if (typeof renderSuggestedTimeSlots === 'function') renderSuggestedTimeSlots();
+            renderTabs();
+            applyClinicalRulesToGrid();
+          });
+        });
+
+        applyClinicalRulesToGrid();
+      };
+
+      // Sync hidden #suggestedTime with all chosen exam slots so Sheets/existing code see them cleanly
+      const syncHiddenTime = () => {
+        const times = [];
+        schedMap.forEach(entry => {
+          if (entry.kind !== 'noslot' && entry.time) times.push(entry.time);
+        });
+        hiddenTime.value = times.join(',');
+      };
+
+      // Intercept slot button clicks cleanly via capture phase
+      grid.addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-slot-time]');
+        if (!btn || btn.disabled) return;
+        const val = btn.getAttribute('data-slot-time');
+        const active = activeKey ? schedMap.get(activeKey) : null;
+        if (!active || active.kind === 'noslot') return;
+
+        active.date = (dateInp.value || '').trim();
+        active.time = (active.time === val) ? '' : val;
+
+        // If Sonar switched to Saturday and time violates 19:00-23:00, clear it
+        if (active.kind === 'sonar' && isSaturday(active.date)) {
+          const mins = toMins(active.time);
+          if (mins >= 0 && (mins < 19 * 60 || mins > 23 * 60)) active.time = '';
+        }
+
+        // Auto-advance to next unscheduled exam when a slot is picked!
+        if (active.time) {
+          const items = syncMap();
+          const nextUnsched = items.find(it => it.key !== activeKey && it.kind !== 'noslot' && !(schedMap.get(it.key) || {}).time);
+          if (nextUnsched) {
+            setTimeout(() => {
+              activeKey = nextUnsched.key;
+              renderTabs();
+            }, 140);
+          }
+        }
+        syncHiddenTime();
+        setTimeout(() => renderTabs(), 30);
+      }, true);
+
+      // Same time for all compatible exams button
+      if (sameAllBtn) {
+        sameAllBtn.addEventListener('click', () => {
+          const active = activeKey ? schedMap.get(activeKey) : null;
+          if (!active || !active.time) return;
+          schedMap.forEach(entry => {
+            if (entry.kind === 'noslot') return;
+            if (entry.kind === 'mri' && entry.key !== active.key && active.kind === 'mri') return; // never put 2 MRIs together!
+            if (entry.kind === 'sonar' && isSaturday(active.date)) {
+              const mins = toMins(active.time);
+              if (mins < 19 * 60 || mins > 23 * 60) return;
+            }
+            entry.date = active.date;
+            entry.time = active.time;
+          });
+          syncHiddenTime();
+          renderTabs();
+          if (typeof window.showToast === 'function') window.showToast('✓ تم تطبيق نفس الميعاد على الفحوصات المتوافقة');
+        });
+      }
+
+      // Track date changes on the active exam
+      const onDateChange = () => {
+        const active = activeKey ? schedMap.get(activeKey) : null;
+        if (active) {
+          active.date = (dateInp.value || '').trim();
+          // Clear invalid Sonar time if user switches to Saturday
+          if (active.kind === 'sonar' && isSaturday(active.date) && active.time) {
+            const mins = toMins(active.time);
+            if (mins < 19 * 60 || mins > 23 * 60) active.time = '';
+          }
+        }
+        syncHiddenTime();
+        setTimeout(() => renderTabs(), 50);
+      };
+      dateInp.addEventListener('change', onDateChange);
+      if (weekdayRow) weekdayRow.addEventListener('click', () => setTimeout(onDateChange, 80));
+
+      // Re-apply rules whenever the slot grid is re-rendered
+      new MutationObserver(() => {
+        setTimeout(() => applyClinicalRulesToGrid(), 20);
+      }).observe(grid, { childList: true });
+
+      // Export schedule notes tag builder for booking submit
+      window.__almasaGetPerExamNotesTag = function() {
+        const items = syncMap();
+        if (!items.length) return '';
+        const parts = items.map(it => {
+          const entry = schedMap.get(it.key) || {};
+          if (it.kind === 'noslot') return `${it.name}: يُحدد حسب ميعاد الأخصائي`;
+          if (entry.time) return `${it.name}: ${entry.date || dateInp.value || ''} ${fmt12(entry.time)}`;
+          return '';
+        }).filter(Boolean);
+        return parts.length ? `[مواعيد الفحوصات: ${parts.join(' | ')}]` : '';
+      };
+
+      window.__almasaRefreshPerExamSchedule = renderTabs;
+      setTimeout(() => renderTabs(), 450);
+      document.addEventListener('click', (e) => {
+        if (e.target.closest('[data-wizard-go="2"], [data-modality], #addExamBtn, #clearExamsBtn')) {
+          setTimeout(() => renderTabs(), 120);
+        }
+      });
     })();
   </script>
 </body>

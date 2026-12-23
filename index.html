@@ -937,10 +937,6 @@
             <i data-lucide="search" class="w-3.5 h-3.5 text-slate-400 absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
             <input type="text" id="searchBookings" placeholder="بحث بالاسم / الرقم / الكود..." class="w-full pr-8 pl-2.5 py-1.5 border border-slate-200 rounded-xl text-xs bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-500">
           </div>
-          <button id="syncBookingsBtn" type="button" class="px-2.5 py-1.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-bold flex items-center gap-1 transition shrink-0" title="تحديث القائمة وعرض جميع الحجوزات">
-            <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
-            تحديث الكل
-          </button>
           <button id="printBookingsBtn" type="button" class="px-2.5 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold flex items-center gap-1 transition shrink-0" title="طباعة كشف الحجوزات المعروض">
             <i data-lucide="printer" class="w-3.5 h-3.5"></i>
             طباعة الكشف
@@ -981,12 +977,16 @@
             <button type="button" data-sort-bookings="created_desc" class="sort-bk-btn px-2.5 py-1 rounded-lg text-[11px] font-extrabold border bg-brand-700 text-white border-brand-700 transition whitespace-nowrap">الأحدث حجزاً ↓</button>
             <button type="button" data-sort-bookings="created_asc" class="sort-bk-btn px-2.5 py-1 rounded-lg text-[11px] font-bold border bg-slate-50 text-slate-700 border-slate-200 hover:border-brand-400 transition whitespace-nowrap">الأقدم ↑</button>
           </div>
-          <div class="flex flex-wrap items-center gap-1">
+          <div class="flex flex-wrap items-center gap-1.5">
             <input type="hidden" id="filterStatus" value="all">
             <button type="button" data-status-filter="all" class="status-pill-btn px-2.5 py-1 rounded-lg text-[11px] font-extrabold border bg-slate-800 text-white border-slate-800 transition whitespace-nowrap">كل الحالات</button>
             <button type="button" data-status-filter="pending" class="status-pill-btn px-2.5 py-1 rounded-lg text-[11px] font-bold border bg-amber-50 text-amber-800 border-amber-200 hover:bg-amber-100 transition whitespace-nowrap">قيد الانتظار</button>
             <button type="button" data-status-filter="confirmed" class="status-pill-btn px-2.5 py-1 rounded-lg text-[11px] font-bold border bg-emerald-50 text-emerald-800 border-emerald-200 hover:bg-emerald-100 transition whitespace-nowrap">مؤكد</button>
             <button type="button" data-status-filter="cancelled" class="status-pill-btn px-2.5 py-1 rounded-lg text-[11px] font-bold border bg-rose-50 text-rose-700 border-rose-200 hover:bg-rose-100 transition whitespace-nowrap">ملغي</button>
+            <button id="syncBookingsBtn" type="button" class="px-2.5 py-1 rounded-lg bg-brand-600 hover:bg-brand-700 text-white text-[11px] font-bold flex items-center gap-1 transition shrink-0 whitespace-nowrap" title="تحديث القائمة وعرض جميع الحجوزات">
+              <i data-lucide="refresh-cw" class="w-3 h-3"></i>
+              تحديث الكل
+            </button>
           </div>
         </div>
       </div>
@@ -8082,6 +8082,10 @@
       })();
 
       setupQuickDayButtons();
+      window.__almasaRenderBookings = renderBookings;
+      window.__almasaRefreshSheetSilent = function() {
+        if ((state.settings.sheetUrl || '').trim()) syncBookingsFromSheet(true);
+      };
       renderAll();
       if (typeof window.__almasaUpdatePatientGate === 'function') window.__almasaUpdatePatientGate();
       if ((state.settings.sheetUrl || '').trim()) {
@@ -8134,6 +8138,41 @@
       })();
 
 
+      (function initStatusPillFilters() {
+        const pills = document.querySelectorAll('.status-pill-btn');
+        const statusInput = document.getElementById('filterStatus');
+        if (!pills.length || !statusInput) return;
+
+        const styleMap = {
+          all: { on: ['bg-slate-800', 'text-white', 'border-slate-800', 'font-extrabold'], off: ['bg-slate-50', 'text-slate-700', 'border-slate-200', 'font-bold'] },
+          pending: { on: ['bg-amber-500', 'text-white', 'border-amber-500', 'font-extrabold'], off: ['bg-amber-50', 'text-amber-800', 'border-amber-200', 'font-bold'] },
+          confirmed: { on: ['bg-emerald-600', 'text-white', 'border-emerald-600', 'font-extrabold'], off: ['bg-emerald-50', 'text-emerald-800', 'border-emerald-200', 'font-bold'] },
+          cancelled: { on: ['bg-rose-600', 'text-white', 'border-rose-600', 'font-extrabold'], off: ['bg-rose-50', 'text-rose-700', 'border-rose-200', 'font-bold'] }
+        };
+
+        const applyVisuals = (val) => {
+          pills.forEach(p => {
+            const key = p.getAttribute('data-status-filter') || 'all';
+            const st = styleMap[key] || styleMap.all;
+            const act = key === val;
+            p.classList.remove(...st.on, ...st.off);
+            p.classList.add(...(act ? st.on : st.off));
+          });
+        };
+
+        pills.forEach(btn => {
+          btn.addEventListener('click', () => {
+            const val = btn.getAttribute('data-status-filter') || 'all';
+            statusInput.value = val;
+            applyVisuals(val);
+            if (typeof window.__almasaRenderBookings === 'function') window.__almasaRenderBookings();
+            if (typeof window.__almasaRefreshSheetSilent === 'function') window.__almasaRefreshSheetSilent();
+          });
+        });
+
+        applyVisuals(statusInput.value || 'all');
+      })();
+
       (function initSortBookingsButtons() {
         const btns = document.querySelectorAll('.sort-bk-btn');
         const modeInput = document.getElementById('sortBookingsMode');
@@ -8153,10 +8192,8 @@
               x.classList.toggle('border-slate-200', !active);
               x.classList.toggle('font-bold', !active);
             });
-            if (typeof renderBookings === 'function') renderBookings();
-            if (typeof state !== 'undefined' && (state.settings.sheetUrl || '').trim() && typeof syncBookingsFromSheet === 'function') {
-              syncBookingsFromSheet(true);
-            }
+            if (typeof window.__almasaRenderBookings === 'function') window.__almasaRenderBookings();
+            if (typeof window.__almasaRefreshSheetSilent === 'function') window.__almasaRefreshSheetSilent();
           });
         });
       })();
@@ -8350,44 +8387,6 @@
         closeModal();
       });
     })();
-  </script>
-  <script>
-      (function initStatusPillFilters() {
-        const pills = document.querySelectorAll('.status-pill-btn');
-        const statusInput = document.getElementById('filterStatus');
-        if (!pills.length || !statusInput) return;
-
-        const styleMap = {
-          all: { on: ['bg-slate-800', 'text-white', 'border-slate-800', 'font-extrabold'], off: ['bg-slate-50', 'text-slate-700', 'border-slate-200', 'font-bold'] },
-          pending: { on: ['bg-amber-500', 'text-white', 'border-amber-500', 'font-extrabold'], off: ['bg-amber-50', 'text-amber-800', 'border-amber-200', 'font-bold'] },
-          confirmed: { on: ['bg-emerald-600', 'text-white', 'border-emerald-600', 'font-extrabold'], off: ['bg-emerald-50', 'text-emerald-800', 'border-emerald-200', 'font-bold'] },
-          cancelled: { on: ['bg-rose-600', 'text-white', 'border-rose-600', 'font-extrabold'], off: ['bg-rose-50', 'text-rose-700', 'border-rose-200', 'font-bold'] }
-        };
-
-        const applyVisuals = (val) => {
-          pills.forEach(p => {
-            const key = p.getAttribute('data-status-filter') || 'all';
-            const st = styleMap[key] || styleMap.all;
-            const act = key === val;
-            p.classList.remove(...st.on, ...st.off);
-            p.classList.add(...(act ? st.on : st.off));
-          });
-        };
-
-        pills.forEach(btn => {
-          btn.addEventListener('click', () => {
-            const val = btn.getAttribute('data-status-filter') || 'all';
-            statusInput.value = val;
-            applyVisuals(val);
-            if (typeof renderBookings === 'function') renderBookings();
-            if (typeof state !== 'undefined' && (state.settings.sheetUrl || '').trim() && typeof syncBookingsFromSheet === 'function') {
-              syncBookingsFromSheet(true);
-            }
-          });
-        });
-
-        applyVisuals(statusInput.value || 'all');
-      })();
   </script>
 </body>
 </html>

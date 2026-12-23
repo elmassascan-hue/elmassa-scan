@@ -888,81 +888,79 @@
         <p class="text-[11px] text-slate-400 text-center">يمكن للأدمن إضافة أو تعديل كلمات مرور السكرتارية من تبويب <strong>الأدمن</strong>.</p>
       </div>
 
-      <!-- Protected Bookings Content -->
-      <div id="bookingsProtectedView" class="hidden space-y-4">
-        <div class="bg-white rounded-2xl px-4 py-2.5 border border-slate-200/80 shadow-sm flex items-center justify-between gap-2 flex-wrap">
-          <div class="flex items-center gap-2 text-xs sm:text-sm">
-            <span class="w-8 h-8 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0">
-              <i data-lucide="user-round-check" class="w-4 h-4"></i>
+      <!-- Protected Bookings Content (v102 slim layout) -->
+      <div id="bookingsProtectedView" class="hidden space-y-2.5">
+        <div class="bg-white rounded-xl px-3 py-1.5 border border-slate-200/80 shadow-sm flex items-center justify-between gap-2 flex-wrap">
+          <div class="flex items-center gap-1.5 text-xs">
+            <span class="w-6 h-6 rounded-lg bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0">
+              <i data-lucide="user-round-check" class="w-3.5 h-3.5"></i>
             </span>
             <div>
               <span class="text-slate-500 font-medium">مسجل الدخول:</span>
               <span id="activeStaffNameLabel" class="font-extrabold text-slate-800 mr-1">—</span>
             </div>
           </div>
-          <button type="button" id="staffLogoutBtn" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-rose-50 hover:text-rose-700 text-slate-600 text-xs font-bold flex items-center gap-1 transition">
-            <i data-lucide="log-out" class="w-3.5 h-3.5"></i>
+          <button type="button" id="staffLogoutBtn" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-rose-50 hover:text-rose-700 text-slate-600 text-[11px] font-bold flex items-center gap-1 transition">
+            <i data-lucide="log-out" class="w-3 h-3"></i>
             تبديل / خروج
           </button>
         </div>
-      <!-- KPI Row -->
-      <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
-        <div class="bg-white rounded-2xl p-3.5 border border-slate-200/80 shadow-sm">
-          <p class="text-xs text-slate-500 font-medium">إجمالي الحجوزات</p>
-          <p id="statTotal" class="text-2xl font-extrabold text-slate-800 mt-1">0</p>
+
+      <!-- Compact 5-Card KPI Row (with Cancelled Counter) -->
+      <div class="grid grid-cols-3 sm:grid-cols-5 gap-2">
+        <div class="bg-white rounded-xl px-3 py-2 border border-slate-200/80 shadow-sm flex items-center justify-between gap-1.5">
+          <p class="text-[11px] text-slate-500 font-bold whitespace-nowrap">الإجمالي</p>
+          <p id="statTotal" class="text-lg font-extrabold text-slate-800 leading-none">0</p>
         </div>
-        <div class="bg-white rounded-2xl p-3.5 border border-slate-200/80 shadow-sm">
-          <p class="text-xs text-amber-600 font-medium">قيد الانتظار</p>
-          <p id="statPending" class="text-2xl font-extrabold text-amber-600 mt-1">0</p>
+        <div class="bg-white rounded-xl px-3 py-2 border border-amber-200/70 shadow-sm flex items-center justify-between gap-1.5">
+          <p class="text-[11px] text-amber-700 font-bold whitespace-nowrap">انتظار</p>
+          <p id="statPending" class="text-lg font-extrabold text-amber-600 leading-none">0</p>
         </div>
-        <div class="bg-white rounded-2xl p-3.5 border border-slate-200/80 shadow-sm">
-          <p class="text-xs text-emerald-600 font-medium">مؤكدة</p>
-          <p id="statConfirmed" class="text-2xl font-extrabold text-emerald-600 mt-1">0</p>
+        <div class="bg-white rounded-xl px-3 py-2 border border-emerald-200/70 shadow-sm flex items-center justify-between gap-1.5">
+          <p class="text-[11px] text-emerald-700 font-bold whitespace-nowrap">مؤكدة</p>
+          <p id="statConfirmed" class="text-lg font-extrabold text-emerald-600 leading-none">0</p>
         </div>
-        <div class="bg-white rounded-2xl p-3.5 border border-slate-200/80 shadow-sm">
-          <p class="text-xs text-brand-700 font-medium">القيمة المقدّرة</p>
-          <p id="statRevenue" class="text-xl font-extrabold text-brand-700 mt-1">0 ج.م</p>
+        <div class="bg-white rounded-xl px-3 py-2 border border-rose-200/70 shadow-sm flex items-center justify-between gap-1.5">
+          <p class="text-[11px] text-rose-700 font-bold whitespace-nowrap">ملغية</p>
+          <p id="statCancelled" class="text-lg font-extrabold text-rose-600 leading-none">0</p>
+        </div>
+        <div class="col-span-2 sm:col-span-1 bg-white rounded-xl px-3 py-2 border border-brand-200/70 shadow-sm flex items-center justify-between gap-1.5">
+          <p class="text-[11px] text-brand-700 font-bold whitespace-nowrap">القيمة</p>
+          <p id="statRevenue" class="text-sm sm:text-[15px] font-extrabold text-brand-700 leading-none whitespace-nowrap">0 ج.م</p>
         </div>
       </div>
 
-      <!-- Filters & Actions -->
-      <div class="bg-white rounded-2xl p-3.5 sm:p-4 border border-slate-200/80 shadow-sm space-y-3">
-        <div class="flex flex-col sm:flex-row gap-2.5 items-stretch sm:items-center justify-between">
-          <div class="relative flex-1">
-            <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
-            <input type="text" id="searchBookings" placeholder="ابحث بالاسم أو الرقم أو كود الحجز أو الفحص..." class="w-full pr-9 pl-3 py-2 border border-slate-200 rounded-xl text-sm bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-500">
+      <!-- Slim Filters & Actions Bar -->
+      <div class="bg-white rounded-2xl p-2.5 sm:p-3 border border-slate-200/80 shadow-sm space-y-2">
+        <div class="flex flex-wrap gap-1.5 items-center">
+          <div class="relative flex-1 min-w-[170px]">
+            <i data-lucide="search" class="w-3.5 h-3.5 text-slate-400 absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+            <input type="text" id="searchBookings" placeholder="بحث بالاسم / الرقم / الكود..." class="w-full pr-8 pl-2.5 py-1.5 border border-slate-200 rounded-xl text-xs bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-500">
           </div>
-          <div class="flex flex-wrap items-center gap-2">
-            <button id="syncBookingsBtn" type="button" class="px-3.5 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs sm:text-sm font-bold flex items-center gap-1.5 transition shrink-0 shadow-xs" title="تحديث القائمة وعرض جميع الحجوزات">
-              <i data-lucide="refresh-cw" class="w-4 h-4"></i>
-              تحديث الكل
-            </button>
-            <button id="printBookingsBtn" type="button" class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-bold flex items-center gap-1.5 transition shrink-0 shadow-xs" title="طباعة كشف الحجوزات المعروض">
-              <i data-lucide="printer" class="w-4 h-4"></i>
-              طباعة الكشف
-            </button>
-            <button id="exportCsvBtn" type="button" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs sm:text-sm font-bold flex items-center gap-1.5 transition shrink-0">
-              <i data-lucide="download" class="w-4 h-4"></i>
-              تصدير
-            </button>
-          </div>
+          <button id="syncBookingsBtn" type="button" class="px-2.5 py-1.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-bold flex items-center gap-1 transition shrink-0" title="تحديث القائمة وعرض جميع الحجوزات">
+            <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+            تحديث الكل
+          </button>
+          <button id="printBookingsBtn" type="button" class="px-2.5 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold flex items-center gap-1 transition shrink-0" title="طباعة كشف الحجوزات المعروض">
+            <i data-lucide="printer" class="w-3.5 h-3.5"></i>
+            طباعة الكشف
+          </button>
+          <button id="exportCsvBtn" type="button" class="px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold flex items-center gap-1 transition shrink-0">
+            <i data-lucide="download" class="w-3.5 h-3.5"></i>
+            تصدير
+          </button>
         </div>
 
-        <!-- Date + Device (Modality) + Status Filters -->
-        <div class="grid grid-cols-1 sm:grid-cols-12 gap-2 pt-2 border-t border-slate-100 items-center">
-          <div class="sm:col-span-5 flex items-center gap-1.5">
-            <input type="date" id="filterBookingDate" class="flex-1 border border-slate-200 rounded-xl px-3 py-2 text-xs sm:text-sm bg-slate-50 font-medium focus:outline-none focus:ring-2 focus:ring-brand-500">
-            <button type="button" id="filterTodayBtn" class="px-3 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-bold whitespace-nowrap transition shrink-0">
-              اليوم
-            </button>
-            <button type="button" id="filterAllDatesBtn" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold whitespace-nowrap transition shrink-0">
-              الكل
-            </button>
+        <!-- Compact Date + Device + Status Row -->
+        <div class="grid grid-cols-1 sm:grid-cols-12 gap-1.5 pt-1.5 border-t border-slate-100 items-center">
+          <div class="sm:col-span-5 flex items-center gap-1">
+            <input type="date" id="filterBookingDate" class="flex-1 min-w-0 border border-slate-200 rounded-lg px-2 py-1 text-xs bg-slate-50 font-medium focus:outline-none focus:ring-2 focus:ring-brand-500">
+            <button type="button" id="filterTodayBtn" class="px-2.5 py-1 rounded-lg bg-teal-600 hover:bg-teal-700 text-white text-[11px] font-bold whitespace-nowrap transition shrink-0">اليوم</button>
+            <button type="button" id="filterAllDatesBtn" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-bold whitespace-nowrap transition shrink-0">الكل</button>
           </div>
-
           <div class="sm:col-span-4">
-            <select id="filterDevice" class="w-full border border-slate-200 rounded-xl px-3 py-2 text-xs sm:text-sm bg-slate-50 font-semibold focus:outline-none focus:ring-2 focus:ring-brand-500">
-              <option value="all">كل الأجهزة (عرض الكل)</option>
+            <select id="filterDevice" class="w-full border border-slate-200 rounded-lg px-2 py-1 text-xs bg-slate-50 font-semibold focus:outline-none focus:ring-2 focus:ring-brand-500">
+              <option value="all">كل الأجهزة</option>
               <option value="رنين مفتوح">رنين مفتوح (Open MRI)</option>
               <option value="رنين مغلق">رنين مغلق (Closed MRI)</option>
               <option value="أشعة مقطعية">أشعة مقطعية (CT Scan)</option>
@@ -973,9 +971,8 @@
               <option value="غير متأكد / روشتة">غير متأكد / روشتة</option>
             </select>
           </div>
-
           <div class="sm:col-span-3">
-            <select id="filterStatus" class="w-full border border-slate-200 rounded-xl px-3 py-2 text-xs sm:text-sm bg-slate-50 font-semibold focus:outline-none focus:ring-2 focus:ring-brand-500">
+            <select id="filterStatus" class="w-full border border-slate-200 rounded-lg px-2 py-1 text-xs bg-slate-50 font-semibold focus:outline-none focus:ring-2 focus:ring-brand-500">
               <option value="all">كل الحالات</option>
               <option value="pending">قيد الانتظار</option>
               <option value="confirmed">مؤكد</option>
@@ -984,14 +981,14 @@
           </div>
         </div>
 
-        <div class="flex flex-wrap items-center gap-1.5 pt-1">
-          <span class="text-[11px] font-bold text-slate-500 ml-1">الترتيب:</span>
+        <div class="flex flex-wrap items-center gap-1 pt-0.5">
+          <span class="text-[10.5px] font-bold text-slate-500 ml-1">الترتيب:</span>
           <input type="hidden" id="sortBookingsMode" value="created_desc">
-          <button type="button" data-sort-bookings="created_desc" class="sort-bk-btn px-2.5 py-1 rounded-lg text-[11px] font-extrabold border bg-brand-700 text-white border-brand-700 transition whitespace-nowrap">الأحدث حجزاً ↓</button>
-          <button type="button" data-sort-bookings="created_asc" class="sort-bk-btn px-2.5 py-1 rounded-lg text-[11px] font-bold border bg-slate-50 text-slate-700 border-slate-200 hover:border-brand-400 transition whitespace-nowrap">الأقدم حجزاً ↑</button>
-          <button type="button" data-sort-bookings="date_asc" class="sort-bk-btn px-2.5 py-1 rounded-lg text-[11px] font-bold border bg-slate-50 text-slate-700 border-slate-200 hover:border-brand-400 transition whitespace-nowrap">الموعد: تصاعدي ↑</button>
-          <button type="button" data-sort-bookings="date_desc" class="sort-bk-btn px-2.5 py-1 rounded-lg text-[11px] font-bold border bg-slate-50 text-slate-700 border-slate-200 hover:border-brand-400 transition whitespace-nowrap">الموعد: تنازلي ↓</button>
-          <button type="button" data-sort-bookings="name_asc" class="sort-bk-btn px-2.5 py-1 rounded-lg text-[11px] font-bold border bg-slate-50 text-slate-700 border-slate-200 hover:border-brand-400 transition whitespace-nowrap">الاسم (أ-ي)</button>
+          <button type="button" data-sort-bookings="created_desc" class="sort-bk-btn px-2 py-0.5 rounded-md text-[10.5px] font-extrabold border bg-brand-700 text-white border-brand-700 transition whitespace-nowrap">الأحدث حجزاً ↓</button>
+          <button type="button" data-sort-bookings="created_asc" class="sort-bk-btn px-2 py-0.5 rounded-md text-[10.5px] font-bold border bg-slate-50 text-slate-700 border-slate-200 hover:border-brand-400 transition whitespace-nowrap">الأقدم حجزاً ↑</button>
+          <button type="button" data-sort-bookings="date_asc" class="sort-bk-btn px-2 py-0.5 rounded-md text-[10.5px] font-bold border bg-slate-50 text-slate-700 border-slate-200 hover:border-brand-400 transition whitespace-nowrap">الموعد: تصاعدي ↑</button>
+          <button type="button" data-sort-bookings="date_desc" class="sort-bk-btn px-2 py-0.5 rounded-md text-[10.5px] font-bold border bg-slate-50 text-slate-700 border-slate-200 hover:border-brand-400 transition whitespace-nowrap">الموعد: تنازلي ↓</button>
+          <button type="button" data-sort-bookings="name_asc" class="sort-bk-btn px-2 py-0.5 rounded-md text-[10.5px] font-bold border bg-slate-50 text-slate-700 border-slate-200 hover:border-brand-400 transition whitespace-nowrap">الاسم (أ-ي)</button>
         </div>
       </div>
 
@@ -1925,6 +1922,7 @@
         if (ok) {
           const nameEl = document.getElementById('activeStaffNameLabel');
           if (nameEl) nameEl.textContent = getActiveStaffName();
+          if (typeof window.__almasaSyncSecretaryToggle === 'function') window.__almasaSyncSecretaryToggle();
         }
       }
 
@@ -2196,18 +2194,7 @@
         const autoConfirm = document.getElementById('rescheduleAutoConfirm').checked;
 
         // Pick earliest scheduled date/time as the booking's primary date/time
-        const sorted = [...updatedSchedules].sort((a, b) => {
-            const mode = (document.getElementById('sortBookingsMode')?.value) || 'created_desc';
-            const getTs = (bk) => {
-              const t = bk && bk.createdAt ? new Date(bk.createdAt).getTime() : 0;
-              return Number.isFinite(t) && t > 0 ? t : (parseInt(String(bk.code || '').replace(/\D/g, ''), 10) || 0);
-            };
-            if (mode === 'created_desc') return getTs(b) - getTs(a);
-            if (mode === 'created_asc') return getTs(a) - getTs(b);
-            if (mode === 'date_desc') return `${b.date || ''} ${b.time || ''}`.localeCompare(`${a.date || ''} ${a.time || ''}`);
-            if (mode === 'name_asc') return String(a.customerName || '').localeCompare(String(b.customerName || ''), 'ar');
-            return `${a.date || ''} ${a.time || ''}`.localeCompare(`${b.date || ''} ${b.time || ''}`);
-          });
+        const sorted = [...updatedSchedules].sort((a, b) => `${a.date} ${a.time}`.localeCompare(`${b.date} ${b.time}`));
         const actorName = getActiveStaffName();
         const actorTs = formatAuditTimestamp();
         item.examSchedules = updatedSchedules;
@@ -3610,6 +3597,7 @@
       }
 
       function setBookingStep(step, doScroll) {
+        if (step === 3 && typeof window.__almasaSyncSecretaryToggle === 'function') window.__almasaSyncSecretaryToggle();
         currentBookingStep = Math.min(3, Math.max(1, Number(step) || 1));
         [1, 2, 3].forEach(n => {
           const panel = document.getElementById(`bookingStep${n}`);
@@ -3829,7 +3817,33 @@
               b.serviceName.toLowerCase().includes(query)
             );
           })
-          .sort((a, b) => `${a.date} ${a.time}`.localeCompare(`${b.date} ${b.time}`));
+          .sort((a, b) => {
+            const mode = (document.getElementById('sortBookingsMode')?.value) || 'created_desc';
+            const parseCodeNum = (bk) => parseInt(String(bk && bk.code || '').replace(/\D/g, ''), 10) || 0;
+            const parseCreatedTs = (bk) => {
+              const raw = String(bk && bk.createdAt || '').trim();
+              if (!raw) return 0;
+              const m = raw.match(/^(\d{4}-\d{2}-\d{2})[ T](\d{1,2}):(\d{2})/);
+              if (m) {
+                const iso = `${m[1]}T${String(m[2]).padStart(2, '0')}:${m[3]}:00`;
+                const t = new Date(iso).getTime();
+                if (Number.isFinite(t)) return t;
+              }
+              const t = new Date(raw).getTime();
+              return Number.isFinite(t) ? t : 0;
+            };
+            if (mode === 'created_desc') {
+              const diff = parseCreatedTs(b) - parseCreatedTs(a);
+              return diff !== 0 ? diff : (parseCodeNum(b) - parseCodeNum(a));
+            }
+            if (mode === 'created_asc') {
+              const diff = parseCreatedTs(a) - parseCreatedTs(b);
+              return diff !== 0 ? diff : (parseCodeNum(a) - parseCodeNum(b));
+            }
+            if (mode === 'date_desc') return `${b.date || ''} ${b.time || ''}`.localeCompare(`${a.date || ''} ${a.time || ''}`);
+            if (mode === 'name_asc') return String(a.customerName || '').localeCompare(String(b.customerName || ''), 'ar');
+            return `${a.date || ''} ${a.time || ''}`.localeCompare(`${b.date || ''} ${b.time || ''}`);
+          });
       }
 
       function printBookingsReport() {
@@ -3948,6 +3962,7 @@
         const total = state.bookings.length;
         const pending = state.bookings.filter(b => b.status === 'pending').length;
         const confirmed = state.bookings.filter(b => b.status === 'confirmed').length;
+        const cancelled = state.bookings.filter(b => b.status === 'cancelled').length;
         const revenue = state.bookings
           .filter(b => b.status !== 'cancelled')
           .reduce((sum, b) => sum + (Number(b.price) || 0), 0);
@@ -3955,6 +3970,8 @@
         document.getElementById('statTotal').textContent = total;
         document.getElementById('statPending').textContent = pending;
         document.getElementById('statConfirmed').textContent = confirmed;
+        const statCancelledEl = document.getElementById('statCancelled');
+        if (statCancelledEl) statCancelledEl.textContent = cancelled;
         document.getElementById('statRevenue').textContent = `${revenue} ${state.settings.currency}`;
 
         const filtered = getFilteredBookings();
@@ -4036,12 +4053,20 @@
               <div class="text-xs text-slate-600 bg-slate-50 rounded-xl px-3 py-2.5 space-y-2 border border-slate-100">
                 ${renderBookingExamsHtml(b.serviceName, b.examSchedules)}
                 <div class="flex flex-wrap items-center gap-x-3 gap-y-1 pt-1.5 border-t border-slate-200/70">
-                  <span class="text-[11px] font-bold text-slate-500">الموعد المختار:</span>
-                  <span class="flex items-center gap-1 font-semibold text-slate-800"><i data-lucide="calendar" class="w-3.5 h-3.5 text-brand-600"></i> ${escapeHtml(b.date)}</span>
-                  ${b.time && String(b.time).trim()
-                    ? `<span class="flex items-center gap-1 font-semibold text-slate-800"><i data-lucide="clock" class="w-3.5 h-3.5 text-brand-600"></i> ${formatTime12Ar(b.time)}</span>${b.status === 'pending' ? `<span class="text-[10.5px] font-bold text-amber-700 bg-amber-50 border border-amber-200 px-1.5 py-0.5 rounded-md">يُحدد عند التأكيد</span>` : ''}`
-                    : `<span class="flex items-center gap-1 font-semibold text-amber-700"><i data-lucide="clock" class="w-3.5 h-3.5 text-amber-600"></i> يُحدد عند التأكيد</span>`
-                  }
+                  ${(() => {
+                    const hasTime = Boolean(b.time && String(b.time).trim());
+                    const isConfirmed = b.status === 'confirmed';
+                    const label = (isConfirmed && hasTime) ? 'الموعد المؤكد:' : 'الموعد المختار:';
+                    const timeHtml = hasTime
+                      ? `<span class="flex items-center gap-1 font-semibold text-slate-800"><i data-lucide="clock" class="w-3.5 h-3.5 text-brand-600"></i> ${formatTime12Ar(b.time)}</span>`
+                      : '';
+                    const badgeHtml = (!isConfirmed || !hasTime)
+                      ? `<span class="text-[10.5px] font-bold text-amber-700 bg-amber-50 border border-amber-200 px-1.5 py-0.5 rounded-md">يُحدد عند التأكيد من المركز</span>`
+                      : '';
+                    return `<span class="text-[11px] font-bold ${isConfirmed && hasTime ? 'text-emerald-700' : 'text-slate-500'}">${label}</span>
+                      <span class="flex items-center gap-1 font-semibold text-slate-800"><i data-lucide="calendar" class="w-3.5 h-3.5 text-brand-600"></i> ${escapeHtml(b.date)}</span>
+                      ${timeHtml}${badgeHtml}`;
+                  })()}
                 </div>
               </div>
 
@@ -4141,18 +4166,9 @@
             } else if (action === 'reschedule') {
               openRescheduleModal(item);
             } else if (action === 'cancel') {
-              const actorName = getActiveStaffName();
-              const actorTs = formatAuditTimestamp();
-              item.status = 'cancelled';
-              item.cancelledBy = actorName;
-              item.lastActionBy = actorName;
-              item.lastActionLabel = 'إلغاء';
-              item.lastActionAt = actorTs;
-              item.notes = updateAuditInNotes(item.notes, 'إلغاء', actorName, actorTs);
-              saveState();
-              renderAll();
-              pushBookingActionToSheet({ action: 'updateStatus', code: item.code, status: 'cancelled', notes: item.notes });
-              showToast(`تم إلغاء حجز ${item.customerName} (${actorName})`);
+              if (typeof window.__almasaOpenCancelModal === 'function') {
+                window.__almasaOpenCancelModal(item);
+              }
             } else if (action === 'delete') {
               openConfirm('حذف الحجز', `هل تريد حذف حجز "${item.customerName}" نهائياً؟`, () => {
                 const delCode = item.code;
@@ -8081,7 +8097,7 @@
         const inp = document.getElementById('secretaryBookedByInput');
         if (!btn || !row || !flag || !inp) return;
 
-        function setSecMode(on, staffName) {
+        function setSecMode(on, staffName, lockReadOnly) {
           flag.value = on ? '1' : '0';
           row.classList.toggle('hidden', !on);
           btn.classList.toggle('bg-teal-600', on);
@@ -8090,19 +8106,29 @@
           btn.classList.toggle('bg-slate-100', !on);
           btn.classList.toggle('text-slate-600', !on);
           btn.classList.toggle('border-slate-200', !on);
-          if (on && staffName && !inp.value.trim()) inp.value = staffName;
+          if (on && staffName) {
+            inp.value = staffName;
+            inp.readOnly = Boolean(lockReadOnly);
+            inp.classList.toggle('bg-teal-100/70', Boolean(lockReadOnly));
+            inp.classList.toggle('text-teal-900', Boolean(lockReadOnly));
+            inp.classList.toggle('cursor-default', Boolean(lockReadOnly));
+          } else if (!on) {
+            inp.readOnly = false;
+            inp.classList.remove('bg-teal-100/70', 'text-teal-900', 'cursor-default');
+          }
         }
 
         btn.addEventListener('click', () => {
           const next = flag.value !== '1';
-          const autoName = (typeof isStaffAuthorized === 'function' && isStaffAuthorized()) ? getActiveStaffName() : '';
-          setSecMode(next, autoName !== 'غير محدد' ? autoName : '');
+          const staffOk = (typeof isStaffAuthorized === 'function' && isStaffAuthorized());
+          const autoName = staffOk ? getActiveStaffName() : '';
+          setSecMode(next, autoName !== 'غير محدد' ? autoName : '', staffOk);
         });
 
         window.__almasaSyncSecretaryToggle = function() {
           if (typeof isStaffAuthorized === 'function' && isStaffAuthorized()) {
             const nm = getActiveStaffName();
-            setSecMode(true, nm !== 'غير محدد' ? nm : 'السكرتارية');
+            setSecMode(true, nm !== 'غير محدد' ? nm : 'السكرتارية', true);
           }
         };
         setTimeout(() => { window.__almasaSyncSecretaryToggle && window.__almasaSyncSecretaryToggle(); }, 300);
@@ -8163,6 +8189,164 @@
       update();
       setInterval(update, 1000);
       window.addEventListener('resize', update);
+    })();
+  </script>
+
+  <!-- Cancel Booking Reason Modal (v101) -->
+  <div id="cancelBookingModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl shadow-2xl border border-slate-200 w-full max-w-md p-5 space-y-4">
+      <div class="flex items-start justify-between gap-2">
+        <div class="flex items-center gap-2.5">
+          <div class="w-10 h-10 rounded-2xl bg-rose-50 text-rose-600 flex items-center justify-center shrink-0">
+            <i data-lucide="x-circle" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <h3 class="font-extrabold text-slate-800 text-base">إلغاء الحجز وإبلاغ المريض</h3>
+            <p id="cancelModalSubtitle" class="text-xs text-slate-500 font-semibold"></p>
+          </div>
+        </div>
+        <button type="button" id="cancelModalCloseBtn" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-500 flex items-center justify-center text-sm font-bold shrink-0">×</button>
+      </div>
+
+      <div class="space-y-2">
+        <p class="text-xs font-bold text-slate-700">اختر سبب الإلغاء (أو اكتب سبباً مخصصاً):</p>
+        <div class="flex flex-wrap gap-1.5" id="cancelQuickReasons">
+          <button type="button" data-cancel-reason="بيانات المريض غير صحيحة" class="cancel-reason-chip px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-rose-50 hover:text-rose-700 hover:border-rose-200 border border-slate-200 text-[11px] font-bold text-slate-700 transition">بيانات المريض غير صحيحة</button>
+          <button type="button" data-cancel-reason="صورة الروشتة غير واضحة أو غير مطابقة" class="cancel-reason-chip px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-rose-50 hover:text-rose-700 hover:border-rose-200 border border-slate-200 text-[11px] font-bold text-slate-700 transition">صورة الروشتة غير واضحة / خاطئة</button>
+          <button type="button" data-cancel-reason="بناءً على طلب المريض" class="cancel-reason-chip px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-rose-50 hover:text-rose-700 hover:border-rose-200 border border-slate-200 text-[11px] font-bold text-slate-700 transition">طلب المريض إلغاء الحجز</button>
+          <button type="button" data-cancel-reason="تعذّر التواصل مع المريض لتأكيد البيانات" class="cancel-reason-chip px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-rose-50 hover:text-rose-700 hover:border-rose-200 border border-slate-200 text-[11px] font-bold text-slate-700 transition">تعذّر التواصل مع المريض</button>
+          <button type="button" data-cancel-reason="تكرار الحجز" class="cancel-reason-chip px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-rose-50 hover:text-rose-700 hover:border-rose-200 border border-slate-200 text-[11px] font-bold text-slate-700 transition">تكرار الحجز</button>
+        </div>
+        <textarea id="cancelReasonInput" rows="2" placeholder="اكتب سبب الإلغاء الذي سيصل للمريض على واتساب..." class="w-full border border-slate-300 rounded-xl px-3 py-2 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-rose-500 bg-slate-50/60"></textarea>
+      </div>
+
+      <label class="flex items-center gap-2 bg-emerald-50 border border-emerald-200 rounded-xl px-3 py-2 cursor-pointer">
+        <input type="checkbox" id="cancelSendWaCheckbox" checked class="w-4 h-4 accent-emerald-600 rounded">
+        <span class="text-xs font-extrabold text-emerald-800">إرسال سبب الإلغاء للمريض على واتساب</span>
+      </label>
+
+      <div class="flex items-center gap-2 pt-1">
+        <button type="button" id="confirmCancelBookingBtn" class="flex-1 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs sm:text-sm font-extrabold flex items-center justify-center gap-1.5 transition">
+          <i data-lucide="send" class="w-4 h-4"></i>
+          <span>تأكيد الإلغاء وإرسال واتساب</span>
+        </button>
+        <button type="button" id="cancelModalBackBtn" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs sm:text-sm font-bold transition">رجوع</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function initCancelBookingModal() {
+      const modal = document.getElementById('cancelBookingModal');
+      const subEl = document.getElementById('cancelModalSubtitle');
+      const inpEl = document.getElementById('cancelReasonInput');
+      const waChk = document.getElementById('cancelSendWaCheckbox');
+      const confirmBtn = document.getElementById('confirmCancelBookingBtn');
+      const closeBtn = document.getElementById('cancelModalCloseBtn');
+      const backBtn = document.getElementById('cancelModalBackBtn');
+      if (!modal || !inpEl || !confirmBtn) return;
+
+      let targetItem = null;
+
+      const updateConfirmLabel = () => {
+        const span = confirmBtn.querySelector('span');
+        if (span) span.textContent = (waChk && waChk.checked) ? 'تأكيد الإلغاء وإرسال واتساب' : 'تأكيد الإلغاء فقط';
+      };
+
+      const closeModal = () => {
+        modal.classList.add('hidden');
+        targetItem = null;
+      };
+
+      modal.querySelectorAll('.cancel-reason-chip').forEach(chip => {
+        chip.addEventListener('click', () => {
+          inpEl.value = chip.getAttribute('data-cancel-reason') || '';
+          modal.querySelectorAll('.cancel-reason-chip').forEach(c => {
+            const act = c === chip;
+            c.classList.toggle('bg-rose-600', act);
+            c.classList.toggle('text-white', act);
+            c.classList.toggle('border-rose-600', act);
+            c.classList.toggle('bg-slate-100', !act);
+            c.classList.toggle('text-slate-700', !act);
+            c.classList.toggle('border-slate-200', !act);
+          });
+        });
+      });
+
+      if (waChk) waChk.addEventListener('change', updateConfirmLabel);
+      if (closeBtn) closeBtn.addEventListener('click', closeModal);
+      if (backBtn) backBtn.addEventListener('click', closeModal);
+      modal.addEventListener('click', (e) => { if (e.target === modal) closeModal(); });
+
+      window.__almasaOpenCancelModal = function(item) {
+        targetItem = item;
+        if (subEl) subEl.textContent = `${item.customerName || ''} — ${item.code || ''}`;
+        inpEl.value = '';
+        if (waChk) waChk.checked = true;
+        modal.querySelectorAll('.cancel-reason-chip').forEach(c => {
+          c.classList.remove('bg-rose-600', 'text-white', 'border-rose-600');
+          c.classList.add('bg-slate-100', 'text-slate-700', 'border-slate-200');
+        });
+        updateConfirmLabel();
+        modal.classList.remove('hidden');
+        if (typeof refreshIcons === 'function') refreshIcons();
+        setTimeout(() => inpEl.focus(), 60);
+      };
+
+      confirmBtn.addEventListener('click', () => {
+        if (!targetItem) return;
+        const item = targetItem;
+        const reason = inpEl.value.trim();
+        if (!reason) {
+          if (typeof showToast === 'function') showToast('من فضلك اختر أو اكتب سبب الإلغاء أولاً');
+          inpEl.focus();
+          return;
+        }
+        const actorName = (typeof getActiveStaffName === 'function') ? getActiveStaffName() : 'السكرتارية';
+        const actorTs = (typeof formatAuditTimestamp === 'function') ? formatAuditTimestamp() : '';
+        item.status = 'cancelled';
+        item.cancelledBy = actorName;
+        item.cancelReason = reason;
+        item.lastActionBy = actorName;
+        item.lastActionLabel = 'إلغاء';
+        item.lastActionAt = actorTs;
+        const baseNotes = String(item.notes || '').replace(/\s*—?\s*\[سبب الإلغاء:[^\]]*\]/g, '').trim();
+        const withReason = [baseNotes, `[سبب الإلغاء: ${reason}]`].filter(Boolean).join(' — ');
+        item.notes = (typeof updateAuditInNotes === 'function')
+          ? updateAuditInNotes(withReason, 'إلغاء', actorName, actorTs)
+          : withReason;
+
+        if (typeof saveState === 'function') saveState();
+        if (typeof renderAll === 'function') renderAll();
+        if (typeof pushBookingActionToSheet === 'function') {
+          pushBookingActionToSheet({ action: 'updateStatus', code: item.code, status: 'cancelled', notes: item.notes });
+        }
+
+        const sendWa = waChk && waChk.checked;
+        if (sendWa) {
+          const digits = String(item.customerPhone || '').replace(/\D/g, '');
+          const pPhone = digits.startsWith('0') ? `2${digits}` : digits;
+          const waMsg = [
+            `مرحباً ${item.customerName || ''}،`,
+            `نود إبلاغك بأنه تم إلغاء حجزك في مركز الماسة للأشعة.`,
+            `كود الحجز: ${item.code || ''}`,
+            `الفحص: ${item.serviceName || ''}`,
+            `سبب الإلغاء: ${reason}`,
+            ``,
+            `يمكنك حجز موعد جديد أو إعادة إرسال البيانات الصحيحة عبر تطبيق موعدي:`,
+            `https://elmassascan-hue.github.io/elmassa-scan/`,
+            ``,
+            `للاستفسار: 01002915573`
+          ].join('\n');
+          if (pPhone && typeof openWhatsappUrl === 'function' && typeof buildWhatsappLink === 'function') {
+            openWhatsappUrl(buildWhatsappLink(pPhone, waMsg));
+          }
+          if (typeof showToast === 'function') showToast(`تم إلغاء حجز ${item.customerName} وفتح واتساب المريض`);
+        } else {
+          if (typeof showToast === 'function') showToast(`تم إلغاء حجز ${item.customerName} (${actorName})`);
+        }
+        closeModal();
+      });
     })();
   </script>
 </body>

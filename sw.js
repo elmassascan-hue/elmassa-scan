@@ -1,4 +1,4 @@
-const CACHE_NAME = 'almasa-cache-v108';
+const CACHE_NAME = 'almasa-cache-v109';
 const ASSETS = [
   './',
   './index.html',

@@ -8227,6 +8227,7 @@
         const cPhone = String(state.settings.whatsapp || '201002915573').replace(/\D/g, '');
         openWhatsappUrl(buildWhatsappLink(cPhone.startsWith('0') ? `2${cPhone}` : cPhone, msg));
       };
+      window.__almasaGetSheetUrl = function() { return (state.settings && state.settings.sheetUrl) ? String(state.settings.sheetUrl).trim() : ''; };
       window.__almasaRenderBookings = renderBookings;
       window.__almasaRefreshSheetSilent = function() {
         if ((state.settings.sheetUrl || '').trim()) syncBookingsFromSheet(true);
@@ -8753,23 +8754,37 @@
           setStatus('أضف مفتاح Gemini API المجاني أولاً ثم اضغط حفظ.', 'warn');
           return;
         }
-        const isImgVisible = !img.classList.contains('hidden') && img.src && img.src.startsWith('data:image');
-        if (!isImgVisible) {
-          if (frame && !frame.classList.contains('hidden')) {
-            setStatus('هذه الصورة مرفوعة كرابط Google Drive — اضغط "فتح في نافذة جديدة" أو احفظها لعرضها مباشرة، أو استخدم الترجمة السريعة بالأسفل.', 'warn');
-          } else {
-            setStatus('لا توجد صورة مباشرة متاحة للقراءة الآن.', 'warn');
-          }
-          return;
-        }
-        const m = img.src.match(/^data:([^;]+);base64,(.+)$/);
-        if (!m) {
-          setStatus('تعذّر تجهيز الصورة للتحليل.', 'err');
-          return;
-        }
         analyzeBtn.disabled = true;
-        setStatus('جارٍ قراءة وترجمة الروشتة بالذكاء الاصطناعي...', 'warn');
+        setStatus('جارٍ تجهيز صورة الروشتة...', 'warn');
+        let imgMime = 'image/jpeg';
+        let imgB64 = '';
         try {
+          if (img.src && img.src.startsWith('data:image')) {
+            const m = img.src.match(/^data:([^;]+);base64,(.+)$/);
+            if (!m) throw new Error('تعذّر قراءة بيانات الصورة المحلية.');
+            imgMime = m[1];
+            imgB64 = m[2];
+          } else {
+            const rawUrl = (img.src || '') + ' ' + (frame ? (frame.src || '') : '');
+            const idMatch = rawUrl.match(/(?:[?&]id=|\/d\/)([a-zA-Z0-9_-]{15,})/);
+            const fileId = idMatch ? idMatch[1] : '';
+            const sheetUrl = (typeof window.__almasaGetSheetUrl === 'function') ? window.__almasaGetSheetUrl() : '';
+            if (!fileId || !sheetUrl) {
+              throw new Error('تعذّر جلب صورة الروشتة من Google Drive — تأكد من ربط الشيت أو افتح الصورة في نافذة جديدة.');
+            }
+            const drResp = await fetch(sheetUrl, {
+              method: 'POST',
+              headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+              body: JSON.stringify({ action: 'getDriveImage', fileId })
+            });
+            const drData = await drResp.json();
+            if (!drData || !drData.ok || !drData.base64) {
+              throw new Error('حدّث كود Google Apps Script لآخر نسخة (action: getDriveImage) لتفعيل قراءة صور Google Drive بالـ AI.');
+            }
+            imgMime = drData.mimeType || 'image/jpeg';
+            imgB64 = drData.base64;
+          }
+          setStatus('جارٍ قراءة وترجمة الروشتة بالذكاء الاصطناعي...', 'warn');
           const resp = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
@@ -8777,7 +8792,7 @@
               contents: [{
                 parts: [
                   { text: 'أنت مساعد في مركز أشعة بمصر. اقرأ خط الطبيب في هذه الروشتة الطبية بدقة، ثم اعرض: 1) النص المكتوب كما هو (بالإنجليزية إن وُجد)، 2) الترجمة العربية الواضحة لكل فحص أشعة مطلوب في نقاط مرقّمة، 3) أي ملاحظة هامة للريسيبشن مثل صبغة أو اتجاه يمين/شمال. لو كلمة غير واضحة اكتب بجانبها (غير واضحة تماماً — يُرجى التأكيد من الطبيب).' },
-                  { inline_data: { mime_type: m[1], data: m[2] } }
+                  { inline_data: { mime_type: imgMime, data: imgB64 } }
                 ]
               }]
             })

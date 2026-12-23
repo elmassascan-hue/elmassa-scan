@@ -906,49 +906,72 @@
           </button>
         </div>
 
-      <!-- Compact 5-Card KPI Row (with Cancelled Counter) -->
-      <div class="grid grid-cols-3 sm:grid-cols-5 gap-2">
-        <div class="bg-white rounded-xl px-3 py-2 border border-slate-200/80 shadow-sm flex items-center justify-between gap-1.5">
-          <p class="text-[11px] text-slate-500 font-bold whitespace-nowrap">الإجمالي</p>
-          <p id="statTotal" class="text-lg font-extrabold text-slate-800 leading-none">0</p>
+      <!-- Mobile-First Compact KPI & Filters (v105) -->
+      <div class="grid grid-cols-6 sm:grid-cols-5 gap-1.5">
+        <div class="col-span-3 sm:col-span-1 sm:order-5 bg-gradient-to-l from-brand-700 to-brand-600 text-white rounded-xl px-2.5 py-1.5 shadow-sm flex items-center justify-between gap-1">
+          <p class="text-[10.5px] text-sky-100 font-bold whitespace-nowrap">القيمة</p>
+          <p id="statRevenue" class="text-xs sm:text-sm font-extrabold leading-none whitespace-nowrap">0 ج.م</p>
         </div>
-        <div class="bg-white rounded-xl px-3 py-2 border border-amber-200/70 shadow-sm flex items-center justify-between gap-1.5">
-          <p class="text-[11px] text-amber-700 font-bold whitespace-nowrap">انتظار</p>
-          <p id="statPending" class="text-lg font-extrabold text-amber-600 leading-none">0</p>
+        <div class="col-span-3 sm:col-span-1 sm:order-1 bg-white rounded-xl px-2.5 py-1.5 border border-slate-200/80 shadow-sm flex items-center justify-between gap-1">
+          <p class="text-[10.5px] text-slate-500 font-bold whitespace-nowrap">الإجمالي</p>
+          <p id="statTotal" class="text-base sm:text-lg font-extrabold text-slate-800 leading-none">0</p>
         </div>
-        <div class="bg-white rounded-xl px-3 py-2 border border-emerald-200/70 shadow-sm flex items-center justify-between gap-1.5">
-          <p class="text-[11px] text-emerald-700 font-bold whitespace-nowrap">مؤكدة</p>
-          <p id="statConfirmed" class="text-lg font-extrabold text-emerald-600 leading-none">0</p>
+        <div class="col-span-2 sm:col-span-1 sm:order-2 bg-white rounded-xl px-2.5 py-1.5 border border-amber-200/80 shadow-sm flex items-center justify-between gap-1">
+          <p class="text-[10.5px] text-amber-700 font-bold whitespace-nowrap">انتظار</p>
+          <p id="statPending" class="text-base sm:text-lg font-extrabold text-amber-600 leading-none">0</p>
         </div>
-        <div class="bg-white rounded-xl px-3 py-2 border border-rose-200/70 shadow-sm flex items-center justify-between gap-1.5">
-          <p class="text-[11px] text-rose-700 font-bold whitespace-nowrap">ملغية</p>
-          <p id="statCancelled" class="text-lg font-extrabold text-rose-600 leading-none">0</p>
+        <div class="col-span-2 sm:col-span-1 sm:order-3 bg-white rounded-xl px-2.5 py-1.5 border border-emerald-200/80 shadow-sm flex items-center justify-between gap-1">
+          <p class="text-[10.5px] text-emerald-700 font-bold whitespace-nowrap">مؤكدة</p>
+          <p id="statConfirmed" class="text-base sm:text-lg font-extrabold text-emerald-600 leading-none">0</p>
         </div>
-        <div class="col-span-2 sm:col-span-1 bg-white rounded-xl px-3 py-2 border border-brand-200/70 shadow-sm flex items-center justify-between gap-1.5">
-          <p class="text-[11px] text-brand-700 font-bold whitespace-nowrap">القيمة</p>
-          <p id="statRevenue" class="text-sm sm:text-[15px] font-extrabold text-brand-700 leading-none whitespace-nowrap">0 ج.م</p>
+        <div class="col-span-2 sm:col-span-1 sm:order-4 bg-white rounded-xl px-2.5 py-1.5 border border-rose-200/80 shadow-sm flex items-center justify-between gap-1">
+          <p class="text-[10.5px] text-rose-700 font-bold whitespace-nowrap">ملغية</p>
+          <p id="statCancelled" class="text-base sm:text-lg font-extrabold text-rose-600 leading-none">0</p>
         </div>
       </div>
 
-      <!-- Slim Filters & Actions Bar -->
-      <div class="bg-white rounded-2xl p-2.5 sm:p-3 border border-slate-200/80 shadow-sm space-y-2">
-        <div class="flex flex-wrap gap-1.5 items-center">
-          <div class="relative flex-1 min-w-[170px]">
+      <!-- Ultra-Slim Filters & Quick Actions Card (v105) -->
+      <div class="bg-white rounded-2xl p-2 sm:p-2.5 border border-slate-200/80 shadow-sm space-y-1.5">
+        <!-- Row 1: Search + 3 Equal Action Buttons -->
+        <div class="flex flex-col sm:flex-row gap-1.5 items-stretch sm:items-center">
+          <div class="relative flex-1 min-w-0">
             <i data-lucide="search" class="w-3.5 h-3.5 text-slate-400 absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
             <input type="text" id="searchBookings" placeholder="بحث بالاسم / الرقم / الكود..." class="w-full pr-8 pl-2.5 py-1.5 border border-slate-200 rounded-xl text-xs bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-500">
           </div>
-          <button id="printBookingsBtn" type="button" class="px-2.5 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold flex items-center gap-1 transition shrink-0" title="طباعة كشف الحجوزات المعروض">
-            <i data-lucide="printer" class="w-3.5 h-3.5"></i>
-            طباعة الكشف
-          </button>
-          <button id="exportCsvBtn" type="button" class="px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold flex items-center gap-1 transition shrink-0">
-            <i data-lucide="download" class="w-3.5 h-3.5"></i>
-            تصدير
-          </button>
+          <div class="grid grid-cols-3 gap-1.5 sm:flex sm:items-center shrink-0">
+            <button id="syncBookingsBtn" type="button" class="px-2 py-1.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-[11px] sm:text-xs font-bold flex items-center justify-center gap-1 transition whitespace-nowrap" title="تحديث القائمة وعرض جميع الحجوزات">
+              <i data-lucide="refresh-cw" class="w-3.5 h-3.5 shrink-0"></i>
+              <span>تحديث</span>
+            </button>
+            <button id="printBookingsBtn" type="button" class="px-2 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-[11px] sm:text-xs font-bold flex items-center justify-center gap-1 transition whitespace-nowrap" title="طباعة كشف الحجوزات المعروض">
+              <i data-lucide="printer" class="w-3.5 h-3.5 shrink-0"></i>
+              <span>طباعة</span>
+            </button>
+            <button id="exportCsvBtn" type="button" class="px-2 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-[11px] sm:text-xs font-bold flex items-center justify-center gap-1 transition whitespace-nowrap">
+              <i data-lucide="download" class="w-3.5 h-3.5 shrink-0"></i>
+              <span>تصدير</span>
+            </button>
+          </div>
         </div>
 
-        <!-- Compact Date + Device Row -->
-        <div class="grid grid-cols-1 sm:grid-cols-12 gap-1.5 pt-1.5 border-t border-slate-100 items-center">
+        <!-- Row 2: Sort (2 pills) + Status (4 equal pills) -->
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-1.5 pt-1 border-t border-slate-100">
+          <div class="grid grid-cols-4 gap-1 sm:flex sm:items-center sm:order-2">
+            <input type="hidden" id="filterStatus" value="all">
+            <button type="button" data-status-filter="all" class="status-pill-btn px-2 py-1 rounded-lg text-[10.5px] sm:text-[11px] font-extrabold border bg-slate-800 text-white border-slate-800 transition whitespace-nowrap text-center">الكل</button>
+            <button type="button" data-status-filter="pending" class="status-pill-btn px-2 py-1 rounded-lg text-[10.5px] sm:text-[11px] font-bold border bg-amber-50 text-amber-800 border-amber-200 hover:bg-amber-100 transition whitespace-nowrap text-center">انتظار</button>
+            <button type="button" data-status-filter="confirmed" class="status-pill-btn px-2 py-1 rounded-lg text-[10.5px] sm:text-[11px] font-bold border bg-emerald-50 text-emerald-800 border-emerald-200 hover:bg-emerald-100 transition whitespace-nowrap text-center">مؤكد</button>
+            <button type="button" data-status-filter="cancelled" class="status-pill-btn px-2 py-1 rounded-lg text-[10.5px] sm:text-[11px] font-bold border bg-rose-50 text-rose-700 border-rose-200 hover:bg-rose-100 transition whitespace-nowrap text-center">ملغي</button>
+          </div>
+          <div class="grid grid-cols-2 gap-1 sm:flex sm:items-center sm:order-1">
+            <input type="hidden" id="sortBookingsMode" value="created_desc">
+            <button type="button" data-sort-bookings="created_desc" class="sort-bk-btn px-2.5 py-1 rounded-lg text-[10.5px] sm:text-[11px] font-extrabold border bg-brand-700 text-white border-brand-700 transition whitespace-nowrap text-center">الأحدث حجزاً ↓</button>
+            <button type="button" data-sort-bookings="created_asc" class="sort-bk-btn px-2.5 py-1 rounded-lg text-[10.5px] sm:text-[11px] font-bold border bg-slate-50 text-slate-700 border-slate-200 hover:border-brand-400 transition whitespace-nowrap text-center">الأقدم ↑</button>
+          </div>
+        </div>
+
+        <!-- Row 3: Date + Device Compact -->
+        <div class="grid grid-cols-1 sm:grid-cols-12 gap-1.5 pt-1 border-t border-slate-100 items-center">
           <div class="sm:col-span-6 flex items-center gap-1">
             <input type="date" id="filterBookingDate" class="flex-1 min-w-0 border border-slate-200 rounded-lg px-2 py-1 text-xs bg-slate-50 font-medium focus:outline-none focus:ring-2 focus:ring-brand-500">
             <button type="button" id="filterTodayBtn" class="px-2.5 py-1 rounded-lg bg-teal-600 hover:bg-teal-700 text-white text-[11px] font-bold whitespace-nowrap transition shrink-0">اليوم</button>
@@ -966,27 +989,6 @@
               <option value="رسم عصب">رسم عصب (EMG)</option>
               <option value="غير متأكد / روشتة">غير متأكد / روشتة</option>
             </select>
-          </div>
-        </div>
-
-        <!-- One-Tap Sort (2 buttons) + Status Pills (4 buttons) with Instant Refresh (v103) -->
-        <div class="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-slate-100">
-          <div class="flex flex-wrap items-center gap-1">
-            <span class="text-[10.5px] font-bold text-slate-500 ml-0.5">الترتيب:</span>
-            <input type="hidden" id="sortBookingsMode" value="created_desc">
-            <button type="button" data-sort-bookings="created_desc" class="sort-bk-btn px-2.5 py-1 rounded-lg text-[11px] font-extrabold border bg-brand-700 text-white border-brand-700 transition whitespace-nowrap">الأحدث حجزاً ↓</button>
-            <button type="button" data-sort-bookings="created_asc" class="sort-bk-btn px-2.5 py-1 rounded-lg text-[11px] font-bold border bg-slate-50 text-slate-700 border-slate-200 hover:border-brand-400 transition whitespace-nowrap">الأقدم ↑</button>
-          </div>
-          <div class="flex flex-wrap items-center gap-1.5">
-            <input type="hidden" id="filterStatus" value="all">
-            <button type="button" data-status-filter="all" class="status-pill-btn px-2.5 py-1 rounded-lg text-[11px] font-extrabold border bg-slate-800 text-white border-slate-800 transition whitespace-nowrap">كل الحالات</button>
-            <button type="button" data-status-filter="pending" class="status-pill-btn px-2.5 py-1 rounded-lg text-[11px] font-bold border bg-amber-50 text-amber-800 border-amber-200 hover:bg-amber-100 transition whitespace-nowrap">قيد الانتظار</button>
-            <button type="button" data-status-filter="confirmed" class="status-pill-btn px-2.5 py-1 rounded-lg text-[11px] font-bold border bg-emerald-50 text-emerald-800 border-emerald-200 hover:bg-emerald-100 transition whitespace-nowrap">مؤكد</button>
-            <button type="button" data-status-filter="cancelled" class="status-pill-btn px-2.5 py-1 rounded-lg text-[11px] font-bold border bg-rose-50 text-rose-700 border-rose-200 hover:bg-rose-100 transition whitespace-nowrap">ملغي</button>
-            <button id="syncBookingsBtn" type="button" class="px-2.5 py-1 rounded-lg bg-brand-600 hover:bg-brand-700 text-white text-[11px] font-bold flex items-center gap-1 transition shrink-0 whitespace-nowrap" title="تحديث القائمة وعرض جميع الحجوزات">
-              <i data-lucide="refresh-cw" class="w-3 h-3"></i>
-              تحديث الكل
-            </button>
           </div>
         </div>
       </div>

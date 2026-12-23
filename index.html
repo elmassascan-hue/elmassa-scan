@@ -1942,6 +1942,7 @@
             if (!target) return;
             openConfirm('حذف حساب سكرتيرة', `هل تريد حذف حساب "${target.name}"؟`, () => {
               state.settings.staffAccounts = state.settings.staffAccounts.filter(a => a.id !== id);
+            pushBookingActionToSheet({ action: 'saveStaffAccounts', staffAccounts: state.settings.staffAccounts });
               saveState();
               renderStaffAccountsList();
               showToast('تم حذف الحساب');
@@ -2426,6 +2427,15 @@
           renderAll();
           if (Array.isArray(data.redemptions)) {
             state.redemptions = data.redemptions;
+          }
+          if (Array.isArray(data.staffAccounts) && data.staffAccounts.length > 0) {
+            state.settings.staffAccounts = data.staffAccounts.map((a, i) => ({
+              id: String(a.id || ('st-' + (i + 1))),
+              name: String(a.name || '').trim(),
+              password: String(a.password || '').trim()
+            })).filter(a => a.name && a.password);
+            saveState();
+            if (typeof renderStaffAccountsList === 'function') renderStaffAccountsList();
           }
           if (typeof renderInquiriesDashboard === 'function') renderInquiriesDashboard();
           if (!silent) {
@@ -4435,8 +4445,13 @@
 
       function logPriceInquiry(eventType, items, extra = {}) {
         if (!Array.isArray(state.priceInquiries)) state.priceInquiries = [];
-        const name = String(extra.name || '').trim();
-        const phone = normalizeEgyptMobile(extra.phone || '');
+        let _activePat = null;
+        try {
+          const raw = localStorage.getItem('almasa_active_patient_v1');
+          _activePat = raw ? JSON.parse(raw) : null;
+        } catch (e) {}
+        const name = String(extra.name || (_activePat && _activePat.name) || '').trim();
+        const phone = normalizeEgyptMobile(extra.phone || (_activePat && _activePat.phone) || '');
         const ageVal = (extra.age !== undefined && extra.age !== null && String(extra.age).trim() !== '') ? String(extra.age).trim() : '';
         const examNames = Array.isArray(items) ? items.map(x => String(x.name || '').trim()).filter(Boolean) : [];
         const lookupPriceByName = (nm) => {
@@ -6190,7 +6205,7 @@
         const nameVal = String(document.getElementById('customerName')?.value || '').trim();
         const phoneVal = normalizeEgyptMobile(document.getElementById('customerPhone')?.value || '');
         const ageVal = String(document.getElementById('customerAge')?.value || '').trim();
-        if (isValidEgyptMobile(phoneVal) || (items.length > 0 && nameVal.length >= 2)) {
+        if (isValidEgyptMobile(phoneVal) || items.length > 0 || nameVal.length >= 2) {
           logPriceInquiry('cancelled', items, { name: nameVal, phone: phoneVal, age: ageVal });
         }
         closePriceModal();
@@ -6202,7 +6217,7 @@
           const nameVal = String(document.getElementById('customerName')?.value || '').trim();
           const phoneVal = normalizeEgyptMobile(document.getElementById('customerPhone')?.value || '');
           const ageVal = String(document.getElementById('customerAge')?.value || '').trim();
-          if (isValidEgyptMobile(phoneVal) || (items.length > 0 && nameVal.length >= 2)) {
+          if (isValidEgyptMobile(phoneVal) || items.length > 0 || nameVal.length >= 2) {
             logPriceInquiry('cancelled', items, { name: nameVal, phone: phoneVal, age: ageVal });
           }
           resetBookingFormState(true);
@@ -7366,6 +7381,7 @@
             name,
             password
           });
+          pushBookingActionToSheet({ action: 'saveStaffAccounts', staffAccounts: state.settings.staffAccounts });
           saveState();
           addStaffForm.reset();
           renderStaffAccountsList();

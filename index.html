@@ -8345,6 +8345,15 @@
         openWhatsappUrl(buildWhatsappLink(cPhone.startsWith('0') ? `2${cPhone}` : cPhone, msg));
       };
       window.__almasaGetSheetUrl = function() { return (state.settings && state.settings.sheetUrl) ? String(state.settings.sheetUrl).trim() : ''; };
+      window.formatAuditTimestamp = typeof formatAuditTimestamp === 'function' ? formatAuditTimestamp : undefined;
+      window.buildWhatsappLink = typeof buildWhatsappLink === 'function' ? buildWhatsappLink : undefined;
+      window.openWhatsappUrl = typeof openWhatsappUrl === 'function' ? openWhatsappUrl : undefined;
+      window.pushBookingActionToSheet = typeof pushBookingActionToSheet === 'function' ? pushBookingActionToSheet : undefined;
+      window.getActiveStaffName = typeof getActiveStaffName === 'function' ? getActiveStaffName : undefined;
+      window.updateAuditInNotes = typeof updateAuditInNotes === 'function' ? updateAuditInNotes : undefined;
+      window.saveState = typeof saveState === 'function' ? saveState : undefined;
+      window.renderAll = typeof renderAll === 'function' ? renderAll : undefined;
+      window.showToast = typeof showToast === 'function' ? showToast : undefined;
       window.__almasaRenderBookings = renderBookings;
       window.__almasaRefreshSheetSilent = function() {
         if ((state.settings.sheetUrl || '').trim()) syncBookingsFromSheet(true);
@@ -8600,10 +8609,13 @@
         const item = targetItem;
         const reason = inpEl.value.trim();
         if (!reason) {
-          if (typeof showToast === 'function') showToast('من فضلك اختر أو اكتب سبب الإلغاء أولاً');
+          inpEl.classList.add('ring-2', 'ring-rose-500', 'border-rose-500', 'bg-rose-50/60');
+          inpEl.placeholder = '⚠️ اختر سبباً من الأزرار بالأعلى أو اكتب سبب الإلغاء أولاً!';
+          if (typeof window.showToast === 'function') window.showToast('من فضلك اختر أو اكتب سبب الإلغاء أولاً');
           inpEl.focus();
           return;
         }
+        inpEl.classList.remove('ring-2', 'ring-rose-500', 'border-rose-500', 'bg-rose-50/60');
         const actorName = (typeof getActiveStaffName === 'function') ? getActiveStaffName() : 'السكرتارية';
         const actorTs = (typeof formatAuditTimestamp === 'function') ? formatAuditTimestamp() : '';
         item.status = 'cancelled';
@@ -8626,8 +8638,11 @@
 
         const sendWa = waChk && waChk.checked;
         if (sendWa) {
-          const digits = String(item.customerPhone || '').replace(/\D/g, '');
-          const pPhone = digits.startsWith('0') ? `2${digits}` : digits;
+          const rawDigits = String(item.customerPhone || '').replace(/\D/g, '');
+          let pPhone = rawDigits;
+          if (pPhone.startsWith('00')) pPhone = pPhone.slice(2);
+          if (pPhone.startsWith('0')) pPhone = `2${pPhone}`;
+          else if (pPhone.length === 10 && pPhone.startsWith('1')) pPhone = `20${pPhone}`;
           const waMsg = [
             `مرحباً ${item.customerName || ''}،`,
             `نود إبلاغك بأنه تم إلغاء حجزك في مركز الماسة للأشعة.`,
@@ -8640,13 +8655,21 @@
             ``,
             `للاستفسار: 01002915573`
           ].join('\n');
-          if (pPhone && typeof openWhatsappUrl === 'function' && typeof buildWhatsappLink === 'function') {
-            openWhatsappUrl(buildWhatsappLink(pPhone, waMsg));
+          if (pPhone) {
+            const waUrl = (typeof window.buildWhatsappLink === 'function')
+              ? window.buildWhatsappLink(pPhone, waMsg)
+              : `https://wa.me/${pPhone}?text=${encodeURIComponent(waMsg)}`;
+            if (typeof window.openWhatsappUrl === 'function') {
+              window.openWhatsappUrl(waUrl);
+            } else {
+              window.open(waUrl, '_blank', 'noopener');
+            }
           }
-          if (typeof showToast === 'function') showToast(`تم إلغاء حجز ${item.customerName} وفتح واتساب المريض`);
+          if (typeof window.showToast === 'function') window.showToast(`تم إلغاء حجز ${item.customerName} وفتح واتساب المريض`);
         } else {
-          if (typeof showToast === 'function') showToast(`تم إلغاء حجز ${item.customerName} (${actorName})`);
+          if (typeof window.showToast === 'function') window.showToast(`تم إلغاء حجز ${item.customerName} (${actorName})`);
         }
+        if (typeof window.__almasaRenderPatientCancelInbox === 'function') window.__almasaRenderPatientCancelInbox();
         closeModal();
       });
     })();

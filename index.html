@@ -570,7 +570,7 @@
                   <input type="text" id="manualExamName" autocomplete="off" placeholder="اكتب حرفاً أو اسم الفحص..." class="w-full pr-9 pl-3 py-2.5 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-brand-500">
                   <div id="manualExamSuggestions" class="hidden absolute inset-x-0 top-full mt-1.5 z-40 bg-white border border-slate-200 rounded-2xl shadow-xl max-h-60 overflow-y-auto results-scroll divide-y divide-slate-100"></div>
                 </div>
-                <p class="text-[10px] font-bold text-rose-600 mt-1 truncate">صورة الروشتة إجبارية للمتابعة وحجز الموعد *</p>
+                <p id="rxMandatoryHintText" class="text-[10px] font-bold text-rose-600 mt-1 truncate">صورة الروشتة إجبارية للمتابعة وحجز الموعد *</p>
               </div>
 
               <div>
@@ -1074,46 +1074,46 @@
       <div id="bookingsProtectedView" class="hidden space-y-2.5">
       <span id="activeStaffNameLabel" class="hidden">—</span>
 
-      <!-- Sub-Tab Switcher: الحجز الأونلاين vs حجز جديد -->
-      <div id="bookingsSubTabSwitcher" class="bg-white rounded-2xl p-1.5 shadow-sm border border-slate-200/80 grid grid-cols-2 gap-1.5">
-        <button type="button" id="bookingsSubTabOnline" class="py-2.5 px-3 rounded-xl bg-brand-700 text-white font-extrabold text-xs sm:text-sm flex items-center justify-center gap-1.5 shadow-sm transition">
-          <i data-lucide="clipboard-list" class="w-4 h-4"></i>
+      <!-- Unified 3-Button Bar: الحجز الأونلاين | حجز جديد | تبديل / خروج (v167) -->
+      <div id="bookingsSubTabSwitcher" class="bg-white rounded-2xl p-1.5 shadow-sm border border-slate-200/80 grid grid-cols-3 gap-1.5 items-stretch">
+        <button type="button" id="bookingsSubTabOnline" class="py-2.5 px-2 sm:px-3 rounded-xl bg-brand-700 text-white font-extrabold text-[11px] sm:text-sm flex items-center justify-center gap-1.5 shadow-sm transition whitespace-nowrap">
+          <i data-lucide="clipboard-list" class="w-4 h-4 shrink-0"></i>
           <span>الحجز الأونلاين</span>
         </button>
-        <button type="button" id="bookingsSubTabNew" class="py-2.5 px-3 rounded-xl bg-slate-50 hover:bg-slate-100 text-slate-700 font-extrabold text-xs sm:text-sm flex items-center justify-center gap-1.5 transition">
-          <i data-lucide="calendar-plus" class="w-4 h-4"></i>
+        <button type="button" id="bookingsSubTabNew" class="py-2.5 px-2 sm:px-3 rounded-xl bg-slate-50 hover:bg-slate-100 text-slate-700 font-extrabold text-[11px] sm:text-sm flex items-center justify-center gap-1.5 transition whitespace-nowrap">
+          <i data-lucide="calendar-plus" class="w-4 h-4 shrink-0"></i>
           <span>حجز جديد</span>
+        </button>
+        <button type="button" id="staffLogoutBtn" class="py-2.5 px-2 sm:px-3 rounded-xl bg-slate-50 hover:bg-rose-50 hover:text-rose-700 text-slate-700 border border-transparent hover:border-rose-200 font-extrabold text-[11px] sm:text-sm flex items-center justify-center gap-1.5 transition whitespace-nowrap">
+          <i data-lucide="log-out" class="w-4 h-4 shrink-0"></i>
+          <span>تبديل / خروج</span>
         </button>
       </div>
 
       <div id="bookingsOnlineView" class="space-y-2.5">
 
-      <!-- Unified Slim KPI Row + Inline Switch/Logout Button (v163) -->
-      <div class="grid grid-cols-6 sm:grid-cols-12 gap-1.5 items-stretch">
-        <div class="col-span-2 sm:col-span-2 sm:order-1 bg-white rounded-xl px-2.5 py-1.5 border border-slate-200/80 shadow-sm flex items-center justify-between gap-1">
+      <!-- Clean 5-Card Slim KPI Row (v167) -->
+      <div class="grid grid-cols-6 sm:grid-cols-5 gap-1.5 items-stretch">
+        <div class="col-span-2 sm:col-span-1 bg-white rounded-xl px-2.5 py-1.5 border border-slate-200/80 shadow-sm flex items-center justify-between gap-1">
           <p class="text-[10px] text-slate-500 font-bold whitespace-nowrap">الإجمالي</p>
           <p id="statTotal" class="text-sm sm:text-base font-extrabold text-slate-800 leading-none tabular-nums">0</p>
         </div>
-        <div class="col-span-2 sm:col-span-2 sm:order-2 bg-white rounded-xl px-2.5 py-1.5 border border-amber-200/80 shadow-sm flex items-center justify-between gap-1">
+        <div class="col-span-2 sm:col-span-1 bg-white rounded-xl px-2.5 py-1.5 border border-amber-200/80 shadow-sm flex items-center justify-between gap-1">
           <p class="text-[10px] text-amber-700 font-bold whitespace-nowrap">انتظار</p>
           <p id="statPending" class="text-sm sm:text-base font-extrabold text-amber-600 leading-none tabular-nums">0</p>
         </div>
-        <div class="col-span-2 sm:col-span-2 sm:order-3 bg-white rounded-xl px-2.5 py-1.5 border border-emerald-200/80 shadow-sm flex items-center justify-between gap-1">
+        <div class="col-span-2 sm:col-span-1 bg-white rounded-xl px-2.5 py-1.5 border border-emerald-200/80 shadow-sm flex items-center justify-between gap-1">
           <p class="text-[10px] text-emerald-700 font-bold whitespace-nowrap">مؤكدة</p>
           <p id="statConfirmed" class="text-sm sm:text-base font-extrabold text-emerald-600 leading-none tabular-nums">0</p>
         </div>
-        <div class="col-span-2 sm:col-span-2 sm:order-4 bg-white rounded-xl px-2.5 py-1.5 border border-rose-200/80 shadow-sm flex items-center justify-between gap-1">
+        <div class="col-span-2 sm:col-span-1 bg-white rounded-xl px-2.5 py-1.5 border border-rose-200/80 shadow-sm flex items-center justify-between gap-1">
           <p class="text-[10px] text-rose-700 font-bold whitespace-nowrap">ملغية</p>
           <p id="statCancelled" class="text-sm sm:text-base font-extrabold text-rose-600 leading-none tabular-nums">0</p>
         </div>
-        <div class="col-span-2 sm:col-span-2 sm:order-5 bg-gradient-to-l from-brand-700 to-brand-600 text-white rounded-xl px-2.5 py-1.5 shadow-sm flex items-center justify-between gap-1">
+        <div class="col-span-4 sm:col-span-1 bg-gradient-to-l from-brand-700 to-brand-600 text-white rounded-xl px-2.5 py-1.5 shadow-sm flex items-center justify-between gap-1">
           <p class="text-[10px] text-sky-100 font-bold whitespace-nowrap">القيمة</p>
           <p id="statRevenue" class="text-[11px] sm:text-xs font-extrabold leading-none whitespace-nowrap tabular-nums">0 ج.م</p>
         </div>
-        <button type="button" id="staffLogoutBtn" class="col-span-2 sm:col-span-2 sm:order-6 px-2 py-1.5 rounded-xl bg-white hover:bg-rose-50 hover:text-rose-700 hover:border-rose-200 text-slate-600 border border-slate-200/80 shadow-sm text-[10.5px] font-extrabold flex items-center justify-center gap-1 whitespace-nowrap transition">
-          <i data-lucide="log-out" class="w-3.5 h-3.5 shrink-0"></i>
-          <span>تبديل / خروج</span>
-        </button>
       </div>
 
       <!-- Ultra-Slim Filters & Quick Actions Card (v105) -->
@@ -2135,6 +2135,8 @@
       function isStaffAuthorized() {
         return Boolean((activeStaff && activeStaff.name) || adminLoggedIn);
       }
+      window.__almasaGetActiveStaffName = getActiveStaffName;
+      window.__almasaIsStaffSession = isStaffAuthorized;
 
       function formatAuditTimestamp() {
         const d = new Date();
@@ -4001,7 +4003,7 @@
         if (currentBookingStep === 1) {
           setBookingStep(2);
         } else if (currentBookingStep === 2) {
-          const isStaffOrAdmin = document.body.classList.contains('staff-mode') || document.body.classList.contains('admin-mode');
+          const isStaffOrAdmin = (typeof isStaffAuthorized === 'function' && isStaffAuthorized()) || !!isStaffMode;
           if (!isStaffOrAdmin && (!Array.isArray(uploadedPrescriptions) || uploadedPrescriptions.length === 0)) {
             showToast('برجاء تصوير أو رفع صورة الروشتة أولاً للمتابعة *');
             const box = document.getElementById('prescriptionPreviewBox');
@@ -4690,8 +4692,25 @@
         } catch (e) {}
       }
 
+      function syncRxMandatoryHint() {
+        const hintEl = document.getElementById('rxMandatoryHintText');
+        if (!hintEl) return;
+        const staffAuthed = typeof isStaffAuthorized === 'function' && isStaffAuthorized();
+        if (staffAuthed) {
+          hintEl.textContent = 'اختياري للسكرتارية والأدمن — يمكنك المتابعة بدون رفع روشتة ✓';
+          hintEl.className = 'text-[10px] font-bold text-teal-700 mt-1 truncate';
+        } else {
+          hintEl.textContent = 'صورة الروشتة إجبارية للمتابعة وحجز الموعد *';
+          hintEl.className = 'text-[10px] font-bold text-rose-600 mt-1 truncate';
+        }
+      }
+      window.__almasaSyncRxMandatoryHint = syncRxMandatoryHint;
+
       function setStaffMode(enabled) {
         isStaffMode = !!enabled;
+        document.body.classList.toggle('staff-mode', isStaffMode);
+        document.body.classList.toggle('admin-mode', isStaffMode && !!adminLoggedIn);
+        syncRxMandatoryHint();
         document.querySelectorAll('.staff-only-nav').forEach(el => {
           el.classList.toggle('hidden', !isStaffMode);
         });
@@ -6477,6 +6496,7 @@
               newMount.appendChild(tabBook);
             }
             tabBook.classList.remove('hidden');
+            if (typeof syncRxMandatoryHint === 'function') syncRxMandatoryHint();
             renderModalityGrid();
             renderExamCategoryChips();
             renderSelectedExamCard();
@@ -6705,7 +6725,7 @@
       }
 
       function openPriceModal() {
-        const __isStaffOrAdmin = document.body.classList.contains('staff-mode') || document.body.classList.contains('admin-mode');
+        const __isStaffOrAdmin = (typeof isStaffAuthorized === 'function' && isStaffAuthorized()) || !!isStaffMode;
         if (!__isStaffOrAdmin && (!Array.isArray(uploadedPrescriptions) || uploadedPrescriptions.length === 0)) {
           showToast('برجاء تصوير أو رفع صورة الروشتة أولاً للاستعلام عن السعر *');
           if (typeof setBookingStep === 'function') setBookingStep(2);
@@ -7110,7 +7130,7 @@
       // Booking form submit
       document.getElementById('bookingForm').addEventListener('submit', (e) => {
         e.preventDefault();
-        const __isStaffOrAdmin = document.body.classList.contains('staff-mode') || document.body.classList.contains('admin-mode');
+        const __isStaffOrAdmin = (typeof isStaffAuthorized === 'function' && isStaffAuthorized()) || !!isStaffMode;
         if (!__isStaffOrAdmin && (!Array.isArray(uploadedPrescriptions) || uploadedPrescriptions.length === 0)) {
           showToast('رفع أو تصوير الروشتة إجباري لإتمام الحجز *');
           setBookingStep(2);
@@ -10620,16 +10640,21 @@
           bar.classList.remove('hidden');
           bar.classList.add('flex');
         } else if (isStaff) {
-          let staffName = '';
+          let liveName = '';
           try {
-            const sr = localStorage.getItem('almasa_active_staff_v1');
-            const so = sr ? JSON.parse(sr) : null;
-            staffName = so && so.name ? String(so.name).trim() : '';
+            if (typeof window.__almasaGetActiveStaffName === 'function') {
+              liveName = String(window.__almasaGetActiveStaffName() || '').trim();
+            }
           } catch (e) {}
-          txt.textContent = staffName ? `السكرتارية: ${staffName}` : 'الأدمن';
+          if (liveName && liveName !== 'غير محدد') {
+            txt.textContent = liveName.startsWith('الأدمن') ? liveName : `السكرتارية: ${liveName}`;
+          } else {
+            txt.textContent = 'الأدمن';
+          }
           sub.textContent = 'مركز الماسة للأشعة • لوحة المتابعة';
           bar.classList.remove('hidden');
           bar.classList.add('flex');
+          if (typeof window.__almasaSyncRxMandatoryHint === 'function') window.__almasaSyncRxMandatoryHint();
         } else {
           bar.classList.add('hidden');
           bar.classList.remove('flex');

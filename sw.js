@@ -1,10 +1,11 @@
-const CACHE_NAME = 'almasa-cache-v174';
+const CACHE_NAME = 'almasa-cache-v177';
 const ASSETS = [
   './',
   './index.html',
   './manifest.json',
   './icon-192.png',
-  './icon-512.png'
+  './icon-512.png',
+  './og-preview.jpg'
 ];
 
 self.addEventListener('install', (event) => {

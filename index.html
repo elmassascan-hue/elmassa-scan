@@ -16,11 +16,13 @@
   <meta property="og:title" content="موعدي | مركز الماسة للأشعة">
   <meta property="og:description" content="احجز فحصك بسهولة وتابع مواعيدك واكسب نقاط المكافآت.">
   <meta property="og:url" content="https://elmassascan-hue.github.io/elmassa-scan/">
-  <meta property="og:image" content="https://elmassascan-hue.github.io/elmassa-scan/icon-512.png">
+  <meta property="og:image" content="https://elmassascan-hue.github.io/elmassa-scan/og-preview.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
   <meta name="twitter:card" content="summary">
   <meta name="twitter:title" content="موعدي | مركز الماسة للأشعة">
   <meta name="twitter:description" content="احجز فحصك بسهولة وتابع مواعيدك واكسب نقاط المكافآت.">
-  <meta name="twitter:image" content="https://elmassascan-hue.github.io/elmassa-scan/icon-512.png">
+  <meta name="twitter:image" content="https://elmassascan-hue.github.io/elmassa-scan/og-preview.jpg">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -236,7 +238,7 @@
 <body class="font-cairo antialiased min-h-screen">
 
   <!-- Full-Screen Patient Auth Gate (v64) -->
-  <div id="patientAuthGate" class="hidden fixed inset-0 z-50 bg-gradient-to-b from-[#071832] via-[#0e2a54] to-[#081d3c] overflow-y-auto px-3 py-4 flex flex-col items-center justify-center">
+  <div id="patientAuthGate" style="background-image: linear-gradient(180deg, rgba(7,24,50,0.74) 0%, rgba(14,42,84,0.78) 50%, rgba(8,29,60,0.88) 100%), url('og-preview.jpg'); background-size: cover; background-position: center center;" class="hidden fixed inset-0 z-50 bg-[#071832] overflow-y-auto px-3 py-4 flex flex-col items-center justify-center">
     <div class="w-full max-w-[392px] rounded-[28px] overflow-hidden shadow-[0_24px_70px_rgba(2,12,27,0.65)] border border-white/15 bg-white flex flex-col">
 
       <!-- Exact Main-App Styled Header Bar (v173) -->
@@ -6042,6 +6044,52 @@
         });
       }
 
+      function getAllRedemptionRecords() {
+        const a = Array.isArray(state.redemptions) ? state.redemptions : [];
+        const b = Array.isArray(state.rewardRedemptions) ? state.rewardRedemptions : [];
+        return a.concat(b);
+      }
+
+      function getLatestRedemptionForPhone(rawPhone) {
+        const pk = normalizePhoneKey(rawPhone);
+        if (!pk || pk.length < 8) return null;
+        let latest = null;
+        let latestMs = 0;
+        getAllRedemptionRecords().forEach(r => {
+          if (!r) return;
+          const rk = normalizePhoneKey(r.phone);
+          if (!rk || rk.length < 8) return;
+          const match = (rk === pk || rk.endsWith(pk.slice(-10)) || pk.endsWith(rk.slice(-10)));
+          if (!match) return;
+          const ms = Date.parse(r.redeemedAt || r.createdAt || r.date || '') || 0;
+          if (!latest || ms >= latestMs) {
+            latest = r;
+            latestMs = ms;
+          }
+        });
+        if (!latest) return null;
+        return { record: latest, redeemedAtMs: latestMs };
+      }
+
+      function getBookingTimestampMs(b) {
+        if (!b) return 0;
+        const cMs = Date.parse(b.createdAt || '');
+        if (!Number.isNaN(cMs) && cMs > 0) return cMs;
+        const dStr = String(b.date || '').trim();
+        const m = dStr.match(/^(\d{4})-(\d{2})-(\d{2})/);
+        if (m) {
+          return new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]), 23, 59, 59).getTime();
+        }
+        return 0;
+      }
+
+      function filterOutRedeemedBookings(list, phoneForCheck) {
+        if (!Array.isArray(list) || list.length === 0) return [];
+        const latest = getLatestRedemptionForPhone(phoneForCheck);
+        if (!latest || !latest.redeemedAtMs) return list;
+        return list.filter(b => getBookingTimestampMs(b) > latest.redeemedAtMs);
+      }
+
       function renderMyBookings() {
         const listEl = document.getElementById('myBookingsList');
         const countBar = document.getElementById('myBookingsCountBar');
@@ -6052,10 +6100,10 @@
 
         let autoPatient = null;
         try {
-          const isStaffMode = document.body.classList.contains('staff-mode') || document.body.classList.contains('admin-mode');
+          const staffActive = (typeof isStaffAuthorized === 'function' && isStaffAuthorized()) || !!isStaffMode;
           const patRaw = localStorage.getItem('almasa_active_patient_v1');
           const patObj = patRaw ? JSON.parse(patRaw) : null;
-          if (!isStaffMode && patObj && patObj.phone) {
+          if (!staffActive && patObj && patObj.phone) {
             autoPatient = patObj;
             if (!(myBookingsManualQuery || '').trim() && !window.__almasaClearedRewardsSearch) {
               myBookingsManualQuery = String(patObj.phone).trim();
@@ -6066,15 +6114,23 @@
         } catch (e) {}
 
         const hist = loadPatientHistory();
-        const matches = getMyBookingsMatches();
+        const rawMatches = getMyBookingsMatches();
+        const activePhoneKey = (myBookingsManualQuery || (autoPatient && autoPatient.phone) || '');
+        const latestRedemptionInfo = getLatestRedemptionForPhone(activePhoneKey);
+        const matches = filterOutRedeemedBookings(rawMatches, activePhoneKey);
 
         if (badge) {
           const savedMatchesCount = (() => {
             if (!hist.phones.length && !hist.codes.length) return 0;
-            return state.bookings.filter(b => {
+            const allSaved = state.bookings.filter(b => {
               const bCode = String(b.code || '').trim().toUpperCase();
               const bPhone = normalizePhoneKey(b.customerPhone);
               return hist.codes.includes(bCode) || (bPhone.length >= 8 && hist.phones.some(hp => bPhone === hp || bPhone.endsWith(hp) || hp.endsWith(bPhone)));
+            });
+            return allSaved.filter(b => {
+              const info = getLatestRedemptionForPhone(b.customerPhone);
+              if (!info || !info.redeemedAtMs) return true;
+              return getBookingTimestampMs(b) > info.redeemedAtMs;
             }).length;
           })();
           badge.textContent = String(savedMatchesCount);
@@ -6166,11 +6222,13 @@
               <div class="w-14 h-14 rounded-2xl bg-amber-50 text-amber-500 mx-auto flex items-center justify-center">
                 <i data-lucide="gift" class="w-7 h-7"></i>
               </div>
-              <h3 class="font-extrabold text-slate-800 text-sm sm:text-base">${isAutoPatientEmpty ? 'أهلاً بك! لم تبدأ أول زيارة لك بعد' : (hasManual ? 'لم يتم العثور على زيارات أو نقاط مطابقة' : 'لا توجد زيارات محفوظة على هذا الجهاز بعد')}</h3>
+              <h3 class="font-extrabold text-slate-800 text-sm sm:text-base">${(latestRedemptionInfo && rawMatches.length > 0) ? 'تم صرف مكافأتك السابقة وتصفير رصيدك بنجاح ✓' : (isAutoPatientEmpty ? 'أهلاً بك! لم تبدأ أول زيارة لك بعد' : (hasManual ? 'لم يتم العثور على زيارات أو نقاط مطابقة' : 'لا توجد زيارات محفوظة على هذا الجهاز بعد'))}</h3>
               <p class="text-xs text-slate-500 max-w-sm mx-auto leading-relaxed">
-                ${hasManual
-                  ? 'تأكد من كتابة رقم الموبايل أو كود الحجز بشكل صحيح، أو اضغط "تحديث الآن" لجلب أحدث البيانات.'
-                  : 'اكتب رقم موبايلك بالأعلى للاستعلام عن عدد زياراتك ونقاط المكافآت المكتسبة لكل فحص، أو ابدأ حجزاً جديداً الآن.'}
+                ${(latestRedemptionInfo && rawMatches.length > 0)
+                  ? 'بدأت الآن دورة مكافآت جديدة من الصفر (3% نقاط). أي حجز جديد بعد صرف المكافأة سيُضاف هنا تلقائياً.'
+                  : (hasManual
+                    ? 'تأكد من كتابة رقم الموبايل أو كود الحجز بشكل صحيح، أو اضغط "تحديث الآن" لجلب أحدث البيانات.'
+                    : 'اكتب رقم موبايلك بالأعلى للاستعلام عن عدد زياراتك ونقاط المكافآت المكتسبة لكل فحص، أو ابدأ حجزاً جديداً الآن.')}
               </p>
               <button type="button" onclick="window.__almasaGoBook && window.__almasaGoBook()" class="mt-1 inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-brand-700 hover:bg-brand-800 text-white text-xs font-extrabold transition">
                 <i data-lucide="calendar-plus" class="w-4 h-4"></i>

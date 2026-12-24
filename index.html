@@ -105,30 +105,35 @@
     }
   </style>
 
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Codystar:wght@400&family=Share+Tech+Mono&display=swap">
   <style>
     #headerLiveClock {
-      background:
-        radial-gradient(rgba(56, 189, 248, 0.16) 1px, transparent 1px),
-        linear-gradient(180deg, rgba(2, 12, 27, 0.92) 0%, rgba(7, 25, 47, 0.94) 100%) !important;
-      background-size: 4px 4px, 100% 100% !important;
-      border: 1px solid rgba(56, 189, 248, 0.52) !important;
-      box-shadow: 0 0 12px rgba(34, 211, 238, 0.25), inset 0 0 10px rgba(14, 165, 233, 0.18) !important;
-      padding-left: 11px !important;
-      padding-right: 11px !important;
-    }
-    #headerLiveClockText {
-      font-family: 'Share Tech Mono', 'Consolas', monospace !important;
-      letter-spacing: 0.08em !important;
-      color: #67e8f9 !important;
-      text-shadow:
-        0 0 4px rgba(103, 232, 249, 0.95),
-        0 0 10px rgba(34, 211, 238, 0.72),
-        0 0 18px rgba(6, 182, 212, 0.45) !important;
+      background: transparent !important;
+      border: none !important;
+      box-shadow: none !important;
+      backdrop-filter: none !important;
+      -webkit-backdrop-filter: none !important;
+      padding: 0 4px !important;
     }
     #headerLiveClock .animate-pulse {
-      background-color: #34d399 !important;
-      box-shadow: 0 0 6px #34d399, 0 0 12px rgba(52, 211, 153, 0.8) !important;
+      display: none !important;
+    }
+    #headerLiveClockText {
+      font-family: 'Codystar', 'Share Tech Mono', monospace !important;
+      font-size: 1.05rem !important;
+      font-weight: 400 !important;
+      line-height: 1 !important;
+      letter-spacing: 0.09em !important;
+      color: #e0f7ff !important;
+      text-shadow:
+        0 0 4px rgba(165, 243, 252, 0.98),
+        0 0 9px rgba(56, 189, 248, 0.88),
+        0 0 16px rgba(14, 165, 233, 0.65) !important;
+    }
+    @media (min-width: 640px) {
+      #headerLiveClockText {
+        font-size: 1.35rem !important;
+      }
     }
   </style>
 </head>
@@ -9748,7 +9753,7 @@
         if (!wrap || !tabsRow) return;
 
         // Show tabs whenever 2+ exams OR a single special exam (EEG/EMG or Sonar)
-        const showWrap = items.length >= 2 || items.some(x => x.kind === 'noslot');
+        const showWrap = items.length >= 1;
         wrap.classList.toggle('hidden', !showWrap);
 
         // "Same time for compatible exams" button only when 2+ schedulable non-MRI-pair exams exist

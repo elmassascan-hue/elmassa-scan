@@ -570,7 +570,7 @@
                   <input type="text" id="manualExamName" autocomplete="off" placeholder="اكتب حرفاً أو اسم الفحص..." class="w-full pr-9 pl-3 py-2.5 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-brand-500">
                   <div id="manualExamSuggestions" class="hidden absolute inset-x-0 top-full mt-1.5 z-40 bg-white border border-slate-200 rounded-2xl shadow-xl max-h-60 overflow-y-auto results-scroll divide-y divide-slate-100"></div>
                 </div>
-                <p class="text-[10px] text-slate-400 mt-1 truncate">أضف أكتر من فحص أو ارفع الروشتة</p>
+                <p class="text-[10px] font-bold text-rose-600 mt-1 truncate">صورة الروشتة إجبارية للمتابعة وحجز الموعد *</p>
               </div>
 
               <div>
@@ -888,7 +888,13 @@
           </div>
 
           <div class="grid grid-cols-1 sm:grid-cols-12 gap-2">
-            <input type="text" id="clientsSearchInput" placeholder="ابحث بالاسم أو رقم الموبايل أو كود الحجز..." class="sm:col-span-5 px-3 py-2 rounded-xl border border-slate-300 text-xs focus:ring-2 focus:ring-brand-500 focus:border-brand-500 outline-none bg-slate-50/70" dir="auto" />
+            <div class="sm:col-span-5 flex items-center gap-1.5 min-w-0">
+              <input type="text" id="clientsSearchInput" placeholder="الاسم أو الموبايل أو كود الحجز أو رقم الإيصال (BNS-...)..." class="flex-1 min-w-0 px-3 py-2 rounded-xl border border-slate-300 text-xs focus:ring-2 focus:ring-brand-500 focus:border-brand-500 outline-none bg-slate-50/70" dir="auto" />
+              <button type="button" id="clientsSearchBtn" class="px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-extrabold whitespace-nowrap transition flex items-center gap-1 shrink-0">
+                <i data-lucide="search" class="w-3.5 h-3.5"></i>
+                بحث
+              </button>
+            </div>
             <select id="clientsSortSelect" class="sm:col-span-4 px-2.5 py-2 rounded-xl border border-slate-300 text-xs font-bold text-slate-700 bg-white focus:ring-2 focus:ring-brand-500 outline-none">
               <option value="score">الترتيب: الأعلى نقاطاً (القيمة + العدد)</option>
               <option value="spent">الأعلى قيمة فواتير (ج.م)</option>
@@ -944,69 +950,85 @@
         </div> <!-- /#clientsLoyaltyView -->
 
         <!-- Price Inquiries & Anti-Snooping Tracker -->
-        <div id="clientsInquiriesView" class="hidden space-y-4">
-          <div class="bg-white rounded-3xl p-4 sm:p-5 shadow-sm border border-slate-200/80 space-y-3.5">
-            <div class="flex items-start justify-between gap-3 flex-wrap">
-              <div class="flex items-center gap-2.5">
-                <div class="w-10 h-10 rounded-2xl bg-rose-100 text-rose-700 flex items-center justify-center shrink-0">
-                  <i data-lucide="shield-alert" class="w-5 h-5"></i>
+        <div id="clientsInquiriesView" class="hidden space-y-3">
+          <!-- Slim Header + Balanced 4-KPI Strip (v152) -->
+          <div class="bg-white rounded-3xl p-3.5 sm:p-4 shadow-sm border border-slate-200/80 space-y-3">
+            <div class="flex items-center justify-between gap-2 flex-wrap">
+              <div class="flex items-center gap-2 min-w-0">
+                <div class="w-9 h-9 rounded-xl bg-rose-50 border border-rose-200/70 text-rose-600 flex items-center justify-center shrink-0">
+                  <i data-lucide="shield-alert" class="w-4.5 h-4.5"></i>
                 </div>
-                <div>
-                  <h2 class="font-extrabold text-slate-800 text-base sm:text-lg leading-tight">استعلامات الأسعار والمراقبة</h2>
-                  <p class="text-xs text-slate-500 mt-0.5">رصد كل رقم يسأل عن الأسعار أو يلغي الطلب بدون إتمام حجز، مع تنبيه للأرقام المتكررة (3+ استعلامات بدون حجز)</p>
+                <div class="min-w-0">
+                  <h2 class="font-extrabold text-slate-800 text-sm sm:text-base leading-tight truncate">استعلامات الأسعار والمراقبة</h2>
+                  <p class="text-[11px] text-slate-500 truncate">تنبيه تلقائي للأرقام المتكررة (3+ استعلامات بدون حجز)</p>
                 </div>
               </div>
-              <div class="flex items-center gap-2 flex-wrap">
-                <button type="button" id="refreshInquiriesBtn" class="px-3.5 py-2 rounded-xl bg-brand-50 hover:bg-brand-100 text-brand-800 text-xs font-extrabold transition flex items-center gap-1.5">
+              <div class="flex items-center gap-1.5 shrink-0">
+                <button type="button" id="refreshInquiriesBtn" class="px-2.5 py-1.5 rounded-xl bg-brand-50 hover:bg-brand-100 text-brand-800 border border-brand-200/70 text-[11px] font-extrabold transition flex items-center gap-1 whitespace-nowrap">
                   <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
-                  تحديث الآن
+                  تحديث
                 </button>
-                <button type="button" id="exportInquiriesCsvBtn" class="px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-extrabold transition flex items-center gap-1.5">
+                <button type="button" id="exportInquiriesCsvBtn" class="px-2.5 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-[11px] font-extrabold transition flex items-center gap-1 whitespace-nowrap">
                   <i data-lucide="file-spreadsheet" class="w-3.5 h-3.5"></i>
                   تصدير Excel
                 </button>
-                <button type="button" id="clearInquiriesBtn" class="px-3.5 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-extrabold transition flex items-center gap-1.5">
+                <button type="button" id="clearInquiriesBtn" class="px-2.5 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-[11px] font-extrabold transition flex items-center gap-1 whitespace-nowrap">
                   <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
-                  مسح السجل
+                  مسح
                 </button>
               </div>
             </div>
 
-            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
-              <div class="rounded-2xl bg-slate-50 border border-slate-200/70 p-3">
-                <p class="text-[11px] font-bold text-slate-500">إجمالي الاستعلامات</p>
-                <p id="inquiriesKpiTotal" class="text-xl font-extrabold text-slate-900 mt-0.5">0</p>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+              <div class="rounded-2xl bg-rose-50/80 border border-rose-200/70 px-3 py-2 flex items-center justify-between">
+                <span class="text-[11px] font-bold text-rose-800">بدون حجز (مرات)</span>
+                <span id="inquiriesKpiTotal" class="text-lg font-extrabold text-rose-900 tabular-nums">0</span>
               </div>
-              <div class="rounded-2xl bg-brand-50/80 border border-brand-200/70 p-3">
-                <p class="text-[11px] font-bold text-brand-800">أرقام فريدة</p>
-                <p id="inquiriesKpiUnique" class="text-xl font-extrabold text-brand-900 mt-0.5">0</p>
+              <div class="rounded-2xl bg-sky-50/80 border border-sky-200/70 px-3 py-2 flex items-center justify-between">
+                <span class="text-[11px] font-bold text-sky-800">مرة واحدة</span>
+                <span id="inquiriesKpiUnique" class="text-lg font-extrabold text-sky-900 tabular-nums">0</span>
               </div>
-              <div class="rounded-2xl bg-rose-50/80 border border-rose-200/70 p-3">
-                <p class="text-[11px] font-bold text-rose-800">بدون حجز (للمتابعة)</p>
-                <p id="inquiriesKpiUnconverted" class="text-xl font-extrabold text-rose-900 mt-0.5">0</p>
+              <div class="rounded-2xl bg-amber-50/90 border border-amber-200/80 px-3 py-2 flex items-center justify-between">
+                <span class="text-[11px] font-bold text-amber-900">متكرر (2+)</span>
+                <span id="inquiriesKpiUnconverted" class="text-lg font-extrabold text-amber-900 tabular-nums">0</span>
               </div>
-              <div class="rounded-2xl bg-emerald-50/80 border border-emerald-200/70 p-3">
-                <p class="text-[11px] font-bold text-emerald-800">تحوّل لحجز</p>
-                <p id="inquiriesKpiConverted" class="text-xl font-extrabold text-emerald-900 mt-0.5">0</p>
+              <div class="rounded-2xl bg-emerald-50/80 border border-emerald-200/70 px-3 py-2 flex items-center justify-between">
+                <span class="text-[11px] font-bold text-emerald-800">تحوّل لحجز</span>
+                <span id="inquiriesKpiConverted" class="text-lg font-extrabold text-emerald-900 tabular-nums">0</span>
               </div>
             </div>
+          </div>
 
-            <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5">
-              <input type="text" id="inquiriesSearchInput" placeholder="ابحث بالاسم أو رقم الموبايل أو اسم الفحص..." class="sm:col-span-7 px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs sm:text-sm focus:ring-2 focus:ring-brand-500 focus:border-brand-500 outline-none bg-slate-50/60" dir="auto" />
-              <select id="inquiriesFilterSelect" class="sm:col-span-5 px-3 py-2.5 rounded-xl border border-slate-300 text-xs sm:text-sm font-bold text-slate-700 bg-white focus:ring-2 focus:ring-brand-500 outline-none">
-                <option value="all">كل الأرقام المسجلة</option>
-                <option value="unconverted">بدون حجز فقط (للمتابعة)</option>
+          <!-- Unified Search + Instant Filter Pills + Results Card (v152) -->
+          <div class="bg-white rounded-3xl p-3.5 sm:p-4 shadow-sm border border-slate-200/80 space-y-3">
+            <div class="flex flex-col sm:flex-row sm:items-center gap-2">
+              <div class="relative flex-1 min-w-0">
+                <input type="text" id="inquiriesSearchInput" placeholder="ابحث بالاسم أو الموبايل أو اسم الفحص..." class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm focus:ring-2 focus:ring-brand-500 focus:border-brand-500 outline-none bg-slate-50/60" dir="auto" />
+              </div>
+              <div id="inquiriesFilterPills" class="flex items-center gap-1.5 flex-wrap shrink-0">
+                <button type="button" data-inq-filter="unconverted" class="inq-pill-btn px-2.5 py-1.5 rounded-xl text-[11px] font-extrabold bg-slate-900 text-white shadow-xs transition whitespace-nowrap">بدون حجز</button>
+                <button type="button" data-inq-filter="once" class="inq-pill-btn px-2.5 py-1.5 rounded-xl text-[11px] font-bold bg-slate-100 text-slate-600 hover:bg-sky-50 hover:text-sky-800 transition whitespace-nowrap">مرة واحدة</button>
+                <button type="button" data-inq-filter="repeat" class="inq-pill-btn px-2.5 py-1.5 rounded-xl text-[11px] font-bold bg-slate-100 text-slate-600 hover:bg-amber-50 hover:text-amber-800 transition whitespace-nowrap">متكرر 2+</button>
+                <button type="button" data-inq-filter="suspect" class="inq-pill-btn px-2.5 py-1.5 rounded-xl text-[11px] font-bold bg-slate-100 text-slate-600 hover:bg-rose-50 hover:text-rose-700 transition whitespace-nowrap">مشتبه 3+</button>
+                <button type="button" data-inq-filter="cancelled" class="inq-pill-btn px-2.5 py-1.5 rounded-xl text-[11px] font-bold bg-slate-100 text-slate-600 hover:bg-slate-200 transition whitespace-nowrap">إلغاء</button>
+                <button type="button" data-inq-filter="converted" class="inq-pill-btn px-2.5 py-1.5 rounded-xl text-[11px] font-bold bg-slate-100 text-slate-600 hover:bg-emerald-50 hover:text-emerald-700 transition whitespace-nowrap">تحوّل لحجز</button>
+                <button type="button" data-inq-filter="all" class="inq-pill-btn px-2.5 py-1.5 rounded-xl text-[11px] font-bold bg-slate-100 text-slate-600 hover:bg-slate-200 transition whitespace-nowrap">الكل</button>
+              </div>
+              <select id="inquiriesFilterSelect" class="hidden" aria-hidden="true">
+                <option value="unconverted" selected>بدون حجز فقط (للمتابعة)</option>
+                <option value="once">استعلم مرة واحدة</option>
+                <option value="repeat">متكرر (2+ بدون حجز)</option>
                 <option value="suspect">مشتبه تطفل أسعار (3+ مرات بدون حجز)</option>
                 <option value="cancelled">لها محاولات إلغاء</option>
                 <option value="converted">تحوّلت لحجز فعلي</option>
+                <option value="all">كل الأرقام المسجلة</option>
               </select>
             </div>
-            <p class="text-[11px] text-slate-500">
-              يتم تسجيل كل عملية <strong>معرفة السعر</strong> أو <strong>إلغاء الطلب</strong> تلقائياً بعد التحقق من صحة رقم الموبايل. يتم تحديث حالة الرقم إلى <strong>تحوّل لحجز</strong> تلقائياً بمجرد وجود حجز فعلي غير ملغي لنفس الرقم.
-            </p>
-          </div>
 
-          <div id="inquiriesListContainer" class="space-y-3"></div>
+            <div class="border-t border-slate-100 pt-2.5">
+              <div id="inquiriesListContainer" class="space-y-2.5"></div>
+            </div>
+          </div>
         </div> <!-- /#clientsInquiriesView -->
       </div>
     </section>
@@ -1134,8 +1156,8 @@
         <div class="grid grid-cols-1 sm:grid-cols-12 gap-1.5 pt-1 border-t border-slate-100 items-center">
           <div class="sm:col-span-6 flex items-center gap-1">
             <input type="date" id="filterBookingDate" class="flex-1 min-w-0 border border-slate-200 rounded-lg px-2 py-1 text-xs bg-slate-50 font-medium focus:outline-none focus:ring-2 focus:ring-brand-500">
-            <button type="button" id="filterTodayBtn" class="px-2.5 py-1 rounded-lg bg-teal-600 hover:bg-teal-700 text-white text-[11px] font-bold whitespace-nowrap transition shrink-0">اليوم</button>
-            <button type="button" id="filterAllDatesBtn" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-bold whitespace-nowrap transition shrink-0">الكل</button>
+            <button type="button" id="filterTodayBtn" class="min-w-[54px] h-[30px] px-3 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 text-[11px] font-extrabold whitespace-nowrap transition shrink-0 flex items-center justify-center">اليوم</button>
+            <button type="button" id="filterAllDatesBtn" class="min-w-[54px] h-[30px] px-3 rounded-lg bg-teal-600 hover:bg-teal-700 text-white text-[11px] font-extrabold whitespace-nowrap transition shrink-0 flex items-center justify-center shadow-xs">الكل</button>
           </div>
           <div class="sm:col-span-6">
             <select id="filterDevice" class="w-full border border-slate-200 rounded-lg px-2 py-1 text-xs bg-slate-50 font-semibold focus:outline-none focus:ring-2 focus:ring-brand-500">
@@ -1256,11 +1278,9 @@
                   <option value="أشعة مقطعية">أشعة مقطعية (CT)</option>
                   <option value="أشعة سينية">أشعة عادية / سينية (X-Ray)</option>
                   <option value="سونار ودوبلر">سونار ودوبلر</option>
+                  <option value="إيكو">إيكو (Echo)</option>
                   <option value="رسم مخ">رسم مخ (EEG)</option>
                   <option value="رسم عصب">رسم عصب (NCS)</option>
-                  <option value="بانوراما وأسنان">بانوراما وأسنان</option>
-                  <option value="ماموجرام">ماموجرام</option>
-                  <option value="فحوصات أخرى">فحوصات أخرى</option>
                 </select>
               </div>
               <div class="sm:col-span-2">
@@ -1871,18 +1891,22 @@
     </div>
   </div>
 
-  <!-- In-App Live Camera Capture Modal for Prescription (v76) -->
-  <div id="rxCameraModal" class="fixed inset-0 bg-slate-950/90 z-50 hidden flex-col items-center justify-center p-3">
+  <!-- In-App Live Camera Capture Modal for Prescription (v150 stabilized) -->
+  <div id="rxCameraModal" class="fixed inset-0 bg-slate-950/95 z-[9990] hidden flex-col items-center justify-center p-3">
     <div class="w-full max-w-sm bg-slate-900 rounded-3xl overflow-hidden shadow-2xl border border-white/15 flex flex-col">
-      <div class="flex items-center justify-between px-4 py-2.5 text-white">
+      <div class="flex items-center justify-between gap-2 px-4 py-2.5 text-white">
         <span class="text-xs font-extrabold flex items-center gap-1.5">
           <i data-lucide="camera" class="w-4 h-4 text-sky-300"></i>
           تصوير الروشتة
         </span>
-        <button type="button" id="rxCameraCloseBtn" class="px-2.5 py-1 rounded-lg bg-white/15 hover:bg-white/25 text-white text-xs font-bold">إغلاق</button>
+        <div class="flex items-center gap-1.5">
+          <button type="button" id="rxCameraNativeBtn" class="px-2.5 py-1 rounded-lg bg-sky-500/25 hover:bg-sky-500/40 text-sky-100 text-[11px] font-bold">كاميرا الهاتف</button>
+          <button type="button" id="rxCameraCloseBtn" class="px-2.5 py-1 rounded-lg bg-white/15 hover:bg-white/25 text-white text-xs font-bold">إغلاق</button>
+        </div>
       </div>
-      <div class="relative bg-black">
-        <video id="rxCameraVideo" playsinline autoplay muted class="w-full max-h-[60vh] object-cover block"></video>
+      <div class="relative bg-black w-full aspect-[3/4] max-h-[58vh] overflow-hidden">
+        <video id="rxCameraVideo" playsinline autoplay muted class="w-full h-full object-cover block"></video>
+        <div id="rxCameraLoadingHint" class="hidden absolute inset-0 bg-black/75 flex items-center justify-center text-white text-xs font-bold">جاري تشغيل الكاميرا...</div>
       </div>
       <div class="p-4 flex items-center justify-center bg-slate-900">
         <button type="button" id="rxCameraCaptureBtn" class="px-6 py-2.5 rounded-full bg-white hover:bg-sky-50 text-slate-900 font-extrabold text-sm shadow-lg flex items-center gap-2 active:scale-95 transition">
@@ -3956,6 +3980,17 @@
         if (currentBookingStep === 1) {
           setBookingStep(2);
         } else if (currentBookingStep === 2) {
+          const isStaffOrAdmin = document.body.classList.contains('staff-mode') || document.body.classList.contains('admin-mode');
+          if (!isStaffOrAdmin && (!Array.isArray(uploadedPrescriptions) || uploadedPrescriptions.length === 0)) {
+            showToast('برجاء تصوير أو رفع صورة الروشتة أولاً للمتابعة *');
+            const box = document.getElementById('prescriptionPreviewBox');
+            if (box) {
+              box.scrollIntoView({ behavior: 'smooth', block: 'center' });
+              box.classList.add('ring-2', 'ring-rose-500', 'rounded-2xl');
+              setTimeout(() => box.classList.remove('ring-2', 'ring-rose-500', 'rounded-2xl'), 2600);
+            }
+            return;
+          }
           const dateVal = document.getElementById('bookingDate')?.value || '';
           if (!dateVal) {
             showToast('اختر التاريخ المطلوب أولاً');
@@ -4809,7 +4844,8 @@
           age: ageVal,
           exams: examNames,
           examsCount: examNames.length,
-          total
+          total,
+          reason: String(extra.reason || '').trim()
         };
         state.priceInquiries.unshift(entry);
         if (state.priceInquiries.length > 500) state.priceInquiries = state.priceInquiries.slice(0, 500);
@@ -4877,6 +4913,7 @@
               phone,
               names: new Set(),
               ages: new Set(),
+              reasons: new Set(),
               checkCount: 0,
               cancelCount: 0,
               totalCount: 0,
@@ -4893,6 +4930,7 @@
           else rec.checkCount += 1;
           if (inq.name) rec.names.add(String(inq.name).trim());
           if (inq.age) rec.ages.add(String(inq.age).trim());
+          if (inq.reason) rec.reasons.add(String(inq.reason).trim());
           if (Array.isArray(inq.exams)) inq.exams.forEach(e => { if (e) rec.examsSet.add(e); });
           let computedTotal = Number(inq.total) || 0;
           if (computedTotal <= 0 && Array.isArray(inq.exams) && inq.exams.length > 0 && Array.isArray(state.services)) {
@@ -4957,9 +4995,13 @@
         const kpiUnique = document.getElementById('inquiriesKpiUnique');
         const kpiUnconv = document.getElementById('inquiriesKpiUnconverted');
         const kpiConv = document.getElementById('inquiriesKpiConverted');
-        if (kpiTotal) kpiTotal.textContent = String(allInquiries.length);
-        if (kpiUnique) kpiUnique.textContent = String(profiles.length);
-        if (kpiUnconv) kpiUnconv.textContent = String(unconvertedCount);
+        const unconvertedProfiles = profiles.filter(p => !p.converted);
+        const unconvertedEventsCount = unconvertedProfiles.reduce((s, p) => s + (p.totalCount || 0), 0);
+        const onceCount = unconvertedProfiles.filter(p => p.totalCount === 1).length;
+        const repeatCount = unconvertedProfiles.filter(p => p.totalCount >= 2).length;
+        if (kpiTotal) kpiTotal.textContent = String(unconvertedEventsCount);
+        if (kpiUnique) kpiUnique.textContent = String(onceCount);
+        if (kpiUnconv) kpiUnconv.textContent = String(repeatCount);
         if (kpiConv) kpiConv.textContent = String(convertedCount);
 
         if (!container) return;
@@ -4971,6 +5013,8 @@
 
         const filtered = profiles.filter(p => {
           if (flt === 'unconverted' && p.converted) return false;
+          if (flt === 'once' && (p.converted || p.totalCount !== 1)) return false;
+          if (flt === 'repeat' && (p.converted || p.totalCount < 2)) return false;
           if (flt === 'converted' && !p.converted) return false;
           if (flt === 'suspect' && !p.isSuspect) return false;
           if (flt === 'cancelled' && p.cancelCount === 0) return false;
@@ -5032,6 +5076,7 @@
               <div class="flex items-center gap-1.5 flex-wrap">
                 ${examsHtml}
               </div>
+              ${p.reasons && p.reasons.size ? `<div class="flex items-center gap-1.5 flex-wrap pt-0.5">${Array.from(p.reasons).map(r => `<span class="px-2 py-0.5 rounded-lg bg-rose-50 border border-rose-200/80 text-rose-700 text-[10.5px] font-bold">سبب الإلغاء: ${escapeHtml(r)}</span>`).join('')}</div>` : ''}
 
               <div class="flex items-center justify-between gap-2 pt-2 border-t border-slate-100 flex-wrap">
                 <span class="text-xs font-bold text-slate-600">آخر إجمالي مستعلم عنه: <strong class="text-brand-800">${p.lastTotal > 0 ? `${p.lastTotal} ${escapeHtml(cur)}` : 'يُحدد بالمراجعة'}</strong></span>
@@ -5241,10 +5286,14 @@
         const totalRevenue = allProfiles.reduce((s, c) => s + c.totalSpent, 0);
         const avgPerClient = totalClients > 0 ? Math.round(totalRevenue / totalClients) : 0;
 
-        // Top 10 strictly by visit count desc, then total spent desc
-        const top10List = allProfiles.slice().sort((a, b) => {
-          return (b.activeCount - a.activeCount) || (b.totalSpent - a.totalSpent);
-        }).slice(0, 10);
+        // Top 10 excludes clients whose reward points were redeemed down to 0
+        const top10List = allProfiles
+          .filter(c => (Number(c.points) || 0) > 0)
+          .slice()
+          .sort((a, b) => {
+            return (b.activeCount - a.activeCount) || (b.totalSpent - a.totalSpent);
+          })
+          .slice(0, 10);
         const topVisitor = top10List[0] || null;
         const top10Revenue = top10List.reduce((s, c) => s + c.totalSpent, 0);
 
@@ -5327,8 +5376,14 @@
         const filtered = !rawQ ? allProfiles : allProfiles.filter(c => {
           const nameHit = (typeof normalizeArabicSearch === 'function' ? normalizeArabicSearch(c.name) : c.name.toLowerCase()).includes(qNorm);
           const phoneHit = qPhone.length >= 3 && normalizePhoneKey(c.phone).includes(qPhone);
-          const codeHit = c.bookings.some(b => String(b.code || '').toLowerCase().includes(rawQ.toLowerCase()));
-          return nameHit || phoneHit || codeHit;
+          const qLow = rawQ.toLowerCase();
+          const codeHit = c.bookings.some(b => String(b.code || '').toLowerCase().includes(qLow));
+          const memberHit = Array.isArray(c.memberNames) && c.memberNames.some(mn => (typeof normalizeArabicSearch === 'function' ? normalizeArabicSearch(mn) : String(mn).toLowerCase()).includes(qNorm));
+          const redemptionHit = (Array.isArray(state.rewardRedemptions) ? state.rewardRedemptions : []).some(r => {
+            if (normalizePhoneKey(r.phone || r.customerPhone || '') !== normalizePhoneKey(c.phone)) return false;
+            return [r.voucherNo, r.voucher, r.reference, r.id, r.note, r.notes, r.code].some(v => String(v || '').toLowerCase().includes(qLow));
+          });
+          return nameHit || phoneHit || codeHit || memberHit || redemptionHit;
         });
 
         if (filtered.length === 0) {
@@ -5364,7 +5419,7 @@
         if (elRC) elRC.textContent = String((state.clients || []).length);
         if (elTh && document.activeElement !== elTh) elTh.value = String(threshold);
 
-        const activeCliFilter = window.__almasaCliFilter || 'all';
+        const activeCliFilter = rawQ ? 'all' : (window.__almasaCliFilter || 'all');
         const displayFiltered = activeCliFilter === 'eligible'
           ? filtered.filter(c => c.points >= threshold)
           : activeCliFilter === 'unnotified'
@@ -6418,6 +6473,7 @@
         }
         if (tabName === 'clients') { renderClientsDashboard(); renderInquiriesDashboard(); }
         if (tabName === 'bookings') renderBookings();
+        if (typeof window.__almasaSyncWelcomeBar === 'function') window.__almasaSyncWelcomeBar();
         if (tabName === 'settings') renderAdminPanel();
         if (tabName === 'book') {
           renderModalityGrid();
@@ -6475,6 +6531,10 @@
         const curDate = getTodayISO();
         const form = document.getElementById('bookingForm');
         if (form) form.reset();
+        ['customerName', 'customerPhone', 'customerAge', 'customerNotes'].forEach(fid => {
+          const el = document.getElementById(fid);
+          if (el) el.value = '';
+        });
         selectedServiceId = null;
         selectedExams = [];
         selectedTime = '';
@@ -6550,6 +6610,20 @@
       }
 
       function openPriceModal() {
+        const __isStaffOrAdmin = document.body.classList.contains('staff-mode') || document.body.classList.contains('admin-mode');
+        if (!__isStaffOrAdmin && (!Array.isArray(uploadedPrescriptions) || uploadedPrescriptions.length === 0)) {
+          showToast('برجاء تصوير أو رفع صورة الروشتة أولاً للاستعلام عن السعر *');
+          if (typeof setBookingStep === 'function') setBookingStep(2);
+          setTimeout(() => {
+            const box = document.getElementById('prescriptionPreviewBox');
+            if (box) {
+              box.scrollIntoView({ behavior: 'smooth', block: 'center' });
+              box.classList.add('ring-2', 'ring-rose-500', 'rounded-2xl');
+              setTimeout(() => box.classList.remove('ring-2', 'ring-rose-500', 'rounded-2xl'), 2600);
+            }
+          }, 120);
+          return;
+        }
         const guardBtn = document.getElementById('checkPriceBtn');
         if (guardBtn && guardBtn.getAttribute('data-wa-guard') === '1') {
           const items = getCurrentBookingExams();
@@ -6674,18 +6748,74 @@
         closePriceModal();
         resetBookingFormState(true);
       });
-      document.getElementById('cancelBookingFormBtn').addEventListener('click', () => {
-        openConfirm('إلغاء الحجز', 'هل تريد إلغاء البيانات المدخلة وتفريغ طلب الحجز؟', () => {
+      (() => {
+        const modal = document.getElementById('patientDraftCancelModal');
+        const reasonInp = document.getElementById('draftCancelReasonInput');
+        const closeBtn = document.getElementById('draftCancelCloseBtn');
+        const keepBtn = document.getElementById('draftCancelKeepBtn');
+        const confirmBtn = document.getElementById('draftCancelConfirmBtn');
+        const chips = modal ? modal.querySelectorAll('.draft-reason-chip') : [];
+        let selectedReason = '';
+
+        const syncChipStyles = () => {
+          chips.forEach(ch => {
+            const active = ch.getAttribute('data-reason') === selectedReason;
+            ch.className = active
+              ? 'draft-reason-chip px-3 py-1.5 rounded-xl bg-rose-600 text-white border border-rose-600 text-xs font-extrabold transition shadow-xs'
+              : 'draft-reason-chip px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-rose-50 hover:text-rose-700 border border-slate-200 text-xs font-bold text-slate-700 transition';
+          });
+        };
+        const closeDraftModal = () => {
+          if (!modal) return;
+          modal.classList.add('hidden');
+          modal.classList.remove('flex');
+        };
+        chips.forEach(ch => {
+          ch.addEventListener('click', () => {
+            const r = ch.getAttribute('data-reason') || '';
+            selectedReason = (selectedReason === r) ? '' : r;
+            if (reasonInp && selectedReason) reasonInp.value = '';
+            syncChipStyles();
+          });
+        });
+        if (reasonInp) {
+          reasonInp.addEventListener('input', () => {
+            if (reasonInp.value.trim()) {
+              selectedReason = '';
+              syncChipStyles();
+            }
+          });
+        }
+        closeBtn?.addEventListener('click', closeDraftModal);
+        keepBtn?.addEventListener('click', closeDraftModal);
+        modal?.addEventListener('click', (e) => { if (e.target === modal) closeDraftModal(); });
+
+        document.getElementById('cancelBookingFormBtn').addEventListener('click', () => {
+          selectedReason = '';
+          if (reasonInp) reasonInp.value = '';
+          syncChipStyles();
+          if (modal) {
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            refreshIcons();
+          }
+        });
+
+        confirmBtn?.addEventListener('click', () => {
+          const customReason = (reasonInp ? reasonInp.value : '').trim();
+          const finalReason = customReason || selectedReason || 'لم يحدد السبب';
           const items = getCurrentBookingExams();
           const nameVal = String(document.getElementById('customerName')?.value || '').trim();
           const phoneVal = normalizeEgyptMobile(document.getElementById('customerPhone')?.value || '');
           const ageVal = String(document.getElementById('customerAge')?.value || '').trim();
           if (isValidEgyptMobile(phoneVal) || items.length > 0 || nameVal.length >= 2) {
-            logPriceInquiry('cancelled', items, { name: nameVal, phone: phoneVal, age: ageVal });
+            logPriceInquiry('cancelled', items, { name: nameVal, phone: phoneVal, age: ageVal, reason: finalReason });
           }
+          closeDraftModal();
           resetBookingFormState(true);
+          window.scrollTo({ top: 0, behavior: 'smooth' });
         });
-      });
+      })();
 
       // Bind Inquiries sub-tabs and controls
       document.getElementById('clientsSubTabLoyalty')?.addEventListener('click', () => switchClientsSubTab('loyalty'));
@@ -6887,6 +7017,20 @@
       // Booking form submit
       document.getElementById('bookingForm').addEventListener('submit', (e) => {
         e.preventDefault();
+        const __isStaffOrAdmin = document.body.classList.contains('staff-mode') || document.body.classList.contains('admin-mode');
+        if (!__isStaffOrAdmin && (!Array.isArray(uploadedPrescriptions) || uploadedPrescriptions.length === 0)) {
+          showToast('رفع أو تصوير الروشتة إجباري لإتمام الحجز *');
+          setBookingStep(2);
+          setTimeout(() => {
+            const box = document.getElementById('prescriptionPreviewBox');
+            if (box) {
+              box.scrollIntoView({ behavior: 'smooth', block: 'center' });
+              box.classList.add('ring-2', 'ring-rose-500', 'rounded-2xl');
+              setTimeout(() => box.classList.remove('ring-2', 'ring-rose-500', 'rounded-2xl'), 2600);
+            }
+          }, 120);
+          return;
+        }
         const srv = state.services.find(s => s.id === selectedServiceId);
         const dateVal = bookingDateInput.value;
         const name = document.getElementById('customerName').value.trim();
@@ -7330,7 +7474,34 @@
           return;
         }
         const list = (typeof getFilteredBookings === 'function' ? getFilteredBookings() : state.bookings) || state.bookings;
-        const rowsToExport = list.length ? list : state.bookings;
+        const parseTimeToMinutes = (raw) => {
+          const s = String(raw || '').trim();
+          if (!s || /يُحدد|يحدد|تنسيق/.test(s)) return 9999;
+          const matches = s.match(/(\d{1,2}):(\d{2})\s*(ص|م|AM|PM|am|pm)?/g);
+          if (!matches || !matches.length) return 9999;
+          let minVal = 9999;
+          matches.forEach(tok => {
+            const m = tok.match(/(\d{1,2}):(\d{2})\s*(ص|م|AM|PM|am|pm)?/);
+            if (!m) return;
+            let h = parseInt(m[1], 10);
+            const mm = parseInt(m[2], 10);
+            const mer = (m[3] || '').toUpperCase();
+            if (mer === 'م' || mer === 'PM') { if (h < 12) h += 12; }
+            else if (mer === 'ص' || mer === 'AM') { if (h === 12) h = 0; }
+            const total = h * 60 + mm;
+            if (total < minVal) minVal = total;
+          });
+          return minVal;
+        };
+        const rowsToExport = [...(list.length ? list : state.bookings)].sort((a, b) => {
+          const da = String(a.date || '').trim() || '9999-99-99';
+          const db = String(b.date || '').trim() || '9999-99-99';
+          if (da !== db) return da.localeCompare(db);
+          const ta = parseTimeToMinutes(a.time);
+          const tb = parseTimeToMinutes(b.time);
+          if (ta !== tb) return ta - tb;
+          return String(a.code || '').localeCompare(String(b.code || ''));
+        });
         const today = getTodayISO();
         const statusAr = { pending: 'قيد الانتظار', confirmed: 'مؤكد', cancelled: 'ملغي' };
         const statusStyle = {
@@ -8601,15 +8772,25 @@
 
       // v76: Real Live Camera Capture for Prescription via getUserMedia (works like QR scanner!)
       let __rxCamStream = null;
+      let __rxCamOpening = false;
       const stopRxCamera = () => {
+        __rxCamOpening = false;
+        const video = document.getElementById('rxCameraVideo');
+        if (video) {
+          try { video.pause(); } catch (e) {}
+          video.srcObject = null;
+        }
         if (__rxCamStream) {
-          __rxCamStream.getTracks().forEach(t => t.stop());
+          __rxCamStream.getTracks().forEach(t => { try { t.stop(); } catch (e) {} });
           __rxCamStream = null;
         }
+        const hint = document.getElementById('rxCameraLoadingHint');
+        if (hint) hint.classList.add('hidden');
         const m = document.getElementById('rxCameraModal');
         if (m) { m.classList.add('hidden'); m.classList.remove('flex'); }
       };
       window.__almasaOpenRxCamera = async () => {
+        if (__rxCamOpening) return;
         if (uploadedPrescriptions.length >= MAX_RX_IMAGES) {
           return showToast(`تم الوصول للحد الأقصى (${MAX_RX_IMAGES} صور)`);
         }
@@ -8618,24 +8799,60 @@
           if (camInp) { camInp.value = ''; camInp.click(); }
           return;
         }
+        __rxCamOpening = true;
+        const video = document.getElementById('rxCameraVideo');
+        const m = document.getElementById('rxCameraModal');
+        const hint = document.getElementById('rxCameraLoadingHint');
         try {
-          stopRxCamera();
-          __rxCamStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' } }, audio: false });
-          const video = document.getElementById('rxCameraVideo');
-          const m = document.getElementById('rxCameraModal');
-          if (!video || !m) return;
-          video.srcObject = __rxCamStream;
-          await video.play();
-          m.classList.remove('hidden');
-          m.classList.add('flex');
+          if (__rxCamStream) {
+            __rxCamStream.getTracks().forEach(t => { try { t.stop(); } catch (e) {} });
+            __rxCamStream = null;
+          }
+          if (m) { m.classList.remove('hidden'); m.classList.add('flex'); }
+          if (hint) hint.classList.remove('hidden');
+          const stream = await navigator.mediaDevices.getUserMedia({
+            video: {
+              facingMode: { ideal: 'environment' },
+              width: { ideal: 1280, max: 1920 },
+              height: { ideal: 960, max: 1440 },
+              frameRate: { ideal: 24, max: 30 }
+            },
+            audio: false
+          });
+          if (!__rxCamOpening) {
+            stream.getTracks().forEach(t => { try { t.stop(); } catch (e) {} });
+            return;
+          }
+          __rxCamStream = stream;
+          if (!video || !m) { stopRxCamera(); return; }
+          video.muted = true;
+          video.playsInline = true;
+          video.srcObject = stream;
+          await new Promise((resolve) => {
+            if (video.readyState >= 1) return resolve();
+            const timer = setTimeout(resolve, 1800);
+            video.onloadedmetadata = () => { clearTimeout(timer); resolve(); };
+          });
+          await video.play().catch(() => {});
+          if (hint) hint.classList.add('hidden');
+          __rxCamOpening = false;
           refreshIcons();
         } catch (err) {
-          showToast('تعذّر فتح الكاميرا — اسمح بصلاحية الكاميرا أو اختر من المعرض');
+          stopRxCamera();
+          showToast('تعذّر فتح الكاميرا — جاري فتح كاميرا الهاتف');
           const camInp = document.getElementById('prescriptionCameraInput');
           if (camInp) { camInp.value = ''; camInp.click(); }
         }
       };
       document.getElementById('rxCameraCloseBtn')?.addEventListener('click', stopRxCamera);
+      document.getElementById('rxCameraNativeBtn')?.addEventListener('click', () => {
+        stopRxCamera();
+        const camInp = document.getElementById('prescriptionCameraInput');
+        if (camInp) { camInp.value = ''; camInp.click(); }
+      });
+      document.getElementById('rxCameraModal')?.addEventListener('click', (e) => {
+        if (e.target && e.target.id === 'rxCameraModal') stopRxCamera();
+      });
       document.getElementById('rxCameraCaptureBtn')?.addEventListener('click', () => {
         const video = document.getElementById('rxCameraVideo');
         if (!video || !video.videoWidth) return;
@@ -9325,76 +9542,104 @@
       }
 
       analyzeBtn.addEventListener('click', async () => {
-        const apiKey = (localStorage.getItem(KEY_STORE) || '').replace(/[\s'"]+/g, '');
-        if (!apiKey) {
-          if (keyBox) keyBox.classList.remove('hidden');
-          setStatus('أضف مفتاح Gemini API المجاني أولاً ثم اضغط حفظ.', 'warn');
-          return;
-        }
         analyzeBtn.disabled = true;
-        setStatus('جارٍ تجهيز صورة الروشتة...', 'warn');
-        let imgMime = 'image/jpeg';
-        let imgB64 = '';
+        setStatus('جارٍ قراءة وترجمة الروشتة بالذكاء الاصطناعي...', 'warn');
         try {
+          const sheetUrl = (typeof window.__almasaGetSheetUrl === 'function') ? window.__almasaGetSheetUrl() : '';
+          let reqPayload = { action: 'analyzeRx' };
+
           if (img.src && img.src.startsWith('data:image')) {
             const m = img.src.match(/^data:([^;]+);base64,(.+)$/);
             if (!m) throw new Error('تعذّر قراءة بيانات الصورة المحلية.');
-            imgMime = m[1];
-            imgB64 = m[2];
+            reqPayload.mimeType = m[1];
+            reqPayload.base64 = m[2];
           } else {
             const rawUrl = (img.src || '') + ' ' + (frame ? (frame.src || '') : '');
             const idMatch = rawUrl.match(/(?:[?&]id=|\/d\/)([a-zA-Z0-9_-]{15,})/);
             const fileId = idMatch ? idMatch[1] : '';
-            const sheetUrl = (typeof window.__almasaGetSheetUrl === 'function') ? window.__almasaGetSheetUrl() : '';
-            if (!fileId || !sheetUrl) {
-              throw new Error('تعذّر جلب صورة الروشتة من Google Drive — تأكد من ربط الشيت أو افتح الصورة في نافذة جديدة.');
+            if (!fileId) {
+              throw new Error('تعذّر تحديد معرف صورة الروشتة من Google Drive.');
             }
-            const drResp = await fetch(sheetUrl, {
+            reqPayload.fileId = fileId;
+          }
+
+          let finalTxt = '';
+          let usedServer = false;
+
+          // 1) Preferred: server-side Apps Script proxy (no browser API key needed ever!)
+          if (sheetUrl) {
+            try {
+              const sResp = await fetch(sheetUrl, {
+                method: 'POST',
+                headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                body: JSON.stringify(reqPayload)
+              });
+              const sData = await sResp.json();
+              if (sData && sData.ok && sData.text) {
+                finalTxt = String(sData.text).trim();
+                usedServer = true;
+              } else if (sData && sData.missingKey) {
+                usedServer = false;
+              } else if (sData && sData.error && !/unknown action/i.test(String(sData.error))) {
+                throw new Error(sData.error);
+              }
+            } catch (srvErr) {
+              if (!/missingKey|Failed to fetch/i.test(String(srvErr))) {
+                throw srvErr;
+              }
+            }
+          }
+
+          // 2) Optional fallback: localStorage key (only if server key isn't configured yet)
+          if (!usedServer) {
+            const apiKey = (localStorage.getItem(KEY_STORE) || '').replace(/[\s'"]+/g, '');
+            if (!apiKey) {
+              if (keyBox) keyBox.classList.remove('hidden');
+              setStatus('أضف GEMINI_API_KEY مرة واحدة داخل Google Apps Script (Script Properties) أو أدخل المفتاح هنا.', 'warn');
+              return;
+            }
+            let imgMime = reqPayload.mimeType || 'image/jpeg';
+            let imgB64 = reqPayload.base64 || '';
+            if (!imgB64 && reqPayload.fileId && sheetUrl) {
+              const drResp = await fetch(sheetUrl, {
+                method: 'POST',
+                headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                body: JSON.stringify({ action: 'getDriveImage', fileId: reqPayload.fileId })
+              });
+              const drData = await drResp.json();
+              if (!drData || !drData.ok || !drData.base64) {
+                throw new Error('تعذّر جلب صورة الروشتة من Google Drive.');
+              }
+              imgMime = drData.mimeType || 'image/jpeg';
+              imgB64 = drData.base64;
+            }
+            const resp = await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent', {
               method: 'POST',
-              headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-              body: JSON.stringify({ action: 'getDriveImage', fileId })
+              headers: { 'Content-Type': 'application/json', 'x-goog-api-key': apiKey },
+              body: JSON.stringify({
+                contents: [{
+                  parts: [
+                    { text: 'أنت مساعد في مركز أشعة بمصر. اقرأ خط الطبيب في هذه الروشتة الطبية بدقة، ثم اعرض: 1) النص المكتوب كما هو (بالإنجليزية إن وُجد)، 2) الترجمة العربية الواضحة لكل فحص أشعة مطلوب في نقاط مرقّمة، 3) أي ملاحظة هامة للريسيبشن مثل صبغة أو اتجاه يمين/شمال. لو كلمة غير واضحة اكتب بجانبها (غير واضحة تماماً — يُرجى التأكيد من الطبيب).' },
+                    { inline_data: { mime_type: imgMime, data: imgB64 } }
+                  ]
+                }]
+              })
             });
-            const drData = await drResp.json();
-            if (!drData || !drData.ok || !drData.base64) {
-              throw new Error('حدّث كود Google Apps Script لآخر نسخة (action: getDriveImage) لتفعيل قراءة صور Google Drive بالـ AI.');
+            const data = await resp.json();
+            if (!resp.ok) {
+              throw new Error((data && data.error && data.error.message) || 'فشل الاتصال بـ Gemini API');
             }
-            imgMime = drData.mimeType || 'image/jpeg';
-            imgB64 = drData.base64;
+            finalTxt = data && data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts
+              ? data.candidates[0].content.parts.map(p => p.text || '').join('\n').trim()
+              : '';
           }
-          setStatus('جارٍ قراءة وترجمة الروشتة بالذكاء الاصطناعي...', 'warn');
-          const resp = await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent', {
-            method: 'POST',
-            headers: {
-              'Content-Type': 'application/json',
-              'x-goog-api-key': apiKey
-            },
-            body: JSON.stringify({
-              contents: [{
-                parts: [
-                  { text: 'أنت مساعد في مركز أشعة بمصر. اقرأ خط الطبيب في هذه الروشتة الطبية بدقة، ثم اعرض: 1) النص المكتوب كما هو (بالإنجليزية إن وُجد)، 2) الترجمة العربية الواضحة لكل فحص أشعة مطلوب في نقاط مرقّمة، 3) أي ملاحظة هامة للريسيبشن مثل صبغة أو اتجاه يمين/شمال. لو كلمة غير واضحة اكتب بجانبها (غير واضحة تماماً — يُرجى التأكيد من الطبيب).' },
-                  { inline_data: { mime_type: imgMime, data: imgB64 } }
-                ]
-              }]
-            })
-          });
-          const data = await resp.json();
-          if (!resp.ok) {
-            const rawMsg = (data && data.error && data.error.message) || 'فشل الاتصال بـ Gemini API';
-            const rawReason = (data && data.error && data.error.details && data.error.details[0] && data.error.details[0].reason) || '';
-            if (/API key not valid|API_KEY_INVALID|ACCESS_TOKEN_TYPE_UNSUPPORTED/i.test(rawMsg + ' ' + rawReason)) {
-              throw new Error('المفتاح غير مقبول من Google (' + rawMsg + '). تأكد من نسخ المفتاح الجديد كاملاً بدون مسافات، أو من Google AI Studio اضغط Create API key في مشروع جديد.');
-            }
-            throw new Error(rawMsg);
-          }
-          const txt = data && data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts
-            ? data.candidates[0].content.parts.map(p => p.text || '').join('\n').trim()
-            : '';
-          if (!txt) throw new Error('لم يتم استخراج نص من الصورة.');
-          if (resText) resText.textContent = txt;
+
+          if (!finalTxt) throw new Error('لم يتم استخراج نص من الصورة.');
+          if (resText) resText.textContent = finalTxt;
           if (resBox) resBox.classList.remove('hidden');
           if (statusEl) statusEl.classList.add('hidden');
         } catch (err) {
-          setStatus('تعذّرت القراءة: ' + String(err.message || err), 'err');
+          setStatus(err && err.message ? err.message : 'حدث خطأ أثناء قراءة الروشتة.', 'err');
         } finally {
           analyzeBtn.disabled = false;
         }
@@ -10267,7 +10512,15 @@
         const isStaff = typeof window.__almasaIsStaffAuthorized === 'function' && window.__almasaIsStaffAuthorized();
         const isPatientName = pat && pat.name && String(pat.name).trim().length >= 2;
 
+        const rewardsTab = document.getElementById('tab-mybookings');
+        const isRewardsVisible = !!(rewardsTab && !rewardsTab.classList.contains('hidden'));
+
         if (isPatientName && !isStaff) {
+          if (isRewardsVisible) {
+            bar.classList.add('hidden');
+            bar.classList.remove('flex');
+            return;
+          }
           const nm = shortArabicName(pat.name);
           txt.textContent = `مرحباً، ${nm}`;
           sub.textContent = 'أهلاً بك في مركز الماسة للأشعة';
@@ -10278,10 +10531,10 @@
           try {
             const sr = localStorage.getItem('almasa_active_staff_v1');
             const so = sr ? JSON.parse(sr) : null;
-            staffName = so && so.name ? shortArabicName(so.name) : '';
+            staffName = so && so.name ? String(so.name).trim() : '';
           } catch (e) {}
-          txt.textContent = staffName ? `مرحباً، ${staffName}` : 'مرحباً بك في لوحة المتابعة';
-          sub.textContent = 'أهلاً بك في مركز الماسة للأشعة • السكرتارية';
+          txt.textContent = staffName ? `السكرتارية: ${staffName}` : 'الأدمن';
+          sub.textContent = 'مركز الماسة للأشعة • لوحة المتابعة';
           bar.classList.remove('hidden');
           bar.classList.add('flex');
         } else {
@@ -10313,6 +10566,127 @@
         if (inp) inp.value = '';
         if (typeof renderMyBookings === 'function') renderMyBookings();
       };
+    })();
+  </script>
+
+  <script>
+    (function wireInquiriesFilterPills() {
+      const sel = document.getElementById('inquiriesFilterSelect');
+      const pills = document.querySelectorAll('.inq-pill-btn');
+      if (!sel || !pills.length) return;
+      const syncActive = (val) => {
+        pills.forEach(btn => {
+          const isAct = btn.getAttribute('data-inq-filter') === val;
+          btn.className = isAct
+            ? 'inq-pill-btn px-2.5 py-1.5 rounded-xl text-[11px] font-extrabold bg-slate-900 text-white shadow-xs transition whitespace-nowrap'
+            : 'inq-pill-btn px-2.5 py-1.5 rounded-xl text-[11px] font-bold bg-slate-100 text-slate-600 hover:bg-slate-200 transition whitespace-nowrap';
+        });
+      };
+      pills.forEach(btn => {
+        btn.addEventListener('click', () => {
+          const val = btn.getAttribute('data-inq-filter') || 'all';
+          sel.value = val;
+          syncActive(val);
+          sel.dispatchEvent(new Event('change', { bubbles: true }));
+        });
+      });
+      sel.addEventListener('change', () => syncActive(sel.value || 'all'));
+    })();
+  </script>
+
+  <!-- Patient Draft Cancel Reason Modal (v158) -->
+  <div id="patientDraftCancelModal" class="fixed inset-0 bg-slate-950/60 backdrop-blur-xs z-[9980] hidden items-center justify-center p-3">
+    <div class="w-full max-w-sm bg-white rounded-3xl overflow-hidden shadow-2xl border border-slate-200">
+      <div class="bg-gradient-to-l from-rose-600 to-rose-700 text-white px-4 py-3 flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2 min-w-0">
+          <span class="w-8 h-8 rounded-xl bg-white/15 flex items-center justify-center shrink-0">
+            <i data-lucide="x-circle" class="w-4 h-4"></i>
+          </span>
+          <div class="min-w-0">
+            <h3 class="text-sm font-extrabold truncate">إلغاء طلب الحجز</h3>
+            <p class="text-[11px] text-rose-100 truncate">يساعدنا معرفة السبب لتحسين الخدمة</p>
+          </div>
+        </div>
+        <button type="button" id="draftCancelCloseBtn" class="w-7 h-7 rounded-full bg-white/15 hover:bg-white/25 text-white font-bold text-base leading-none">×</button>
+      </div>
+      <div class="p-4 space-y-3 text-right">
+        <p class="text-xs font-bold text-slate-700">اختر سبب الإلغاء (اختياري):</p>
+        <div id="draftCancelReasonChips" class="flex flex-wrap gap-1.5">
+          <button type="button" data-reason="الموعد غير مناسب" class="draft-reason-chip px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-rose-50 hover:text-rose-700 border border-slate-200 text-xs font-bold text-slate-700 transition">الموعد غير مناسب</button>
+          <button type="button" data-reason="السعر مرتفع / أبحث عن خصم" class="draft-reason-chip px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-rose-50 hover:text-rose-700 border border-slate-200 text-xs font-bold text-slate-700 transition">السعر مرتفع / أبحث عن خصم</button>
+          <button type="button" data-reason="أرغب في تأجيل الفحص" class="draft-reason-chip px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-rose-50 hover:text-rose-700 border border-slate-200 text-xs font-bold text-slate-700 transition">أرغب في تأجيل الفحص</button>
+          <button type="button" data-reason="أقوم بالاستفسار فقط" class="draft-reason-chip px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-rose-50 hover:text-rose-700 border border-slate-200 text-xs font-bold text-slate-700 transition">أقوم بالاستفسار فقط</button>
+          <button type="button" data-reason="تم الحجز في مكان آخر" class="draft-reason-chip px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-rose-50 hover:text-rose-700 border border-slate-200 text-xs font-bold text-slate-700 transition">تم الحجز في مكان آخر</button>
+        </div>
+        <input type="text" id="draftCancelReasonInput" placeholder="أو اكتب سبباً آخر..." class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs focus:ring-2 focus:ring-rose-500 focus:border-rose-500 outline-none bg-slate-50/70" />
+        <div class="flex items-center gap-2 pt-1">
+          <button type="button" id="draftCancelConfirmBtn" class="flex-1 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-extrabold transition shadow-xs">تأكيد الإلغاء وتفريغ الطلب</button>
+          <button type="button" id="draftCancelKeepBtn" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-extrabold transition">تراجع</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function wireBookingsDateFilterActiveState() {
+      const dateInp = document.getElementById('filterBookingDate');
+      const todayBtn = document.getElementById('filterTodayBtn');
+      const allBtn = document.getElementById('filterAllDatesBtn');
+      if (!dateInp || !todayBtn || !allBtn) return;
+
+      const ACTIVE_CLS = 'min-w-[54px] h-[30px] px-3 rounded-lg bg-teal-600 hover:bg-teal-700 text-white text-[11px] font-extrabold whitespace-nowrap transition shrink-0 flex items-center justify-center shadow-xs';
+      const IDLE_CLS   = 'min-w-[54px] h-[30px] px-3 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 text-[11px] font-extrabold whitespace-nowrap transition shrink-0 flex items-center justify-center';
+
+      const getCairoToday = () => {
+        try {
+          return new Intl.DateTimeFormat('en-CA', { timeZone: 'Africa/Cairo' }).format(new Date());
+        } catch (e) {
+          return new Date().toISOString().slice(0, 10);
+        }
+      };
+
+      const syncDateBtns = () => {
+        const val = String(dateInp.value || '').trim();
+        if (!val) {
+          allBtn.className = ACTIVE_CLS;
+          todayBtn.className = IDLE_CLS;
+        } else if (val === getCairoToday()) {
+          todayBtn.className = ACTIVE_CLS;
+          allBtn.className = IDLE_CLS;
+        } else {
+          todayBtn.className = IDLE_CLS;
+          allBtn.className = IDLE_CLS;
+        }
+      };
+
+      todayBtn.addEventListener('click', () => setTimeout(syncDateBtns, 0));
+      allBtn.addEventListener('click', () => setTimeout(syncDateBtns, 0));
+      dateInp.addEventListener('change', syncDateBtns);
+      dateInp.addEventListener('input', syncDateBtns);
+      setTimeout(syncDateBtns, 50);
+    })();
+  </script>
+
+  <script>
+    (function wireClientsSearchBtn() {
+      const inp = document.getElementById('clientsSearchInput');
+      const btn = document.getElementById('clientsSearchBtn');
+      const list = document.getElementById('clientsListContainer');
+      if (!inp || !btn) return;
+      const runSearch = () => {
+        if (typeof window.renderClientsDashboard === 'function') window.renderClientsDashboard();
+        inp.dispatchEvent(new Event('input', { bubbles: true }));
+        if (inp.value.trim() && list) {
+          setTimeout(() => list.scrollIntoView({ behavior: 'smooth', block: 'start' }), 80);
+        }
+      };
+      btn.addEventListener('click', runSearch);
+      inp.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          runSearch();
+        }
+      });
     })();
   </script>
 </body>

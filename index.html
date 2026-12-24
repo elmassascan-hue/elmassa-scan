@@ -202,7 +202,12 @@
       transform-origin: right center;
       padding-bottom: 0 !important;
       margin-bottom: 3px !important;
-      text-shadow: 0 2px 8px rgba(6, 20, 42, 0.55) !important;
+      color: #ffffff !important;
+      text-shadow:
+        0 0 5px rgba(255, 255, 255, 0.78),
+        0 0 11px rgba(125, 211, 252, 0.90),
+        0 0 20px rgba(56, 189, 248, 0.72),
+        0 0 34px rgba(14, 165, 233, 0.45) !important;
     }
     @media (min-width: 640px) {
       #headerCenterName {
@@ -477,6 +482,9 @@
             </div>
           </div>
           <span class="px-2.5 py-1.5 rounded-xl bg-rose-600 text-white text-[11px] font-extrabold shrink-0 whitespace-nowrap">عرض السبب</span>
+        </button>
+        <button type="button" id="dismissPatientCancelBannerBtn" title="تم الاطلاع — حذف الإشعار" aria-label="حذف الإشعار" class="mt-1.5 w-full py-1 rounded-lg bg-white/75 hover:bg-white text-rose-700 border border-rose-200 text-[10.5px] font-extrabold transition">
+          تم الاطلاع — حذف الإشعار
         </button>
       </div>
 
@@ -9404,7 +9412,7 @@
             <span>تواصل واتساب مع المركز</span>
           </button>
           <button type="button" id="patientCancelAckBtn" class="w-full py-2.5 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs font-extrabold transition">
-            تم الاطلاع — إخفاء الإشعار
+            تم الاطلاع — حذف الإشعار نهائياً
           </button>
         </div>
       </div>
@@ -9456,7 +9464,8 @@
             const bp = String(b.customerPhone || '').replace(/\D/g, '');
             const matchPhone = bp && (bp === myPhone || bp.endsWith(myPhone.slice(-10)) || myPhone.endsWith(bp.slice(-10)));
             if (!matchPhone) return false;
-            return !seen.has(cancelSig(b));
+            const codeKey = 'CODE:' + String(b.code || '').trim().toUpperCase();
+            return !seen.has(codeKey) && !seen.has(cancelSig(b));
           });
         } catch { return []; }
       };
@@ -9561,12 +9570,37 @@
       if (ackBtn) {
         ackBtn.addEventListener('click', () => {
           const seen = loadSeen();
-          (lastShownItems || []).forEach(b => seen.add(cancelSig(b)));
+          const toDismiss = (lastShownItems && lastShownItems.length) ? lastShownItems : getUnreadCancels();
+          toDismiss.forEach(b => {
+            const c = String(b.code || '').trim().toUpperCase();
+            if (c) seen.add('CODE:' + c);
+            seen.add(cancelSig(b));
+          });
           saveSeen(seen);
+          lastShownItems = [];
           closeModal();
           window.__almasaRenderPatientCancelInbox();
+          if (typeof window.__almasaRenderPatientInbox === 'function') window.__almasaRenderPatientInbox();
+          if (typeof showToast === 'function') showToast('تم حذف إشعار الإلغاء نهائياً');
         });
       }
+      const quickDismissBtn = document.getElementById('dismissPatientCancelBannerBtn');
+      if (quickDismissBtn) {
+        quickDismissBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const seen = loadSeen();
+          getUnreadCancels().forEach(b => {
+            const c = String(b.code || '').trim().toUpperCase();
+            if (c) seen.add('CODE:' + c);
+            seen.add(cancelSig(b));
+          });
+          saveSeen(seen);
+          lastShownItems = [];
+          window.__almasaRenderPatientCancelInbox();
+          if (typeof showToast === 'function') showToast('تم حذف إشعار الإلغاء نهائياً');
+        });
+      }
+
 
       if (waBtn) {
         waBtn.addEventListener('click', () => {

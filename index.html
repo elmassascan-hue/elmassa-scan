@@ -441,7 +441,7 @@
             <span class="w-1.5 h-1.5 rounded-full bg-emerald-300 animate-pulse shrink-0"></span>
             <span id="staffPortalClock" class="text-[12px] sm:text-[13px] font-extrabold tabular-nums tracking-tight whitespace-nowrap">--:--</span>
           </div>
-          <button type="button" id="staffPortalExitBtn" title="العودة لبوابة العملاء" aria-label="العودة لبوابة العملاء"
+          <button type="button" id="staffPortalExitBtn" title="خروج من التطبيق" aria-label="خروج من التطبيق"
             class="w-8 h-8 rounded-xl bg-white/12 hover:bg-rose-500/85 text-sky-100 hover:text-white border border-white/20 flex items-center justify-center transition shrink-0">
             <i data-lucide="log-out" class="w-4 h-4"></i>
           </button>
@@ -573,11 +573,11 @@
           الحجز
           <span id="desktopBadgeCount" class="bg-amber-400 text-slate-900 text-xs px-1.5 py-0.5 rounded-full font-extrabold leading-none shadow-sm">0</span>
         </button>
-        <button data-tab="clients" class="nav-btn-desktop staff-only-nav hidden px-4 py-2 rounded-xl text-sm font-bold transition flex items-center gap-2 text-white hover:bg-white/15">
+        <button data-tab="clients" class="nav-btn-desktop staff-only-nav admin-only-nav hidden px-4 py-2 rounded-xl text-sm font-bold transition flex items-center gap-2 text-white hover:bg-white/15">
           <i data-lucide="award" class="w-4 h-4"></i>
           متابعة العملاء
         </button>
-        <button data-tab="settings" class="nav-btn-desktop staff-only-nav hidden px-4 py-2 rounded-xl text-sm font-bold transition flex items-center gap-2 text-white hover:bg-white/15">
+        <button data-tab="settings" class="nav-btn-desktop staff-only-nav admin-only-nav hidden px-4 py-2 rounded-xl text-sm font-bold transition flex items-center gap-2 text-white hover:bg-white/15">
           <i data-lucide="shield-check" class="w-4 h-4"></i>
           الأدمن
         </button>
@@ -1733,11 +1733,11 @@
         </div>
         <span>الحجز</span>
       </button>
-      <button data-tab="clients" class="nav-btn-mobile staff-only-nav hidden relative py-2 px-1 rounded-2xl flex flex-col items-center justify-center gap-0.5 text-slate-600 hover:bg-slate-100 font-bold text-xs transition">
+      <button data-tab="clients" class="nav-btn-mobile staff-only-nav admin-only-nav hidden relative py-2 px-1 rounded-2xl flex flex-col items-center justify-center gap-0.5 text-slate-600 hover:bg-slate-100 font-bold text-xs transition">
         <i data-lucide="award" class="w-5 h-5"></i>
         <span>متابعة العملاء</span>
       </button>
-      <button data-tab="settings" class="nav-btn-mobile staff-only-nav hidden py-2 px-1 rounded-2xl flex flex-col items-center justify-center gap-0.5 text-slate-600 hover:bg-slate-100 font-bold text-xs transition">
+      <button data-tab="settings" class="nav-btn-mobile staff-only-nav admin-only-nav hidden py-2 px-1 rounded-2xl flex flex-col items-center justify-center gap-0.5 text-slate-600 hover:bg-slate-100 font-bold text-xs transition">
         <i data-lucide="shield-check" class="w-5 h-5"></i>
         <span>الأدمن</span>
       </button>
@@ -2340,6 +2340,7 @@
         const ok = isStaffAuthorized();
         gate.classList.toggle('hidden', ok);
         view.classList.toggle('hidden', !ok);
+        if (typeof setStaffMode === 'function' && typeof isStaffMode !== 'undefined' && document.body.classList.contains('staff-mode') !== isStaffMode) { setStaffMode(isStaffMode); }
         if (typeof window.__almasaSyncStaffPortalGate === 'function') window.__almasaSyncStaffPortalGate();
         if (ok) {
           const nameEl = document.getElementById('activeStaffNameLabel');
@@ -4872,17 +4873,23 @@
         document.body.classList.toggle('staff-mode', isStaffMode);
         document.body.classList.toggle('admin-mode', isStaffMode && !!adminLoggedIn);
         syncRxMandatoryHint();
+        const __isAdminRole = isStaffMode && Boolean(adminLoggedIn);
         document.querySelectorAll('.staff-only-nav').forEach(el => {
-          el.classList.toggle('hidden', !isStaffMode);
+          if (el.classList.contains('admin-only-nav')) {
+            el.classList.toggle('hidden', !__isAdminRole);
+          } else {
+            el.classList.toggle('hidden', !isStaffMode);
+          }
         });
         document.querySelectorAll('.patient-only-nav').forEach(el => {
           el.classList.toggle('hidden', isStaffMode);
         });
         const mobGrid = document.getElementById('mobileNavGrid');
         if (mobGrid) {
-          mobGrid.classList.toggle('grid-cols-2', !isStaffMode);
-          mobGrid.classList.toggle('grid-cols-3', isStaffMode);
-          mobGrid.classList.remove('grid-cols-4');
+          mobGrid.classList.remove('grid-cols-1', 'grid-cols-2', 'grid-cols-3', 'grid-cols-4');
+          if (!isStaffMode) mobGrid.classList.add('grid-cols-2');
+          else if (__isAdminRole) mobGrid.classList.add('grid-cols-3');
+          else mobGrid.classList.add('grid-cols-1');
         }
         if (typeof window.__almasaUpdatePatientGate === 'function') {
           window.__almasaUpdatePatientGate();
@@ -6764,6 +6771,9 @@
         if ((tabName === 'bookings' || tabName === 'settings' || tabName === 'clients') && !isStaffMode) {
           setStaffMode(true);
         }
+        if ((tabName === 'settings' || tabName === 'clients') && isStaffAuthorized() && !adminLoggedIn) {
+          tabName = 'bookings';
+        }
         if (tabName === 'book' && isStaffMode) {
           tabName = 'bookings';
           bookingsActiveSubTab = 'new';
@@ -7974,7 +7984,7 @@
         if (user === state.admin.username && pass === state.admin.password) {
           adminLoggedIn = true;
           setActiveStaff({ name: `الأدمن (${state.admin.username})`, role: 'admin' });
-          document.body.classList.add('admin-mode');
+          setStaffMode(true);
           errEl.classList.add('hidden');
           document.getElementById('adminLoginForm').reset();
           renderAll();
@@ -7991,7 +8001,7 @@
       document.getElementById('adminLogoutBtn').addEventListener('click', () => {
         adminLoggedIn = false;
         if (activeStaff && activeStaff.role === 'admin') setActiveStaff(null);
-        document.body.classList.remove('admin-mode');
+        setStaffMode(isStaffMode);
         resetExamForm();
         renderAll();
         if (typeof syncRxMandatoryHint === 'function') syncRxMandatoryHint();
@@ -8414,17 +8424,20 @@
             matchedStaff = findStaff();
           }
           if (matchedStaff) {
+            adminLoggedIn = false;
             setActiveStaff({ name: matchedStaff.name, role: 'secretary' });
+            setStaffMode(true);
             document.getElementById('staffLoginName').value = '';
             document.getElementById('staffLoginPass').value = '';
             renderAll();
+            switchTab('bookings');
             showToast(`أهلاً ${matchedStaff.name}`);
             return;
           }
           if (norm(state.admin.username) === nName && pass === String(state.admin.password).trim()) {
             adminLoggedIn = true;
             setActiveStaff({ name: `الأدمن (${state.admin.username})`, role: 'admin' });
-            document.body.classList.add('admin-mode');
+            setStaffMode(true);
             document.getElementById('staffLoginName').value = '';
             document.getElementById('staffLoginPass').value = '';
             renderAll();
@@ -11418,44 +11431,40 @@
       updateClock();
       setInterval(updateClock, 15000);
 
-      // Exit button: if logged in as secretary viewing admin prompt, return to الحجز; otherwise go to patient portal
+      // Exit button closes the app/tab cleanly (never redirects to patient portal)
       if (exitBtn) {
         exitBtn.addEventListener('click', () => {
-          const authed = typeof window.__almasaIsStaffAuthorized === 'function' ? window.__almasaIsStaffAuthorized() : false;
-          const isAdmin = typeof window.__almasaIsAdminLoggedIn === 'function' ? window.__almasaIsAdminLoggedIn() : false;
-          if (authed && !isAdmin && typeof switchTab === 'function') {
-            switchTab('bookings');
-            gate.classList.add('hidden');
-            gate.style.display = 'none';
-            return;
-          }
-          const base = window.location.pathname || '/';
-          window.location.href = base;
+          try { window.close(); } catch (e) {}
+          setTimeout(() => {
+            if (typeof showToast === 'function') {
+              showToast('لإغلاق التطبيق، يمكنك إغلاق تبويب المتصفح أو الرجوع للشاشة الرئيسية');
+            }
+          }, 180);
         });
       }
 
-      // Sync gate visibility whenever auth, tab, or mode changes
+      // Sync gate visibility STRICTLY when staffMode is ON and NOT authenticated
+      let gateInitializedTab = false;
       function syncStaffPortalGate(forceTab) {
         const authed = typeof window.__almasaIsStaffAuthorized === 'function' ? window.__almasaIsStaffAuthorized() : false;
-        const isAdmin = typeof window.__almasaIsAdminLoggedIn === 'function' ? window.__almasaIsAdminLoggedIn() : false;
         const staffModeOn = document.body.classList.contains('staff-mode');
-        const settingsTab = document.getElementById('tab-settings');
-        const clientsTab = document.getElementById('tab-clients');
-        const onAdminTab = settingsTab && !settingsTab.classList.contains('hidden');
-        const onClientsTab = clientsTab && !clientsTab.classList.contains('hidden');
-        const needAdminOnCurrentTab = staffModeOn && (onAdminTab || onClientsTab) && !isAdmin;
-        const shouldShow = staffModeOn && (!authed || needAdminOnCurrentTab);
+        const shouldShow = staffModeOn && !authed;
 
         if (shouldShow) {
-          if (forceTab) switchPortalTab(forceTab);
-          else if (needAdminOnCurrentTab || urlMode === 'admin') switchPortalTab('admin');
-          else switchPortalTab('staff');
+          const wasHidden = gate.classList.contains('hidden') || gate.style.display === 'none';
+          if (forceTab) {
+            switchPortalTab(forceTab);
+          } else if (wasHidden && !gateInitializedTab) {
+            switchPortalTab(urlMode === 'admin' ? 'admin' : 'staff');
+            gateInitializedTab = true;
+          }
           gate.classList.remove('hidden');
           gate.style.display = 'flex';
           if (typeof refreshIcons === 'function') refreshIcons();
         } else {
           gate.classList.add('hidden');
           gate.style.display = 'none';
+          gateInitializedTab = false;
         }
       }
       window.__almasaSyncStaffPortalGate = syncStaffPortalGate;

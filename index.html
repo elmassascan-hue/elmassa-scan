@@ -195,12 +195,13 @@
     #headerCenterName {
       font-family: 'Alexandria', 'Cairo', sans-serif !important;
       font-weight: 800 !important;
-      font-size: 1.02rem !important;
-      line-height: 1.12 !important;
+      font-size: 0.94rem !important;
+      line-height: 1.05 !important;
       letter-spacing: 0.01em !important;
-      transform: scaleY(1.04);
+      transform: translateY(-1px) scaleY(1.03);
       transform-origin: right center;
-      padding-bottom: 1px !important;
+      padding-bottom: 0 !important;
+      margin-bottom: 3px !important;
       text-shadow: 0 2px 8px rgba(6, 20, 42, 0.55) !important;
     }
     @media (min-width: 640px) {
@@ -379,7 +380,7 @@
         <div class="w-px h-6 sm:h-9 shrink-0 rounded-full" style="background: linear-gradient(180deg, rgba(125,211,252,0) 0%, rgba(125,211,252,0.85) 50%, rgba(125,211,252,0) 100%); box-shadow: 0 0 8px rgba(56,189,248,0.55);"></div>
         <div class="min-w-0">
           <h1 id="headerCenterName" class="font-extrabold text-lg sm:text-xl leading-normal pb-0.5 whitespace-nowrap tracking-tight">موعدي</h1>
-          <p id="headerCenterSub" class="text-[9.5px] sm:text-xs text-sky-100 whitespace-nowrap leading-tight">مركز الماسة للأشعة</p>
+          <p id="headerCenterSub" class="text-[9.5px] sm:text-xs text-sky-100 whitespace-nowrap leading-tight mt-0.5 sm:mt-1">مركز الماسة للأشعة</p>
         </div>
       </div>
 
@@ -424,6 +425,15 @@
 
   <!-- Main Content -->
   <main class="app-shell px-3 sm:px-4 pt-2.5 sm:pt-5 pb-4 sm:pb-6 space-y-3 sm:space-y-5">
+
+    <!-- Sleek Welcome Greeting Bar (v139) -->
+    <div id="patientWelcomeBar" class="hidden flex items-center justify-between gap-2 px-3 py-1.5 rounded-xl bg-gradient-to-l from-sky-50 via-white to-sky-50/90 border border-sky-200/80 shadow-xs text-xs">
+      <div class="flex items-center gap-2 min-w-0">
+        <span class="w-2 h-2 rounded-full bg-emerald-400 shrink-0 shadow-[0_0_6px_rgba(52,211,153,0.85)]"></span>
+        <span id="patientWelcomeText" class="font-extrabold text-brand-900 truncate"></span>
+      </div>
+      <span id="patientWelcomeSub" class="text-[10.5px] font-bold text-sky-700 whitespace-nowrap shrink-0"></span>
+    </div>
 
     <!-- TAB 1: BOOKING FORM (3-STEP WIZARD) -->
     <section id="tab-book" class="tab-pane space-y-2 pb-20 sm:pb-4">
@@ -10110,6 +10120,80 @@
           setTimeout(() => renderTabs(), 120);
         }
       });
+    })();
+  </script>
+
+  <!-- Welcome Greeting Bar Sync (v139) -->
+  <script>
+    (function initPatientWelcomeBar() {
+      const getGreetingPrefix = () => {
+        try {
+          const h = parseInt(new Intl.DateTimeFormat('en-GB', {
+            timeZone: 'Africa/Cairo',
+            hour: '2-digit',
+            hour12: false
+          }).format(new Date()), 10);
+          if (h >= 5 && h < 12) return 'صباح الخير،';
+          if (h >= 12 && h < 17) return 'نهارك سعيد،';
+          return 'مساء الخير،';
+        } catch (e) {
+          return 'مرحباً،';
+        }
+      };
+
+      const shortArabicName = (fullName) => {
+        const clean = String(fullName || '').trim().replace(/\s+/g, ' ');
+        if (!clean) return '';
+        const parts = clean.split(' ');
+        if (parts.length >= 2 && /^(عبد|أبو|ابو|أم|ام|بن|بنت)$/.test(parts[0])) {
+          return parts[0] + ' ' + parts[1];
+        }
+        return parts[0];
+      };
+
+      window.__almasaSyncWelcomeBar = function() {
+        const bar = document.getElementById('patientWelcomeBar');
+        const txt = document.getElementById('patientWelcomeText');
+        const sub = document.getElementById('patientWelcomeSub');
+        if (!bar || !txt || !sub) return;
+
+        let pat = null;
+        try {
+          const raw = localStorage.getItem('almasa_active_patient_v1');
+          pat = raw ? JSON.parse(raw) : null;
+        } catch (e) {}
+
+        const isStaff = typeof window.__almasaIsStaffAuthorized === 'function' && window.__almasaIsStaffAuthorized();
+        const isPatientName = pat && pat.name && String(pat.name).trim().length >= 2;
+
+        if (isPatientName && !isStaff) {
+          const nm = shortArabicName(pat.name);
+          txt.textContent = `${getGreetingPrefix()} ${nm}`;
+          sub.textContent = 'أهلاً بك في الماسة';
+          bar.classList.remove('hidden');
+          bar.classList.add('flex');
+        } else if (isStaff) {
+          let staffName = '';
+          try {
+            const sr = localStorage.getItem('almasa_active_staff_v1');
+            const so = sr ? JSON.parse(sr) : null;
+            staffName = so && so.name ? shortArabicName(so.name) : '';
+          } catch (e) {}
+          txt.textContent = staffName ? `${getGreetingPrefix()} ${staffName}` : 'مرحباً بك في لوحة المتابعة';
+          sub.textContent = 'وضع السكرتارية';
+          bar.classList.remove('hidden');
+          bar.classList.add('flex');
+        } else {
+          bar.classList.add('hidden');
+          bar.classList.remove('flex');
+        }
+      };
+
+      window.__almasaSyncWelcomeBar();
+      setTimeout(window.__almasaSyncWelcomeBar, 400);
+      setTimeout(window.__almasaSyncWelcomeBar, 1200);
+      window.addEventListener('storage', window.__almasaSyncWelcomeBar);
+      document.addEventListener('click', () => setTimeout(window.__almasaSyncWelcomeBar, 180));
     })();
   </script>
 </body>

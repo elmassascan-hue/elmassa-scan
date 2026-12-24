@@ -236,150 +236,178 @@
 <body class="font-cairo antialiased min-h-screen">
 
   <!-- Full-Screen Patient Auth Gate (v64) -->
-  <div id="patientAuthGate" class="hidden fixed inset-0 z-50 bg-gradient-to-b from-[#0b2347] via-[#133262] to-[#0f2950] overflow-y-auto px-3.5 py-3 flex flex-col items-center justify-center">
-    <div class="w-full max-w-sm space-y-2.5">
-      <div class="text-center space-y-1">
-        <div id="gateLogoTrigger" class="inline-flex bg-white rounded-2xl px-3.5 py-1.5 shadow-lg cursor-pointer select-none mx-auto" title="مركز الماسة للأشعة">
-          <img src="data:image/webp;base64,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" alt="شعار مركز الماسة للأشعة" class="h-7 sm:h-8 w-auto object-contain block">
+  <div id="patientAuthGate" class="hidden fixed inset-0 z-50 bg-gradient-to-b from-[#071832] via-[#0e2a54] to-[#081d3c] overflow-y-auto px-3 py-4 flex flex-col items-center justify-center">
+    <div class="w-full max-w-[392px] rounded-[28px] overflow-hidden shadow-[0_24px_70px_rgba(2,12,27,0.65)] border border-white/15 bg-white flex flex-col">
+
+      <!-- Sleek Centered Navy Header Bar (v169) -->
+      <div class="relative bg-gradient-to-l from-[#0a1e3c] via-[#123360] to-[#0a1e3c] px-4 py-4 flex items-center justify-center border-b border-white/10">
+        <!-- Exit App Button (Right edge) -->
+        <button type="button" id="gateExitBtn" title="خروج من التطبيق" aria-label="خروج من التطبيق"
+          class="absolute right-3 top-1/2 -translate-y-1/2 w-8 h-8 rounded-xl bg-white/10 hover:bg-rose-500/80 text-sky-100 hover:text-white border border-white/15 flex items-center justify-center transition">
+          <i data-lucide="log-out" class="w-4 h-4"></i>
+        </button>
+
+        <!-- Centered Brand: ELMASA Diamond Logo + Big Luminous موعدي -->
+        <div id="gateLogoTrigger" class="inline-flex items-center justify-center gap-2.5 cursor-pointer select-none px-12" title="مركز الماسة للأشعة">
+          <div class="bg-white/95 rounded-2xl p-1.5 shadow-md shrink-0 flex items-center justify-center">
+            <img src="data:image/webp;base64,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" alt="شعار مركز الماسة للأشعة" class="h-8 sm:h-9 w-auto object-contain block">
+          </div>
+          <h1 style="font-family:'Alexandria',sans-serif;font-weight:800;font-size:1.95rem;line-height:1.45;padding-bottom:0.18em;display:inline-block;overflow:visible;background:linear-gradient(180deg,#ffffff 0%,#bae6fd 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;text-shadow:none;" class="tracking-tight select-none whitespace-nowrap">موعدي</h1>
         </div>
-        <div class="leading-tight">
-          <h1 class="text-white font-extrabold text-xl leading-normal pb-0.5 tracking-tight">موعدي</h1>
-          <p class="text-sky-100 text-[11px] font-semibold whitespace-nowrap">مركز الماسة للأشعة — الإسماعيلية</p>
+
+        <!-- Subtle Live Clock (Left edge) -->
+        <div dir="ltr" class="absolute left-3 top-1/2 -translate-y-1/2 inline-flex items-center gap-1 bg-white/10 border border-white/15 rounded-xl px-2 py-1 text-[10px] font-bold text-sky-100 tabular-nums whitespace-nowrap">
+          <i data-lucide="clock" class="w-3 h-3 text-sky-300 shrink-0"></i>
+          <span id="gateLiveClock">--:--</span>
         </div>
       </div>
 
-      <div class="bg-white rounded-3xl p-4 shadow-2xl border border-white/20 space-y-3">
-        <div class="text-center space-y-0.5">
-          <h2 class="text-slate-900 font-extrabold text-sm sm:text-base whitespace-nowrap">بوابة دخول العملاء</h2>
+      <!-- Fixed-Height Card Body (zero jump between Login & Register) -->
+      <div class="px-5 pt-4 pb-3 flex flex-col gap-3">
+        <div class="text-center space-y-1.5">
+          <div class="inline-flex items-center gap-1.5 bg-teal-50 text-teal-800 border border-teal-200/80 rounded-full px-3 py-1 text-[11px] font-extrabold whitespace-nowrap">
+            <i data-lucide="gem" class="w-3.5 h-3.5 text-teal-600 shrink-0"></i>
+            <span>مركز الماسة للأشعة — الإسماعيلية</span>
+          </div>
+          <h2 class="text-slate-900 font-extrabold text-base sm:text-lg leading-tight whitespace-nowrap">بوابة دخول العملاء</h2>
           <p class="text-[11px] text-slate-500 whitespace-nowrap">سجّل دخولك برقم الموبايل وكلمة المرور.</p>
         </div>
 
-        <div class="grid grid-cols-2 gap-1.5 bg-slate-100 p-1 rounded-xl">
-          <button type="button" id="gateTabLogin" class="py-1.5 px-2 rounded-lg text-xs font-extrabold bg-white text-brand-800 shadow-xs transition whitespace-nowrap">تسجيل الدخول</button>
-          <button type="button" id="gateTabRegister" class="py-1.5 px-2 rounded-lg text-xs font-bold text-slate-500 hover:text-slate-700 transition whitespace-nowrap">حساب جديد</button>
+        <div class="grid grid-cols-2 gap-1.5 bg-slate-100 p-1 rounded-2xl">
+          <button type="button" id="gateTabLogin" class="py-2 px-2 rounded-xl text-xs font-extrabold bg-white text-brand-800 shadow-xs transition whitespace-nowrap">تسجيل الدخول</button>
+          <button type="button" id="gateTabRegister" class="py-2 px-2 rounded-xl text-xs font-bold text-slate-500 hover:text-slate-700 transition whitespace-nowrap">حساب جديد</button>
         </div>
 
-        <!-- Login Form -->
-        <form id="gateLoginForm" class="space-y-2.5">
-          <div class="space-y-1">
-            <label for="gateLoginPhone" class="block text-[11.5px] font-bold text-slate-700 whitespace-nowrap">رقم الموبايل</label>
-            <input type="tel" id="gateLoginPhone" placeholder="01xxxxxxxxx" dir="ltr" required autocomplete="tel" class="w-full text-right px-3 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-brand-500 focus:border-brand-500 outline-none bg-slate-50/70">
-          </div>
-          <div class="space-y-1">
-            <label for="gateLoginPass" class="block text-[11.5px] font-bold text-slate-700 whitespace-nowrap">كلمة المرور</label>
-            <div class="relative">
-              <input type="password" id="gateLoginPass" placeholder="كلمة المرور" required autocomplete="current-password" class="w-full px-3 py-2 pl-12 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-brand-500 focus:border-brand-500 outline-none bg-slate-50/70">
-              <button type="button" data-toggle-pass="gateLoginPass" aria-label="إظهار كلمة المرور" class="absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 text-[11px] font-bold px-1 whitespace-nowrap">إظهار</button>
+        <!-- Locked Min-Height Form Slot -->
+        <div class="min-h-[312px] flex flex-col justify-between">
+          <!-- Login Form -->
+          <form id="gateLoginForm" class="flex-1 flex flex-col justify-between gap-3">
+            <div class="space-y-3">
+              <div class="space-y-1">
+                <label for="gateLoginPhone" class="block text-xs font-bold text-slate-700 whitespace-nowrap">رقم الموبايل</label>
+                <input type="tel" id="gateLoginPhone" placeholder="01xxxxxxxxx" dir="ltr" required autocomplete="tel" class="w-full text-right px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-brand-500 focus:border-brand-500 outline-none bg-slate-50/70">
+              </div>
+              <div class="space-y-1">
+                <label for="gateLoginPass" class="block text-xs font-bold text-slate-700 whitespace-nowrap">كلمة المرور</label>
+                <div class="relative">
+                  <input type="password" id="gateLoginPass" placeholder="كلمة المرور" required autocomplete="current-password" class="w-full px-3.5 py-2.5 pl-12 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-brand-500 focus:border-brand-500 outline-none bg-slate-50/70">
+                  <button type="button" data-toggle-pass="gateLoginPass" aria-label="إظهار كلمة المرور" class="absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 text-[11px] font-bold px-1 whitespace-nowrap">إظهار</button>
+                </div>
+              </div>
             </div>
-          </div>
-          <button type="submit" id="gateLoginSubmitBtn" class="w-full py-2.5 rounded-xl bg-brand-700 hover:bg-brand-800 text-white text-sm font-extrabold transition shadow-sm flex items-center justify-center gap-1.5 whitespace-nowrap">
-            <i data-lucide="log-in" class="w-4 h-4 shrink-0"></i>
-            <span>دخول</span>
-          </button>
-          <div class="flex items-center justify-between gap-2 px-1 text-[11px] font-bold">
-            <button type="button" id="gateOpenForgotBtn" class="text-brand-700 hover:underline whitespace-nowrap">نسيت كلمة السر؟</button>
-            <button type="button" id="gateOpenChangePassBtn" class="text-slate-600 hover:underline whitespace-nowrap">تغيير كلمة السر</button>
-          </div>
-          <button type="button" id="gateOpenBarcodeBtn" class="w-full py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 text-xs font-extrabold transition flex items-center justify-center gap-1.5 whitespace-nowrap">
-            <i data-lucide="qr-code" class="w-4 h-4 shrink-0"></i>
-            <span>دخول بكود QR / باركود</span>
-          </button>
-        </form>
 
-        <!-- Change Password Form inside Gate (v73) -->
-        <form id="gateChangePassForm" class="hidden space-y-2">
-          <div class="flex items-center justify-between">
-            <span class="text-xs font-extrabold text-slate-800">تغيير كلمة المرور</span>
-            <button type="button" id="gateBackFromChangeBtn" class="text-[11px] font-bold text-brand-700 hover:underline">رجوع</button>
-          </div>
-          <input type="tel" id="gateChgPhone" placeholder="رقم الموبايل *" dir="ltr" required class="w-full text-right px-3 py-1.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-brand-500 outline-none bg-slate-50/70">
-          <input type="password" id="gateChgOldPass" placeholder="كلمة المرور الحالية *" required class="w-full px-3 py-1.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-brand-500 outline-none bg-slate-50/70">
-          <input type="password" id="gateChgNewPass" placeholder="كلمة المرور الجديدة (4+ أحرف) *" minlength="4" required class="w-full px-3 py-1.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-brand-500 outline-none bg-slate-50/70">
-          <button type="submit" class="w-full py-2 rounded-xl bg-brand-700 hover:bg-brand-800 text-white text-xs font-extrabold transition">حفظ كلمة المرور الجديدة</button>
-        </form>
+            <div class="space-y-2.5 pt-2">
+              <button type="submit" id="gateLoginSubmitBtn" class="w-full py-2.5 rounded-xl bg-brand-700 hover:bg-brand-800 text-white text-sm font-extrabold transition shadow-sm flex items-center justify-center gap-1.5 whitespace-nowrap">
+                <i data-lucide="log-in" class="w-4 h-4 shrink-0"></i>
+                <span>دخول</span>
+              </button>
+              <div class="flex items-center justify-between gap-2 px-1 text-[11.5px] font-bold">
+                <button type="button" id="gateOpenForgotBtn" class="text-brand-700 hover:underline whitespace-nowrap">نسيت كلمة السر؟</button>
+                <button type="button" id="gateOpenChangePassBtn" class="text-slate-600 hover:underline whitespace-nowrap">تغيير كلمة السر</button>
+              </div>
+              <button type="button" id="gateOpenBarcodeBtn" class="w-full py-2.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 text-xs font-extrabold transition flex items-center justify-center gap-1.5 whitespace-nowrap">
+                <i data-lucide="qr-code" class="w-4 h-4 shrink-0"></i>
+                <span>دخول بكود QR / باركود</span>
+              </button>
+            </div>
+          </form>
 
-        <!-- Forgot Password Panel inside Gate (v73) -->
-        <div id="gateForgotPanel" class="hidden space-y-2">
-          <div class="flex items-center justify-between">
-            <span class="text-xs font-extrabold text-slate-800">استعادة كلمة المرور</span>
-            <button type="button" id="gateBackFromForgotBtn" class="text-[11px] font-bold text-brand-700 hover:underline">رجوع</button>
-          </div>
-          <input type="tel" id="gateForgotPhone" placeholder="رقم الموبايل المسجل" dir="ltr" class="w-full text-right px-3 py-1.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-brand-500 outline-none bg-slate-50/70">
-          <button type="button" id="gateSendResetWaBtn" class="w-full py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold transition flex items-center justify-center gap-1.5">
-            <i data-lucide="message-circle" class="w-3.5 h-3.5"></i>
-            طلب استعادة عبر واتساب المركز
-          </button>
-        </div>
+          <!-- Change Password Form inside Gate -->
+          <form id="gateChangePassForm" class="hidden space-y-2.5">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-extrabold text-slate-800">تغيير كلمة المرور</span>
+              <button type="button" id="gateBackFromChangeBtn" class="text-[11px] font-bold text-brand-700 hover:underline">رجوع</button>
+            </div>
+            <input type="tel" id="gateChgPhone" placeholder="رقم الموبايل *" dir="ltr" required class="w-full text-right px-3 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-brand-500 outline-none bg-slate-50/70">
+            <input type="password" id="gateChgOldPass" placeholder="كلمة المرور الحالية *" required class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-brand-500 outline-none bg-slate-50/70">
+            <input type="password" id="gateChgNewPass" placeholder="كلمة المرور الجديدة (4+ أحرف) *" minlength="4" required class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-brand-500 outline-none bg-slate-50/70">
+            <button type="submit" class="w-full py-2.5 rounded-xl bg-brand-700 hover:bg-brand-800 text-white text-xs font-extrabold transition">حفظ كلمة المرور الجديدة</button>
+          </form>
 
-        <!-- QR / Barcode Login Panel inside Gate (v74: Scan + Upload + Paste) -->
-        <div id="gateBarcodePanel" class="hidden space-y-2.5">
-          <div class="flex items-center justify-between">
-            <span class="text-xs font-extrabold text-slate-800">دخول بكود QR / باركود</span>
-            <button type="button" id="gateBackFromBarcodeBtn" class="text-[11px] font-bold text-brand-700 hover:underline">رجوع</button>
-          </div>
-          <div class="grid grid-cols-2 gap-2">
-            <button type="button" id="gateQrScanCamBtn" class="py-2 rounded-xl bg-brand-700 hover:bg-brand-800 text-white text-xs font-extrabold flex items-center justify-center gap-1 transition whitespace-nowrap">
-              <i data-lucide="camera" class="w-3.5 h-3.5 shrink-0"></i>
-              <span>مسح بالكاميرا</span>
-            </button>
-            <button type="button" id="gateQrUploadBtn" class="py-2 rounded-xl bg-sky-50 hover:bg-sky-100 text-brand-800 border border-brand-200 text-xs font-extrabold flex items-center justify-center gap-1 transition whitespace-nowrap">
-              <i data-lucide="upload" class="w-3.5 h-3.5 shrink-0"></i>
-              <span>رفع صورة QR</span>
+          <!-- Forgot Password Panel inside Gate -->
+          <div id="gateForgotPanel" class="hidden space-y-2.5">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-extrabold text-slate-800">استعادة كلمة المرور</span>
+              <button type="button" id="gateBackFromForgotBtn" class="text-[11px] font-bold text-brand-700 hover:underline">رجوع</button>
+            </div>
+            <input type="tel" id="gateForgotPhone" placeholder="رقم الموبايل المسجل" dir="ltr" class="w-full text-right px-3 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-brand-500 outline-none bg-slate-50/70">
+            <button type="button" id="gateSendResetWaBtn" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold transition flex items-center justify-center gap-1.5">
+              <i data-lucide="message-circle" class="w-3.5 h-3.5"></i>
+              طلب استعادة عبر واتساب المركز
             </button>
           </div>
-          <input type="file" id="gateQrFileInput" accept="image/*" class="hidden">
-          <div id="gateQrVideoWrap" class="hidden relative rounded-2xl overflow-hidden bg-slate-900 border border-slate-300">
-            <video id="gateQrVideo" playsinline muted class="w-full h-44 object-cover"></video>
-            <button type="button" id="gateQrStopCamBtn" class="absolute top-2 left-2 px-2.5 py-1 rounded-lg bg-rose-600 text-white text-[11px] font-bold">إيقاف</button>
-          </div>
-          <input type="text" id="gateBarcodeInput" placeholder="أو الصق الكود هنا (ALMASA|...)" dir="ltr" class="w-full text-center px-3 py-1.5 rounded-xl border border-slate-300 text-xs font-mono focus:ring-2 focus:ring-brand-500 outline-none bg-slate-50/70">
-          <button type="button" id="gateBarcodeSubmitBtn" class="w-full py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold transition">تأكيد الدخول</button>
-        </div>
 
-        <!-- Register Form -->
-        <form id="gateRegisterForm" class="hidden space-y-2">
-          <div class="grid grid-cols-12 gap-2">
-            <div class="col-span-9 space-y-0.5">
-              <label for="gateRegName" class="block text-[11px] font-bold text-slate-700 whitespace-nowrap">الاسم بالكامل *</label>
-              <input type="text" id="gateRegName" placeholder="الاسم ثلاثي أو ثنائي" required autocomplete="name" class="w-full px-3 py-1.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-brand-500 outline-none bg-slate-50/70">
+          <!-- QR / Barcode Login Panel inside Gate -->
+          <div id="gateBarcodePanel" class="hidden space-y-2.5">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-extrabold text-slate-800">دخول بكود QR / باركود</span>
+              <button type="button" id="gateBackFromBarcodeBtn" class="text-[11px] font-bold text-brand-700 hover:underline">رجوع</button>
             </div>
-            <div class="col-span-3 space-y-0.5">
-              <label for="gateRegAge" class="block text-[11px] font-bold text-slate-700 text-center whitespace-nowrap">السن</label>
-              <input type="number" id="gateRegAge" placeholder="اختياري" min="0" max="120" class="w-full px-1.5 py-1.5 rounded-xl border border-slate-300 text-sm text-center focus:ring-2 focus:ring-brand-500 outline-none bg-slate-50/70">
+            <div class="grid grid-cols-2 gap-2">
+              <button type="button" id="gateQrScanCamBtn" class="py-2 rounded-xl bg-brand-700 hover:bg-brand-800 text-white text-xs font-extrabold flex items-center justify-center gap-1 transition whitespace-nowrap">
+                <i data-lucide="camera" class="w-3.5 h-3.5 shrink-0"></i>
+                <span>مسح بالكاميرا</span>
+              </button>
+              <button type="button" id="gateQrUploadBtn" class="py-2 rounded-xl bg-sky-50 hover:bg-sky-100 text-brand-800 border border-brand-200 text-xs font-extrabold flex items-center justify-center gap-1 transition whitespace-nowrap">
+                <i data-lucide="upload" class="w-3.5 h-3.5 shrink-0"></i>
+                <span>رفع صورة QR</span>
+              </button>
             </div>
-          </div>
-          <div class="space-y-0.5">
-            <label for="gateRegPhone" class="block text-[11px] font-bold text-slate-700 whitespace-nowrap">رقم الموبايل *</label>
-            <input type="tel" id="gateRegPhone" placeholder="01xxxxxxxxx" dir="ltr" required autocomplete="tel" class="w-full text-right px-3 py-1.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-brand-500 outline-none bg-slate-50/70">
-          </div>
-          <div class="space-y-0.5">
-            <label for="gateRegPass" class="block text-[11px] font-bold text-slate-700 whitespace-nowrap">كلمة المرور * (4 أحرف على الأقل)</label>
-            <div class="relative">
-              <input type="password" id="gateRegPass" placeholder="كلمة المرور" required minlength="4" autocomplete="new-password" class="w-full px-3 py-1.5 pl-12 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-brand-500 outline-none bg-slate-50/70">
-              <button type="button" data-toggle-pass="gateRegPass" aria-label="إظهار كلمة المرور" class="absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 text-[11px] font-bold px-1 whitespace-nowrap">إظهار</button>
+            <input type="file" id="gateQrFileInput" accept="image/*" class="hidden">
+            <div id="gateQrVideoWrap" class="hidden relative rounded-2xl overflow-hidden bg-slate-900 border border-slate-300">
+              <video id="gateQrVideo" playsinline muted class="w-full h-44 object-cover"></video>
+              <button type="button" id="gateQrStopCamBtn" class="absolute top-2 left-2 px-2.5 py-1 rounded-lg bg-rose-600 text-white text-[11px] font-bold">إيقاف</button>
             </div>
+            <input type="text" id="gateBarcodeInput" placeholder="أو الصق الكود هنا (ALMASA|...)" dir="ltr" class="w-full text-center px-3 py-2 rounded-xl border border-slate-300 text-xs font-mono focus:ring-2 focus:ring-brand-500 outline-none bg-slate-50/70">
+            <button type="button" id="gateBarcodeSubmitBtn" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold transition">تأكيد الدخول</button>
           </div>
-          <div class="space-y-0.5">
-            <label for="gateRegPassConfirm" class="block text-[11px] font-bold text-slate-700 whitespace-nowrap">تأكيد كلمة المرور *</label>
-            <input type="password" id="gateRegPassConfirm" placeholder="أعد كتابة كلمة المرور" required minlength="4" autocomplete="new-password" class="w-full px-3 py-1.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-brand-500 outline-none bg-slate-50/70">
-          </div>
-          <button type="submit" id="gateRegSubmitBtn" class="w-full py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-extrabold transition shadow-sm flex items-center justify-center gap-1.5 whitespace-nowrap">
-            <i data-lucide="user-plus" class="w-4 h-4 shrink-0"></i>
-            <span>إنشاء الحساب والدخول</span>
-          </button>
-        </form>
+
+          <!-- Register Form -->
+          <form id="gateRegisterForm" class="hidden space-y-2">
+            <div class="grid grid-cols-12 gap-2">
+              <div class="col-span-9 space-y-0.5">
+                <label for="gateRegName" class="block text-[11px] font-bold text-slate-700 whitespace-nowrap">الاسم بالكامل *</label>
+                <input type="text" id="gateRegName" placeholder="الاسم ثلاثي أو ثنائي" required autocomplete="name" class="w-full px-3 py-1.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-brand-500 outline-none bg-slate-50/70">
+              </div>
+              <div class="col-span-3 space-y-0.5">
+                <label for="gateRegAge" class="block text-[11px] font-bold text-slate-700 text-center whitespace-nowrap">السن</label>
+                <input type="number" id="gateRegAge" placeholder="اختياري" min="0" max="120" class="w-full px-1.5 py-1.5 rounded-xl border border-slate-300 text-sm text-center focus:ring-2 focus:ring-brand-500 outline-none bg-slate-50/70">
+              </div>
+            </div>
+            <div class="space-y-0.5">
+              <label for="gateRegPhone" class="block text-[11px] font-bold text-slate-700 whitespace-nowrap">رقم الموبايل *</label>
+              <input type="tel" id="gateRegPhone" placeholder="01xxxxxxxxx" dir="ltr" required autocomplete="tel" class="w-full text-right px-3 py-1.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-brand-500 outline-none bg-slate-50/70">
+            </div>
+            <div class="space-y-0.5">
+              <label for="gateRegPass" class="block text-[11px] font-bold text-slate-700 whitespace-nowrap">كلمة المرور * (4 أحرف على الأقل)</label>
+              <div class="relative">
+                <input type="password" id="gateRegPass" placeholder="كلمة المرور" required minlength="4" autocomplete="new-password" class="w-full px-3 py-1.5 pl-12 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-brand-500 outline-none bg-slate-50/70">
+                <button type="button" data-toggle-pass="gateRegPass" aria-label="إظهار كلمة المرور" class="absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 text-[11px] font-bold px-1 whitespace-nowrap">إظهار</button>
+              </div>
+            </div>
+            <div class="space-y-0.5">
+              <label for="gateRegPassConfirm" class="block text-[11px] font-bold text-slate-700 whitespace-nowrap">تأكيد كلمة المرور *</label>
+              <input type="password" id="gateRegPassConfirm" placeholder="أعد كتابة كلمة المرور" required minlength="4" autocomplete="new-password" class="w-full px-3 py-1.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-brand-500 outline-none bg-slate-50/70">
+            </div>
+            <button type="submit" id="gateRegSubmitBtn" class="w-full py-2.5 mt-1 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-extrabold transition shadow-sm flex items-center justify-center gap-1.5 whitespace-nowrap">
+              <i data-lucide="user-plus" class="w-4 h-4 shrink-0"></i>
+              <span>إنشاء الحساب والدخول</span>
+            </button>
+          </form>
+        </div>
 
         <p id="gateAuthStatus" class="hidden text-[11px] font-bold rounded-xl px-2.5 py-1.5 border text-center leading-tight"></p>
       </div>
 
-      <div id="gateCenterInfoStrip" class="bg-white/12 backdrop-blur-sm rounded-xl px-3.5 py-1.5 border border-white/20 flex justify-center">
-        <div class="inline-flex flex-col items-start gap-0.5 text-right max-w-full">
-          <p class="text-[11px] font-bold text-white leading-tight flex items-center gap-1.5 whitespace-nowrap">
-            <i data-lucide="map-pin" class="w-3.5 h-3.5 text-sky-200 shrink-0"></i>
+      <!-- Integrated Footer Strip inside same card -->
+      <div id="gateCenterInfoStrip" class="bg-slate-50/95 border-t border-slate-200/80 px-4 py-2.5 flex justify-center">
+        <div class="inline-flex flex-col items-center gap-0.5 text-center max-w-full">
+          <p class="text-[11px] font-bold text-slate-700 leading-tight flex items-center gap-1.5 whitespace-nowrap">
+            <i data-lucide="map-pin" class="w-3.5 h-3.5 text-brand-700 shrink-0"></i>
             <span>الإسماعيلية، حي أول، شارع التحرير</span>
           </p>
-          <p class="text-[10.5px] font-semibold text-sky-100 leading-tight flex items-center gap-1.5 whitespace-nowrap">
-            <i data-lucide="clock" class="w-3.5 h-3.5 text-sky-200 shrink-0"></i>
+          <p class="text-[10.5px] font-semibold text-slate-500 leading-tight flex items-center gap-1.5 whitespace-nowrap">
+            <i data-lucide="clock" class="w-3.5 h-3.5 text-slate-400 shrink-0"></i>
             <span>يومياً: 10:00 ص - 11:00 م</span>
           </p>
         </div>
@@ -725,7 +753,7 @@
               <div class="grid grid-cols-12 gap-2">
                 <div class="col-span-9">
                   <label for="customerName" class="block text-[11.5px] font-bold text-slate-700 mb-0.5 whitespace-nowrap">الاسم بالكامل <span class="text-rose-500">*</span></label>
-                  <input type="text" id="customerName" placeholder="مثال: أحمد محمد علي" required class="w-full border border-slate-300 rounded-xl px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-brand-500 bg-slate-50/40">
+                  <input type="text" id="customerName" placeholder="اكتب اسم المريض بالكامل" autocomplete="off" required class="w-full border border-slate-300 rounded-xl px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-brand-500 bg-slate-50/40">
                 </div>
                 <div class="col-span-3">
                   <label for="customerAge" class="block text-[11.5px] font-bold text-slate-700 mb-0.5 text-center whitespace-nowrap">السن</label>
@@ -735,7 +763,7 @@
 
               <div>
                 <label for="customerPhone" class="block text-[11.5px] font-bold text-slate-700 mb-0.5 whitespace-nowrap">رقم الموبايل / واتساب <span class="text-rose-500">*</span></label>
-                <input type="tel" id="customerPhone" dir="ltr" placeholder="01012345678" required class="w-full text-right border border-slate-300 rounded-xl px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-brand-500 bg-slate-50/40">
+                <input type="tel" id="customerPhone" dir="ltr" placeholder="01xxxxxxxxx" autocomplete="off" required class="w-full text-right border border-slate-300 rounded-xl px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-brand-500 bg-slate-50/40">
               </div>
 
               <div>
@@ -1116,56 +1144,50 @@
         </div>
       </div>
 
-      <!-- Ultra-Slim Filters & Quick Actions Card (v105) -->
-      <div class="bg-white rounded-2xl p-2 sm:p-2.5 border border-slate-200/80 shadow-sm space-y-1.5">
-        <!-- Row 1: Search + 3 Equal Action Buttons -->
-        <div class="flex flex-col sm:flex-row gap-1.5 items-stretch sm:items-center">
-          <div class="relative flex-1 min-w-0">
-            <i data-lucide="search" class="w-3.5 h-3.5 text-slate-400 absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
-            <input type="text" id="searchBookings" placeholder="بحث بالاسم / الرقم / الكود..." class="w-full pr-8 pl-2.5 py-1.5 border border-slate-200 rounded-xl text-xs bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-500">
+      <!-- Ultra-Compact 2-Row Filters & Quick Actions Card (v172) -->
+      <div class="bg-white rounded-2xl p-2 border border-slate-200/80 shadow-sm space-y-1.5">
+        <!-- Row 1: Compact Search + Search Btn + Sort Pills + 3 Action Buttons -->
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-1.5">
+          <div class="flex flex-wrap sm:flex-nowrap items-center gap-1.5 flex-1 min-w-0">
+            <div class="flex items-center gap-1 flex-1 sm:flex-none sm:w-[235px] min-w-0">
+              <div class="relative flex-1 min-w-0">
+                <i data-lucide="search" class="w-3.5 h-3.5 text-slate-400 absolute right-2 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+                <input type="text" id="searchBookings" placeholder="اسم / موبايل / كود..." class="w-full pr-7 pl-2 py-1 h-[30px] border border-slate-200 rounded-lg text-[11.5px] bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-500">
+              </div>
+              <button id="searchBookingsBtn" type="button" class="h-[30px] px-2.5 rounded-lg bg-brand-700 hover:bg-brand-800 text-white text-[11px] font-extrabold whitespace-nowrap transition shrink-0 flex items-center justify-center">بحث</button>
+            </div>
+            <div class="grid grid-cols-2 gap-1 sm:flex sm:items-center shrink-0">
+              <input type="hidden" id="sortBookingsMode" value="created_desc">
+              <button type="button" data-sort-bookings="created_desc" class="sort-bk-btn h-[30px] px-2.5 rounded-lg text-[10.5px] font-extrabold border bg-brand-700 text-white border-brand-700 transition whitespace-nowrap flex items-center justify-center">الأحدث حجزاً ↓</button>
+              <button type="button" data-sort-bookings="created_asc" class="sort-bk-btn h-[30px] px-2.5 rounded-lg text-[10.5px] font-bold border bg-slate-50 text-slate-700 border-slate-200 hover:border-brand-400 transition whitespace-nowrap flex items-center justify-center">الأقدم حجزاً ↑</button>
+            </div>
           </div>
-          <div class="grid grid-cols-3 gap-1.5 sm:flex sm:items-center shrink-0">
-            <button id="syncBookingsBtn" type="button" class="px-2 py-1.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-[11px] sm:text-xs font-bold flex items-center justify-center gap-1 transition whitespace-nowrap" title="تحديث القائمة وعرض جميع الحجوزات">
+          <div class="grid grid-cols-3 gap-1 sm:flex sm:items-center shrink-0">
+            <button id="syncBookingsBtn" type="button" class="h-[30px] px-2.5 rounded-lg bg-brand-600 hover:bg-brand-700 text-white text-[11px] font-bold flex items-center justify-center gap-1 transition whitespace-nowrap" title="تحديث القائمة وعرض جميع الحجوزات">
               <i data-lucide="refresh-cw" class="w-3.5 h-3.5 shrink-0"></i>
               <span>تحديث</span>
             </button>
-            <button id="printBookingsBtn" type="button" class="px-2 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-[11px] sm:text-xs font-bold flex items-center justify-center gap-1 transition whitespace-nowrap" title="طباعة كشف الحجوزات المعروض">
+            <button id="printBookingsBtn" type="button" class="h-[30px] px-2.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-[11px] font-bold flex items-center justify-center gap-1 transition whitespace-nowrap" title="طباعة كشف الحجوزات المعروض">
               <i data-lucide="printer" class="w-3.5 h-3.5 shrink-0"></i>
               <span>طباعة</span>
             </button>
-            <button id="exportCsvBtn" type="button" class="px-2 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-[11px] sm:text-xs font-bold flex items-center justify-center gap-1 transition whitespace-nowrap">
+            <button id="exportCsvBtn" type="button" class="h-[30px] px-2.5 rounded-lg bg-slate-800 hover:bg-slate-900 text-white text-[11px] font-bold flex items-center justify-center gap-1 transition whitespace-nowrap">
               <i data-lucide="download" class="w-3.5 h-3.5 shrink-0"></i>
               <span>تصدير</span>
             </button>
           </div>
         </div>
 
-        <!-- Row 2: Sort (2 pills) + Status (4 equal pills) -->
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-1.5 pt-1 border-t border-slate-100">
-          <div class="grid grid-cols-4 gap-1 sm:flex sm:items-center sm:order-2">
-            <input type="hidden" id="filterStatus" value="all">
-            <button type="button" data-status-filter="all" class="status-pill-btn px-2 py-1 rounded-lg text-[10.5px] sm:text-[11px] font-extrabold border bg-slate-800 text-white border-slate-800 transition whitespace-nowrap text-center">الكل</button>
-            <button type="button" data-status-filter="pending" class="status-pill-btn px-2 py-1 rounded-lg text-[10.5px] sm:text-[11px] font-bold border bg-amber-50 text-amber-800 border-amber-200 hover:bg-amber-100 transition whitespace-nowrap text-center">انتظار</button>
-            <button type="button" data-status-filter="confirmed" class="status-pill-btn px-2 py-1 rounded-lg text-[10.5px] sm:text-[11px] font-bold border bg-emerald-50 text-emerald-800 border-emerald-200 hover:bg-emerald-100 transition whitespace-nowrap text-center">مؤكد</button>
-            <button type="button" data-status-filter="cancelled" class="status-pill-btn px-2 py-1 rounded-lg text-[10.5px] sm:text-[11px] font-bold border bg-rose-50 text-rose-700 border-rose-200 hover:bg-rose-100 transition whitespace-nowrap text-center">ملغي</button>
-          </div>
-          <div class="grid grid-cols-2 gap-1 sm:flex sm:items-center sm:order-1">
-            <input type="hidden" id="sortBookingsMode" value="created_desc">
-            <button type="button" data-sort-bookings="created_desc" class="sort-bk-btn px-2.5 py-1 rounded-lg text-[10.5px] sm:text-[11px] font-extrabold border bg-brand-700 text-white border-brand-700 transition whitespace-nowrap text-center">الأحدث حجزاً ↓</button>
-            <button type="button" data-sort-bookings="created_asc" class="sort-bk-btn px-2.5 py-1 rounded-lg text-[10.5px] sm:text-[11px] font-bold border bg-slate-50 text-slate-700 border-slate-200 hover:border-brand-400 transition whitespace-nowrap text-center">الأقدم ↑</button>
-          </div>
-        </div>
-
-        <!-- Row 3: Date + Device Compact -->
-        <div class="grid grid-cols-1 sm:grid-cols-12 gap-1.5 pt-1 border-t border-slate-100 items-center">
-          <div class="sm:col-span-6 flex items-center gap-1">
-            <input type="date" id="filterBookingDate" class="flex-1 min-w-0 border border-slate-200 rounded-lg px-2 py-1 text-xs bg-slate-50 font-medium focus:outline-none focus:ring-2 focus:ring-brand-500">
-            <button type="button" id="filterTodayBtn" class="min-w-[54px] h-[30px] px-3 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 text-[11px] font-extrabold whitespace-nowrap transition shrink-0 flex items-center justify-center">اليوم</button>
-            <button type="button" id="filterAllDatesBtn" class="min-w-[54px] h-[30px] px-3 rounded-lg bg-teal-600 hover:bg-teal-700 text-white text-[11px] font-extrabold whitespace-nowrap transition shrink-0 flex items-center justify-center shadow-xs">الكل</button>
-          </div>
-          <div class="sm:col-span-6">
-            <select id="filterDevice" class="w-full border border-slate-200 rounded-lg px-2 py-1 text-xs bg-slate-50 font-semibold focus:outline-none focus:ring-2 focus:ring-brand-500">
-              <option value="all">كل الأجهزة (عرض الكل)</option>
+        <!-- Row 2: Compact Date + Today/All + Compact Device + Status Pills -->
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-1.5 pt-1.5 border-t border-slate-100">
+          <div class="flex flex-wrap sm:flex-nowrap items-center gap-1.5 min-w-0">
+            <div class="flex items-center gap-1 shrink-0">
+              <input type="date" id="filterBookingDate" class="w-[132px] h-[30px] border border-slate-200 rounded-lg px-2 py-1 text-xs bg-slate-50 font-medium focus:outline-none focus:ring-2 focus:ring-brand-500">
+              <button type="button" id="filterTodayBtn" class="min-w-[46px] h-[30px] px-2.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 text-[11px] font-extrabold whitespace-nowrap transition shrink-0 flex items-center justify-center">اليوم</button>
+              <button type="button" id="filterAllDatesBtn" class="min-w-[46px] h-[30px] px-2.5 rounded-lg bg-teal-600 hover:bg-teal-700 text-white text-[11px] font-extrabold whitespace-nowrap transition shrink-0 flex items-center justify-center shadow-xs">الكل</button>
+            </div>
+            <select id="filterDevice" class="w-full sm:w-[160px] h-[30px] border border-slate-200 rounded-lg px-2 py-1 text-[11px] bg-slate-50 font-semibold focus:outline-none focus:ring-2 focus:ring-brand-500 shrink-0">
+              <option value="all">كل الأجهزة</option>
               <option value="رنين مفتوح">رنين مفتوح (Open MRI)</option>
               <option value="رنين مغلق">رنين مغلق (Closed MRI)</option>
               <option value="أشعة مقطعية">أشعة مقطعية (CT Scan)</option>
@@ -1175,6 +1197,13 @@
               <option value="رسم عصب">رسم عصب (NCS)</option>
               <option value="غير متأكد / روشتة">غير متأكد / روشتة</option>
             </select>
+          </div>
+          <div class="grid grid-cols-4 gap-1 sm:flex sm:items-center shrink-0">
+            <input type="hidden" id="filterStatus" value="all">
+            <button type="button" data-status-filter="all" class="status-pill-btn h-[30px] px-2.5 rounded-lg text-[10.5px] font-extrabold border bg-slate-800 text-white border-slate-800 transition whitespace-nowrap flex items-center justify-center">الكل</button>
+            <button type="button" data-status-filter="pending" class="status-pill-btn h-[30px] px-2.5 rounded-lg text-[10.5px] font-bold border bg-amber-50 text-amber-800 border-amber-200 hover:bg-amber-100 transition whitespace-nowrap flex items-center justify-center">انتظار</button>
+            <button type="button" data-status-filter="confirmed" class="status-pill-btn h-[30px] px-2.5 rounded-lg text-[10.5px] font-bold border bg-emerald-50 text-emerald-800 border-emerald-200 hover:bg-emerald-100 transition whitespace-nowrap flex items-center justify-center">مؤكد</button>
+            <button type="button" data-status-filter="cancelled" class="status-pill-btn h-[30px] px-2.5 rounded-lg text-[10.5px] font-bold border bg-rose-50 text-rose-700 border-rose-200 hover:bg-rose-100 transition whitespace-nowrap flex items-center justify-center">ملغي</button>
           </div>
         </div>
       </div>
@@ -6360,6 +6389,9 @@
         } catch (e) {}
       }
       function autoFillBookingFromActivePatient() {
+        if ((typeof isStaffAuthorized === 'function' && isStaffAuthorized()) || (typeof isStaffMode !== 'undefined' && isStaffMode)) {
+          return;
+        }
         const p = getSavedActivePatient();
         if (!p) return;
         const nEl = document.getElementById('customerName');
@@ -6497,6 +6529,18 @@
             }
             tabBook.classList.remove('hidden');
             if (typeof syncRxMandatoryHint === 'function') syncRxMandatoryHint();
+            try {
+              const rawPat = localStorage.getItem('almasa_active_patient_v1');
+              const patObj = rawPat ? JSON.parse(rawPat) : null;
+              if (patObj) {
+                const nEl = document.getElementById('customerName');
+                const phEl = document.getElementById('customerPhone');
+                const agEl = document.getElementById('customerAge');
+                if (nEl && patObj.name && nEl.value.trim() === String(patObj.name).trim()) nEl.value = '';
+                if (phEl && patObj.phone && phEl.value.trim() === String(patObj.phone).trim()) phEl.value = '';
+                if (agEl && patObj.age && String(agEl.value).trim() === String(patObj.age).trim()) agEl.value = '';
+              }
+            } catch (e) {}
             renderModalityGrid();
             renderExamCategoryChips();
             renderSelectedExamCard();
@@ -10880,6 +10924,188 @@
         newBtn.addEventListener('click', () => {
           if (typeof window.__almasaSetBookingsSubTab === 'function') {
             window.__almasaSetBookingsSubTab('new');
+          }
+        });
+      }
+    })();
+  </script>
+
+  <script>
+    (function initGateHeaderClockAndExit() {
+      const clockEl = document.getElementById('gateLiveClock');
+      const exitBtn = document.getElementById('gateExitBtn');
+
+      function updateGateClock() {
+        if (!clockEl) return;
+        try {
+          const now = new Date();
+          const str = now.toLocaleTimeString('en-US', {
+            timeZone: 'Africa/Cairo',
+            hour: '2-digit',
+            minute: '2-digit',
+            hour12: true
+          });
+          clockEl.textContent = str;
+        } catch (e) {
+          const d = new Date();
+          let h = d.getHours();
+          const m = String(d.getMinutes()).padStart(2, '0');
+          const ap = h >= 12 ? 'PM' : 'AM';
+          h = h % 12 || 12;
+          clockEl.textContent = `${String(h).padStart(2, '0')}:${m} ${ap}`;
+        }
+      }
+      updateGateClock();
+      setInterval(updateGateClock, 15000);
+
+      if (exitBtn) {
+        exitBtn.addEventListener('click', () => {
+          try { window.close(); } catch (e) {}
+          setTimeout(() => {
+            if (typeof showToast === 'function') {
+              showToast('لإغلاق التطبيق، يمكنك إغلاق تبويب المتصفح أو الرجوع للشاشة الرئيسية');
+            }
+          }, 180);
+        });
+      }
+    })();
+  </script>
+
+  <style>
+    .almasa-dmy-wrap {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      min-width: 0;
+    }
+    .almasa-dmy-wrap > input[type="date"] {
+      color: transparent !important;
+      caret-color: transparent !important;
+      cursor: pointer;
+    }
+    .almasa-dmy-wrap > input[type="date"]::-webkit-datetime-edit,
+    .almasa-dmy-wrap > input[type="date"]::-webkit-datetime-edit-fields-wrapper,
+    .almasa-dmy-wrap > input[type="date"]::-webkit-datetime-edit-text,
+    .almasa-dmy-wrap > input[type="date"]::-webkit-datetime-edit-month-field,
+    .almasa-dmy-wrap > input[type="date"]::-webkit-datetime-edit-day-field,
+    .almasa-dmy-wrap > input[type="date"]::-webkit-datetime-edit-year-field {
+      color: transparent !important;
+    }
+    .almasa-dmy-label {
+      position: absolute;
+      inset-inline-start: 0.6rem;
+      inset-inline-end: 1.9rem;
+      top: 50%;
+      transform: translateY(-50%);
+      pointer-events: none;
+      font-size: 0.75rem;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      text-align: center;
+      direction: ltr;
+      color: #0f172a;
+      line-height: 1;
+    }
+    .almasa-dmy-label.is-empty {
+      color: #94a3b8;
+      font-weight: 700;
+      direction: rtl;
+    }
+  </style>
+  <script>
+    (function initDmyDateDisplay() {
+      const valueDesc = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value');
+
+      function formatIsoToDmy(iso) {
+        if (!iso || typeof iso !== 'string') return '';
+        const m = iso.match(/^(\d{4})-(\d{2})-(\d{2})/);
+        if (!m) return iso;
+        return `${m[3]}/${m[2]}/${m[1]}`;
+      }
+
+      function enhanceDateInput(input) {
+        if (!input || input.dataset.dmyEnhanced === '1') return;
+        input.dataset.dmyEnhanced = '1';
+
+        const wrap = document.createElement('div');
+        wrap.className = 'almasa-dmy-wrap';
+        if (input.classList.contains('flex-1')) {
+          wrap.classList.add('flex-1');
+        }
+        if (input.classList.contains('w-full')) {
+          wrap.classList.add('w-full');
+        }
+
+        const label = document.createElement('span');
+        label.className = 'almasa-dmy-label';
+
+        input.parentNode.insertBefore(wrap, input);
+        wrap.appendChild(input);
+        wrap.appendChild(label);
+
+        function sync() {
+          const val = valueDesc.get.call(input) || '';
+          if (val) {
+            label.textContent = formatIsoToDmy(val);
+            label.classList.remove('is-empty');
+          } else {
+            label.textContent = 'يوم / شهر / سنة';
+            label.classList.add('is-empty');
+          }
+        }
+
+        // Hook programmatic value assignments (.value = 'YYYY-MM-DD')
+        Object.defineProperty(input, 'value', {
+          configurable: true,
+          enumerable: true,
+          get() {
+            return valueDesc.get.call(this);
+          },
+          set(v) {
+            valueDesc.set.call(this, v);
+            sync();
+          }
+        });
+
+        input.addEventListener('input', sync);
+        input.addEventListener('change', sync);
+        input.addEventListener('click', () => {
+          if (typeof input.showPicker === 'function') {
+            try { input.showPicker(); } catch (e) {}
+          }
+        });
+
+        sync();
+      }
+
+      function scanAll() {
+        document.querySelectorAll('input[type="date"]').forEach(enhanceDateInput);
+      }
+
+      scanAll();
+
+      const obs = new MutationObserver(() => scanAll());
+      obs.observe(document.body, { childList: true, subtree: true });
+    })();
+  </script>
+
+  <script>
+    (function initBookingsSearchBtn() {
+      const btn = document.getElementById('searchBookingsBtn');
+      const inp = document.getElementById('searchBookings');
+      if (btn && inp) {
+        btn.addEventListener('click', () => {
+          inp.dispatchEvent(new Event('input', { bubbles: true }));
+          const list = document.getElementById('bookingsListContainer');
+          if (list) list.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        });
+        inp.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter') {
+            e.preventDefault();
+            inp.dispatchEvent(new Event('input', { bubbles: true }));
           }
         });
       }

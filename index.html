@@ -559,36 +559,38 @@
 
           <!-- Day/Date + 7-Day Weekday Chips + Flat Uniform Time Slots -->
           <div class="bg-white rounded-2xl p-3 sm:p-4 shadow-sm border border-slate-200/80 space-y-2.5 w-full min-w-0 overflow-hidden">
-            <!-- Dynamic Per-Exam Scheduling Tabs (v123: moved above date row) -->
+            <!-- Dynamic Per-Exam Scheduling Tabs + Single Inline Notice (v134) -->
             <div id="perExamScheduleWrap" class="hidden space-y-1.5 pb-2 border-b border-slate-100">
               <div class="flex items-center justify-between gap-2 flex-wrap">
-                <span class="text-xs font-extrabold text-slate-800">اختر ميعاد كل فحص:</span>
-                <button type="button" id="applySameSlotAllBtn" class="hidden px-2 py-0.5 rounded-lg bg-brand-50 hover:bg-brand-100 text-brand-800 border border-brand-200 text-[10.5px] font-extrabold transition">
-                  نفس الميعاد للفحوصات المتوافقة
-                </button>
+                <span class="text-xs font-extrabold text-slate-800 whitespace-nowrap shrink-0">اختر ميعاد كل فحص:</span>
+                <div class="flex items-center gap-1.5 flex-wrap min-w-0 justify-end">
+                  <div id="clinicalScheduleNotice" class="hidden rounded-lg px-2.5 py-1 text-[10.5px] font-extrabold border leading-snug"></div>
+                  <button type="button" id="applySameSlotAllBtn" class="hidden px-2 py-0.5 rounded-lg bg-brand-50 hover:bg-brand-100 text-brand-800 border border-brand-200 text-[10.5px] font-extrabold whitespace-nowrap transition">
+                    نفس الميعاد للفحوصات المتوافقة
+                  </button>
+                </div>
               </div>
               <div id="perExamTabsRow" class="flex flex-wrap gap-1.5"></div>
             </div>
 
-            <div class="flex items-center justify-between gap-2 min-w-0">
+            <!-- Single Clean Row: اليوم والتاريخ + Calendar + < اليوم > (v134) -->
+            <div class="flex items-center justify-between gap-2 flex-wrap min-w-0">
               <label for="bookingDate" class="text-xs font-extrabold text-slate-800 whitespace-nowrap shrink-0">اليوم والتاريخ <span class="text-rose-500">*</span></label>
-              <div class="flex items-center gap-1 shrink-0">
-                <button type="button" id="prevDayBtn" class="w-7 h-7 rounded-lg bg-slate-100 hover:bg-brand-50 border border-slate-200 text-slate-700 font-bold transition flex items-center justify-center" title="اليوم السابق" aria-label="اليوم السابق">
-                  <i data-lucide="chevron-right" class="w-4 h-4"></i>
-                </button>
-                <button type="button" data-quick-day="0" class="quick-day-btn px-2.5 h-7 rounded-lg bg-brand-50 hover:bg-brand-100 text-brand-800 border border-brand-200 text-[11px] font-bold whitespace-nowrap transition flex items-center justify-center">اليوم</button>
-                <button type="button" id="nextDayBtn" class="w-7 h-7 rounded-lg bg-slate-100 hover:bg-brand-50 border border-slate-200 text-slate-700 font-bold transition flex items-center justify-center" title="اليوم التالي" aria-label="اليوم التالي">
-                  <i data-lucide="chevron-left" class="w-4 h-4"></i>
-                </button>
+              <div class="flex items-center gap-1.5 flex-wrap shrink-0">
+                <div class="flex items-center gap-1 shrink-0">
+                  <button type="button" id="prevDayBtn" class="w-7 h-7 rounded-lg bg-slate-100 hover:bg-brand-50 border border-slate-200 text-slate-700 font-bold transition flex items-center justify-center" title="اليوم السابق" aria-label="اليوم السابق">
+                    <i data-lucide="chevron-right" class="w-4 h-4"></i>
+                  </button>
+                  <button type="button" data-quick-day="0" class="quick-day-btn px-2.5 h-7 rounded-lg bg-brand-50 hover:bg-brand-100 text-brand-800 border border-brand-200 text-[11px] font-bold whitespace-nowrap transition flex items-center justify-center">اليوم</button>
+                  <button type="button" id="nextDayBtn" class="w-7 h-7 rounded-lg bg-slate-100 hover:bg-brand-50 border border-slate-200 text-slate-700 font-bold transition flex items-center justify-center" title="اليوم التالي" aria-label="اليوم التالي">
+                    <i data-lucide="chevron-left" class="w-4 h-4"></i>
+                  </button>
+                </div>
+                <input type="date" id="bookingDate" class="w-[148px] sm:w-[158px] max-w-full min-w-0 border border-slate-300 rounded-lg px-2 py-1 text-xs font-extrabold focus:outline-none focus:ring-2 focus:ring-brand-500 bg-slate-50 focus:bg-white h-7">
               </div>
             </div>
-            <div id="clinicalScheduleNotice" class="hidden rounded-xl px-3 py-2 text-[11px] font-extrabold border"></div>
-            <div id="noSlotSpecialistCard" class="hidden rounded-2xl bg-violet-50 border border-violet-200 p-3 text-center space-y-1">
-              <p class="text-xs font-extrabold text-violet-900">هذا الفحص بدون ميعاد مسبق</p>
-              <p class="text-[11px] font-semibold text-violet-700">رسم المخ / رسم العصب يُحدد موعده بواسطة المركز حسب جدول الأخصائي — يمكنك المتابعة مباشرة.</p>
-            </div>
-
-            <input type="date" id="bookingDate" class="w-full max-w-full min-w-0 border border-slate-300 rounded-xl px-3 py-2 text-sm font-bold focus:outline-none focus:ring-2 focus:ring-brand-500 bg-slate-50 focus:bg-white">
+            <!-- Kept hidden to eliminate duplicate stacked banners (v134) -->
+            <div id="noSlotSpecialistCard" class="hidden"></div>
 
             <!-- 7-day Quick Weekday Chips (wrap cleanly, zero clipping) -->
             <div id="weekdayChipsRow" class="flex flex-wrap gap-1.5 sm:grid sm:grid-cols-7 w-full min-w-0"></div>
@@ -9647,7 +9649,7 @@
         if (!noticeEl) return;
         if (!msg) { noticeEl.classList.add('hidden'); return; }
         noticeEl.textContent = msg;
-        noticeEl.className = 'rounded-xl px-3 py-2 text-[11px] font-extrabold border ' + (
+        noticeEl.className = 'rounded-lg px-2.5 py-1 text-[10.5px] font-extrabold border leading-snug ' + (
           tone === 'amber' ? 'bg-amber-50 border-amber-300 text-amber-900' :
           tone === 'violet' ? 'bg-violet-50 border-violet-200 text-violet-800' :
           'bg-sky-50 border-sky-200 text-sky-900'
@@ -9667,8 +9669,8 @@
         // Rule C: EEG / EMG / NCS -> No slot selection at all!
         if (active.kind === 'noslot') {
           grid.classList.add('hidden');
-          if (noSlotCard) noSlotCard.classList.remove('hidden');
-          setNotice('رسم المخ ورسم العصب بدون ميعاد مسبق — سيقوم المركز بتحديد الموعد حسب الأخصائي.', 'violet');
+          if (noSlotCard) noSlotCard.classList.add('hidden');
+          setNotice('رسم المخ بدون ميعاد مسبق — يتم تحديد الميعاد بمعرفة المركز.', 'violet');
           return;
         } else {
           grid.classList.remove('hidden');
@@ -9697,39 +9699,21 @@
 
         // Special specialist-fixed days: EMG = Wednesday 9:00 AM, Echo = Thursday 10:00 AM
         if (isEmgActive) {
-          if (curWd === 3) {
-            grid.classList.add('hidden');
-            if (noSlotCard) {
-              noSlotCard.classList.remove('hidden');
-              noSlotCard.innerHTML = '<p class="text-xs font-extrabold text-violet-900">ميعاد رسم العصب: الأربعاء الساعة 9:00 صباحاً</p><p class="text-[11px] font-semibold text-violet-700">سيتم تأكيد الموعد من المركز مباشرة — يمكنك المتابعة.</p>';
-            }
-            setNotice('رسم العصب متاح يوم الأربعاء الساعة 9:00 صباحاً.', 'violet');
-          } else {
-            grid.classList.add('hidden');
-            if (noSlotCard) {
-              noSlotCard.classList.remove('hidden');
-              noSlotCard.innerHTML = '<p class="text-xs font-extrabold text-amber-900">رسم العصب متاح يوم الأربعاء فقط (9:00 صباحاً)</p><p class="text-[11px] font-semibold text-amber-800">اختر يوم الأربعاء من الأيام بالأعلى أو أكمل الحجز لتأكيد الموعد مع المركز.</p>';
-            }
-            setNotice('مواعيد رسم العصب: الأربعاء الساعة 9:00 صباحاً.', 'amber');
-          }
+          grid.classList.add('hidden');
+          if (noSlotCard) noSlotCard.classList.add('hidden');
+          setNotice(
+            'رسم العصب متاح يوم الأربعاء فقط من الساعة 9:00 ص — يتم تحديد الميعاد بمعرفة المركز.',
+            curWd === 3 ? 'violet' : 'amber'
+          );
           return;
         }
         if (isEchoActive) {
-          if (curWd === 4) {
-            grid.classList.add('hidden');
-            if (noSlotCard) {
-              noSlotCard.classList.remove('hidden');
-              noSlotCard.innerHTML = '<p class="text-xs font-extrabold text-teal-900">ميعاد الإيكو (Echo): الخميس الساعة 10:00 صباحاً</p><p class="text-[11px] font-semibold text-teal-700">سيتم تأكيد الموعد من المركز مباشرة — يمكنك المتابعة.</p>';
-            }
-            setNotice('الإيكو (Echo) متاح يوم الخميس الساعة 10:00 صباحاً.', 'sky');
-          } else {
-            grid.classList.add('hidden');
-            if (noSlotCard) {
-              noSlotCard.classList.remove('hidden');
-              noSlotCard.innerHTML = '<p class="text-xs font-extrabold text-amber-900">الإيكو (Echo) متاح يوم الخميس فقط (10:00 صباحاً)</p><p class="text-[11px] font-semibold text-amber-800">اختر يوم الخميس من الأيام بالأعلى أو أكمل الحجز لتأكيد الموعد مع المركز.</p>';
-            }
-            setNotice('مواعيد الإيكو (Echo): الخميس الساعة 10:00 صباحاً.', 'amber');
-          }
+          grid.classList.add('hidden');
+          if (noSlotCard) noSlotCard.classList.add('hidden');
+          setNotice(
+            'الإيكو (Echo) متاح يوم الخميس فقط من الساعة 10:00 ص — يتم تحديد الميعاد بمعرفة المركز.',
+            curWd === 4 ? 'sky' : 'amber'
+          );
           return;
         }
 

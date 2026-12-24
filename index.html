@@ -415,7 +415,7 @@
 
       <!-- Desktop Navigation -->
       <nav class="hidden md:flex items-center gap-1.5 bg-black/15 backdrop-blur-sm p-1.5 rounded-2xl shrink-0 border border-white/15">
-        <button data-tab="book" class="nav-btn-desktop px-4 py-2 rounded-xl text-sm font-extrabold transition flex items-center gap-2 bg-white text-brand-800 shadow-md">
+        <button data-tab="book" class="nav-btn-desktop patient-only-nav px-4 py-2 rounded-xl text-sm font-extrabold transition flex items-center gap-2 bg-white text-brand-800 shadow-md">
           <i data-lucide="calendar-plus" class="w-4 h-4"></i>
           حجز جديد
         </button>
@@ -425,7 +425,7 @@
         </button>
         <button data-tab="bookings" class="nav-btn-desktop staff-only-nav hidden px-4 py-2 rounded-xl text-sm font-bold transition flex items-center gap-2 text-white hover:bg-white/15">
           <i data-lucide="clipboard-list" class="w-4 h-4"></i>
-          الحجوزات
+          الحجز
           <span id="desktopBadgeCount" class="bg-amber-400 text-slate-900 text-xs px-1.5 py-0.5 rounded-full font-extrabold leading-none shadow-sm">0</span>
         </button>
         <button data-tab="clients" class="nav-btn-desktop staff-only-nav hidden px-4 py-2 rounded-xl text-sm font-bold transition flex items-center gap-2 text-white hover:bg-white/15">
@@ -709,7 +709,7 @@
                   <i data-lucide="user-check" class="w-3.5 h-3.5 shrink-0"></i>
                   <span id="secretaryBookingToggleLabel">حجز بمعرفة السكرتارية</span>
                 </button>
-                <button type="button" id="cancelBookingFormBtn" class="px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 active:scale-[0.98] text-rose-700 border border-rose-200 text-[11px] font-extrabold flex items-center gap-1 transition whitespace-nowrap shrink-0">
+                <button type="button" id="cancelBookingFormBtn" class="hidden" aria-hidden="true">
                   <i data-lucide="x-circle" class="w-3.5 h-3.5 shrink-0"></i>
                   <span>إلغاء</span>
                 </button>
@@ -1070,46 +1070,50 @@
         <p class="text-[11px] text-slate-400 text-center">يمكن للأدمن إضافة أو تعديل كلمات مرور السكرتارية من تبويب <strong>الأدمن</strong>.</p>
       </div>
 
-      <!-- Protected Bookings Content (v102 slim layout) -->
+      <!-- Protected Bookings Content (v166: 2 sub-tabs like متابعة العملاء) -->
       <div id="bookingsProtectedView" class="hidden space-y-2.5">
-        <div class="bg-white rounded-xl px-3 py-1.5 border border-slate-200/80 shadow-sm flex items-center justify-between gap-2 flex-wrap">
-          <div class="flex items-center gap-1.5 text-xs">
-            <span class="w-6 h-6 rounded-lg bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0">
-              <i data-lucide="user-round-check" class="w-3.5 h-3.5"></i>
-            </span>
-            <div>
-              <span class="text-slate-500 font-medium">مسجل الدخول:</span>
-              <span id="activeStaffNameLabel" class="font-extrabold text-slate-800 mr-1">—</span>
-            </div>
-          </div>
-          <button type="button" id="staffLogoutBtn" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-rose-50 hover:text-rose-700 text-slate-600 text-[11px] font-bold flex items-center gap-1 transition">
-            <i data-lucide="log-out" class="w-3 h-3"></i>
-            تبديل / خروج
-          </button>
-        </div>
+      <span id="activeStaffNameLabel" class="hidden">—</span>
 
-      <!-- Mobile-First Compact KPI & Filters (v105) -->
-      <div class="grid grid-cols-6 sm:grid-cols-5 gap-1.5">
-        <div class="col-span-3 sm:col-span-1 sm:order-5 bg-gradient-to-l from-brand-700 to-brand-600 text-white rounded-xl px-2.5 py-1.5 shadow-sm flex items-center justify-between gap-1">
-          <p class="text-[10.5px] text-sky-100 font-bold whitespace-nowrap">القيمة</p>
-          <p id="statRevenue" class="text-xs sm:text-sm font-extrabold leading-none whitespace-nowrap">0 ج.م</p>
+      <!-- Sub-Tab Switcher: الحجز الأونلاين vs حجز جديد -->
+      <div id="bookingsSubTabSwitcher" class="bg-white rounded-2xl p-1.5 shadow-sm border border-slate-200/80 grid grid-cols-2 gap-1.5">
+        <button type="button" id="bookingsSubTabOnline" class="py-2.5 px-3 rounded-xl bg-brand-700 text-white font-extrabold text-xs sm:text-sm flex items-center justify-center gap-1.5 shadow-sm transition">
+          <i data-lucide="clipboard-list" class="w-4 h-4"></i>
+          <span>الحجز الأونلاين</span>
+        </button>
+        <button type="button" id="bookingsSubTabNew" class="py-2.5 px-3 rounded-xl bg-slate-50 hover:bg-slate-100 text-slate-700 font-extrabold text-xs sm:text-sm flex items-center justify-center gap-1.5 transition">
+          <i data-lucide="calendar-plus" class="w-4 h-4"></i>
+          <span>حجز جديد</span>
+        </button>
+      </div>
+
+      <div id="bookingsOnlineView" class="space-y-2.5">
+
+      <!-- Unified Slim KPI Row + Inline Switch/Logout Button (v163) -->
+      <div class="grid grid-cols-6 sm:grid-cols-12 gap-1.5 items-stretch">
+        <div class="col-span-2 sm:col-span-2 sm:order-1 bg-white rounded-xl px-2.5 py-1.5 border border-slate-200/80 shadow-sm flex items-center justify-between gap-1">
+          <p class="text-[10px] text-slate-500 font-bold whitespace-nowrap">الإجمالي</p>
+          <p id="statTotal" class="text-sm sm:text-base font-extrabold text-slate-800 leading-none tabular-nums">0</p>
         </div>
-        <div class="col-span-3 sm:col-span-1 sm:order-1 bg-white rounded-xl px-2.5 py-1.5 border border-slate-200/80 shadow-sm flex items-center justify-between gap-1">
-          <p class="text-[10.5px] text-slate-500 font-bold whitespace-nowrap">الإجمالي</p>
-          <p id="statTotal" class="text-base sm:text-lg font-extrabold text-slate-800 leading-none">0</p>
+        <div class="col-span-2 sm:col-span-2 sm:order-2 bg-white rounded-xl px-2.5 py-1.5 border border-amber-200/80 shadow-sm flex items-center justify-between gap-1">
+          <p class="text-[10px] text-amber-700 font-bold whitespace-nowrap">انتظار</p>
+          <p id="statPending" class="text-sm sm:text-base font-extrabold text-amber-600 leading-none tabular-nums">0</p>
         </div>
-        <div class="col-span-2 sm:col-span-1 sm:order-2 bg-white rounded-xl px-2.5 py-1.5 border border-amber-200/80 shadow-sm flex items-center justify-between gap-1">
-          <p class="text-[10.5px] text-amber-700 font-bold whitespace-nowrap">انتظار</p>
-          <p id="statPending" class="text-base sm:text-lg font-extrabold text-amber-600 leading-none">0</p>
+        <div class="col-span-2 sm:col-span-2 sm:order-3 bg-white rounded-xl px-2.5 py-1.5 border border-emerald-200/80 shadow-sm flex items-center justify-between gap-1">
+          <p class="text-[10px] text-emerald-700 font-bold whitespace-nowrap">مؤكدة</p>
+          <p id="statConfirmed" class="text-sm sm:text-base font-extrabold text-emerald-600 leading-none tabular-nums">0</p>
         </div>
-        <div class="col-span-2 sm:col-span-1 sm:order-3 bg-white rounded-xl px-2.5 py-1.5 border border-emerald-200/80 shadow-sm flex items-center justify-between gap-1">
-          <p class="text-[10.5px] text-emerald-700 font-bold whitespace-nowrap">مؤكدة</p>
-          <p id="statConfirmed" class="text-base sm:text-lg font-extrabold text-emerald-600 leading-none">0</p>
+        <div class="col-span-2 sm:col-span-2 sm:order-4 bg-white rounded-xl px-2.5 py-1.5 border border-rose-200/80 shadow-sm flex items-center justify-between gap-1">
+          <p class="text-[10px] text-rose-700 font-bold whitespace-nowrap">ملغية</p>
+          <p id="statCancelled" class="text-sm sm:text-base font-extrabold text-rose-600 leading-none tabular-nums">0</p>
         </div>
-        <div class="col-span-2 sm:col-span-1 sm:order-4 bg-white rounded-xl px-2.5 py-1.5 border border-rose-200/80 shadow-sm flex items-center justify-between gap-1">
-          <p class="text-[10.5px] text-rose-700 font-bold whitespace-nowrap">ملغية</p>
-          <p id="statCancelled" class="text-base sm:text-lg font-extrabold text-rose-600 leading-none">0</p>
+        <div class="col-span-2 sm:col-span-2 sm:order-5 bg-gradient-to-l from-brand-700 to-brand-600 text-white rounded-xl px-2.5 py-1.5 shadow-sm flex items-center justify-between gap-1">
+          <p class="text-[10px] text-sky-100 font-bold whitespace-nowrap">القيمة</p>
+          <p id="statRevenue" class="text-[11px] sm:text-xs font-extrabold leading-none whitespace-nowrap tabular-nums">0 ج.م</p>
         </div>
+        <button type="button" id="staffLogoutBtn" class="col-span-2 sm:col-span-2 sm:order-6 px-2 py-1.5 rounded-xl bg-white hover:bg-rose-50 hover:text-rose-700 hover:border-rose-200 text-slate-600 border border-slate-200/80 shadow-sm text-[10.5px] font-extrabold flex items-center justify-center gap-1 whitespace-nowrap transition">
+          <i data-lucide="log-out" class="w-3.5 h-3.5 shrink-0"></i>
+          <span>تبديل / خروج</span>
+        </button>
       </div>
 
       <!-- Ultra-Slim Filters & Quick Actions Card (v105) -->
@@ -1179,6 +1183,10 @@
       <div id="bookingsListContainer" class="space-y-3">
         <!-- Populated by JS -->
       </div>
+      </div>
+
+      <!-- Inline Mount for Staff "حجز جديد" Sub-Tab -->
+      <div id="bookingsNewInlineMount" class="hidden space-y-2"></div>
       </div>
     </section>
 
@@ -1552,7 +1560,7 @@
   <!-- Mobile Bottom Navigation -->
   <nav class="md:hidden fixed bottom-0 inset-x-0 bg-white/95 backdrop-blur-md border-t border-slate-200 shadow-[0_-4px_20px_rgba(15,23,42,0.08)] z-30">
     <div id="mobileNavGrid" class="grid grid-cols-2 gap-1.5 px-2.5 py-2">
-      <button data-tab="book" class="nav-btn-mobile py-2 px-1 rounded-2xl flex flex-col items-center justify-center gap-0.5 bg-brand-700 text-white font-extrabold text-xs shadow-md transition">
+      <button data-tab="book" class="nav-btn-mobile patient-only-nav py-2 px-1 rounded-2xl flex flex-col items-center justify-center gap-0.5 bg-brand-700 text-white font-extrabold text-xs shadow-md transition">
         <i data-lucide="calendar-plus" class="w-5 h-5"></i>
         <span>حجز جديد</span>
       </button>
@@ -1568,7 +1576,7 @@
           <i data-lucide="clipboard-list" class="w-5 h-5"></i>
           <span id="mobileBadgeCount" class="absolute -top-1.5 -left-2.5 bg-amber-400 text-slate-900 text-[10px] min-w-[18px] h-[18px] px-1 rounded-full font-extrabold flex items-center justify-center leading-none shadow-sm">0</span>
         </div>
-        <span>الحجوزات</span>
+        <span>الحجز</span>
       </button>
       <button data-tab="clients" class="nav-btn-mobile staff-only-nav hidden relative py-2 px-1 rounded-2xl flex flex-col items-center justify-center gap-0.5 text-slate-600 hover:bg-slate-100 font-bold text-xs transition">
         <i data-lucide="award" class="w-5 h-5"></i>
@@ -1655,9 +1663,19 @@
           <div id="rescheduleExamsList" class="space-y-2.5 max-h-72 overflow-y-auto results-scroll pl-0.5"></div>
         </div>
 
-        <div>
-          <label for="rescheduleReason" class="block text-xs font-bold text-slate-700 mb-1">سبب التعديل / ملاحظة للمريض (اختياري)</label>
-          <input type="text" id="rescheduleReason" placeholder="مثال: لتنسيق مواعيد الأجهزة في المركز" value="" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-sky-500">
+        <div class="space-y-2">
+          <label for="rescheduleReason" class="block text-xs font-bold text-slate-700">سبب التعديل / ملاحظة للمريض (اختر سبباً أو أكثر - اختياري)</label>
+          <div id="rescheduleQuickReasons" class="flex flex-wrap gap-1.5">
+            <button type="button" data-reschedule-reason="الموعد المختار محجوز بالكامل" class="reschedule-reason-chip px-2.5 py-1 rounded-xl bg-slate-100 hover:bg-sky-50 hover:text-sky-700 hover:border-sky-200 border border-slate-200 text-[11px] font-bold text-slate-700 transition">الموعد المختار محجوز</button>
+            <button type="button" data-reschedule-reason="لتنسيق مواعيد الأجهزة في المركز" class="reschedule-reason-chip px-2.5 py-1 rounded-xl bg-slate-100 hover:bg-sky-50 hover:text-sky-700 hover:border-sky-200 border border-slate-200 text-[11px] font-bold text-slate-700 transition">تنسيق مواعيد الأجهزة</button>
+            <button type="button" data-reschedule-reason="الأوراق أو صورة الروشتة غير مكتملة" class="reschedule-reason-chip px-2.5 py-1 rounded-xl bg-slate-100 hover:bg-sky-50 hover:text-sky-700 hover:border-sky-200 border border-slate-200 text-[11px] font-bold text-slate-700 transition">الأوراق غير مكتملة</button>
+            <button type="button" data-reschedule-reason="الفحص يحتاج تحضير مسبق قبل الموعد" class="reschedule-reason-chip px-2.5 py-1 rounded-xl bg-slate-100 hover:bg-sky-50 hover:text-sky-700 hover:border-sky-200 border border-slate-200 text-[11px] font-bold text-slate-700 transition">يحتاج تحضير مسبق</button>
+            <button type="button" data-reschedule-reason="لمراعاة الفاصل الزمني المطلوب بين الفحوصات" class="reschedule-reason-chip px-2.5 py-1 rounded-xl bg-slate-100 hover:bg-sky-50 hover:text-sky-700 hover:border-sky-200 border border-slate-200 text-[11px] font-bold text-slate-700 transition">فاصل زمني بين الفحوصات</button>
+            <button type="button" data-reschedule-reason="لوجود ازدحام في هذا التوقيت ولتقليل وقت الانتظار" class="reschedule-reason-chip px-2.5 py-1 rounded-xl bg-slate-100 hover:bg-sky-50 hover:text-sky-700 hover:border-sky-200 border border-slate-200 text-[11px] font-bold text-slate-700 transition">ازدحام في هذا التوقيت</button>
+            <button type="button" data-reschedule-reason="لإجراء صيانة فنية للجهاز لضمان دقة الفحص" class="reschedule-reason-chip px-2.5 py-1 rounded-xl bg-slate-100 hover:bg-sky-50 hover:text-sky-700 hover:border-sky-200 border border-slate-200 text-[11px] font-bold text-slate-700 transition">صيانة فنية للجهاز</button>
+            <button type="button" data-reschedule-reason="تم تعديل الموعد بناءً على طلب المريض" class="reschedule-reason-chip px-2.5 py-1 rounded-xl bg-slate-100 hover:bg-sky-50 hover:text-sky-700 hover:border-sky-200 border border-slate-200 text-[11px] font-bold text-slate-700 transition">بناءً على طلب المريض</button>
+          </div>
+          <input type="text" id="rescheduleReason" placeholder="اختر سبباً أو أكثر بالأعلى أو اكتب ملاحظة مخصصة..." value="" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-sky-500 bg-slate-50/60">
         </div>
 
         <label class="flex items-center gap-2 text-xs font-semibold text-slate-700 cursor-pointer select-none">
@@ -2394,6 +2412,9 @@
         }
 
         document.getElementById('rescheduleReason').value = '';
+        if (typeof window.__almasaResetRescheduleChips === 'function') {
+          window.__almasaResetRescheduleChips();
+        }
         document.getElementById('rescheduleAutoConfirm').checked = true;
         const modal = document.getElementById('rescheduleModal');
         modal.classList.remove('hidden');
@@ -4680,7 +4701,8 @@
         const mobGrid = document.getElementById('mobileNavGrid');
         if (mobGrid) {
           mobGrid.classList.toggle('grid-cols-2', !isStaffMode);
-          mobGrid.classList.toggle('grid-cols-4', isStaffMode);
+          mobGrid.classList.toggle('grid-cols-3', isStaffMode);
+          mobGrid.classList.remove('grid-cols-4');
         }
         if (typeof window.__almasaUpdatePatientGate === 'function') {
           window.__almasaUpdatePatientGate();
@@ -6420,9 +6442,82 @@
             window.__almasaGoBook = () => switchTab('book');
       window.__almasaGoTab = (t) => switchTab(t);
 
+      let bookingsActiveSubTab = 'online';
+      let tabBookHomeAnchor = null;
+
+      function setBookingsSubTab(subTab) {
+        bookingsActiveSubTab = subTab === 'new' ? 'new' : 'online';
+        const onlineBtn = document.getElementById('bookingsSubTabOnline');
+        const newBtn = document.getElementById('bookingsSubTabNew');
+        const onlineView = document.getElementById('bookingsOnlineView');
+        const newMount = document.getElementById('bookingsNewInlineMount');
+        const tabBook = document.getElementById('tab-book');
+
+        const activeCls = ['bg-brand-700', 'text-white', 'shadow-sm'];
+        const idleCls = ['bg-slate-50', 'hover:bg-slate-100', 'text-slate-700'];
+
+        if (onlineBtn && newBtn) {
+          const isOnline = bookingsActiveSubTab === 'online';
+          onlineBtn.classList.remove(...(isOnline ? idleCls : activeCls));
+          onlineBtn.classList.add(...(isOnline ? activeCls : idleCls));
+          newBtn.classList.remove(...(isOnline ? activeCls : idleCls));
+          newBtn.classList.add(...(isOnline ? idleCls : activeCls));
+        }
+
+        if (onlineView) onlineView.classList.toggle('hidden', bookingsActiveSubTab !== 'online');
+        if (newMount) newMount.classList.toggle('hidden', bookingsActiveSubTab !== 'new');
+
+        if (tabBook && newMount) {
+          if (!tabBookHomeAnchor) {
+            tabBookHomeAnchor = document.createComment('tab-book-home-anchor');
+            tabBook.parentNode.insertBefore(tabBookHomeAnchor, tabBook);
+          }
+          if (bookingsActiveSubTab === 'new' && isStaffMode) {
+            if (tabBook.parentNode !== newMount) {
+              newMount.appendChild(tabBook);
+            }
+            tabBook.classList.remove('hidden');
+            renderModalityGrid();
+            renderExamCategoryChips();
+            renderSelectedExamCard();
+            renderExamSearchResults();
+            renderTimeSlots();
+            updateBookingSummary();
+            setBookingStep(currentBookingStep, false);
+          } else {
+            if (tabBook.parentNode === newMount && tabBookHomeAnchor.parentNode) {
+              tabBookHomeAnchor.parentNode.insertBefore(tabBook, tabBookHomeAnchor.nextSibling);
+            }
+            tabBook.classList.add('hidden');
+          }
+        }
+        if (bookingsActiveSubTab === 'online') {
+          renderBookings();
+        }
+        refreshIcons();
+      }
+      window.__almasaSetBookingsSubTab = setBookingsSubTab;
+
+      function restoreTabBookHome(showIt) {
+        const tabBook = document.getElementById('tab-book');
+        if (tabBook && tabBookHomeAnchor && tabBookHomeAnchor.parentNode && tabBook.parentNode !== tabBookHomeAnchor.parentNode) {
+          tabBookHomeAnchor.parentNode.insertBefore(tabBook, tabBookHomeAnchor.nextSibling);
+        }
+        if (tabBook) {
+          tabBook.classList.toggle('hidden', !showIt);
+        }
+      }
+
       function switchTab(tabName) {
         if ((tabName === 'bookings' || tabName === 'settings' || tabName === 'clients') && !isStaffMode) {
           setStaffMode(true);
+        }
+        if (tabName === 'book' && isStaffMode) {
+          tabName = 'bookings';
+          bookingsActiveSubTab = 'new';
+        }
+        if (tabName !== 'bookings') {
+          restoreTabBookHome(tabName === 'book');
         }
         ['book', 'mybookings', 'clients', 'bookings', 'settings'].forEach(t => {
           const el = document.getElementById(`tab-${t}`);
@@ -6472,7 +6567,7 @@
           renderMyBookings();
         }
         if (tabName === 'clients') { renderClientsDashboard(); renderInquiriesDashboard(); }
-        if (tabName === 'bookings') renderBookings();
+        if (tabName === 'bookings') { setBookingsSubTab(bookingsActiveSubTab); }
         if (typeof window.__almasaSyncWelcomeBar === 'function') window.__almasaSyncWelcomeBar();
         if (tabName === 'settings') renderAdminPanel();
         if (tabName === 'book') {
@@ -6738,15 +6833,12 @@
         }
       });
       document.getElementById('priceModalCancelBtn').addEventListener('click', () => {
-        const items = getCurrentBookingExams();
-        const nameVal = String(document.getElementById('customerName')?.value || '').trim();
-        const phoneVal = normalizeEgyptMobile(document.getElementById('customerPhone')?.value || '');
-        const ageVal = String(document.getElementById('customerAge')?.value || '').trim();
-        if (isValidEgyptMobile(phoneVal) || items.length > 0 || nameVal.length >= 2) {
-          logPriceInquiry('cancelled', items, { name: nameVal, phone: phoneVal, age: ageVal });
-        }
         closePriceModal();
-        resetBookingFormState(true);
+        if (typeof window.__almasaOpenDraftCancelModal === 'function') {
+          window.__almasaOpenDraftCancelModal();
+        } else {
+          resetBookingFormState(true);
+        }
       });
       (() => {
         const modal = document.getElementById('patientDraftCancelModal');
@@ -6790,7 +6882,7 @@
         keepBtn?.addEventListener('click', closeDraftModal);
         modal?.addEventListener('click', (e) => { if (e.target === modal) closeDraftModal(); });
 
-        document.getElementById('cancelBookingFormBtn').addEventListener('click', () => {
+        window.__almasaOpenDraftCancelModal = () => {
           selectedReason = '';
           if (reasonInp) reasonInp.value = '';
           syncChipStyles();
@@ -6799,7 +6891,8 @@
             modal.classList.add('flex');
             refreshIcons();
           }
-        });
+        };
+        document.getElementById('cancelBookingFormBtn')?.addEventListener('click', window.__almasaOpenDraftCancelModal);
 
         confirmBtn?.addEventListener('click', () => {
           const customReason = (reasonInp ? reasonInp.value : '').trim();
@@ -10687,6 +10780,84 @@
           runSearch();
         }
       });
+    })();
+  </script>
+
+  <script>
+    (function initRescheduleQuickReasons() {
+      const container = document.getElementById('rescheduleQuickReasons');
+      const input = document.getElementById('rescheduleReason');
+      if (!container || !input) return;
+
+      const SEP = ' • ';
+      const ACTIVE_CLS = ['bg-sky-600', 'text-white', 'border-sky-600', 'shadow-sm'];
+      const IDLE_CLS = ['bg-slate-100', 'text-slate-700', 'border-slate-200', 'hover:bg-sky-50', 'hover:text-sky-700', 'hover:border-sky-200'];
+
+      function parseParts(text) {
+        return text
+          .split(/\s*[•،,|]\s*/)
+          .map((t) => t.trim())
+          .filter(Boolean);
+      }
+
+      function syncChipsFromInput() {
+        const parts = new Set(parseParts(input.value));
+        container.querySelectorAll('.reschedule-reason-chip').forEach((btn) => {
+          const isActive = parts.has((btn.dataset.rescheduleReason || '').trim());
+          btn.classList.remove(...(isActive ? IDLE_CLS : ACTIVE_CLS));
+          btn.classList.add(...(isActive ? ACTIVE_CLS : IDLE_CLS));
+          btn.setAttribute('aria-pressed', isActive ? 'true' : 'false');
+        });
+      }
+
+      window.__almasaResetRescheduleChips = function () {
+        container.querySelectorAll('.reschedule-reason-chip').forEach((btn) => {
+          btn.classList.remove(...ACTIVE_CLS);
+          btn.classList.add(...IDLE_CLS);
+          btn.setAttribute('aria-pressed', 'false');
+        });
+      };
+
+      container.addEventListener('click', (e) => {
+        const btn = e.target.closest('.reschedule-reason-chip');
+        if (!btn) return;
+        const reason = (btn.dataset.rescheduleReason || '').trim();
+        if (!reason) return;
+
+        const parts = parseParts(input.value);
+        const existingIdx = parts.indexOf(reason);
+        if (existingIdx !== -1) {
+          parts.splice(existingIdx, 1);
+        } else {
+          parts.push(reason);
+        }
+        input.value = parts.join(SEP);
+        syncChipsFromInput();
+        input.dispatchEvent(new Event('input', { bubbles: true }));
+      });
+
+      input.addEventListener('input', syncChipsFromInput);
+    })();
+  </script>
+
+  <script>
+    (function initBookingsSubTabButtons() {
+      const onlineBtn = document.getElementById('bookingsSubTabOnline');
+      const newBtn = document.getElementById('bookingsSubTabNew');
+      if (onlineBtn) {
+        onlineBtn.addEventListener('click', () => {
+          if (typeof window.__almasaSetBookingsSubTab === 'function') {
+            window.__almasaSetBookingsSubTab('online');
+          }
+        });
+      }
+      if (newBtn) {
+        newBtn.addEventListener('click', () => {
+          if (typeof window.__almasaSetBookingsSubTab === 'function') {
+            window.__almasaSetBookingsSubTab('new');
+          }
+        });
+      }
     })();
   </script>
 </body>

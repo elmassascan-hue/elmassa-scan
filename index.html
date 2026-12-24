@@ -16,13 +16,15 @@
   <meta property="og:title" content="موعدي | مركز الماسة للأشعة">
   <meta property="og:description" content="احجز فحصك بسهولة وتابع مواعيدك واكسب نقاط المكافآت.">
   <meta property="og:url" content="https://elmassascan-hue.github.io/elmassa-scan/">
-  <meta property="og:image" content="https://elmassascan-hue.github.io/elmassa-scan/og-preview.jpg">
+  <meta property="og:image" content="https://elmassascan-hue.github.io/elmassa-scan/og-preview.jpg?v=178">
+  <meta property="og:image:secure_url" content="https://elmassascan-hue.github.io/elmassa-scan/og-preview.jpg?v=178">
+  <meta property="og:image:type" content="image/jpeg">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta name="twitter:card" content="summary">
   <meta name="twitter:title" content="موعدي | مركز الماسة للأشعة">
   <meta name="twitter:description" content="احجز فحصك بسهولة وتابع مواعيدك واكسب نقاط المكافآت.">
-  <meta name="twitter:image" content="https://elmassascan-hue.github.io/elmassa-scan/og-preview.jpg">
+  <meta name="twitter:image" content="https://elmassascan-hue.github.io/elmassa-scan/og-preview.jpg?v=178">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -1114,6 +1116,7 @@
         <button type="button" id="bookingsSubTabOnline" class="sm:col-span-2 py-2.5 px-2 sm:px-3 rounded-xl bg-brand-700 text-white font-extrabold text-[11px] sm:text-sm flex items-center justify-center gap-1.5 shadow-sm transition whitespace-nowrap">
           <i data-lucide="clipboard-list" class="w-4 h-4 shrink-0"></i>
           <span>الحجز الأونلاين</span>
+          <span id="onlineSubTabBadgeCount" class="hidden bg-amber-400 text-slate-900 text-[10px] sm:text-xs px-1.5 py-0.5 rounded-full font-extrabold leading-none min-w-[18px] text-center shadow-sm">0</span>
         </button>
         <button type="button" id="staffLogoutBtn" class="sm:col-span-1 py-2.5 px-1.5 sm:px-2 rounded-xl bg-slate-50 hover:bg-rose-50 hover:text-rose-700 text-slate-700 border border-transparent hover:border-rose-200 font-extrabold text-[10.5px] sm:text-xs flex items-center justify-center gap-1 transition whitespace-nowrap">
           <i data-lucide="log-out" class="w-3.5 h-3.5 shrink-0"></i>
@@ -1210,11 +1213,11 @@
             </select>
           </div>
           <div class="grid grid-cols-4 gap-1 lg:w-[244px] shrink-0">
-            <input type="hidden" id="filterStatus" value="all">
-            <button type="button" data-status-filter="all" class="status-pill-btn h-[30px] px-1 rounded-lg text-[10.5px] font-extrabold border bg-slate-800 text-white border-slate-800 transition whitespace-nowrap flex items-center justify-center">الكل</button>
-            <button type="button" data-status-filter="pending" class="status-pill-btn h-[30px] px-1 rounded-lg text-[10.5px] font-bold border bg-amber-50 text-amber-800 border-amber-200 hover:bg-amber-100 transition whitespace-nowrap flex items-center justify-center">انتظار</button>
+            <input type="hidden" id="filterStatus" value="pending">
+            <button type="button" data-status-filter="pending" class="status-pill-btn h-[30px] px-1 rounded-lg text-[10.5px] font-extrabold border bg-amber-500 text-white border-amber-500 transition whitespace-nowrap flex items-center justify-center">انتظار</button>
             <button type="button" data-status-filter="confirmed" class="status-pill-btn h-[30px] px-1 rounded-lg text-[10.5px] font-bold border bg-emerald-50 text-emerald-800 border-emerald-200 hover:bg-emerald-100 transition whitespace-nowrap flex items-center justify-center">مؤكد</button>
             <button type="button" data-status-filter="cancelled" class="status-pill-btn h-[30px] px-1 rounded-lg text-[10.5px] font-bold border bg-rose-50 text-rose-700 border-rose-200 hover:bg-rose-100 transition whitespace-nowrap flex items-center justify-center">ملغي</button>
+            <button type="button" data-status-filter="all" class="status-pill-btn h-[30px] px-1 rounded-lg text-[10.5px] font-bold border bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100 transition whitespace-nowrap flex items-center justify-center">الكل</button>
           </div>
         </div>
       </div>
@@ -2555,7 +2558,7 @@
         waLines.push(`للاستفسار: ${String(state.settings.whatsapp || '01002915573').replace(/^20/, '0')}`);
         waLines.push(``);
         waLines.push(`للموافقة على الموعد أو طلب تعديله عبر التطبيق:`);
-        waLines.push(`https://elmassascan-hue.github.io/elmassa-scan/`);
+        waLines.push(`https://elmassascan-hue.github.io/elmassa-scan/?v=178`);
         const waMsg = waLines.join('\n');
 
         closeRescheduleModal();
@@ -2832,6 +2835,11 @@
         mobileBadge.textContent = pendingCount;
         desktopBadge.classList.toggle('hidden', pendingCount === 0);
         mobileBadge.classList.toggle('hidden', pendingCount === 0);
+        const onlineSubTabBadge = document.getElementById('onlineSubTabBadgeCount');
+        if (onlineSubTabBadge) {
+          onlineSubTabBadge.textContent = pendingCount;
+          onlineSubTabBadge.classList.toggle('hidden', pendingCount === 0);
+        }
       }
 
       function setExamMode(mode) {
@@ -4375,7 +4383,7 @@
           const _exBlock = _exPts.length > 1
             ? _exPts.map((ex, i) => `${i + 1}- ${ex}${_tmPts[i] ? ` — الحضور الساعة: ${formatTime12Ar(_tmPts[i])}` : ''}`).join('\n')
             : `الفحص: ${b.serviceName}${_tmPts[0] ? `\nالحضور الساعة: ${formatTime12Ar(_tmPts[0])}` : ''}`;
-          const waMsg = `مرحباً ${b.customerName}،\n${b.status === 'confirmed' ? 'تم تأكيد حجزك بنجاح في' : 'تذكير بحجزك في'} ${state.settings.centerName}.\nكود الحجز: ${b.code}\nالتاريخ: ${b.date}\n\n${_exBlock}\n\nالعنوان: الإسماعيلية، حي أول، شارع التحرير\nللاستفسار: ${String(state.settings.whatsapp || '01002915573').replace(/^20/, '0')}\n\nسجّل حسابك الآن على تطبيق الماسة لمتابعة حجوزاتك وكسب نقاط المكافآت:\nhttps://elmassascan-hue.github.io/elmassa-scan/\n\nنتمنى لك دوام الصحة والعافية.`;
+          const waMsg = `مرحباً ${b.customerName}،\n${b.status === 'confirmed' ? 'تم تأكيد حجزك بنجاح في' : 'تذكير بحجزك في'} ${state.settings.centerName}.\nكود الحجز: ${b.code}\nالتاريخ: ${b.date}\n\n${_exBlock}\n\nالعنوان: الإسماعيلية، حي أول، شارع التحرير\nللاستفسار: ${String(state.settings.whatsapp || '01002915573').replace(/^20/, '0')}\n\nسجّل حسابك الآن على تطبيق الماسة لمتابعة حجوزاتك وكسب نقاط المكافآت:\nhttps://elmassascan-hue.github.io/elmassa-scan/?v=178\n\nنتمنى لك دوام الصحة والعافية.`;
           const waUrl = buildWhatsappLink(
             b.customerPhone.startsWith('0') ? `2${b.customerPhone}` : b.customerPhone,
             waMsg
@@ -4540,7 +4548,7 @@
                 `للاستفسار: ${_displayWaPhone}`,
                 ``,
                 `سجّل حسابك الآن على تطبيق الماسة لمتابعة حجوزاتك وكسب نقاط المكافآت:`,
-                `https://elmassascan-hue.github.io/elmassa-scan/`,
+                `https://elmassascan-hue.github.io/elmassa-scan/?v=178`,
                 ``,
                 `نتمنى لك دوام الصحة والعافية.`
               ].join('\n');
@@ -7398,7 +7406,7 @@
             `العنوان: الإسماعيلية، حي أول، شارع التحرير\n` +
             `للاستفسار: ${state.settings.whatsapp || '01002915573'}\n\n` +
             `سجّل حسابك الآن على تطبيق الماسة لمتابعة حجوزاتك وكسب نقاط المكافآت:\n` +
-            `https://elmassascan-hue.github.io/elmassa-scan/\n\n` +
+            `https://elmassascan-hue.github.io/elmassa-scan/?v=178\n\n` +
             `نتمنى لك دوام الصحة والعافية.`;
           const patientWaUrl = buildWhatsappLink(waTarget, confirmMsg);
           lastCreatedBookingText = confirmMsg;
@@ -7519,7 +7527,8 @@
         document.getElementById('searchBookings').value = '';
         document.getElementById('filterBookingDate').value = '';
         document.getElementById('filterDevice').value = 'all';
-        document.getElementById('filterStatus').value = 'all';
+        document.getElementById('filterStatus').value = 'pending';
+        if (typeof window.__almasaApplyStatusPillVisuals === 'function') window.__almasaApplyStatusPillVisuals('pending');
 
         if (icon) icon.classList.add('animate-spin');
         btn.disabled = true;
@@ -9309,7 +9318,8 @@
           });
         });
 
-        applyVisuals(statusInput.value || 'all');
+        window.__almasaApplyStatusPillVisuals = applyVisuals;
+        applyVisuals(statusInput.value || 'pending');
       })();
 
       (function initSortBookingsButtons() {
@@ -9529,7 +9539,7 @@
             `سبب الإلغاء: ${reason}`,
             ``,
             `يمكنك حجز موعد جديد أو إعادة إرسال البيانات الصحيحة عبر تطبيق موعدي:`,
-            `https://elmassascan-hue.github.io/elmassa-scan/`,
+            `https://elmassascan-hue.github.io/elmassa-scan/?v=178`,
             ``,
             `للاستفسار: 01002915573`
           ].join('\n');

@@ -108,31 +108,67 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Codystar:wght@400&family=Share+Tech+Mono&display=swap">
   <style>
     #headerLiveClock {
-      background: transparent !important;
-      border: none !important;
-      box-shadow: none !important;
-      backdrop-filter: none !important;
-      -webkit-backdrop-filter: none !important;
-      padding: 0 4px !important;
+      background: rgba(6, 20, 42, 0.38) !important;
+      border: 1px solid rgba(125, 211, 252, 0.28) !important;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 0 14px rgba(14, 165, 233, 0.16) !important;
+      backdrop-filter: blur(6px) !important;
+      -webkit-backdrop-filter: blur(6px) !important;
+      border-radius: 12px !important;
+      padding: 5px 10px !important;
+      min-width: 96px !important;
+      display: inline-flex !important;
+      align-items: center !important;
+      justify-content: center !important;
     }
     #headerLiveClock .animate-pulse {
       display: none !important;
     }
     #headerLiveClockText {
       font-family: 'Codystar', 'Share Tech Mono', monospace !important;
-      font-size: 1.05rem !important;
+      font-size: 1.12rem !important;
       font-weight: 400 !important;
       line-height: 1 !important;
-      letter-spacing: 0.09em !important;
-      color: #e0f7ff !important;
+      letter-spacing: 0.02em !important;
+      color: #f0fbff !important;
+      -webkit-text-stroke: 0.85px rgba(224, 247, 255, 0.92);
+      display: inline-flex !important;
+      align-items: center !important;
+      justify-content: center !important;
       text-shadow:
-        0 0 4px rgba(165, 243, 252, 0.98),
-        0 0 9px rgba(56, 189, 248, 0.88),
-        0 0 16px rgba(14, 165, 233, 0.65) !important;
+        0 0 4px rgba(186, 230, 253, 1),
+        0 0 10px rgba(56, 189, 248, 0.95),
+        0 0 20px rgba(14, 165, 233, 0.72) !important;
+    }
+    #headerLiveClockText .clk-d {
+      display: inline-block;
+      width: 0.78em;
+      text-align: center;
+    }
+    #headerLiveClockText .clk-c {
+      display: inline-block;
+      width: 0.38em;
+      text-align: center;
+      opacity: 0.95;
+    }
+    #headerLiveClockText .clk-ampm {
+      font-family: 'Share Tech Mono', 'Cairo', monospace !important;
+      font-size: 0.62em !important;
+      font-weight: 700 !important;
+      letter-spacing: 0.06em !important;
+      margin-left: 5px !important;
+      padding: 1px 4px !important;
+      border-radius: 5px !important;
+      color: #7dd3fc !important;
+      -webkit-text-stroke: 0px !important;
+      text-shadow: 0 0 8px rgba(56, 189, 248, 0.75) !important;
     }
     @media (min-width: 640px) {
+      #headerLiveClock {
+        min-width: 178px !important;
+        padding: 6px 14px !important;
+      }
       #headerLiveClockText {
-        font-size: 1.35rem !important;
+        font-size: 1.38rem !important;
       }
     }
   </style>
@@ -774,101 +810,113 @@
           </button>
         </div>
 
-        <div id="clientsLoyaltyView" class="space-y-4">
-        <div class="bg-white rounded-3xl p-4 sm:p-5 shadow-sm border border-slate-200/80 space-y-3.5">
-          <div class="flex items-start justify-between gap-3 flex-wrap">
-            <div class="flex items-center gap-2.5">
-              <div class="w-10 h-10 rounded-2xl bg-amber-100 text-amber-700 flex items-center justify-center shrink-0">
-                <i data-lucide="award" class="w-5 h-5"></i>
+        <div id="clientsLoyaltyView" class="space-y-3">
+        <!-- 1) Slim Summary & Toolbar Card (v133) -->
+        <div class="bg-white rounded-2xl p-3.5 sm:p-4 shadow-sm border border-slate-200/80 space-y-2.5">
+          <div class="flex items-center justify-between gap-2.5 flex-wrap">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <div class="w-8 h-8 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center shrink-0">
+                <i data-lucide="award" class="w-4 h-4"></i>
               </div>
-              <div>
-                <h2 class="font-extrabold text-slate-800 text-base sm:text-lg leading-tight">نقاط العملاء</h2>
-                <p class="text-xs text-slate-500 mt-0.5">تجميع تلقائي بكل رقم موبايل (مع عرض كل الأسماء المسجلة تحته) والترتيب التلقائي للبوانص حسب القيمة والعدد</p>
+              <div class="min-w-0">
+                <h2 class="font-extrabold text-slate-800 text-sm sm:text-base leading-tight">نقاط العملاء</h2>
+                <p class="text-[11px] text-slate-500 mt-0.5 truncate">تجميع تلقائي برقم الموبايل • 3% حتى 5 زيارات • 5% لأكثر من 5 زيارات</p>
               </div>
             </div>
-            <div class="flex items-center gap-2 flex-wrap">
-              <button type="button" id="refreshClientsBtn" class="px-3.5 py-2 rounded-xl bg-brand-700 hover:bg-brand-800 active:scale-[0.97] text-white text-xs font-extrabold shadow-sm transition flex items-center gap-1.5 disabled:opacity-80 disabled:cursor-wait">
+            <div class="flex items-center gap-1.5 flex-wrap shrink-0">
+              <button type="button" id="refreshClientsBtn" class="px-3 py-1.5 rounded-lg bg-brand-700 hover:bg-brand-800 active:scale-[0.97] text-white text-[11px] font-extrabold shadow-sm transition flex items-center gap-1.5 disabled:opacity-80 disabled:cursor-wait">
                 <i data-lucide="refresh-cw" class="w-3.5 h-3.5 shrink-0" id="refreshClientsIcon"></i>
-                <span id="refreshClientsLabel">تحديث الآن</span>
+                <span id="refreshClientsLabel">تحديث</span>
               </button>
-              <button type="button" id="exportClientsCsvBtn" class="px-3.5 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 active:scale-[0.97] text-white text-xs font-extrabold shadow-sm transition flex items-center gap-1.5">
+              <button type="button" id="exportClientsCsvBtn" class="px-3 py-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-800 active:scale-[0.97] text-white text-[11px] font-extrabold shadow-sm transition flex items-center gap-1.5">
                 <i data-lucide="file-spreadsheet" class="w-3.5 h-3.5 shrink-0"></i>
                 <span>تصدير Excel</span>
               </button>
             </div>
           </div>
 
-          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
-            <div class="rounded-2xl bg-slate-50 border border-slate-200/70 p-3">
-              <p class="text-[11px] font-bold text-slate-500">إجمالي العملاء</p>
-              <p id="clientsKpiTotal" class="text-xl font-extrabold text-slate-900 mt-0.5">0</p>
+          <div class="grid grid-cols-2 sm:grid-cols-5 gap-2">
+            <div class="rounded-xl bg-slate-50 border border-slate-200/80 px-2.5 py-2">
+              <p class="text-[10px] font-bold text-slate-500">إجمالي العملاء</p>
+              <p id="clientsKpiTotal" class="text-base font-extrabold text-slate-900 leading-tight mt-0.5">0</p>
+              <p class="text-[9.5px] text-slate-400 font-semibold">كل الأرقام بالفترة</p>
             </div>
-            <div class="rounded-2xl bg-amber-50/80 border border-amber-200/70 p-3 min-w-0">
-              <p class="text-[11px] font-bold text-amber-800">الأعلى تردداً</p>
-              <p id="clientsKpiTopVisitorName" class="text-sm sm:text-base font-extrabold text-amber-900 mt-0.5 truncate">—</p>
-              <p id="clientsKpiTopVisitorCount" class="text-[11px] font-bold text-amber-700 mt-0.5">0 زيارة</p>
+            <div class="rounded-xl bg-indigo-50/80 border border-indigo-200/80 px-2.5 py-2">
+              <p class="text-[10px] font-bold text-indigo-800">مسجلون بحساب</p>
+              <p id="cliRegisteredCount" class="text-base font-extrabold text-indigo-900 leading-tight mt-0.5">0</p>
+              <p class="text-[9.5px] text-indigo-600/80 font-semibold">دخول برقم وسري</p>
             </div>
-            <div class="rounded-2xl bg-emerald-50/80 border border-emerald-200/70 p-3">
-              <p class="text-[11px] font-bold text-emerald-800">أعلى 10 مترددين (إجمالي الفواتير)</p>
-              <p id="clientsKpiTop10Revenue" class="text-xl font-extrabold text-emerald-900 mt-0.5">0 ج.م</p>
+            <div class="rounded-xl bg-amber-50/80 border border-amber-200/80 px-2.5 py-2 min-w-0">
+              <p class="text-[10px] font-bold text-amber-800">الأعلى تردداً</p>
+              <p id="clientsKpiTopVisitorName" class="text-xs sm:text-[13px] font-extrabold text-amber-900 leading-tight mt-0.5 truncate">—</p>
+              <p id="clientsKpiTopVisitorCount" class="text-[9.5px] font-bold text-amber-700">0 زيارة</p>
             </div>
-            <div class="rounded-2xl bg-brand-50/80 border border-brand-200/70 p-3">
-              <p class="text-[11px] font-bold text-brand-800">متوسط العميل</p>
-              <p id="clientsKpiAvg" class="text-xl font-extrabold text-brand-900 mt-0.5">0 ج.م</p>
+            <div class="rounded-xl bg-emerald-50/80 border border-emerald-200/80 px-2.5 py-2">
+              <p class="text-[10px] font-bold text-emerald-800">فواتير أعلى 10</p>
+              <p id="clientsKpiTop10Revenue" class="text-sm sm:text-base font-extrabold text-emerald-900 leading-tight mt-0.5">0 ج.م</p>
+              <p class="text-[9.5px] text-emerald-700/80 font-semibold">مؤكدة / نشطة</p>
+            </div>
+            <div class="rounded-xl bg-brand-50/80 border border-brand-200/80 px-2.5 py-2 col-span-2 sm:col-span-1">
+              <p class="text-[10px] font-bold text-brand-800">متوسط العميل</p>
+              <p id="clientsKpiAvg" class="text-sm sm:text-base font-extrabold text-brand-900 leading-tight mt-0.5">0 ج.م</p>
+              <p class="text-[9.5px] text-brand-700/80 font-semibold">قيمة الزيارات</p>
             </div>
           </div>
 
-          <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5">
-            <input type="text" id="clientsSearchInput" placeholder="ابحث باسم المريض أو رقم الموبايل أو كود الحجز..." class="sm:col-span-5 px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs sm:text-sm focus:ring-2 focus:ring-brand-500 focus:border-brand-500 outline-none bg-slate-50/60" dir="auto" />
-            <select id="clientsSortSelect" class="sm:col-span-4 px-3 py-2.5 rounded-xl border border-slate-300 text-xs sm:text-sm font-bold text-slate-700 bg-white focus:ring-2 focus:ring-brand-500 outline-none">
-              <option value="score">الترتيب التلقائي للبوانص (القيمة + العدد)</option>
+          <div class="grid grid-cols-1 sm:grid-cols-12 gap-2">
+            <input type="text" id="clientsSearchInput" placeholder="ابحث بالاسم أو رقم الموبايل أو كود الحجز..." class="sm:col-span-5 px-3 py-2 rounded-xl border border-slate-300 text-xs focus:ring-2 focus:ring-brand-500 focus:border-brand-500 outline-none bg-slate-50/70" dir="auto" />
+            <select id="clientsSortSelect" class="sm:col-span-4 px-2.5 py-2 rounded-xl border border-slate-300 text-xs font-bold text-slate-700 bg-white focus:ring-2 focus:ring-brand-500 outline-none">
+              <option value="score">الترتيب: الأعلى نقاطاً (القيمة + العدد)</option>
               <option value="spent">الأعلى قيمة فواتير (ج.م)</option>
               <option value="count">الأكثر عدد مرات حجز</option>
               <option value="recent">الأحدث حجزاً</option>
             </select>
-            <select id="clientsScopeSelect" class="sm:col-span-3 px-3 py-2.5 rounded-xl border border-slate-300 text-xs sm:text-sm font-bold text-slate-700 bg-white focus:ring-2 focus:ring-brand-500 outline-none">
+            <select id="clientsScopeSelect" class="sm:col-span-3 px-2.5 py-2 rounded-xl border border-slate-300 text-xs font-bold text-slate-700 bg-white focus:ring-2 focus:ring-brand-500 outline-none">
               <option value="month_active" selected>الشهر الحالي (نشطة)</option>
               <option value="month_confirmed">الشهر الحالي (المؤكدة)</option>
               <option value="active">كل الفترات (نشطة)</option>
               <option value="confirmed">كل الفترات (المؤكدة)</option>
             </select>
           </div>
-          <p class="text-[11px] text-slate-500">
-            يتم احتساب <strong>النقاط المستحقة</strong> تلقائياً (كل نقطة = 1 ج.م خصم): <strong>3% (3 نقاط لكل 100 ج.م)</strong> حتى 5 زيارات، وترتفع إلى <strong>5% (5 نقاط لكل 100 ج.م)</strong> لأكثر من 5 زيارات.
-          </p>
         </div>
 
-        <!-- Top 10 Frequent Visitors Table -->
-        <div class="bg-white rounded-3xl p-4 sm:p-5 shadow-sm border border-amber-200/80 space-y-3">
+        <!-- 2) Slim Top 10 Frequent Visitors Table -->
+        <div class="bg-white rounded-2xl p-3.5 sm:p-4 shadow-sm border border-amber-200/80 space-y-2.5">
           <div class="flex items-center justify-between gap-2 flex-wrap">
             <div class="flex items-center gap-2">
-              <div class="w-8 h-8 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center shrink-0">
-                <i data-lucide="trophy" class="w-4 h-4"></i>
+              <div class="w-7 h-7 rounded-lg bg-amber-100 text-amber-700 flex items-center justify-center shrink-0">
+                <i data-lucide="trophy" class="w-3.5 h-3.5"></i>
               </div>
               <div>
-                <h3 class="font-extrabold text-slate-900 text-sm sm:text-base">أعلى 10 مترددين</h3>
-                <p class="text-[11px] text-slate-500">مرتبين حسب عدد الزيارات ثم إجمالي الفواتير (3% حتى 5 زيارات • 5% لأكثر من 5 زيارات)</p>
+                <h3 class="font-extrabold text-slate-900 text-xs sm:text-sm leading-tight">أعلى 10 مترددين</h3>
+                <p class="text-[10.5px] text-slate-500">مرتبين حسب عدد الزيارات ثم إجمالي الفواتير</p>
               </div>
             </div>
-            <span id="top10BadgeCount" class="px-2.5 py-1 rounded-full bg-amber-100 text-amber-900 text-[11px] font-extrabold">0 عميل</span>
+            <span id="top10BadgeCount" class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 text-[10.5px] font-extrabold">0 عميل</span>
           </div>
-          <div id="clientsTop10Container" class="overflow-x-auto"></div>
+          <div id="clientsTop10Container" class="overflow-x-auto text-xs"></div>
         </div>
 
-        <div id="clientsEligibleBar" class="bg-amber-50/80 border border-amber-200 rounded-2xl p-3 flex flex-wrap items-center justify-between gap-2 text-xs">
-          <div class="flex items-center gap-1.5 flex-wrap">
-            <button type="button" data-cli-filter="all" class="cli-filter-btn px-3 py-1.5 rounded-lg font-extrabold bg-brand-700 text-white transition">الكل</button>
-            <button type="button" data-cli-filter="eligible" class="cli-filter-btn px-3 py-1.5 rounded-lg font-bold bg-white text-amber-900 border border-amber-300 hover:bg-amber-100 transition">مؤهلون للمكافأة (<span id="cliEligibleCount">0</span>)</button>
-            <button type="button" data-cli-filter="unnotified" class="cli-filter-btn px-3 py-1.5 rounded-lg font-bold bg-white text-emerald-900 border border-emerald-300 hover:bg-emerald-50 transition">لم يُبلغوا بعد (<span id="cliUnnotifiedCount">0</span>)</button>
-            <span class="px-2.5 py-1 rounded-lg bg-white/80 text-slate-600 font-bold border border-slate-200">المسجلون: <span id="cliRegisteredCount">0</span></span>
+        <!-- 3) Unified Card: Clear Filters + Full Rich Patient Cards -->
+        <div class="bg-white rounded-2xl p-3.5 sm:p-4 shadow-sm border border-slate-200/80 space-y-3">
+          <div id="clientsEligibleBar" class="pb-2.5 border-b border-slate-200/80 space-y-1.5 text-[11px]">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <button type="button" data-cli-filter="all" class="cli-filter-btn px-2.5 py-1 rounded-lg font-extrabold bg-brand-700 text-white transition">الكل (<span id="cliAllCount">0</span>)</button>
+                <button type="button" data-cli-filter="eligible" class="cli-filter-btn px-2.5 py-1 rounded-lg font-bold bg-amber-50 text-amber-900 border border-amber-300 hover:bg-amber-100 transition">مؤهلون للمكافأة (<span id="cliEligibleCount">0</span>)</button>
+                <button type="button" data-cli-filter="unnotified" class="cli-filter-btn px-2.5 py-1 rounded-lg font-bold bg-emerald-50 text-emerald-900 border border-emerald-300 hover:bg-emerald-100 transition">بانتظار التهنئة (<span id="cliUnnotifiedCount">0</span>)</button>
+                <button type="button" data-cli-filter="below" class="cli-filter-btn px-2.5 py-1 rounded-lg font-bold bg-slate-50 text-slate-700 border border-slate-300 hover:bg-slate-100 transition">أقل من الحد (<span id="cliBelowCount">0</span>)</button>
+              </div>
+              <label class="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-amber-50/90 border border-dashed border-amber-400 font-bold text-amber-950 shrink-0" title="إعداد عام لكل العملاء: أقل رصيد نقاط يدخّل العميل قائمة المؤهلين للمكافأة">
+                <span>الحد الأدنى للمكافأة:</span>
+                <input type="number" id="rewardThresholdInput" min="10" step="10" value="100" class="w-14 px-1.5 py-0.5 rounded-md border border-amber-300 bg-white text-center font-extrabold text-[11px]">
+                <span>نقطة</span>
+              </label>
+            </div>
+            <p class="text-[10px] text-slate-500">المؤهلون + أقل من الحد = الكل • <strong>بانتظار التهنئة</strong> = مؤهلون لسه ماتبعتش ليهم رسالة واتساب • كل نقطة = 1 ج.م خصم</p>
           </div>
-          <label class="flex items-center gap-1.5 font-bold text-amber-950 shrink-0">
-            <span>حد المكافأة:</span>
-            <input type="number" id="rewardThresholdInput" min="10" step="10" value="100" class="w-16 px-2 py-1 rounded-lg border border-amber-300 bg-white text-center font-extrabold text-xs">
-            <span>نقطة</span>
-          </label>
+          <div id="clientsListContainer" class="space-y-3"></div>
         </div>
-        <div id="clientsListContainer" class="space-y-3"></div>
         </div> <!-- /#clientsLoyaltyView -->
 
         <!-- Price Inquiries & Anti-Snooping Tracker -->
@@ -1873,8 +1921,8 @@
           services: [
             { id: 'srv-1', name: 'أشعة سينية على الصدر (Chest X-Ray)', category: 'أشعة سينية', price: 200, duration: 15 },
             { id: 'srv-2', name: 'أشعة سينية على الفقرات القطنية', category: 'أشعة سينية', price: 250, duration: 20 },
-            { id: 'srv-3', name: 'سونار بطن وحوض (Ultrasound)', category: 'سونار ودوبلر وإيكو', price: 350, duration: 25 },
-            { id: 'srv-4', name: 'دوبلر ملون على الأوردة والشرايين', category: 'سونار ودوبلر وإيكو', price: 500, duration: 30 },
+            { id: 'srv-3', name: 'سونار بطن وحوض (Ultrasound)', category: 'سونار ودوبلر', price: 350, duration: 25 },
+            { id: 'srv-4', name: 'دوبلر ملون على الأوردة والشرايين', category: 'سونار ودوبلر', price: 500, duration: 30 },
             { id: 'srv-5', name: 'أشعة مقطعية على المخ (CT Brain)', category: 'أشعة مقطعية', price: 850, duration: 25 },
             { id: 'srv-6', name: 'أشعة مقطعية على الصدر (CT Chest)', category: 'أشعة مقطعية', price: 950, duration: 30 },
             { id: 'srv-7', name: 'رنين مغناطيسي على المخ (MRI Brain)', category: 'رنين مغناطيسي', price: 1500, duration: 40 },
@@ -1946,7 +1994,7 @@
             parsed.settings.closeHour = 23;
           }
           parsed.services = parsed.services.map(s => {
-            const norm = s.category === 'سونار ودوبلر' ? 'سونار ودوبلر وإيكو' : (s.category || 'فحوصات أخرى');
+            const norm = s.category === 'سونار ودوبلر وإيكو' ? 'سونار ودوبلر' : (s.category || 'فحوصات أخرى');
             const clean = (norm && norm !== 'فحوصات أخرى') ? norm : (typeof detectServiceCategory === 'function' ? detectServiceCategory(s) : norm);
             return { ...s, category: clean || 'فحوصات أخرى' };
           });
@@ -2543,7 +2591,7 @@
           if (Array.isArray(data.services) && data.services.length > 0) {
             state.services = data.services.map(s => {
               const name = String(s.name || '').trim();
-              const rawCat = s.category === 'سونار ودوبلر' ? 'سونار ودوبلر وإيكو' : String(s.category || 'فحوصات أخرى').trim();
+              const rawCat = s.category === 'سونار ودوبلر وإيكو' ? 'سونار ودوبلر' : String(s.category || 'فحوصات أخرى').trim();
               const norm = normalizeServiceCategory(rawCat);
               const category = norm !== 'فحوصات أخرى' ? norm : detectServiceCategory({ name, category: rawCat });
               return {
@@ -3401,7 +3449,8 @@
         if (/مقطعي|حلزوني|(^|[\s.\-_\/(])(ا\.?\s*م|ct|cta|ctv|ctu|msct|hrct|mdct)(?=[\s.\-_\/),]|$)/i.test(c)) return 'أشعة مقطعية';
         if (/رسم\s*(ال)?مخ|تخطيط\s*(ال)?مخ|(^|[\s.\-_\/(])(eeg|veeg)(?=[\s.\-_\/),]|$)/i.test(c)) return 'رسم مخ';
         if (/رسم\s*(ال)?عصب|اعصاب|عضلات|(^|[\s.\-_\/(])(emg|ncs|ncv|vep|baep)(?=[\s.\-_\/),]|$)/i.test(c)) return 'رسم عصب';
-        if (/سونار|دوبلر|دوبلكس|ايكو|موجات\s*(فوق\s*)?صوتي|(^|[\s.\-_\/(])(us|uss|echo|doppler|duplex|tvs|tas|trus)(?=[\s.\-_\/),]|$)/i.test(c)) return 'سونار ودوبلر';
+        if (/ايكو|إيكو|(^|[\s.\-_\/(])(echo|echocardio|echocardiography)(?=[\s.\-_\/),]|$)/i.test(c)) return 'إيكو';
+        if (/سونار|دوبلر|دوبلكس|موجات\s*(فوق\s*)?صوتي|(^|[\s.\-_\/(])(us|uss|doppler|duplex|tvs|tas|trus|ultrasound)(?=[\s.\-_\/),]|$)/i.test(c)) return 'سونار ودوبلر';
         if (/بانوراما|اسنان|سيفالومتر|(^|[\s.\-_\/(])(cbct|pano|opg|ceph)(?=[\s.\-_\/),]|$)/i.test(c)) return 'بانوراما وأسنان';
         if (/ماموجرام|مامو|(^|[\s.\-_\/(])(mammo|mammogram|mammography)(?=[\s.\-_\/),]|$)/i.test(c)) return 'ماموجرام';
         if (/سيني|عادي|(^|[\s.\-_\/(])(ا\.?\s*ش|cr|dr|dx|x-?ray|xray|xr|cxr|kub|ivu|hsg)(?=[\s.\-_\/),]|$)/i.test(c)) return 'أشعة سينية';
@@ -3426,7 +3475,7 @@
         if (/رسم\s*(ال)?عصب|رسم\s*(ال)?اعصاب|رسم\s*(ال)?عضلات|توصيل\s*(ال)?اعصاب|(^|[\s.\-_\/(])(emg|ncs|ncv|vep|baep)(?=[\s.\-_\/),]|$)/i.test(nameNorm)) {
           return 'رسم عصب';
         }
-        if (/ايكو|إيكو|(^|[\s.\-_\/(])(echo|echocardio|echocardiography)(?=[\s.\-_\/),]|$)/i.test(nameNorm) && !/سونار|موجات\s*(فوق\s*)?صوتي/i.test(nameNorm)) {
+        if (/ايكو|إيكو|(^|[\s.\-_\/(])(echo|echocardio|echocardiography)(?=[\s.\-_\/),]|$)|((موجات|دوبلر).{0,25}القلب)/i.test(nameNorm)) {
           return 'إيكو';
         }
         if (/سونار|دوبلر|دوبلكس|موجات\s*(فوق\s*)?صوتي|(^|[\s.\-_\/(])(us|uss|doppler|duplex|tvs|tas|trus|ultrasound)(?=[\s.\-_\/),]|$)/i.test(nameNorm)) {
@@ -3452,8 +3501,9 @@
         const mod = normalizeArSearch(modalityLabel);
         if (isUnsureModality(mod)) return true;
 
+        const detCat = detectServiceCategory(srv);
         const normCat = normalizeServiceCategory(srv.category);
-        const effCat = normCat !== 'فحوصات أخرى' ? normCat : detectServiceCategory(srv);
+        const effCat = (detCat && detCat !== 'فحوصات أخرى') ? detCat : normCat;
         if (mod.includes('رنين') || mod.includes('mri')) {
           return effCat === 'رنين مغناطيسي';
         }
@@ -3464,13 +3514,13 @@
           return effCat === 'أشعة سينية' || effCat === 'بانوراما وأسنان' || effCat === 'ماموجرام';
         }
         if (mod.includes('ايكو') || mod.includes('إيكو') || mod.includes('echo')) {
-          const isEchoName = /ايكو|إيكو|\becho\b|echocardio/i.test(normalizeArSearch(srv.name || ''));
+          const isEchoName = /ايكو|إيكو|\becho\b|echocardio|((موجات|دوبلر).{0,25}القلب)/i.test(normalizeArSearch(srv.name || ''));
           return effCat === 'إيكو' || isEchoName;
         }
         if (mod.includes('سونار') || mod.includes('دوبلر') || mod.includes('ultrasound') || mod.includes('doppler')) {
-          const isEchoOnly = /ايكو|إيكو|\becho\b|echocardio/i.test(normalizeArSearch(srv.name || '')) && !/سونار|دوبلر|موجات\s*(فوق\s*)?صوتي/i.test(normalizeArSearch(srv.name || ''));
-          if (isEchoOnly) return false;
-          return effCat === 'سونار ودوبلر' || effCat === 'سونار ودوبلر وإيكو';
+          const isEchoHeart = /ايكو|إيكو|\becho\b|echocardio|((موجات|دوبلر).{0,25}القلب)/i.test(normalizeArSearch(srv.name || ''));
+          if (isEchoHeart) return false;
+          return effCat === 'سونار ودوبلر';
         }
         if (mod.includes('رسم مخ') || mod.includes('eeg')) {
           return effCat === 'رسم مخ';
@@ -5276,12 +5326,17 @@
           const rc = regMap.get(getCleanPh(c.phone));
           return !rc || (Number(rc.notifiedPoints) || 0) < c.points;
         });
+        const belowAll = allProfiles.filter(c => c.points < threshold);
+        const elAC = document.getElementById('cliAllCount');
         const elEC = document.getElementById('cliEligibleCount');
         const elUC = document.getElementById('cliUnnotifiedCount');
+        const elBC = document.getElementById('cliBelowCount');
         const elRC = document.getElementById('cliRegisteredCount');
         const elTh = document.getElementById('rewardThresholdInput');
+        if (elAC) elAC.textContent = String(allProfiles.length);
         if (elEC) elEC.textContent = String(eligibleAll.length);
         if (elUC) elUC.textContent = String(unnotifiedAll.length);
+        if (elBC) elBC.textContent = String(belowAll.length);
         if (elRC) elRC.textContent = String((state.clients || []).length);
         if (elTh && document.activeElement !== elTh) elTh.value = String(threshold);
 
@@ -5294,7 +5349,9 @@
                 const rc = regMap.get(getCleanPh(c.phone));
                 return !rc || (Number(rc.notifiedPoints) || 0) < c.points;
               })
-            : filtered;
+            : activeCliFilter === 'below'
+              ? filtered.filter(c => c.points < threshold)
+              : filtered;
 
         container.innerHTML = displayFiltered.map((c, idx) => {
           const cliRec = regMap.get(getCleanPh(c.phone));
@@ -8719,10 +8776,13 @@
           const h24 = parseInt(get('hour'), 10);
           const mi = get('minute');
           const sec = get('second');
-          const period = h24 >= 12 ? 'م' : 'ص';
-          const h12 = h24 % 12 === 0 ? 12 : h24 % 12;
+          const period = h24 >= 12 ? 'PM' : 'AM';
+          const h12 = String(h24 % 12 === 0 ? 12 : h24 % 12).padStart(2, '0');
           const isWide = window.innerWidth >= 640;
-          el.textContent = isWide ? `${h12}:${mi}:${sec} ${period}` : `${h12}:${mi} ${period}`;
+          const wrapDigits = (str) => str.split('').map(ch => `<span class="clk-d">${ch}</span>`).join('');
+          el.innerHTML = isWide
+            ? `${wrapDigits(h12)}<span class="clk-c">:</span>${wrapDigits(mi)}<span class="clk-c">:</span>${wrapDigits(sec)}<span class="clk-ampm">${period}</span>`
+            : `${wrapDigits(h12)}<span class="clk-c">:</span>${wrapDigits(mi)}<span class="clk-ampm">${period}</span>`;
         } catch (e) {
           el.textContent = '';
         }

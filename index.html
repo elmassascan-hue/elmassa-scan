@@ -9656,9 +9656,46 @@
         );
       };
 
+      const isExamDone = (it) => {
+        const entry = schedMap.get(it.key) || {};
+        if (it.kind === 'emg' || it.kind === 'echo' || it.kind === 'noslot') {
+          return Boolean(entry.dayConfirmed);
+        }
+        return Boolean(entry.time);
+      };
+
+      const findNextUnfinishedKey = (excludeKey) => {
+        const items = syncMap();
+        const next = items.find(it => it.key !== excludeKey && !isExamDone(it));
+        return next ? next.key : null;
+      };
+
+      const applyWeekdayRestrictions = (active) => {
+        if (!weekdayRow) return;
+        const buttons = Array.from(weekdayRow.querySelectorAll('button'));
+        const onlyDay = active && active.kind === 'echo' ? 'الخميس'
+          : (active && active.kind === 'emg' ? 'الأربعاء' : null);
+        buttons.forEach(btn => {
+          const txt = (btn.textContent || '').trim();
+          const allowed = !onlyDay || txt.includes(onlyDay);
+          if (allowed) {
+            btn.disabled = false;
+            btn.style.opacity = '';
+            btn.style.pointerEvents = '';
+            btn.style.filter = '';
+          } else {
+            btn.disabled = true;
+            btn.style.opacity = '0.32';
+            btn.style.pointerEvents = 'none';
+            btn.style.filter = 'grayscale(1)';
+          }
+        });
+      };
+
       const applyClinicalRulesToGrid = () => {
         const items = syncMap();
         const active = activeKey ? schedMap.get(activeKey) : null;
+        applyWeekdayRestrictions(active);
         if (!active) {
           if (noSlotCard) noSlotCard.classList.add('hidden');
           grid.classList.remove('hidden');
@@ -9670,7 +9707,7 @@
         if (active.kind === 'noslot') {
           grid.classList.add('hidden');
           if (noSlotCard) noSlotCard.classList.add('hidden');
-          setNotice('رسم المخ بدون ميعاد مسبق — يتم تحديد الميعاد بمعرفة المركز.', 'violet');
+          setNotice('رسم المخ: اختر يوم مفضل (اختياري) أو اتركه — يتم تأكيد الميعاد بمعرفة المركز.', 'violet');
           return;
         } else {
           grid.classList.remove('hidden');
@@ -9702,7 +9739,7 @@
           grid.classList.add('hidden');
           if (noSlotCard) noSlotCard.classList.add('hidden');
           setNotice(
-            'رسم العصب متاح يوم الأربعاء فقط من الساعة 9:00 ص — يتم تحديد الميعاد بمعرفة المركز.',
+            'رسم العصب: اختر يوم الأربعاء (9:00 ص) فقط ليتم الانتقال للفحص التالي — التأكيد بمعرفة المركز.',
             curWd === 3 ? 'violet' : 'amber'
           );
           return;
@@ -9711,7 +9748,7 @@
           grid.classList.add('hidden');
           if (noSlotCard) noSlotCard.classList.add('hidden');
           setNotice(
-            'الإيكو (Echo) متاح يوم الخميس فقط من الساعة 10:00 ص — يتم تحديد الميعاد بمعرفة المركز.',
+            'الإيكو (Echo): اختر يوم الخميس (10:00 ص) فقط ليتم الانتقال للفحص التالي — التأكيد بمعرفة المركز.',
             curWd === 4 ? 'sky' : 'amber'
           );
           return;
@@ -9817,16 +9854,17 @@
             ? 'bg-brand-700 text-white border-brand-700 shadow-xs'
             : 'bg-white text-slate-700 border-slate-300 hover:bg-slate-50';
           if (it.kind === 'emg') {
-            badge = 'الأربعاء 9:00 ص';
-            cls = isAct ? 'bg-violet-700 text-white border-violet-700 shadow-xs' : 'bg-violet-50 text-violet-800 border-violet-300';
+            badge = entry.dayConfirmed ? '✓ الأربعاء 9:00 ص' : 'اختر الأربعاء (9:00 ص)';
+            cls = isAct ? 'bg-violet-700 text-white border-violet-700 shadow-xs' : (entry.dayConfirmed ? 'bg-emerald-50 text-emerald-800 border-emerald-300' : 'bg-violet-50 text-violet-800 border-violet-300');
           } else if (it.kind === 'echo') {
-            badge = 'الخميس 10:00 ص';
-            cls = isAct ? 'bg-teal-700 text-white border-teal-700 shadow-xs' : 'bg-teal-50 text-teal-800 border-teal-300';
+            badge = entry.dayConfirmed ? '✓ الخميس 10:00 ص' : 'اختر الخميس (10:00 ص)';
+            cls = isAct ? 'bg-teal-700 text-white border-teal-700 shadow-xs' : (entry.dayConfirmed ? 'bg-emerald-50 text-emerald-800 border-emerald-300' : 'bg-teal-50 text-teal-800 border-teal-300');
           } else if (it.kind === 'noslot') {
-            badge = 'حسب الأخصائي';
+            const dShort = entry.dayConfirmed && entry.date ? entry.date.slice(5) : '';
+            badge = entry.dayConfirmed ? `✓ يوم مفضل ${dShort}` : 'اختياري (تنسيق المركز)';
             cls = isAct
               ? 'bg-violet-700 text-white border-violet-700 shadow-xs'
-              : 'bg-violet-50 text-violet-800 border-violet-300';
+              : (entry.dayConfirmed ? 'bg-emerald-50 text-emerald-800 border-emerald-300' : 'bg-violet-50 text-violet-800 border-violet-300');
           } else if (entry.time) {
             const dShort = entry.date ? entry.date.slice(5) : '';
             badge = `✓ ${dShort ? dShort + ' ' : ''}${fmt12(entry.time)}`;
@@ -9938,11 +9976,49 @@
             if (cfg && !isMinInRanges(mins, cfg.ranges)) active.time = '';
           }
         }
+        const activeAfter = activeKey ? schedMap.get(activeKey) : null;
+        if (activeAfter && dateInp.value) {
+          const pickedWd = getDateWeekday(dateInp.value);
+          let shouldAdvance = false;
+          if (activeAfter.kind === 'echo' && pickedWd === 4) {
+            activeAfter.date = dateInp.value;
+            activeAfter.dayConfirmed = true;
+            shouldAdvance = true;
+          } else if (activeAfter.kind === 'emg' && pickedWd === 3) {
+            activeAfter.date = dateInp.value;
+            activeAfter.dayConfirmed = true;
+            shouldAdvance = true;
+          } else if (activeAfter.kind === 'noslot') {
+            activeAfter.date = dateInp.value;
+            activeAfter.dayConfirmed = true;
+            shouldAdvance = true;
+          }
+          if (shouldAdvance) {
+            const nextKey = findNextUnfinishedKey(activeKey);
+            if (nextKey) {
+              setTimeout(() => {
+                activeKey = nextKey;
+                const nextEntry = schedMap.get(nextKey);
+                if (nextEntry && nextEntry.date && dateInp.value !== nextEntry.date) {
+                  dateInp.value = nextEntry.date;
+                }
+                renderTabs();
+                applyClinicalRulesToGrid();
+              }, 240);
+            }
+          }
+        }
         syncHiddenTime();
         setTimeout(() => renderTabs(), 50);
       };
       dateInp.addEventListener('change', onDateChange);
-      if (weekdayRow) weekdayRow.addEventListener('click', () => setTimeout(onDateChange, 80));
+      if (weekdayRow) {
+        weekdayRow.addEventListener('click', () => setTimeout(onDateChange, 80));
+        new MutationObserver(() => {
+          const active = activeKey ? schedMap.get(activeKey) : null;
+          setTimeout(() => applyWeekdayRestrictions(active), 15);
+        }).observe(weekdayRow, { childList: true });
+      }
 
       // Re-apply rules whenever the slot grid is re-rendered
       new MutationObserver(() => {
@@ -9955,9 +10031,9 @@
         if (!items.length) return '';
         const parts = items.map(it => {
           const entry = schedMap.get(it.key) || {};
-          if (it.kind === 'emg') return `${it.name}: الأربعاء 9:00 ص`;
-          if (it.kind === 'echo') return `${it.name}: الخميس 10:00 ص`;
-          if (it.kind === 'noslot') return `${it.name}: يُحدد حسب ميعاد الأخصائي`;
+          if (it.kind === 'emg') return `${it.name}: الأربعاء${entry.dayConfirmed && entry.date ? ' (' + entry.date + ')' : ''} 9:00 ص (تنسيق المركز)`;
+          if (it.kind === 'echo') return `${it.name}: الخميس${entry.dayConfirmed && entry.date ? ' (' + entry.date + ')' : ''} 10:00 ص (تنسيق المركز)`;
+          if (it.kind === 'noslot') return entry.dayConfirmed && entry.date ? `${it.name}: يوم مفضل ${entry.date} (تنسيق المركز)` : `${it.name}: يُحدد حسب ميعاد الأخصائي`;
           if (entry.time) return `${it.name}: ${entry.date || dateInp.value || ''} ${fmt12(entry.time)}`;
           return '';
         }).filter(Boolean);

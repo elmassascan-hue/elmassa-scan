@@ -3260,6 +3260,56 @@
           });
         }
 
+        // v253: MRI overlap / duplicate approval check for secretary on reschedule
+        const __mriEngR = window.__almasaMriEngine;
+        const __reschOverrideAccepted = window.__almasaReschOverrideOnce === true;
+        window.__almasaReschOverrideOnce = false;
+        if (__mriEngR && !__reschOverrideAccepted) {
+          const __candR = [];
+          const __normR = s => String(s || '').trim().toLowerCase().replace(/^m\.\s*/i, '').replace(/[أإآ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي');
+          updatedSchedules.forEach(sc => {
+            const srvR = (state.services || []).find(s => __normR(s.name) === __normR(sc.name));
+            const durR = __mriEngR.getDurationMinutes(sc.name, srvR ? srvR.code : '');
+            if (durR > 0 && sc.date && sc.time) {
+              __candR.push({ examName: sc.name, examCode: srvR ? srvR.code : '', date: sc.date, time: sc.time, duration: durR });
+            }
+          });
+          const __ovR = __candR.length ? __mriEngR.findOverlaps(__candR, item.id) : [];
+          // Intra-booking overlap check inside reschedule rows
+          for (let __i = 0; __i < __candR.length; __i++) {
+            const __a = __candR[__i];
+            const __aS = __mriEngR.parseTimeToMins(__a.time);
+            const __aE = __aS + __a.duration;
+            for (let __j = __i + 1; __j < __candR.length; __j++) {
+              const __b = __candR[__j];
+              if (__a.date !== __b.date) continue;
+              const __bS = __mriEngR.parseTimeToMins(__b.time);
+              const __bE = __bS + __b.duration;
+              if (__aS < __bE && __bS < __aE) {
+                __ovR.push({
+                  candidate: { examName: __b.examName, date: __b.date, start: __bS, end: __bE, duration: __b.duration },
+                  existing: { code: 'نفس الحجز', examName: __a.examName, date: __a.date, start: __aS, end: __aE, duration: __a.duration }
+                });
+              }
+            }
+          }
+          if (__ovR.length > 0) {
+            const __actorR = getActiveStaffName();
+            __mriEngR.openOverlapModal({
+              isStaff: true,
+              skipJump: true,
+              conflicts: __ovR,
+              actorName: __actorR,
+              onConfirm: () => {
+                window.__almasaReschOverrideOnce = true;
+                applyReschedule(sendWhatsapp);
+              },
+              onCancel: () => {}
+            });
+            return;
+          }
+        }
+
         const reason = document.getElementById('rescheduleReason').value.trim();
         const autoConfirm = document.getElementById('rescheduleAutoConfirm').checked;
 
@@ -3279,6 +3329,9 @@
         item.lastActionBy = actorName;
         item.lastActionLabel = examChanged ? 'تعديل الفحص والموعد' : 'تعديل الموعد';
         item.lastActionAt = actorTs;
+        if (__reschOverrideAccepted) {
+          item.notes = [item.notes, `[تم تخطي تداخل الرنين عند التعديل بمعرفة: ${actorName || 'السكرتارية'}]`].filter(Boolean).join(' — ');
+        }
         if (autoConfirm) item.status = 'confirmed';
 
         const cleanNotes = stripScheduleFromNotes(item.notes)
@@ -3825,7 +3878,8 @@
         const confirmedTimes = new Set();
         if (dateVal && Array.isArray(state.bookings)) {
           state.bookings.forEach(b => {
-            if (!b || b.date !== dateVal || b.status === 'cancelled' || b.status === 'ملغي') return;
+            const __bst = String((b && b.status) || '').trim().toLowerCase();
+            if (!b || b.date !== dateVal || __bst === 'cancelled' || __bst === 'ملغي' || __bst === 'ملغى') return;
             String(b.time || '').split(',').map(t => t.trim()).filter(Boolean).forEach(t => {
               if (b.status === 'confirmed' || b.status === 'مؤكد') confirmedTimes.add(t);
               else pendingTimes.add(t);
@@ -3920,9 +3974,14 @@
               : isPending
                 ? 'bg-amber-50 border-amber-300/90 text-amber-800 cursor-not-allowed'
                 : 'bg-emerald-50/80 border-emerald-300/80 text-emerald-900 hover:bg-emerald-100 hover:border-emerald-400';
-          // v223: keep all unbooked slots clean green (do NOT carpet the grid in amber); overlap is checked on click & submit!
-          const __mriBtnCls = cls;
-          const __mriTitle = (__isStaffSug && (isConfirmed || isPending)) ? '' : (isConfirmed ? 'موعد مقفول' : isPending ? 'موعد قيد الانتظار' : (mriConf ? (__isStaffSug ? 'تداخل رنين (يمكن التخطي بمعرفة السكرتارية)' : 'الميعاد غير متاح لوجود تداخل مع فحص رنين آخر') : 'موعد متاح'));
+          // v252: visually dim ONLY slots genuinely blocked by an existing MRI booking duration (external overlap) so users aren't misled by bright green; intra-booking conflicts stay clean green and auto-shift on click
+          const __isExtBlocked = !active && !isConfirmed && !isPending && mriConf === 'external';
+          const __mriBtnCls = __isExtBlocked
+            ? (__isStaffSug
+                ? 'bg-amber-50/70 border-amber-300 border-dashed text-amber-800 hover:bg-amber-100'
+                : 'bg-slate-100/90 border-slate-300/90 text-slate-400 hover:bg-rose-50 hover:border-rose-300 hover:text-rose-700')
+            : cls;
+          const __mriTitle = (__isStaffSug && (isConfirmed || isPending)) ? '' : (isConfirmed ? 'موعد مقفول' : isPending ? 'موعد قيد الانتظار' : (mriConf === 'external' ? (__isStaffSug ? 'تداخل رنين مع حجز آخر (يمكن التخطي بمعرفة السكرتارية)' : 'مشغول بسبب تداخل مع فحص رنين آخر — اضغط لاقتراح أقرب موعد متاح') : (mriConf === 'intra' ? 'يتداخل مع الفحص السابق في نفس الحجز — اضغط للنقل التلقائي' : 'موعد متاح')));
           const __mriSub = '';
           return `
             <button type="button" ${locked ? 'disabled' : `data-slot-time="${s.val}"`}
@@ -4006,13 +4065,19 @@
                   const __clickedM = __mriE.parseTimeToMins(val);
                   const __durPrev = activeList.length > 0 ? __mriCandDur(activeList.length - 1) : 30;
                   const __prevStr = activeList.length > 0 ? formatTime24To12Ar(activeList[activeList.length - 1]) : '';
-                  const __cfItem = [{
+                  const __candExObj = __mriExSug[Math.min(activeList.length, Math.max(0, __mriExSug.length - 1))] || {};
+                  const __candName = __candExObj.name || 'رنين مغناطيسي';
+                  const __candDur = __mriCandDur(activeList.length);
+                  const __realOverlaps = (__mriConflictMap[val] === 'external')
+                    ? __mriE.findOverlaps([{ examName: __candName, examCode: __candExObj.code || '', date: dateVal, time: val, duration: __candDur }])
+                    : [];
+                  const __cfItem = (__realOverlaps && __realOverlaps.length > 0) ? __realOverlaps : [{
                     candidate: {
-                      examName: __mriExSug[Math.min(activeList.length, Math.max(0, __mriExSug.length - 1))]?.name || 'رنين مغناطيسي',
+                      examName: __candName,
                       date: dateVal,
                       start: __clickedM,
-                      end: __clickedM + __mriCandDur(activeList.length),
-                      duration: __mriCandDur(activeList.length)
+                      end: __clickedM + __candDur,
+                      duration: __candDur
                     },
                     existing: {
                       code: __mriConflictMap[val] === 'intra' ? 'نفس الحجز' : 'حجز سابق',
@@ -4025,6 +4090,7 @@
                   }];
                   __mriE.openOverlapModal({
                     isStaff: true,
+                    skipJump: true,
                     conflicts: __cfItem,
                     actorName: __actor,
                     onConfirm: () => {
@@ -5493,9 +5559,13 @@
             if (!item) return;
 
             if (action === 'confirm') {
-              const actorName = getActiveStaffName();
-              const actorTs = formatAuditTimestamp();
-              item.status = 'confirmed';
+              const __doConfirmBooking = (overrideNote) => {
+                const actorName = getActiveStaffName();
+                const actorTs = formatAuditTimestamp();
+                item.status = 'confirmed';
+                if (overrideNote) {
+                  item.notes = [item.notes, overrideNote].filter(Boolean).join(' — ');
+                }
               item.confirmedBy = actorName;
               item.lastActionBy = actorName;
               item.lastActionLabel = 'تأكيد';
@@ -5541,6 +5611,52 @@
                 openWhatsappUrl(buildWhatsappLink(pPhone, cMsg));
               }
               showToast(`تم تأكيد حجز ${item.customerName} وفتح واتساب المريض`);
+              };
+              const __mriEngC = window.__almasaMriEngine;
+              const __actorC = getActiveStaffName();
+              if (__mriEngC && typeof __mriEngC.findOverlaps === 'function') {
+                const __candC = [];
+                const __partsC = String(item.serviceName || '').split('+').map(x => x.trim()).filter(Boolean);
+                const __tmC = String(item.time || '').split(',').map(x => x.trim()).filter(Boolean);
+                const __schedC = (Array.isArray(item.examSchedules) && item.examSchedules.length) ? item.examSchedules : [];
+                const __tagMatchC = String(item.notes || '').match(/\[مواعيد الفحوصات:\s*([^\]]+)\]/);
+                const __tagPartsC = __tagMatchC ? __tagMatchC[1].split('|').map(x => x.trim()).filter(Boolean) : [];
+                const __normC = s => String(s || '').trim().toLowerCase().replace(/^m\.\s*/i, '').replace(/[أإآ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي');
+                __partsC.forEach((pName, idx) => {
+                  const srvC = (state.services || []).find(s => __normC(s.name) === __normC(pName));
+                  const durC = __mriEngC.getDurationMinutes(pName, srvC ? srvC.code : '');
+                  if (durC <= 0) return;
+                  let dC = item.date || '';
+                  let tC = __tmC[idx] || __tmC[0] || '';
+                  if (__schedC[idx] && __schedC[idx].date) dC = __schedC[idx].date;
+                  if (__schedC[idx] && __schedC[idx].time && !String(__schedC[idx].time).includes(',')) tC = __schedC[idx].time;
+                  else if (__tagPartsC.length > 0) {
+                    const tp = (__tagPartsC.length === __partsC.length)
+                      ? __tagPartsC[idx]
+                      : (__tagPartsC.find(e => __normC(e.split(':')[0]) === __normC(pName)) || __tagPartsC[idx]);
+                    if (tp) {
+                      const dm = tp.match(/(\d{4}-\d{2}-\d{2})/);
+                      const tm = tp.match(/(\d{1,2}:\d{2}\s*(?:ص|م|AM|PM)?)/i);
+                      if (dm) dC = dm[1];
+                      if (tm) tC = tm[1];
+                    }
+                  }
+                  if (dC && tC) __candC.push({ examName: pName, examCode: srvC ? srvC.code : '', date: dC, time: tC, duration: durC });
+                });
+                const __ovC = __candC.length ? __mriEngC.findOverlaps(__candC, item.id) : [];
+                if (__ovC.length > 0) {
+                  __mriEngC.openOverlapModal({
+                    isStaff: true,
+                    skipJump: true,
+                    conflicts: __ovC,
+                    actorName: __actorC,
+                    onConfirm: () => __doConfirmBooking(`[تم تخطي تداخل الرنين عند التأكيد بمعرفة: ${__actorC || 'السكرتارية'}]`),
+                    onCancel: () => {}
+                  });
+                  return;
+                }
+              }
+              __doConfirmBooking('');
             } else if (action === 'view-rx') {
               openPrescriptionModal(item);
             } else if (action === 'reschedule') {
@@ -8455,7 +8571,59 @@
             if (__ovConflicts.length > 0) {
               if (!isSecBooking) {
                 showToast('الميعاد غير متاح لوجود تداخل مع فحص رنين آخر');
-                __mriEngSub.openOverlapModal({ isStaff: false, conflicts: __ovConflicts });
+                __mriEngSub.openOverlapModal({
+                  isStaff: false,
+                  conflicts: __ovConflicts,
+                  onAutoShift: (sugg) => {
+                    if (!sugg || !sugg.time24) return;
+                    const __curTimes = String(selectedTime || '').split(',').map(x => x.trim()).filter(Boolean);
+                    const __firstCf = __ovConflicts[0];
+                    const __normKey = s => String(s || '').trim().toLowerCase().replace(/^m\.\s*/i, '').replace(/[أإآ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي');
+                    const __newTimes = [];
+                    const __placed = [];
+                    __listToCheck.forEach((it, idx) => {
+                      const eName = it.name || chosenServiceName;
+                      const eCode = it.code || (state.services.find(s => s.id === it.serviceId) || {}).code || '';
+                      const eDur = __mriEngSub.getDurationMinutes(eName, eCode);
+                      let tVal = __curTimes[idx] || __curTimes[0] || sugg.time24;
+                      if (__firstCf && __normKey(eName) === __normKey(__firstCf.candidate.examName)) {
+                        tVal = sugg.time24;
+                      }
+                      if (eDur > 0 && dateVal) {
+                        let tM = __mriEngSub.parseTimeToMins(tVal);
+                        const hasOv = __placed.some(p => tM < p.end && p.start < tM + eDur)
+                          || (__mriEngSub.findOverlaps([{ examName: eName, examCode: eCode, date: dateVal, time: tVal, duration: eDur }]).length > 0);
+                        if (hasOv && typeof __mriEngSub.findNextFreeSlot === 'function') {
+                          const nf = __mriEngSub.findNextFreeSlot(dateVal, eDur, tM, null, __placed);
+                          if (nf && nf.time24) {
+                            tVal = nf.time24;
+                            tM = nf.start;
+                          }
+                        }
+                        __placed.push({ date: dateVal, start: tM, end: tM + eDur });
+                      }
+                      __newTimes.push(tVal);
+                    });
+                    const __uniqTimes = [];
+                    __newTimes.forEach(t => { if (t) __uniqTimes.push(t); });
+                    const __finalJoined = __uniqTimes.join(',');
+                    const __sugInp = document.getElementById('suggestedTime');
+                    if (__sugInp) __sugInp.value = __finalJoined;
+                    selectedTime = __finalJoined;
+                    if (typeof window.__almasaApplySuggestedTimes === 'function') {
+                      window.__almasaApplySuggestedTimes(__uniqTimes, dateVal);
+                    }
+                    try { renderSuggestedTimeSlots(); } catch (_) {}
+                    try { updateBookingSummary(); } catch (_) {}
+                    const __nEl = document.getElementById('clinicalScheduleNotice');
+                    if (__nEl) {
+                      __nEl.className = 'rounded-lg px-2.5 py-1 text-[10.5px] font-extrabold border leading-snug bg-emerald-50 border-emerald-300 text-emerald-800';
+                      __nEl.textContent = `تم نقل الموعد تلقائياً إلى أقرب وقت متاح: ${__uniqTimes.map(t => formatTime24To12Ar(t)).join(' • ')} — يمكنك الآن تأكيد الحجز.`;
+                      __nEl.classList.remove('hidden');
+                    }
+                    showToast(`تم نقل الموعد إلى ${sugg.label} — اضغط تأكيد الحجز الآن`);
+                  }
+                });
                 return;
               } else {
                 __mriEngSub.openOverlapModal({
@@ -11988,6 +12156,22 @@
 
       // Export schedule notes tag builder for booking submit
       window.__almasaRefreshPerExamTabs = () => { try { renderTabs(); } catch (_) {} };
+      window.__almasaApplySuggestedTimes = function(newTimes, newDate) {
+        const items = syncMap();
+        if (newDate && dateInp) dateInp.value = newDate;
+        const cleanTimes = Array.isArray(newTimes) ? newTimes.map(t => String(t || '').trim()).filter(Boolean) : [];
+        if (cleanTimes.length && hiddenTime) {
+          hiddenTime.value = cleanTimes.join(',');
+        }
+        items.forEach((it, idx) => {
+          const entry = schedMap.get(it.key) || { ...it };
+          if (newDate) entry.date = newDate;
+          if (cleanTimes[idx]) entry.time = cleanTimes[idx];
+          else if (cleanTimes[0] && it.kind === 'normal') entry.time = cleanTimes[0];
+          schedMap.set(it.key, entry);
+        });
+        try { renderTabs(); } catch (_) {}
+      };
       window.__almasaGetPerExamNotesTag = function() {
         const items = syncMap();
         if (!items.length) return '';
@@ -14014,8 +14198,9 @@
         <button type="button" id="mriOverlapCancelBtn" class="px-4 py-2 rounded-xl border border-slate-300 bg-white text-slate-700 text-xs font-extrabold hover:bg-slate-100 transition">لا، اختيار موعد آخر</button>
         <button type="button" id="mriOverlapConfirmBtn" class="px-4 py-2 rounded-xl bg-amber-600 text-white text-xs font-extrabold hover:bg-amber-700 shadow-sm transition">نعم، موافق على مسؤوليتي</button>
       </div>
-      <div id="mriOverlapActionsPatient" class="px-4 py-3 bg-slate-50 border-t border-slate-200 hidden items-center justify-end">
-        <button type="button" id="mriOverlapPatientOkBtn" class="px-5 py-2 rounded-xl bg-rose-600 text-white text-xs font-extrabold hover:bg-rose-700 shadow-sm transition">اختيار موعد آخر</button>
+      <div id="mriOverlapActionsPatient" class="px-4 py-3 bg-slate-50 border-t border-slate-200 hidden items-center justify-between gap-2 flex-wrap">
+        <button type="button" id="mriOverlapPatientOkBtn" class="px-4 py-2 rounded-xl border border-slate-300 bg-white text-slate-700 text-xs font-extrabold hover:bg-slate-100 transition">اختيار موعد آخر</button>
+        <button type="button" id="mriOverlapAutoShiftBtn" class="hidden px-4 py-2 rounded-xl bg-emerald-600 text-white text-xs font-extrabold hover:bg-emerald-700 shadow-sm transition">نقل تلقائي لأقرب موعد متاح</button>
       </div>
     </div>
   </div>
@@ -14118,13 +14303,18 @@
           : [];
         const commaTimes = String(b.time || '').split(',').map(x => x.trim()).filter(Boolean);
 
+        const hasRealExamScheds = Array.isArray(b.examSchedules) && b.examSchedules.length > 0;
         const out = [];
-        if (scheds.length > 0) {
+        if (scheds.length > 0 && hasRealExamScheds) {
           scheds.forEach((sc, idx) => {
             const eName = sc.name || rawParts[idx] || b.serviceName || '';
             const eCode = sc.code || (services.find(s => normAr(s.name) === normAr(eName)) || {}).code || '';
             const dur = getMriDurationMinutes(eName, eCode);
-            const start = parseTimeToMins(sc.time || commaTimes[idx] || commaTimes[0] || b.time);
+            let tRaw = String(sc.time || '').trim();
+            if (!tRaw || tRaw.includes(',')) {
+              tRaw = commaTimes[idx] || commaTimes[0] || b.time || '';
+            }
+            const start = parseTimeToMins(tRaw);
             const dVal = sc.date || b.date || '';
             if (dur > 0 && dVal && start < 9999) {
               out.push({ code: b.code || '', bookingId: b.id || '', examName: eName, date: dVal, start, end: start + dur, duration: dur, customerName: b.customerName || '' });
@@ -14189,7 +14379,60 @@
         return conflicts;
       }
 
-      function openMriOverlapModal({ isStaff, conflicts, actorName, onConfirm, onCancel }) {
+      function minsToTime24(mins) {
+        const h = Math.floor(mins / 60) % 24;
+        const m = mins % 60;
+        return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`;
+      }
+
+      function findNextAvailableMriStart(dateVal, durationMins, preferredStartMins, excludeBookingId, extraBlocked) {
+        if (!dateVal) return null;
+        const dur = Math.max(15, Number(durationMins) || 30);
+        const bridge = window.__almasaAppBridge;
+        const settings = (bridge && bridge.getState && bridge.getState().settings) || {};
+        const openH = Math.min(22, Math.max(0, parseInt(settings.openHour, 10) || 10));
+        const closeH = Math.min(24, Math.max(openH + 1, parseInt(settings.closeHour, 10) || 23));
+        const allBookings = (bridge && typeof bridge.getBookings === 'function') ? bridge.getBookings() : [];
+        const busy = [];
+        allBookings.forEach(b => {
+          if (!b) return;
+          const __stRaw = String(b.status || '').trim().toLowerCase();
+          if (__stRaw === 'cancelled' || __stRaw === 'ملغي' || __stRaw === 'ملغى') return;
+          if (excludeBookingId && b.id === excludeBookingId) return;
+          extractExamItemsFromBooking(b).forEach(it => {
+            if (it.date === dateVal) busy.push({ start: it.start, end: it.end });
+          });
+        });
+        (extraBlocked || []).forEach(it => {
+          if (it && it.date === dateVal && typeof it.start === 'number' && typeof it.end === 'number') {
+            busy.push({ start: it.start, end: it.end });
+          }
+        });
+
+        const step = 30;
+        const minDay = openH * 60;
+        const maxDay = Math.max(closeH * 60, 23 * 60 + 30);
+        const startFrom = Number.isFinite(preferredStartMins)
+          ? Math.max(minDay, Math.ceil(preferredStartMins / step) * step)
+          : minDay;
+
+        const isFree = (candStart) => {
+          const candEnd = candStart + dur;
+          if (candEnd > maxDay + 30) return false;
+          return !busy.some(iv => candStart < iv.end && iv.start < candEnd);
+        };
+
+        for (let t = startFrom; t <= maxDay; t += step) {
+          if (isFree(t)) return { start: t, end: t + dur, time24: minsToTime24(t), label: formatMins12Ar(t) };
+        }
+        // Fallback: check earlier slots on the same day if none remain after preferredStartMins
+        for (let t = minDay; t < startFrom; t += step) {
+          if (isFree(t)) return { start: t, end: t + dur, time24: minsToTime24(t), label: formatMins12Ar(t) };
+        }
+        return null;
+      }
+
+      function openMriOverlapModal({ isStaff, conflicts, actorName, onConfirm, onCancel, onAutoShift, skipJump }) {
         const modal = document.getElementById('mriOverlapConfirmModal');
         if (!modal) {
           if (isStaff) {
@@ -14210,8 +14453,8 @@
         const patBtns = document.getElementById('mriOverlapActionsPatient');
 
         if (isStaff) {
-          titleEl.textContent = 'تنبيه تداخل في مواعيد الرنين';
-          subEl.textContent = 'يوجد تداخل مع الميعاد السابق، هل أنت موافق على الحجز على مسؤوليتك؟';
+          titleEl.textContent = 'تنبيه تداخل / تكرار في مواعيد الرنين';
+          subEl.textContent = 'يوجد تداخل مع حجز آخر مسجل — هل توافق على الحجز على مسؤوليتك أم ترفض؟';
           staffBtns.classList.remove('hidden');
           staffBtns.classList.add('flex');
           patBtns.classList.add('hidden');
@@ -14228,21 +14471,43 @@
           noteEl.classList.add('hidden');
         }
 
+        // Compute nearest free available slot for the first conflicting candidate (so patient gets a 1-click fix!)
+        const primaryConflict = conflicts[0];
+        const primaryCand = primaryConflict && primaryConflict.candidate;
+        const primaryExist = primaryConflict && primaryConflict.existing;
+        const suggFree = primaryCand
+          ? findNextAvailableMriStart(primaryCand.date, primaryCand.duration, Math.max(primaryCand.start + 30, primaryExist ? primaryExist.end : primaryCand.start + 30))
+          : null;
+
         detEl.innerHTML = conflicts.map(cf => {
           const c = cf.candidate;
           const e = cf.existing;
+          const isIntra = e && e.code === 'نفس الحجز';
           if (isStaff) {
+            const _eWho = [e.code, e.customerName].filter(Boolean).join(' • ');
             return `<div class="rounded-xl border border-amber-200 bg-amber-50/60 p-2.5 space-y-1">
-              <div class="font-extrabold text-slate-900">فحصك الحالي: ${c.examName} (${c.duration} د) — ${formatMins12Ar(c.start)} إلى ${formatMins12Ar(c.end)}</div>
-              <div class="text-[11px] font-bold text-amber-900">يتداخل مع: ${e.code ? e.code + ' — ' : ''}${e.examName} (${e.duration} د)</div>
+              <div class="font-extrabold text-slate-900">الفحص المطلوب: ${c.examName} (${c.duration} د) — ${formatMins12Ar(c.start)} إلى ${formatMins12Ar(c.end)}</div>
+              <div class="text-[11px] font-bold text-amber-900">يتداخل مع: ${_eWho ? _eWho + ' — ' : ''}${e.examName} (${e.duration} د)</div>
               <div class="text-[11px] text-slate-600">وقت الحجز الموجود: ${formatMins12Ar(e.start)} إلى ${formatMins12Ar(e.end)}</div>
             </div>`;
           }
+          const cleanName = String(c.examName || '').replace(/^M\.\s*/i, '').trim();
+          const reasonLine = isIntra
+            ? `يتداخل مع فحص آخر اخترته في نفس الحجز (${formatMins12Ar(e.start)} – ${formatMins12Ar(e.end)}).`
+            : `جهاز الرنين مشغول بحجز آخر من <strong>${formatMins12Ar(e.start)}</strong> إلى <strong>${formatMins12Ar(e.end)}</strong>.`;
           return `<div class="rounded-xl border border-rose-200 bg-rose-50/70 p-2.5 space-y-1">
-            <div class="font-extrabold text-slate-900">${c.examName} (${c.duration} دقيقة)</div>
+            <div class="font-extrabold text-slate-900">${cleanName} <span class="text-slate-500 font-bold">(${c.duration} دقيقة)</span></div>
             <div class="text-[11px] font-bold text-rose-800">الوقت المختار (${formatMins12Ar(c.start)} – ${formatMins12Ar(c.end)}) غير متاح حالياً.</div>
+            <div class="text-[11px] font-semibold text-slate-700">${reasonLine}</div>
           </div>`;
-        }).join('');
+        }).join('') + (suggFree ? `
+          <div class="rounded-xl border border-emerald-200 bg-emerald-50/80 p-2.5 flex items-center justify-between gap-2">
+            <div>
+              <div class="text-[11px] font-extrabold text-emerald-900">أقرب موعد متاح لنفس الفحص</div>
+              <div class="text-xs font-black text-emerald-700">${suggFree.label} <span class="font-semibold text-[11px] text-emerald-800">(${formatMins12Ar(suggFree.start)} – ${formatMins12Ar(suggFree.end)})</span></div>
+            </div>
+            <span class="px-2 py-0.5 rounded-full bg-emerald-600 text-white text-[10px] font-extrabold shrink-0">متاح</span>
+          </div>` : '');
 
         modal.classList.remove('hidden');
         modal.classList.add('flex');
@@ -14255,6 +14520,18 @@
         const confirmBtn = document.getElementById('mriOverlapConfirmBtn');
         const cancelBtn = document.getElementById('mriOverlapCancelBtn');
         const patOkBtn = document.getElementById('mriOverlapPatientOkBtn');
+        const patAutoBtn = document.getElementById('mriOverlapAutoShiftBtn');
+
+        if (patAutoBtn) {
+          if (!isStaff && suggFree && typeof onAutoShift === 'function') {
+            patAutoBtn.textContent = `نقل تلقائي إلى ${suggFree.label}`;
+            patAutoBtn.classList.remove('hidden');
+            patAutoBtn.onclick = () => { close(); onAutoShift(suggFree); };
+          } else {
+            patAutoBtn.classList.add('hidden');
+            patAutoBtn.onclick = null;
+          }
+        }
 
         const jumpToSlotsStep = () => {
           const br = window.__almasaAppBridge;
@@ -14272,8 +14549,8 @@
           }, 120);
         };
         confirmBtn.onclick = () => { close(); if (onConfirm) onConfirm(); };
-        cancelBtn.onclick = () => { close(); if (onCancel) onCancel(); jumpToSlotsStep(); };
-        patOkBtn.onclick = () => { close(); if (onCancel) onCancel(); jumpToSlotsStep(); };
+        cancelBtn.onclick = () => { close(); if (onCancel) onCancel(); if (!skipJump) jumpToSlotsStep(); };
+        patOkBtn.onclick = () => { close(); if (onCancel) onCancel(); if (!skipJump) jumpToSlotsStep(); };
       }
 
       window.__almasaMriEngine = {
@@ -14283,6 +14560,7 @@
         parseTimeToMins: parseTimeToMins,
         formatMins12Ar: formatMins12Ar,
         findOverlaps: findMriOverlaps,
+        findNextFreeSlot: findNextAvailableMriStart,
         openOverlapModal: openMriOverlapModal
       };
     })();

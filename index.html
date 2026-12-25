@@ -907,45 +907,95 @@
             </div>
 
             <div class="space-y-2">
-              <!-- Row 1: Name + (Staff Only: Birth Date) + Age (Auto-calculated from Birth Date / National ID) -->
+              <!-- Row 1: Name + (Staff: National ID) + Phone (Patient keeps simple Name+Age/Phone) -->
               <div class="grid grid-cols-12 gap-2">
                 <div id="customerNameWrap" class="col-span-9">
                   <label for="customerName" class="block text-[11.5px] font-bold text-slate-700 mb-0.5 whitespace-nowrap">الاسم بالكامل <span class="text-rose-500">*</span></label>
                   <input type="text" id="customerName" placeholder="اكتب اسم المريض بالكامل" autocomplete="off" required class="w-full border border-slate-300 rounded-xl px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-brand-500 bg-slate-50/40">
                 </div>
-                <div id="staffBirthDateWrap" class="hidden col-span-8 sm:col-span-4">
-                  <label for="staffBirthDate" class="block text-[11.5px] font-bold text-slate-700 mb-0.5 whitespace-nowrap">تاريخ الميلاد</label>
-                  <input type="date" id="staffBirthDate" max="2099-12-31" class="w-full border border-slate-300 rounded-xl px-2 py-1.5 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-brand-500 bg-slate-50/40">
+                <div id="staffNationalIdWrap" class="hidden col-span-12 sm:col-span-4">
+                  <label for="staffNationalId" class="block text-[11.5px] font-bold text-slate-700 mb-0.5 whitespace-nowrap">الرقم القومي (14 رقم)</label>
+                  <input type="text" id="staffNationalId" dir="ltr" inputmode="numeric" maxlength="14" placeholder="يستخرج الميلاد والسن تلقائياً" autocomplete="off" class="w-full text-right border border-slate-300 rounded-xl px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-brand-500 bg-slate-50/40">
                 </div>
+                <div id="customerPhoneWrap" class="col-span-12">
+                  <label for="customerPhone" class="block text-[11.5px] font-bold text-slate-700 mb-0.5 whitespace-nowrap">رقم الموبايل / واتساب <span class="text-rose-500">*</span></label>
+                  <input type="tel" id="customerPhone" dir="ltr" placeholder="01xxxxxxxxx" autocomplete="off" required class="w-full text-right border border-slate-300 rounded-xl px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-brand-500 bg-slate-50/40">
+                </div>
+                <!-- Age cell lives here on Patient view, moves beside DOB in Staff view via grid order/classes -->
                 <div id="customerAgeWrap" class="col-span-3">
                   <label for="customerAge" class="block text-[11.5px] font-bold text-slate-700 mb-0.5 text-center whitespace-nowrap">السن</label>
                   <input type="number" id="customerAge" min="0" max="120" inputmode="numeric" placeholder="35" class="w-full border border-slate-300 rounded-xl px-2 py-1.5 text-sm text-center focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-brand-500 bg-slate-50/40">
                 </div>
               </div>
 
-              <!-- Row 2: (Staff Only: National ID) + Phone -->
-              <div id="staffIdPhoneGrid" class="grid grid-cols-12 gap-2">
-                <div id="staffNationalIdWrap" class="hidden col-span-12 sm:col-span-6">
-                  <label for="staffNationalId" class="block text-[11.5px] font-bold text-slate-700 mb-0.5 whitespace-nowrap">الرقم القومي / رقم البطاقة</label>
-                  <input type="text" id="staffNationalId" dir="ltr" inputmode="numeric" maxlength="14" placeholder="14 رقم (اختياري)" autocomplete="off" class="w-full text-right border border-slate-300 rounded-xl px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-brand-500 bg-slate-50/40">
+              <!-- Row 2 (Staff Only): Auto Birth Date + Referring Doctor -->
+              <div id="staffBirthDoctorRow" class="hidden grid grid-cols-12 gap-2">
+                <div id="staffBirthDateWrap" class="col-span-7 sm:col-span-4">
+                  <label for="staffBirthDate" class="block text-[11.5px] font-bold text-slate-700 mb-0.5 whitespace-nowrap">تاريخ الميلاد <span class="text-[10px] text-emerald-700 font-semibold">(تلقائي)</span></label>
+                  <input type="date" id="staffBirthDate" max="2099-12-31" class="w-full border border-slate-300 rounded-xl px-2 py-1.5 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-brand-500 bg-emerald-50/30">
                 </div>
-                <div id="customerPhoneWrap" class="col-span-12">
-                  <label for="customerPhone" class="block text-[11.5px] font-bold text-slate-700 mb-0.5 whitespace-nowrap">رقم الموبايل / واتساب <span class="text-rose-500">*</span></label>
-                  <input type="tel" id="customerPhone" dir="ltr" placeholder="01xxxxxxxxx" autocomplete="off" required class="w-full text-right border border-slate-300 rounded-xl px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-brand-500 bg-slate-50/40">
-                </div>
-              </div>
-
-              <!-- Row 3: (Staff Only: Referring Doctor + Insurance Company) -->
-              <div id="staffDoctorInsuranceRow" class="hidden grid grid-cols-12 gap-2">
-                <div class="col-span-12 sm:col-span-6">
+                <div id="staffAgeSlot" class="col-span-5 sm:col-span-3"></div>
+                <div class="col-span-12 sm:col-span-5">
                   <label for="staffReferringDoctor" class="block text-[11.5px] font-bold text-slate-700 mb-0.5 whitespace-nowrap">الطبيب المعالج</label>
                   <input type="text" id="staffReferringDoctor" placeholder="اسم الطبيب المُحوِّل (اختياري)" autocomplete="off" class="w-full border border-slate-300 rounded-xl px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-brand-500 bg-slate-50/40">
                 </div>
-                <div class="col-span-12 sm:col-span-6">
-                  <label for="staffInsuranceCompany" class="block text-[11.5px] font-bold text-slate-700 mb-0.5 whitespace-nowrap">شركة التأمين / جهة التعاقد</label>
-                  <input type="text" id="staffInsuranceCompany" list="staffInsuranceDatalist" placeholder="نقدي (كاش) أو اختر الشركة..." autocomplete="off" class="w-full border border-slate-300 rounded-xl px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-brand-500 bg-slate-50/40">
+              </div>
+
+              <!-- Row 3 (Staff Only): Payment Type (Cash default vs Insurance) + Clean 41 Companies List -->
+              <div id="staffDoctorInsuranceRow" class="hidden grid grid-cols-12 gap-2 items-end">
+                <div class="col-span-12 sm:col-span-5">
+                  <label class="block text-[11.5px] font-bold text-slate-700 mb-0.5 whitespace-nowrap">نوع التعاقد</label>
+                  <input type="hidden" id="staffPayType" value="cash">
+                  <div class="grid grid-cols-2 gap-1 p-1 rounded-xl bg-slate-100 border border-slate-200">
+                    <button type="button" id="staffPayCashBtn" class="py-1.5 rounded-lg text-xs font-extrabold bg-brand-700 text-white shadow-xs transition">نقدي</button>
+                    <button type="button" id="staffPayInsBtn" class="py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:bg-white transition">شركة تأمين</button>
+                  </div>
+                </div>
+                <div id="staffInsuranceSelectWrap" class="hidden col-span-12 sm:col-span-7">
+                  <label for="staffInsuranceCompany" class="block text-[11.5px] font-bold text-slate-700 mb-0.5 whitespace-nowrap">شركة التأمين <span class="text-[10px] text-slate-500 font-semibold">(41 شركة)</span></label>
+                  <input type="text" id="staffInsuranceCompany" list="staffInsuranceDatalist" placeholder="ابحث واختر شركة التأمين..." autocomplete="off" class="w-full border border-slate-300 rounded-xl px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-brand-500 bg-white">
                   <datalist id="staffInsuranceDatalist">
-                    <option value="نقدي (كاش)"></option>
+                    <option value="ميدي كونسلت للرعاية الطبية"></option>
+                    <option value="ميدنت للرعاية الطبية"></option>
+                    <option value="التمساح لبناء السفن"></option>
+                    <option value="شركة نقاء"></option>
+                    <option value="مركز النور للأشعة"></option>
+                    <option value="ميد شور للرعاية الصحية"></option>
+                    <option value="أوميجا كير للرعاية الصحية"></option>
+                    <option value="المشرق للرعاية الطبية"></option>
+                    <option value="تاون جاس (لتوزيع الغاز الطبيعي)"></option>
+                    <option value="إيجي كير للرعاية الطبية"></option>
+                    <option value="وادي النيل (البريد المصري)"></option>
+                    <option value="الجمارك وضرائب القيمة المضافة"></option>
+                    <option value="نقابة الأطباء"></option>
+                    <option value="بنك فيصل الإسلامي"></option>
+                    <option value="بتروتريد للخدمات البترولية"></option>
+                    <option value="الضرائب العامة (ضرائب الدخل)"></option>
+                    <option value="نقابة المهندسين"></option>
+                    <option value="صيانكو - المصرية لصيانة الأجهزة"></option>
+                    <option value="وادي النيل (قطاع الشركات)"></option>
+                    <option value="الأهلي للخدمات الطبية"></option>
+                    <option value="ليمتلس للرعاية الطبية"></option>
+                    <option value="الأولى للخدمات الطبية"></option>
+                    <option value="التمساح لبناء السفن (أسر عاملين)"></option>
+                    <option value="القناة للموانئ والمشروعات (عاملين)"></option>
+                    <option value="شركة صحة وان"></option>
+                    <option value="عناية مصر للرعاية الطبية"></option>
+                    <option value="القناة للموانئ والمشروعات (أسر)"></option>
+                    <option value="المقاولون العرب فرع القناة (عاملين)"></option>
+                    <option value="المقاولون العرب فرع سيناء (عاملين)"></option>
+                    <option value="المقاولون (ترسانة + ورش + عاملين)"></option>
+                    <option value="المقاولون العرب فرع القناة (معاشات)"></option>
+                    <option value="المقاولون العرب فرع سيناء (معاشات)"></option>
+                    <option value="المقاولون (ترسانة + ورش + معاشات)"></option>
+                    <option value="غاز مصر (إيجي جاس)"></option>
+                    <option value="نيكست كير للرعاية الصحية"></option>
+                    <option value="مصر للتأمين الطبي"></option>
+                    <option value="نقابة المحامين"></option>
+                    <option value="المجمع التعليمي"></option>
+                    <option value="المصرية للاتصالات"></option>
+                    <option value="التأمين الصحي الشامل"></option>
+                    <option value="الهيئة العامة للتعمير والتنمية الزراعية"></option>
                   </datalist>
                 </div>
               </div>
@@ -7590,8 +7640,13 @@
         if (staffDocVal && typeof isStaffMode !== 'undefined' && isStaffMode) {
           staffMetaParts.push(`الطبيب المعالج: ${staffDocVal}`);
         }
-        if (staffInsVal && typeof isStaffMode !== 'undefined' && isStaffMode) {
-          staffMetaParts.push(`التأمين: ${staffInsVal}`);
+        const staffPayTypeVal = (document.getElementById('staffPayType') ? document.getElementById('staffPayType').value : 'cash');
+        if (typeof isStaffMode !== 'undefined' && isStaffMode) {
+          if (staffPayTypeVal === 'insurance' && staffInsVal) {
+            staffMetaParts.push(`شركة التأمين: ${staffInsVal}`);
+          } else {
+            staffMetaParts.push('الدفع: نقدي');
+          }
         }
         if (rawNotes) staffMetaParts.push(rawNotes);
         const notes = staffMetaParts.join(' — ');
@@ -12671,9 +12726,20 @@
       const nameWrap = document.getElementById('customerNameWrap');
       const ageWrap = document.getElementById('customerAgeWrap');
       const phoneWrap = document.getElementById('customerPhoneWrap');
+      const birthDocRow = document.getElementById('staffBirthDoctorRow');
+      const docInsRow = document.getElementById('staffDoctorInsuranceRow');
+      const ageSlot = document.getElementById('staffAgeSlot');
+      const row1Grid = nameWrap ? nameWrap.parentElement : null;
+
       const dobInput = document.getElementById('staffBirthDate');
       const nidInput = document.getElementById('staffNationalId');
       const ageInput = document.getElementById('customerAge');
+      const payTypeInput = document.getElementById('staffPayType');
+      const cashBtn = document.getElementById('staffPayCashBtn');
+      const insBtn = document.getElementById('staffPayInsBtn');
+      const insWrap = document.getElementById('staffInsuranceSelectWrap');
+      const insInput = document.getElementById('staffInsuranceCompany');
+
       if (!dobWrap || !nidWrap || !dobInput || !nidInput || !ageInput) return;
 
       function isStaffPortalContext() {
@@ -12686,23 +12752,61 @@
           if (typeof window.__almasaIsAdminLoggedIn === 'function' && window.__almasaIsAdminLoggedIn()) return true;
         } catch (e) {}
         try {
-          const br = window.__almasaAppBridge;
-          const st = br && br.getState ? br.getState() : null;
-          if (st && st.settings && sessionStorage.getItem('almasa_active_staff')) return true;
+          if (sessionStorage.getItem('almasa_active_staff')) return true;
         } catch (e) {}
         return document.body.classList.contains('staff-mode') || !document.getElementById('staffModePill')?.classList.contains('hidden');
       }
 
+      function setPayType(type) {
+        const isIns = type === 'insurance';
+        if (payTypeInput) payTypeInput.value = isIns ? 'insurance' : 'cash';
+        if (insWrap) insWrap.classList.toggle('hidden', !isIns);
+        if (cashBtn) {
+          cashBtn.className = !isIns
+            ? 'py-1.5 rounded-lg text-xs font-extrabold bg-brand-700 text-white shadow-xs transition'
+            : 'py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:bg-white transition';
+        }
+        if (insBtn) {
+          insBtn.className = isIns
+            ? 'py-1.5 rounded-lg text-xs font-extrabold bg-emerald-700 text-white shadow-xs transition'
+            : 'py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:bg-white transition';
+        }
+        if (!isIns && insInput) insInput.value = '';
+      }
+
+      if (cashBtn) cashBtn.addEventListener('click', () => setPayType('cash'));
+      if (insBtn) insBtn.addEventListener('click', () => {
+        setPayType('insurance');
+        if (insInput) setTimeout(() => insInput.focus(), 50);
+      });
+
       function applyStaffFieldsLayout() {
         const showStaff = isStaffPortalContext();
-        dobWrap.classList.toggle('hidden', !showStaff);
         nidWrap.classList.toggle('hidden', !showStaff);
-        const docInsRow = document.getElementById('staffDoctorInsuranceRow');
+        if (birthDocRow) birthDocRow.classList.toggle('hidden', !showStaff);
         if (docInsRow) docInsRow.classList.toggle('hidden', !showStaff);
-        if (nameWrap) nameWrap.className = showStaff ? 'col-span-12 sm:col-span-5' : 'col-span-9';
-        if (ageWrap) ageWrap.className = showStaff ? 'col-span-4 sm:col-span-3' : 'col-span-3';
-        if (phoneWrap) phoneWrap.className = showStaff ? 'col-span-12 sm:col-span-6' : 'col-span-12';
-        ageInput.placeholder = showStaff ? 'تلقائي' : '35';
+
+        if (showStaff) {
+          // Row 1: Name (5) | National ID (4) | Phone (3)
+          if (nameWrap) nameWrap.className = 'col-span-12 sm:col-span-5';
+          if (nidWrap) nidWrap.className = 'col-span-12 sm:col-span-4';
+          if (phoneWrap) phoneWrap.className = 'col-span-12 sm:col-span-3';
+          // Move Age next to Birth Date in Row 2
+          if (ageSlot && ageWrap && ageWrap.parentElement !== ageSlot) {
+            ageWrap.className = 'w-full';
+            ageSlot.appendChild(ageWrap);
+          }
+          ageInput.placeholder = 'تلقائي';
+        } else {
+          // Patient View: Row 1 Name (9) + Age (3), Row 2 Phone (12)
+          if (nameWrap) nameWrap.className = 'col-span-9';
+          if (phoneWrap) phoneWrap.className = 'col-span-12';
+          if (row1Grid && ageWrap && ageWrap.parentElement !== row1Grid) {
+            ageWrap.className = 'col-span-3';
+            row1Grid.appendChild(ageWrap);
+          }
+          ageInput.placeholder = '35';
+        }
       }
 
       function calcAgeFromIso(iso) {
@@ -12757,17 +12861,19 @@
         }
       });
 
-            const _bf = document.getElementById('bookingForm');
+      const _bf = document.getElementById('bookingForm');
       if (_bf) _bf.addEventListener('reset', () => {
         ['staffBirthDate', 'staffNationalId', 'staffReferringDoctor', 'staffInsuranceCompany'].forEach(id => {
           const el = document.getElementById(id);
           if (el) el.value = '';
         });
+        setPayType('cash');
       });
+
       window.__almasaSyncStaffPatientFields = applyStaffFieldsLayout;
+      setPayType('cash');
       applyStaffFieldsLayout();
       setTimeout(applyStaffFieldsLayout, 400);
-      // Re-sync whenever switching modes/tabs
       document.addEventListener('click', () => setTimeout(applyStaffFieldsLayout, 150), true);
     })();
   </script>

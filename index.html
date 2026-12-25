@@ -383,7 +383,112 @@
         grid-column: span 5 / span 5 !important;
       }
     }
+
+    /* v231: Borderless, enlarged device images (no inner white box/padding!) across Mobile & Desktop */
+    #modalityGrid button > div:first-of-type,
+    #modalityGrid button .rounded-lg,
+    #modalityGrid button .rounded-xl {
+      background: transparent !important;
+      border: none !important;
+      box-shadow: none !important;
+      padding: 0 !important;
+      overflow: visible !important;
+    }
+    #modalityGrid button img {
+      width: auto !important;
+      max-width: 96% !important;
+      object-fit: contain !important;
+      background: transparent !important;
+      mix-blend-mode: multiply;
+      transform-origin: center center !important;
+    }
+    /* When card is selected (dark gradient bg), disable multiply blend so image stays crisp */
+    #modalityGrid button[class*="from-brand-700"] img,
+    #modalityGrid button[class*="from-teal-700"] img,
+    #modalityGrid button[class*="bg-brand-700"] img {
+      mix-blend-mode: normal !important;
+      filter: drop-shadow(0 2px 4px rgba(0,0,0,0.22));
+    }
+    /* Patient Mobile (< 640px) — much bigger, cleaner machines */
+    @media (max-width: 639px) {
+      body:not(.staff-merged-wizard) #modalityGrid button {
+        min-height: 112px !important;
+        padding: 8px 6px 8px !important;
+        gap: 6px !important;
+      }
+      body:not(.staff-merged-wizard) #modalityGrid button > div:first-of-type {
+        height: 62px !important;
+        min-height: 62px !important;
+        display: flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        margin-bottom: 2px !important;
+      }
+      body:not(.staff-merged-wizard) #modalityGrid button img {
+        height: 60px !important;
+        max-height: 60px !important;
+        transform: scale(1.22) !important;
+      }
+      body:not(.staff-merged-wizard) #modalityGrid button svg {
+        width: 48px !important;
+        height: 48px !important;
+      }
+      body:not(.staff-merged-wizard) #modalityGrid button [class*="w-3"] {
+        width: 12px !important;
+        height: 12px !important;
+      }
+    }
+    /* Patient Desktop (>= 640px) — large crisp machines inside balanced 4+5 grid */
+    @media (min-width: 640px) {
+      body:not(.staff-merged-wizard) #modalityGrid button {
+        min-height: 172px !important;
+        padding: 12px 8px 12px !important;
+        gap: 8px !important;
+      }
+      body:not(.staff-merged-wizard) #modalityGrid button > div:first-of-type {
+        height: 92px !important;
+        min-height: 92px !important;
+        display: flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        margin-bottom: 4px !important;
+      }
+      body:not(.staff-merged-wizard) #modalityGrid button img {
+        height: 90px !important;
+        max-height: 90px !important;
+        transform: scale(1.26) !important;
+      }
+      body:not(.staff-merged-wizard) #modalityGrid button svg {
+        width: 64px !important;
+        height: 64px !important;
+      }
+      body:not(.staff-merged-wizard) #modalityGrid button [class*="w-3"] {
+        width: 14px !important;
+        height: 14px !important;
+      }
+    }
+    /* Reception compact 1-row bar: gently enlarged, borderless */
+    body.staff-merged-wizard #modalityGrid button img {
+      height: 52px !important;
+      max-height: 52px !important;
+      transform: scale(1.16) !important;
+    }
   </style>
+
+<style id="almasa-v232-step3-compact">
+  /* Patient Site Step 3 compact layout (does NOT affect staff-merged-wizard) */
+  @media (min-width: 640px) {
+    body:not(.staff-merged-wizard) #bookingStep3 {
+      max-width: 560px !important;
+      margin-left: auto !important;
+      margin-right: auto !important;
+      padding: 1.15rem 1.35rem !important;
+    }
+    body:not(.staff-merged-wizard) #customerPhoneWrap {
+      max-width: 340px;
+    }
+  }
+</style>
 </head>
 <body class="font-cairo antialiased min-h-screen">
 
@@ -1019,11 +1124,16 @@
             </div>
 
             <div class="space-y-2">
-              <!-- Row 1: Name + (Staff: National ID) + Phone (Patient keeps simple Name+Age/Phone) -->
-              <div class="grid grid-cols-12 gap-2">
+              <!-- Row 1: Name + Age (Patient view); Staff view repositions NID + Phone + moves Age beside DOB -->
+              <div class="grid grid-cols-12 gap-2.5 items-end">
                 <div id="customerNameWrap" class="col-span-9">
                   <label for="customerName" class="block text-[11.5px] font-bold text-slate-700 mb-0.5 whitespace-nowrap">الاسم بالكامل <span class="text-rose-500">*</span></label>
                   <input type="text" id="customerName" placeholder="اكتب اسم المريض بالكامل" autocomplete="off" required class="w-full border border-slate-300 rounded-xl px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-brand-500 bg-slate-50/40">
+                </div>
+                <!-- Age cell lives beside Name on Patient view, moves beside DOB in Staff view -->
+                <div id="customerAgeWrap" class="col-span-3">
+                  <label for="customerAge" class="block text-[11.5px] font-bold text-slate-700 mb-0.5 text-center whitespace-nowrap">السن</label>
+                  <input type="number" id="customerAge" min="0" max="120" inputmode="numeric" placeholder="35" class="w-full border border-slate-300 rounded-xl px-2 py-1.5 text-sm text-center focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-brand-500 bg-slate-50/40">
                 </div>
                 <div id="staffNationalIdWrap" class="hidden col-span-12 sm:col-span-4">
                   <label for="staffNationalId" class="block text-[11.5px] font-bold text-slate-700 mb-0.5 whitespace-nowrap">الرقم القومي (14 رقم)</label>
@@ -1032,11 +1142,6 @@
                 <div id="customerPhoneWrap" class="col-span-12">
                   <label for="customerPhone" class="block text-[11.5px] font-bold text-slate-700 mb-0.5 whitespace-nowrap">رقم الموبايل / واتساب <span class="text-rose-500">*</span></label>
                   <input type="tel" id="customerPhone" dir="ltr" placeholder="01xxxxxxxxx" autocomplete="off" required class="w-full text-right border border-slate-300 rounded-xl px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-brand-500 bg-slate-50/40">
-                </div>
-                <!-- Age cell lives here on Patient view, moves beside DOB in Staff view via grid order/classes -->
-                <div id="customerAgeWrap" class="col-span-3">
-                  <label for="customerAge" class="block text-[11.5px] font-bold text-slate-700 mb-0.5 text-center whitespace-nowrap">السن</label>
-                  <input type="number" id="customerAge" min="0" max="120" inputmode="numeric" placeholder="35" class="w-full border border-slate-300 rounded-xl px-2 py-1.5 text-sm text-center focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-brand-500 bg-slate-50/40">
                 </div>
               </div>
 
@@ -1116,20 +1221,25 @@
                 </div>
               </div>
 
-              <div id="patientPayTypeWrap" class="hidden space-y-2 pt-1" dir="rtl">
+              <div id="patientPayTypeWrap" class="hidden space-y-2.5 pt-1.5" dir="rtl">
                 <input type="hidden" id="patientPayType" value="cash">
-                <div class="flex items-center justify-between gap-2 flex-wrap">
-                  <span class="text-[11.5px] font-bold text-slate-700 whitespace-nowrap">نوع التعاقد <span class="text-rose-500">*</span></span>
-                  <div class="grid grid-cols-2 gap-1.5 flex-1 min-w-[200px] max-w-[320px]">
-                    <button type="button" id="patientPayCashBtn" class="py-1.5 px-3 rounded-xl text-xs font-extrabold border transition bg-brand-700 text-white border-brand-700 shadow-xs">نقدي</button>
-                    <button type="button" id="patientPayInsBtn" class="py-1.5 px-3 rounded-xl text-xs font-extrabold border transition bg-white text-slate-700 border-slate-300 hover:bg-slate-50">تعاقد (شركة تأمين)</button>
+                <div>
+                  <span class="block text-[11.5px] font-bold text-slate-700 mb-1 whitespace-nowrap">نوع التعاقد <span class="text-rose-500">*</span></span>
+                  <div class="grid grid-cols-2 gap-1.5 p-1 rounded-xl bg-slate-100 border border-slate-200 w-full">
+                    <button type="button" id="patientPayCashBtn" class="py-1.5 px-3 rounded-lg text-xs font-extrabold border transition bg-brand-700 text-white border-brand-700 shadow-xs">نقدي</button>
+                    <button type="button" id="patientPayInsBtn" class="py-1.5 px-3 rounded-lg text-xs font-extrabold border transition bg-white text-slate-700 border-slate-200 hover:bg-slate-50">تعاقد (شركة تأمين)</button>
                   </div>
                 </div>
                 <div id="patientInsuranceBox" class="hidden relative">
-                  <label for="patientInsuranceInput" class="block text-[11px] font-bold text-slate-700 mb-0.5">اختر شركة التأمين / جهة التعاقد <span class="text-rose-500">*</span></label>
-                  <input type="text" id="patientInsuranceInput" autocomplete="off" placeholder="ابحث أو اختر اسم الشركة..." class="w-full border border-slate-300 rounded-xl px-3 py-2 text-xs sm:text-sm font-bold text-right focus:outline-none focus:ring-2 focus:ring-brand-500 bg-white">
-                  <div id="patientInsuranceMenu" class="hidden absolute left-0 right-0 top-full mt-1 z-50 bg-white border border-slate-200 rounded-xl shadow-xl max-h-52 overflow-y-auto text-right"></div>
-                  <p class="text-[10.5px] font-semibold text-amber-800 bg-amber-50 border border-amber-200 rounded-lg px-2.5 py-1.5 mt-1.5">حالات التعاقد يتم تحديد قيمتها وفق لائحة الشركة المعتمدة بالمركز (زر معرفة السعر مخصص للحجز النقدي فقط).</p>
+                  <label for="patientInsuranceInput" class="block text-[11.5px] font-bold text-slate-700 mb-1">اختر شركة التأمين / جهة التعاقد <span class="text-rose-500">*</span></label>
+                  <div class="relative">
+                    <input type="text" id="patientInsuranceInput" autocomplete="off" placeholder="اضغط لاختيار أو بحث اسم الشركة..." class="w-full border border-slate-300 rounded-xl pr-3 pl-9 py-2 text-xs sm:text-sm font-bold text-right focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-brand-500 bg-white cursor-pointer">
+                    <button type="button" id="patientInsuranceToggleBtn" tabindex="-1" aria-label="عرض قائمة الشركات" class="absolute left-1.5 top-1/2 -translate-y-1/2 w-7 h-7 flex items-center justify-center rounded-lg text-slate-500 hover:text-brand-700 hover:bg-slate-100 transition">
+                      <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
+                    </button>
+                  </div>
+                  <div id="patientInsuranceMenu" class="hidden absolute left-0 right-0 top-full mt-1 z-50 bg-white border border-slate-200 rounded-xl shadow-2xl max-h-56 overflow-y-auto text-right divide-y divide-slate-100"></div>
+                  <p class="text-[10.5px] font-semibold text-amber-800 bg-amber-50 border border-amber-200 rounded-lg px-2.5 py-1.5 mt-1.5 leading-relaxed">حالات التعاقد يتم تحديد قيمتها وفق لائحة الشركة المعتمدة بالمركز (زر معرفة السعر مخصص للحجز النقدي فقط).</p>
                 </div>
               </div>
 
@@ -2446,7 +2556,7 @@
             whatsapp: '201002915573',
             smsPhone: '01002915573',
             sheetUrl: 'https://script.google.com/macros/s/AKfycbySuyRHuWXapX7trIuI_u1FnmLSEK0MEdNqo9iPfkx-_mEtJk512xzpUxf3r-4BkO4T/exec',
-            staffSheetUrl: 'https://docs.google.com/spreadsheets/d/1A5GvkLkWrZobnzMzZgnGI2S2v2X1iHSqd9KaqDFSDc/edit?usp=sharing',
+            staffSheetUrl: 'https://docs.google.com/spreadsheets/d/1A5GvkrkWrz0bnzMcZgnCGl2S2y2X1IHsqd9KaqDFSDc/edit?usp=sharing',
             appUrl: 'https://elmassascan-hue.github.io/elmassa-scan/',
             staffAccounts: [
               { id: 'st-1', name: 'سكرتارية 1', password: '1111' }
@@ -12418,7 +12528,7 @@
 
   <script>
     (function initSplitSheetLinks() {
-      const DEFAULT_STAFF_SHEET_URL = 'https://docs.google.com/spreadsheets/d/1A5GvkLkWrZobnzMzZgnGI2S2v2X1iHSqd9KaqDFSDc/edit?usp=sharing';
+      const DEFAULT_STAFF_SHEET_URL = 'https://docs.google.com/spreadsheets/d/1A5GvkrkWrz0bnzMcZgnCGl2S2y2X1IHsqd9KaqDFSDc/edit?usp=sharing';
       const LS_KEY = 'almasa_staff_sheet_url';
       const staffInput = document.getElementById('setStaffSheetUrl');
       const saveBtn = document.getElementById('saveStaffSheetUrlBtn');
@@ -13955,10 +14065,10 @@
       const setMode = (mode) => {
         hidden.value = mode;
         const isIns = mode === 'insurance';
-        cashBtn.className = 'py-1.5 px-3 rounded-xl text-xs font-extrabold border transition ' +
-          (!isIns ? 'bg-brand-700 text-white border-brand-700 shadow-xs' : 'bg-white text-slate-700 border-slate-300 hover:bg-slate-50');
-        insBtn.className = 'py-1.5 px-3 rounded-xl text-xs font-extrabold border transition ' +
-          (isIns ? 'bg-brand-700 text-white border-brand-700 shadow-xs' : 'bg-white text-slate-700 border-slate-300 hover:bg-slate-50');
+        cashBtn.className = 'py-1.5 px-3 rounded-lg text-xs font-extrabold border transition ' +
+          (!isIns ? 'bg-brand-700 text-white border-brand-700 shadow-xs' : 'bg-transparent text-slate-600 border-transparent hover:bg-white/80');
+        insBtn.className = 'py-1.5 px-3 rounded-lg text-xs font-extrabold border transition ' +
+          (isIns ? 'bg-brand-700 text-white border-brand-700 shadow-xs' : 'bg-transparent text-slate-600 border-transparent hover:bg-white/80');
         insBox.classList.toggle('hidden', !isIns);
         if (priceBtn) {
           if (isIns && isPatientUrl()) {
@@ -13986,7 +14096,27 @@
       });
       insInp.addEventListener('focus', () => { renderMenu(insInp.value); insMenu.classList.remove('hidden'); });
       insInp.addEventListener('input', () => { renderMenu(insInp.value); insMenu.classList.remove('hidden'); });
-      insInp.addEventListener('blur', () => setTimeout(() => insMenu.classList.add('hidden'), 150));
+      const insToggleBtn = document.getElementById('patientInsuranceToggleBtn');
+      if (insToggleBtn) {
+        insToggleBtn.addEventListener('mousedown', (e) => {
+          e.preventDefault();
+          const isHidden = insMenu.classList.contains('hidden');
+          if (isHidden) {
+            renderMenu(insInp.value);
+            insMenu.classList.remove('hidden');
+            insInp.focus();
+          } else {
+            insMenu.classList.add('hidden');
+          }
+        });
+      }
+      insInp.addEventListener('click', () => {
+        if (insMenu.classList.contains('hidden')) {
+          renderMenu(insInp.value);
+          insMenu.classList.remove('hidden');
+        }
+      });
+      insInp.addEventListener('blur', () => setTimeout(() => insMenu.classList.add('hidden'), 180));
 
       syncVisibility();
       setMode('cash');

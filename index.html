@@ -7796,7 +7796,7 @@
           }
           if (window.caches && typeof window.caches.keys === 'function') {
             window.caches.keys().then(keys => {
-              keys.forEach(k => { if (k.startsWith('almasa-cache-') && k !== 'almasa-cache-v244') caches.delete(k).catch(() => {}); });
+              keys.forEach(k => { if (k.startsWith('almasa-cache-') && k !== 'almasa-cache-v245') caches.delete(k).catch(() => {}); });
             }).catch(() => {});
           }
         } catch (_) {}
@@ -8374,13 +8374,20 @@
             if (dur <= 0) return;
             let eDate = dateVal;
             let eTime = selectedTime;
-            if (__listToCheck.length > 1 && __tagParts.length > 0) {
-              const matched = __tagParts.find(tp => tp.includes(eName.slice(0, 12))) || __tagParts[idx];
-              if (matched) {
-                const dm = matched.match(/(\d{4}-\d{2}-\d{2})/);
-                const tm = matched.match(/(\d{1,2}:\d{2}\s*(?:ص|م|AM|PM)?)/i);
-                if (dm) eDate = dm[1];
-                if (tm) eTime = tm[1];
+            if (__listToCheck.length > 1) {
+              const __commaTimesAll = String(selectedTime || '').split(',').map(x => x.trim()).filter(Boolean);
+              if (__commaTimesAll[idx]) eTime = __commaTimesAll[idx];
+              if (__tagParts.length > 0) {
+                const __normEq = s => String(s || '').trim().toLowerCase().replace(/[أإآ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي');
+                const matched = (__tagParts.length === __listToCheck.length)
+                  ? __tagParts[idx]
+                  : (__tagParts.find(tp => __normEq(tp.split(':')[0]) === __normEq(eName)) || __tagParts[idx]);
+                if (matched) {
+                  const dm = matched.match(/(\d{4}-\d{2}-\d{2})/);
+                  const tm = matched.match(/(\d{1,2}:\d{2}\s*(?:ص|م|AM|PM)?)/i);
+                  if (dm) eDate = dm[1];
+                  if (tm) eTime = tm[1];
+                }
               }
             }
             if (eDate && eTime) {
@@ -14085,7 +14092,9 @@
           let dVal = b.date || '';
           let tVal = commaTimes[idx] || commaTimes[0] || b.time || '';
           if (noteEntries.length > 0) {
-            const matchEntry = noteEntries.find(e => normAr(e).includes(normAr(part).slice(0, 14))) || noteEntries[idx];
+            const matchEntry = (noteEntries.length === rawParts.length)
+              ? noteEntries[idx]
+              : (noteEntries.find(e => normAr(e.split(':')[0]) === normAr(part)) || noteEntries[idx]);
             if (matchEntry) {
               const dm = matchEntry.match(/(\d{4}-\d{2}-\d{2})/);
               const tm = matchEntry.match(/(\d{1,2}:\d{2}\s*(?:ص|م|AM|PM)?)/i);
@@ -14488,7 +14497,7 @@
           if (typeof window.__almasaClearPerExamSchedule === 'function') window.__almasaClearPerExamSchedule();
           if (window.caches && typeof window.caches.keys === 'function') {
             const keys = await window.caches.keys();
-            await Promise.all(keys.map(k => (k.startsWith('almasa-cache-') && k !== 'almasa-cache-v244') ? caches.delete(k) : Promise.resolve()));
+            await Promise.all(keys.map(k => (k.startsWith('almasa-cache-') && k !== 'almasa-cache-v245') ? caches.delete(k) : Promise.resolve()));
           }
           if (navigator.serviceWorker && navigator.serviceWorker.controller) {
             navigator.serviceWorker.controller.postMessage({ type: 'CLEAR_OLD_CACHES' });

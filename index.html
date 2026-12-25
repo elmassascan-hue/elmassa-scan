@@ -3905,11 +3905,12 @@
                 : 'bg-emerald-50/80 border-emerald-300/80 text-emerald-900 hover:bg-emerald-100 hover:border-emerald-400';
           // v223: keep all unbooked slots clean green (do NOT carpet the grid in amber); overlap is checked on click & submit!
           const __mriBtnCls = cls;
-          const __mriTitle = isConfirmed ? 'موعد مقفول' : isPending ? 'موعد قيد الانتظار' : (mriConf ? (__isStaffSug ? 'تداخل رنين (يمكن التخطي بمعرفة السكرتارية)' : 'الميعاد غير متاح لوجود تداخل مع فحص رنين آخر') : 'موعد متاح');
+          const __mriTitle = (__isStaffSug && (isConfirmed || isPending)) ? '' : (isConfirmed ? 'موعد مقفول' : isPending ? 'موعد قيد الانتظار' : (mriConf ? (__isStaffSug ? 'تداخل رنين (يمكن التخطي بمعرفة السكرتارية)' : 'الميعاد غير متاح لوجود تداخل مع فحص رنين آخر') : 'موعد متاح'));
           const __mriSub = '';
           return `
             <button type="button" ${locked ? 'disabled' : `data-slot-time="${s.val}"`}
-              title="${__mriTitle}"
+              data-peek-time="${s.val}" data-peek-state="${isConfirmed ? 'confirmed' : isPending ? 'pending' : 'free'}"
+              ${__mriTitle ? `title="${__mriTitle}"` : ''}
               class="slot-btn w-full min-w-0 px-0.5 py-1.5 sm:py-2 rounded-lg sm:rounded-xl border text-[10.5px] sm:text-xs font-extrabold whitespace-nowrap transition text-center ${__mriBtnCls}">
               ${s.label}${__mriSub}
             </button>
@@ -7795,7 +7796,7 @@
           }
           if (window.caches && typeof window.caches.keys === 'function') {
             window.caches.keys().then(keys => {
-              keys.forEach(k => { if (k.startsWith('almasa-cache-') && k !== 'almasa-cache-v240') caches.delete(k).catch(() => {}); });
+              keys.forEach(k => { if (k.startsWith('almasa-cache-') && k !== 'almasa-cache-v241') caches.delete(k).catch(() => {}); });
             }).catch(() => {});
           }
         } catch (_) {}
@@ -14488,7 +14489,7 @@
           if (typeof window.__almasaClearPerExamSchedule === 'function') window.__almasaClearPerExamSchedule();
           if (window.caches && typeof window.caches.keys === 'function') {
             const keys = await window.caches.keys();
-            await Promise.all(keys.map(k => (k.startsWith('almasa-cache-') && k !== 'almasa-cache-v240') ? caches.delete(k) : Promise.resolve()));
+            await Promise.all(keys.map(k => (k.startsWith('almasa-cache-') && k !== 'almasa-cache-v241') ? caches.delete(k) : Promise.resolve()));
           }
           if (navigator.serviceWorker && navigator.serviceWorker.controller) {
             navigator.serviceWorker.controller.postMessage({ type: 'CLEAR_OLD_CACHES' });
@@ -14501,6 +14502,159 @@
           try { navigator.serviceWorker.controller.postMessage({ type: 'CLEAR_OLD_CACHES' }); } catch (_) {}
         }
       });
+    })();
+  </script>
+
+  <!-- Staff/Admin-Only Hover Slot Peek Tooltip (v241) -->
+  <div id="staffSlotHoverTooltip" dir="rtl" class="hidden fixed z-[9999] pointer-events-none max-w-[320px] min-w-[230px] rounded-2xl bg-slate-900/95 text-white border border-sky-400/35 shadow-2xl p-3 text-right backdrop-blur-md"></div>
+  <script>
+    (function initStaffSlotHoverPeek() {
+      const tip = document.getElementById('staffSlotHoverTooltip');
+      if (!tip) return;
+
+      function isStaffUrl() {
+        try {
+          const m = (new URLSearchParams(window.location.search).get('mode') || '').toLowerCase();
+          return m === 'staff' || m === 'admin';
+        } catch (_) { return false; }
+      }
+
+      function esc(s) {
+        return String(s || '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+      }
+
+      function normTimeToHHMM(raw) {
+        const eng = window.__almasaMriEngine;
+        if (eng && typeof eng.parseTimeToMins === 'function') {
+          const m = eng.parseTimeToMins(raw);
+          if (m < 9999) {
+            const hh = String(Math.floor(m / 60) % 24).padStart(2, '0');
+            const mm = String(m % 60).padStart(2, '0');
+            return `${hh}:${mm}`;
+          }
+        }
+        return String(raw || '').trim().slice(0, 5);
+      }
+
+      function findBookingsForSlot(dateVal, slotVal) {
+        const br = window.__almasaAppBridge;
+        if (!br || typeof br.getBookings !== 'function') return [];
+        const all = br.getBookings() || [];
+        const target = normTimeToHHMM(slotVal);
+        const eng = window.__almasaMriEngine;
+        const targetMins = eng ? eng.parseTimeToMins(slotVal) : 9999;
+
+        return all.filter(b => {
+          if (!b) return false;
+          const st = String(b.status || '').trim().toLowerCase();
+          if (st === 'cancelled' || st === 'ملغي' || st === 'ملغى') return false;
+          if (String(b.date || '').trim() !== dateVal) return false;
+
+          // Match exact comma-separated times
+          const tParts = String(b.time || '').split(',').map(x => normTimeToHHMM(x)).filter(Boolean);
+          if (tParts.includes(target)) return true;
+
+          // Also match if inside an MRI duration interval on the same day
+          if (eng && targetMins < 9999) {
+            const dur = eng.getDurationMinutes(b.serviceName || '', '');
+            if (dur > 0) {
+              for (const tp of tParts) {
+                const sm = eng.parseTimeToMins(tp);
+                if (sm < 9999 && targetMins >= sm && targetMins < sm + dur) return true;
+              }
+            }
+          }
+          return false;
+        });
+      }
+
+      let lastBtn = null;
+      function hideTip() {
+        lastBtn = null;
+        tip.classList.add('hidden');
+      }
+
+      function positionTip(clientX, clientY) {
+        const pad = 14;
+        const w = tip.offsetWidth || 260;
+        const h = tip.offsetHeight || 110;
+        let x = clientX - w - pad;
+        let y = clientY + pad;
+        if (x < 10) x = clientX + pad;
+        if (x + w > window.innerWidth - 10) x = Math.max(10, window.innerWidth - w - 10);
+        if (y + h > window.innerHeight - 10) y = Math.max(10, clientY - h - pad);
+        tip.style.left = x + 'px';
+        tip.style.top = y + 'px';
+      }
+
+      document.addEventListener('mousemove', (ev) => {
+        if (!isStaffUrl()) { hideTip(); return; }
+        const grid = document.getElementById('suggestedTimeSlotsGrid');
+        if (!grid) { hideTip(); return; }
+        const gr = grid.getBoundingClientRect();
+        if (ev.clientX < gr.left || ev.clientX > gr.right || ev.clientY < gr.top || ev.clientY > gr.bottom) {
+          if (lastBtn) hideTip();
+          return;
+        }
+
+        // Hit-test ALL buttons including disabled (locked/confirmed) buttons!
+        const btns = grid.querySelectorAll('.slot-btn[data-peek-time]');
+        let hit = null;
+        for (const btn of btns) {
+          const r = btn.getBoundingClientRect();
+          if (ev.clientX >= r.left && ev.clientX <= r.right && ev.clientY >= r.top && ev.clientY <= r.bottom) {
+            hit = btn;
+            break;
+          }
+        }
+        if (!hit) { if (lastBtn) hideTip(); return; }
+
+        const st = hit.getAttribute('data-peek-state');
+        if (st !== 'confirmed' && st !== 'pending') {
+          if (lastBtn) hideTip();
+          return;
+        }
+
+        if (hit !== lastBtn) {
+          lastBtn = hit;
+          const dateVal = (document.getElementById('bookingDate') || {}).value || '';
+          const slotVal = hit.getAttribute('data-peek-time') || '';
+          const matches = findBookingsForSlot(dateVal, slotVal);
+          const eng = window.__almasaMriEngine;
+
+          if (!matches.length) {
+            tip.innerHTML = `<div class="text-xs font-bold text-slate-200">${st === 'confirmed' ? 'موعد مؤكد / مقفول' : 'موعد قيد الانتظار'}</div>`;
+          } else {
+            tip.innerHTML = matches.map((b, i) => {
+              const bSt = String(b.status || '').trim().toLowerCase();
+              const isConf = (bSt === 'confirmed' || bSt === 'مؤكد');
+              const badge = isConf
+                ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-emerald-500/20 text-emerald-300 border border-emerald-400/30">مؤكد</span>'
+                : '<span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-amber-500/20 text-amber-300 border border-amber-400/30">انتظار</span>';
+              const dur = eng ? eng.getDurationMinutes(b.serviceName || '', '') : 0;
+              const durBadge = dur > 0 ? `<span class="px-1.5 py-0.5 rounded bg-sky-500/20 text-sky-200 text-[10px] font-bold">${dur} د</span>` : '';
+              const ageTxt = b.customerAge ? ` (${esc(b.customerAge)} سنة)` : '';
+              const timeTxt = eng ? eng.formatMins12Ar(eng.parseTimeToMins(b.time)) : esc(b.time);
+              return `
+                <div class="${i > 0 ? 'mt-2 pt-2 border-t border-white/15' : ''} space-y-1">
+                  <div class="flex items-center justify-between gap-2">
+                    <span class="text-[11px] font-extrabold text-sky-300">${esc(b.code || 'حجز')}</span>
+                    <div class="flex items-center gap-1">${durBadge}${badge}</div>
+                  </div>
+                  <div class="text-xs font-extrabold text-white leading-snug">${esc(b.serviceName || 'فحص')}</div>
+                  <div class="text-[11px] text-slate-300 font-semibold">${esc(b.customerName || 'مريض')}${ageTxt}</div>
+                  <div class="text-[10.5px] text-slate-400 font-bold">الوقت: ${timeTxt}</div>
+                </div>
+              `;
+            }).join('');
+          }
+          tip.classList.remove('hidden');
+        }
+        positionTip(ev.clientX, ev.clientY);
+      }, { passive: true });
+
+      window.addEventListener('scroll', hideTip, { passive: true });
+      document.addEventListener('mousedown', hideTip, { passive: true });
     })();
   </script>
 </body>

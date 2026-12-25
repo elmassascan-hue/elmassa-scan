@@ -1317,10 +1317,10 @@
               <button type="button" data-sort-bookings="created_asc" class="sort-bk-btn h-[30px] px-2.5 rounded-lg text-[10.5px] font-bold border bg-slate-50 text-slate-700 border-slate-200 hover:border-brand-400 transition whitespace-nowrap flex items-center justify-center">الأقدم حجزاً ↑</button>
             </div>
           </div>
-          <div class="grid grid-cols-3 gap-1 lg:w-[244px] shrink-0">
-            <button id="syncBookingsBtn" type="button" class="h-[30px] px-1.5 rounded-lg bg-brand-600 hover:bg-brand-700 text-white text-[11px] font-bold flex items-center justify-center gap-1 transition whitespace-nowrap" title="تحديث القائمة وعرض جميع الحجوزات">
-              <i data-lucide="refresh-cw" class="w-3.5 h-3.5 shrink-0"></i>
-              <span>تحديث</span>
+          <div class="grid grid-cols-3 gap-1 lg:w-[276px] shrink-0">
+            <button id="previewDayBookingsBtn" type="button" class="h-[30px] px-2 rounded-lg bg-brand-600 hover:bg-brand-700 text-white text-[11px] font-bold flex items-center justify-center gap-1 transition whitespace-nowrap" title="معاينة جدول حجوزات اليوم ومراجعة الأوقات والتداخلات">
+              <i data-lucide="calendar-days" class="w-3.5 h-3.5 shrink-0"></i>
+              <span>معاينة اليوم</span>
             </button>
             <button id="printBookingsBtn" type="button" class="h-[30px] px-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-[11px] font-bold flex items-center justify-center gap-1 transition whitespace-nowrap" title="طباعة كشف الحجوزات المعروض">
               <i data-lucide="printer" class="w-3.5 h-3.5 shrink-0"></i>
@@ -2909,7 +2909,8 @@
           return { ok: false, reason: 'no_url' };
         }
         try {
-          const res = await fetch(url, { method: 'GET', cache: 'no-store' });
+          const fetchUrl = url + (url.includes('?') ? '&' : '?') + '_t=' + Date.now();
+          const res = await fetch(fetchUrl, { method: 'GET', cache: 'no-store' });
           const data = await res.json();
           if (!data || !data.ok || !Array.isArray(data.bookings)) {
             if (!silent) setSheetStatusBanner('تعذّرت قراءة الشيت. تأكد من نشر الرابط بصلاحية Anyone.', 'error');
@@ -2932,11 +2933,23 @@
             }
           });
 
+          const normalizeBookingStatusCode = (raw) => {
+            const s = String(raw || '')
+              .replace(/[\u200B-\u200F\u202A-\u202E\uFEFF]/g, '')
+              .replace(/\s+/g, ' ')
+              .trim()
+              .toLowerCase();
+            if (s.includes('مؤكد') || s.includes('تاكيد') || s.includes('تأكيد') || s.includes('confirmed')) return 'confirmed';
+            if (s.includes('ملغي') || s.includes('ملغى') || s.includes('الغاء') || s.includes('إلغاء') || s.includes('cancel')) return 'cancelled';
+            return 'pending';
+          };
+
           state.bookings = data.bookings.map(b => {
             const parsedFromNotes = parseExamSchedulesFromNotes(b.notes);
             const examSchedules = parsedFromNotes.length ? parsedFromNotes : (localSchedMap.get(b.code) || []);
             return {
               ...b,
+              status: normalizeBookingStatusCode(b.status),
               examSchedules,
               prescriptionImage: localRxMap.get(b.code) || '',
               prescriptionImages: localRxListMap.get(b.code) || []
@@ -7749,7 +7762,7 @@
       });
 
       // Refresh All button in Bookings tab (clears all filters + pulls all bookings from Sheet)
-      document.getElementById('syncBookingsBtn').addEventListener('click', async () => {
+      const __legacySyncBtn = document.getElementById('syncBookingsBtn'); if (__legacySyncBtn) __legacySyncBtn.addEventListener('click', async () => {
         const btn = document.getElementById('syncBookingsBtn');
         const icon = btn.querySelector('svg, i');
         document.getElementById('searchBookings').value = '';
@@ -7916,15 +7929,20 @@
       // Search & Filter Bookings
       document.getElementById('searchBookings').addEventListener('input', renderBookings);
       document.getElementById('filterStatus').addEventListener('change', renderBookings);
-      document.getElementById('filterBookingDate').addEventListener('change', renderBookings);
+      document.getElementById('filterBookingDate').addEventListener('change', () => {
+        renderBookings();
+        if (typeof window.__almasaAutoRefreshBookings === 'function') window.__almasaAutoRefreshBookings(false);
+      });
       document.getElementById('filterDevice').addEventListener('change', renderBookings);
       document.getElementById('filterTodayBtn').addEventListener('click', () => {
         document.getElementById('filterBookingDate').value = getTodayISO();
         renderBookings();
+        if (typeof window.__almasaAutoRefreshBookings === 'function') window.__almasaAutoRefreshBookings(false);
       });
       document.getElementById('filterAllDatesBtn').addEventListener('click', () => {
         document.getElementById('filterBookingDate').value = '';
         renderBookings();
+        if (typeof window.__almasaAutoRefreshBookings === 'function') window.__almasaAutoRefreshBookings(false);
       });
       document.getElementById('printBookingsBtn').addEventListener('click', printBookingsReport);
 
@@ -11774,6 +11792,364 @@
 
       setTimeout(loadSavedStaffUrl, 200);
       if (typeof refreshIcons === 'function') setTimeout(refreshIcons, 220);
+    })();
+  </script>
+
+  <!-- Day Bookings Timeline Preview Modal (v197) -->
+  <div id="dayPreviewModal" class="fixed inset-0 z-[75] hidden items-center justify-center bg-slate-900/55 backdrop-blur-[2px] p-2 sm:p-4" dir="rtl" role="dialog" aria-modal="true" aria-labelledby="dayPreviewTitle">
+    <div class="bg-white w-full max-w-3xl max-h-[90vh] rounded-2xl shadow-2xl border border-slate-200 flex flex-col overflow-hidden">
+      <!-- Header -->
+      <div class="bg-gradient-to-l from-brand-800 to-brand-700 text-white px-3.5 sm:px-5 py-3 flex items-center justify-between gap-2 shrink-0">
+        <div class="min-w-0">
+          <div class="flex items-center gap-2">
+            <i data-lucide="calendar-days" class="w-4 h-4 text-sky-200 shrink-0"></i>
+            <h3 id="dayPreviewTitle" class="text-sm sm:text-base font-extrabold truncate">معاينة حجوزات اليوم</h3>
+          </div>
+          <p id="dayPreviewDateLabel" class="text-[11px] text-sky-100 mt-0.5 font-medium">—</p>
+        </div>
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button type="button" id="dayPreviewRefreshBtn" class="w-8 h-8 rounded-lg bg-white/15 hover:bg-white/25 text-white flex items-center justify-center transition" title="مزامنة أحدث الحجوزات من الشيت" aria-label="تحديث">
+            <i data-lucide="refresh-cw" class="w-4 h-4"></i>
+          </button>
+          <button type="button" id="closeDayPreviewModalBtn" class="w-8 h-8 rounded-lg bg-white/15 hover:bg-white/25 text-white flex items-center justify-center transition" title="إغلاق" aria-label="إغلاق">
+            <i data-lucide="x" class="w-4 h-4"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- Date Controls & Summary Strip -->
+      <div class="px-3.5 sm:px-5 py-2.5 bg-slate-50 border-b border-slate-200 space-y-2 shrink-0">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-1.5">
+            <div class="inline-flex items-center rounded-lg border border-slate-200 bg-white overflow-hidden h-[30px]">
+              <button type="button" id="dayPreviewPrevBtn" class="w-7 h-full flex items-center justify-center text-slate-600 hover:bg-slate-100 border-l border-slate-200" title="اليوم السابق">
+                <i data-lucide="chevron-right" class="w-4 h-4"></i>
+              </button>
+              <button type="button" id="dayPreviewTodayBtn" class="px-2.5 h-full text-[11px] font-extrabold text-brand-700 hover:bg-brand-50">اليوم</button>
+              <button type="button" id="dayPreviewNextBtn" class="w-7 h-full flex items-center justify-center text-slate-600 hover:bg-slate-100 border-r border-slate-200" title="اليوم التالي">
+                <i data-lucide="chevron-left" class="w-4 h-4"></i>
+              </button>
+            </div>
+            <input type="date" id="dayPreviewDateInput" class="h-[30px] px-2 border border-slate-200 rounded-lg text-xs bg-white font-semibold focus:outline-none focus:ring-2 focus:ring-brand-500">
+          </div>
+          <div class="flex items-center gap-1.5 text-[11px] font-bold">
+            <span class="px-2 py-0.5 rounded-full bg-slate-200/80 text-slate-800">الكل: <span id="dpCountAll" class="tabular-nums">0</span></span>
+            <span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800">مؤكد: <span id="dpCountConfirmed" class="tabular-nums">0</span></span>
+            <span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800">انتظار: <span id="dpCountPending" class="tabular-nums">0</span></span>
+            <span class="px-2 py-0.5 rounded-full bg-rose-100 text-rose-800">ملغي: <span id="dpCountCancelled" class="tabular-nums">0</span></span>
+          </div>
+        </div>
+        <div id="dayPreviewDevicePills" class="flex items-center gap-1.5 overflow-x-auto pb-0.5"></div>
+      </div>
+
+      <!-- Timeline List -->
+      <div id="dayPreviewList" class="flex-1 overflow-y-auto p-3 sm:p-4 space-y-2 bg-slate-50/50"></div>
+
+      <!-- Footer -->
+      <div class="px-3.5 sm:px-5 py-2 bg-white border-t border-slate-200 flex items-center justify-between gap-2 text-[11px] text-slate-500 shrink-0">
+        <span>مرتّب زمنياً لمراجعة الضغط والتداخل بين الفحوصات</span>
+        <button type="button" id="closeDayPreviewFooterBtn" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold transition">إغلاق</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function initAutoRefreshAndDayPreview() {
+      let lastSyncAt = 0;
+      let syncInFlight = false;
+      let activePreviewDevice = 'all';
+
+      function getCairoTodayIso() {
+        try {
+          const parts = new Intl.DateTimeFormat('en-CA', {
+            timeZone: 'Africa/Cairo',
+            year: 'numeric',
+            month: '2-digit',
+            day: '2-digit'
+          }).formatToParts(new Date());
+          const y = parts.find(p => p.type === 'year')?.value;
+          const m = parts.find(p => p.type === 'month')?.value;
+          const d = parts.find(p => p.type === 'day')?.value;
+          if (y && m && d) return `${y}-${m}-${d}`;
+        } catch (e) {}
+        const now = new Date();
+        return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+      }
+
+      function shiftIsoDate(iso, deltaDays) {
+        const base = (iso && /^\d{4}-\d{2}-\d{2}$/.test(iso)) ? iso : getCairoTodayIso();
+        const [y, m, d] = base.split('-').map(Number);
+        const dt = new Date(y, m - 1, d);
+        dt.setDate(dt.getDate() + deltaDays);
+        return `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}-${String(dt.getDate()).padStart(2, '0')}`;
+      }
+
+      function formatArabicDayLabel(iso) {
+        if (!iso || !/^\d{4}-\d{2}-\d{2}$/.test(iso)) return '—';
+        const [y, m, d] = iso.split('-').map(Number);
+        const dt = new Date(y, m - 1, d);
+        const weekday = dt.toLocaleDateString('ar-EG', { weekday: 'long' });
+        return `${weekday} — ${String(d).padStart(2, '0')}/${String(m).padStart(2, '0')}/${y}`;
+      }
+
+      function timeToMinutes(tStr) {
+        const raw = String(tStr || '').trim();
+        if (!raw) return 9999;
+        const firstPart = raw.split(',')[0].trim();
+        const m12 = firstPart.match(/(\d{1,2}):(\d{2})\s*(ص|م|AM|PM|am|pm)?/);
+        if (!m12) return 9999;
+        let h = parseInt(m12[1], 10);
+        const min = parseInt(m12[2], 10);
+        const ap = (m12[3] || '').toLowerCase();
+        if ((ap === 'م' || ap === 'pm') && h < 12) h += 12;
+        if ((ap === 'ص' || ap === 'am') && h === 12) h = 0;
+        return h * 60 + min;
+      }
+
+      function formatTime12Ar(tStr) {
+        const mins = timeToMinutes(tStr);
+        if (mins >= 9999) return String(tStr || 'غير محدد');
+        let h = Math.floor(mins / 60);
+        const m = mins % 60;
+        const suffix = h >= 12 ? 'م' : 'ص';
+        if (h === 0) h = 12;
+        else if (h > 12) h -= 12;
+        return `${h}:${String(m).padStart(2, '0')} ${suffix}`;
+      }
+
+      function detectBookingDevice(b) {
+        const text = `${b.device || ''} ${b.serviceName || ''} ${b.notes || ''}`.toLowerCase();
+        if (text.includes('رنين مفتوح') || text.includes('open mri')) return 'رنين مفتوح';
+        if (text.includes('رنين مغلق') || text.includes('closed mri')) return 'رنين مغلق';
+        if (text.includes('رنين') || text.includes('mri')) return 'رنين مغناطيسي';
+        if (text.includes('مقطعية') || text.includes('ct')) return 'أشعة مقطعية';
+        if (text.includes('إيكو') || text.includes('ايكو') || text.includes('echo')) return 'إيكو';
+        if (text.includes('سونار') || text.includes('دوبلر') || text.includes('sonar') || text.includes('doppler')) return 'سونار ودوبلر';
+        if (text.includes('رسم مخ') || text.includes('eeg')) return 'رسم مخ';
+        if (text.includes('رسم عصب') || text.includes('ncs')) return 'رسم عصب';
+        if (text.includes('عادية') || text.includes('سينية') || text.includes('x-ray') || text.includes('xray')) return 'أشعة عادية';
+        return b.device || 'فحص أشعة';
+      }
+
+      function isLikelyLongExam(b) {
+        const s = String(b.serviceName || '');
+        return s.includes('+') || s.includes('صبغة') || s.includes('ديناميك') || s.includes('كامل') || s.includes('فحصين') || s.includes('متعدد');
+      }
+
+      function esc(str) {
+        return String(str || '').replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
+      }
+
+      // Shared silent background refresh (safe against rapid clicks)
+      window.__almasaAutoRefreshBookings = async function (force) {
+        try {
+          if (typeof state === 'undefined' || !state.settings || !(state.settings.sheetUrl || '').trim()) return;
+          if (typeof syncBookingsFromSheet !== 'function') return;
+          const now = Date.now();
+          if (!force && (syncInFlight || (now - lastSyncAt < 1500))) return;
+          syncInFlight = true;
+          const refBtn = document.getElementById('dayPreviewRefreshBtn');
+          const refIcon = refBtn ? refBtn.querySelector('svg, i') : null;
+          if (refIcon) refIcon.classList.add('animate-spin');
+
+          await syncBookingsFromSheet(true);
+          lastSyncAt = Date.now();
+          if (typeof renderBookings === 'function') renderBookings();
+          const modal = document.getElementById('dayPreviewModal');
+          if (modal && !modal.classList.contains('hidden')) {
+            renderDayPreviewModal();
+          }
+        } catch (e) {
+        } finally {
+          syncInFlight = false;
+          const refBtn = document.getElementById('dayPreviewRefreshBtn');
+          const refIcon = refBtn ? refBtn.querySelector('svg, i') : null;
+          if (refIcon) refIcon.classList.remove('animate-spin');
+        }
+      };
+
+      const modal = document.getElementById('dayPreviewModal');
+      const openBtn = document.getElementById('previewDayBookingsBtn');
+      const closeBtn = document.getElementById('closeDayPreviewModalBtn');
+      const closeFooterBtn = document.getElementById('closeDayPreviewFooterBtn');
+      const refreshBtn = document.getElementById('dayPreviewRefreshBtn');
+      const prevBtn = document.getElementById('dayPreviewPrevBtn');
+      const nextBtn = document.getElementById('dayPreviewNextBtn');
+      const todayBtn = document.getElementById('dayPreviewTodayBtn');
+      const dateInput = document.getElementById('dayPreviewDateInput');
+      const dateLabel = document.getElementById('dayPreviewDateLabel');
+      const pillsWrap = document.getElementById('dayPreviewDevicePills');
+      const listWrap = document.getElementById('dayPreviewList');
+
+      function renderDayPreviewModal() {
+        if (!modal || !dateInput || !listWrap) return;
+        const iso = dateInput.value || getCairoTodayIso();
+        dateLabel.textContent = formatArabicDayLabel(iso);
+
+        const allBookings = (typeof state !== 'undefined' && Array.isArray(state.bookings)) ? state.bookings : [];
+        const dayBookings = allBookings
+          .filter(b => String(b.date || '').trim() === iso)
+          .map(b => ({
+            ...b,
+            _dev: detectBookingDevice(b),
+            _mins: timeToMinutes(b.time),
+            _long: isLikelyLongExam(b)
+          }))
+          .sort((a, b) => a._mins - b._mins);
+
+        const cConfirmed = dayBookings.filter(b => b.status === 'confirmed').length;
+        const cPending = dayBookings.filter(b => b.status === 'pending').length;
+        const cCancelled = dayBookings.filter(b => b.status === 'cancelled').length;
+        document.getElementById('dpCountAll').textContent = String(dayBookings.length);
+        document.getElementById('dpCountConfirmed').textContent = String(cConfirmed);
+        document.getElementById('dpCountPending').textContent = String(cPending);
+        document.getElementById('dpCountCancelled').textContent = String(cCancelled);
+
+        // Device filter pills
+        const devices = Array.from(new Set(dayBookings.map(b => b._dev)));
+        if (activePreviewDevice !== 'all' && !devices.includes(activePreviewDevice)) {
+          activePreviewDevice = 'all';
+        }
+        pillsWrap.innerHTML = [
+          `<button type="button" data-dp-dev="all" class="px-2.5 py-1 rounded-full text-[11px] font-bold whitespace-nowrap transition ${activePreviewDevice === 'all' ? 'bg-brand-700 text-white' : 'bg-white border border-slate-200 text-slate-700 hover:bg-slate-100'}">كل الأجهزة (${dayBookings.length})</button>`,
+          ...devices.map(dev => {
+            const cnt = dayBookings.filter(b => b._dev === dev).length;
+            const active = activePreviewDevice === dev;
+            return `<button type="button" data-dp-dev="${esc(dev)}" class="px-2.5 py-1 rounded-full text-[11px] font-bold whitespace-nowrap transition ${active ? 'bg-brand-700 text-white' : 'bg-white border border-slate-200 text-slate-700 hover:bg-slate-100'}">${esc(dev)} (${cnt})</button>`;
+          })
+        ].join('');
+
+        pillsWrap.querySelectorAll('[data-dp-dev]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            activePreviewDevice = btn.getAttribute('data-dp-dev') || 'all';
+            renderDayPreviewModal();
+          });
+        });
+
+        // Compute overlap flags on active (non-cancelled) bookings per device
+        const activeByDev = {};
+        dayBookings.filter(b => b.status !== 'cancelled' && b._mins < 9999).forEach(b => {
+          if (!activeByDev[b._dev]) activeByDev[b._dev] = [];
+          activeByDev[b._dev].push(b);
+        });
+        const conflictIds = new Set();
+        Object.keys(activeByDev).forEach(dev => {
+          const arr = activeByDev[dev].sort((a, b) => a._mins - b._mins);
+          const minGap = (dev.includes('رنين')) ? 60 : 30;
+          for (let i = 0; i < arr.length - 1; i++) {
+            const gap = arr[i + 1]._mins - arr[i]._mins;
+            if (gap < minGap) {
+              conflictIds.add(arr[i].id || arr[i].code);
+              conflictIds.add(arr[i + 1].id || arr[i + 1].code);
+            }
+          }
+        });
+
+        const visible = activePreviewDevice === 'all'
+          ? dayBookings
+          : dayBookings.filter(b => b._dev === activePreviewDevice);
+
+        if (!visible.length) {
+          listWrap.innerHTML = `<div class="text-center py-10 text-slate-400">
+            <p class="text-sm font-bold text-slate-500">لا توجد حجوزات في هذا اليوم</p>
+            <p class="text-[11px] mt-1">استخدم الأسهم بالأعلى لمعاينة اليوم السابق أو التالي</p>
+          </div>`;
+          return;
+        }
+
+        listWrap.innerHTML = visible.map(b => {
+          const statusCls = b.status === 'confirmed'
+            ? 'bg-emerald-100 text-emerald-800 border-emerald-200'
+            : b.status === 'cancelled'
+              ? 'bg-rose-100 text-rose-800 border-rose-200'
+              : 'bg-amber-100 text-amber-800 border-amber-200';
+          const statusTxt = b.status === 'confirmed' ? 'مؤكد' : b.status === 'cancelled' ? 'ملغي' : 'قيد الانتظار';
+          const hasConflict = conflictIds.has(b.id || b.code) && b.status !== 'cancelled';
+          const borderCls = hasConflict
+            ? 'border-amber-400 ring-1 ring-amber-200/70'
+            : b.status === 'cancelled'
+              ? 'border-slate-200 opacity-65'
+              : 'border-slate-200';
+
+          return `<div class="bg-white rounded-xl border ${borderCls} p-2.5 sm:p-3 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div class="flex items-start gap-2.5 min-w-0">
+              <div class="px-2.5 py-1.5 rounded-lg bg-brand-50 border border-brand-200 text-brand-800 text-xs font-extrabold whitespace-nowrap shrink-0 tabular-nums text-center min-w-[74px]">
+                ${esc(formatTime12Ar(b.time))}
+              </div>
+              <div class="min-w-0">
+                <div class="flex flex-wrap items-center gap-1.5">
+                  <span class="text-[13px] font-extrabold text-slate-900 truncate">${esc(b.customerName)}</span>
+                  <span class="text-[10px] font-bold text-slate-500 bg-slate-100 px-1.5 py-0.5 rounded">${esc(b.code)}</span>
+                  <span class="text-[10px] font-bold px-2 py-0.5 rounded-full border ${statusCls}">${statusTxt}</span>
+                </div>
+                <p class="text-[11.5px] font-bold text-slate-700 mt-0.5">${esc(b.serviceName)}</p>
+                <div class="flex flex-wrap items-center gap-1.5 mt-1">
+                  <span class="text-[10px] font-bold bg-sky-50 text-sky-800 border border-sky-200 px-1.5 py-0.5 rounded">${esc(b._dev)}</span>
+                  ${b._long ? '<span class="text-[10px] font-bold bg-indigo-50 text-indigo-700 border border-indigo-200 px-1.5 py-0.5 rounded">قد يحتاج أكثر من 30 دقيقة</span>' : ''}
+                  ${hasConflict ? '<span class="text-[10px] font-extrabold bg-amber-100 text-amber-800 border border-amber-300 px-1.5 py-0.5 rounded">تداخل / وقت متقارب</span>' : ''}
+                  ${b.customerPhone ? `<a href="tel:${esc(b.customerPhone)}" class="text-[10.5px] font-semibold text-slate-500 hover:text-brand-700 tabular-nums">${esc(b.customerPhone)}</a>` : ''}
+                </div>
+              </div>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0 sm:flex-col sm:items-end">
+              ${b.id ? `<button type="button" data-dp-edit="${esc(b.id)}" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-brand-50 hover:text-brand-800 border border-slate-200 text-slate-700 text-[11px] font-bold whitespace-nowrap transition">تعديل الموعد</button>` : ''}
+            </div>
+          </div>`;
+        }).join('');
+
+        listWrap.querySelectorAll('[data-dp-edit]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const bid = btn.getAttribute('data-dp-edit');
+            closeModal();
+            if (typeof openRescheduleModal === 'function' && bid) {
+              openRescheduleModal(bid);
+            }
+          });
+        });
+      }
+
+      function openModal() {
+        const filterInput = document.getElementById('filterBookingDate');
+        dateInput.value = (filterInput && filterInput.value) ? filterInput.value : getCairoTodayIso();
+        activePreviewDevice = 'all';
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+        if (window.lucide && typeof window.lucide.createIcons === 'function') window.lucide.createIcons();
+        renderDayPreviewModal();
+        if (typeof window.__almasaAutoRefreshBookings === 'function') {
+          window.__almasaAutoRefreshBookings(false);
+        }
+      }
+
+      function closeModal() {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      }
+
+      if (openBtn) openBtn.addEventListener('click', openModal);
+      if (closeBtn) closeBtn.addEventListener('click', closeModal);
+      if (closeFooterBtn) closeFooterBtn.addEventListener('click', closeModal);
+      if (modal) modal.addEventListener('click', (e) => { if (e.target === modal) closeModal(); });
+      if (refreshBtn) refreshBtn.addEventListener('click', () => window.__almasaAutoRefreshBookings(true));
+      if (dateInput) dateInput.addEventListener('change', () => {
+        renderDayPreviewModal();
+        window.__almasaAutoRefreshBookings(false);
+      });
+      if (prevBtn) prevBtn.addEventListener('click', () => {
+        dateInput.value = shiftIsoDate(dateInput.value, -1);
+        renderDayPreviewModal();
+        window.__almasaAutoRefreshBookings(false);
+      });
+      if (nextBtn) nextBtn.addEventListener('click', () => {
+        dateInput.value = shiftIsoDate(dateInput.value, 1);
+        renderDayPreviewModal();
+        window.__almasaAutoRefreshBookings(false);
+      });
+      if (todayBtn) todayBtn.addEventListener('click', () => {
+        dateInput.value = getCairoTodayIso();
+        renderDayPreviewModal();
+        window.__almasaAutoRefreshBookings(false);
+      });
     })();
   </script>
 </body>

@@ -3359,6 +3359,7 @@
             renderModalityGrid();
             renderSuggestedTimeSlots();
             updateBookingSummary();
+            if (typeof window.__almasaRefreshPerExamTabs === 'function') window.__almasaRefreshPerExamTabs();
             const manualInput = document.getElementById('manualExamName');
             const sugBox = document.getElementById('manualExamSuggestions');
             if (manualInput && sugBox && (manualInput.value.trim() || !sugBox.classList.contains('hidden'))) {
@@ -3568,13 +3569,10 @@
               : isPending
                 ? 'bg-amber-50 border-amber-300/90 text-amber-800 cursor-not-allowed'
                 : 'bg-emerald-50/80 border-emerald-300/80 text-emerald-900 hover:bg-emerald-100 hover:border-emerald-400';
-          const __mriBtnCls = (mriConf && !active && !isConfirmed && !isPending)
-            ? 'bg-amber-50/90 border-amber-300 text-amber-900 hover:bg-amber-100'
-            : cls;
+          // v223: keep all unbooked slots clean green (do NOT carpet the grid in amber); overlap is checked on click & submit!
+          const __mriBtnCls = cls;
           const __mriTitle = isConfirmed ? 'موعد مقفول' : isPending ? 'موعد قيد الانتظار' : (mriConf ? (__isStaffSug ? 'تداخل رنين (يمكن التخطي بمعرفة السكرتارية)' : 'الميعاد غير متاح لوجود تداخل مع فحص رنين آخر') : 'موعد متاح');
-          const __mriSub = (mriConf && !active && !isConfirmed && !isPending)
-            ? '<span class="block text-[8.5px] font-extrabold text-amber-700 leading-tight">تداخل</span>'
-            : '';
+          const __mriSub = '';
           return `
             <button type="button" ${locked ? 'disabled' : `data-slot-time="${s.val}"`}
               title="${__mriTitle}"
@@ -4464,6 +4462,16 @@
           nextBtn.classList.remove('hidden');
           if (waBtn) waBtn.classList.remove('hidden');
         } else if (currentBookingStep === 2) {
+          const __reqExams = (typeof getCurrentBookingExams === 'function') ? getCurrentBookingExams() : [];
+          const __schedTimes = (document.getElementById('suggestedTime')?.value || '').split(',').map(x => x.trim()).filter(Boolean);
+          const __nonNoSlotCount = __reqExams.filter(ex => !String(ex.name || '').includes('رسم مخ')).length;
+          if (__nonNoSlotCount >= 2 && __schedTimes.length < __nonNoSlotCount) {
+            const __nextOrd = __schedTimes.length === 0 ? 'الأول' : (__schedTimes.length === 1 ? 'الثاني' : ('رقم ' + (__schedTimes.length + 1)));
+            showToast(`برجاء اختيار ميعاد الفحص ${__nextOrd} أيضاً قبل المتابعة`);
+            const __tabsEl = document.getElementById('perExamTabsRow') || document.getElementById('perExamScheduleWrap');
+            if (__tabsEl && typeof __tabsEl.scrollIntoView === 'function') __tabsEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            return;
+          }
           const examTxt = items.length ? items.map(x => x.name).join(' + ') : (uploadedPrescriptionDataUrl ? 'روشتة مرفقة' : selectedModality);
           footerSummary.textContent = `${examTxt}${dateVal ? ' · ' + dateVal : ' · اختر التاريخ'}${timePart}`;
           nextBtn.innerHTML = '<span>التالي: بياناتك</span><i data-lucide="arrow-left" class="w-4 h-4"></i>';
@@ -11224,7 +11232,7 @@
           sameAllBtn.classList.toggle('hidden', !(schedulable.length >= 2 && mriCount < 2 && active && active.time));
         }
 
-        tabsRow.innerHTML = items.map(it => {
+        tabsRow.innerHTML = items.map((it, idx) => {
           const entry = schedMap.get(it.key) || {};
           const isAct = it.key === activeKey;
           const shortName = it.name.length > 26 ? it.name.slice(0, 26) + '…' : it.name;
@@ -11411,6 +11419,7 @@
       }).observe(grid, { childList: true });
 
       // Export schedule notes tag builder for booking submit
+      window.__almasaRefreshPerExamTabs = () => { try { renderTabs(); } catch (_) {} };
       window.__almasaGetPerExamNotesTag = function() {
         const items = syncMap();
         if (!items.length) return '';
@@ -12336,10 +12345,10 @@
             <input type="date" id="dayPreviewDateInput" class="h-[30px] px-2 border border-slate-200 rounded-lg text-xs bg-white font-semibold focus:outline-none focus:ring-2 focus:ring-emerald-600">
           </div>
           <div class="flex flex-wrap items-center gap-1.5 text-[11px] font-bold">
-            <span class="px-2 py-0.5 rounded-full bg-slate-200/80 text-slate-800">عدد الفحوصات: <span id="dpCountAll" class="tabular-nums">0</span></span>
-            <span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800">مؤكد: <span id="dpCountConfirmed" class="tabular-nums">0</span></span>
-            <span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800">انتظار: <span id="dpCountPending" class="tabular-nums">0</span></span>
-            <span class="px-2 py-0.5 rounded-full bg-rose-100 text-rose-800">ملغي: <span id="dpCountCancelled" class="tabular-nums">0</span></span>
+            <button type="button" data-dp-status="all" class="px-2 py-0.5 rounded-full bg-slate-200/80 text-slate-800 hover:opacity-90 transition cursor-pointer">عدد الفحوصات: <span id="dpCountAll" class="tabular-nums">0</span></button>
+            <button type="button" data-dp-status="confirmed" class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 hover:opacity-90 transition cursor-pointer">مؤكد: <span id="dpCountConfirmed" class="tabular-nums">0</span></button>
+            <button type="button" data-dp-status="pending" class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 hover:opacity-90 transition cursor-pointer">انتظار: <span id="dpCountPending" class="tabular-nums">0</span></button>
+            <button type="button" data-dp-status="cancelled" class="px-2 py-0.5 rounded-full bg-rose-100 text-rose-800 hover:opacity-90 transition cursor-pointer">ملغي: <span id="dpCountCancelled" class="tabular-nums">0</span></button>
             <span class="px-2.5 py-0.5 rounded-full bg-[#1B4D3E] text-white">الإجمالي: <span id="dpSumPrice" class="tabular-nums">0 ج.م</span></span>
           </div>
         </div>
@@ -12368,6 +12377,7 @@
       let lastSyncAt = 0;
       let syncInFlight = false;
       let activePreviewDevice = 'all';
+      let activePreviewStatus = 'all';
 
       function getCairoTodayIso() {
         try {
@@ -12690,21 +12700,38 @@
           });
         });
 
-        const visible = activePreviewDevice === 'all'
+        const deviceMatched = activePreviewDevice === 'all'
           ? dayRows
           : dayRows.filter(r => __matchesActiveDev(r.device, activePreviewDevice));
-        window.__almasaLastPreviewExportData = { iso, device: activePreviewDevice, rows: visible };
+        const visible = activePreviewStatus === 'all'
+          ? deviceMatched
+          : deviceMatched.filter(r => r.status === activePreviewStatus);
+        window.__almasaLastPreviewExportData = { iso, device: activePreviewDevice, status: activePreviewStatus, rows: visible };
 
-        const cConfirmed = visible.filter(r => r.status === 'confirmed').length;
-        const cPending = visible.filter(r => r.status === 'pending').length;
-        const cCancelled = visible.filter(r => r.status === 'cancelled').length;
-        const sumPrice = visible.filter(r => r.status !== 'cancelled').reduce((s, r) => s + (Number(r.price) || 0), 0);
+        const cConfirmed = deviceMatched.filter(r => r.status === 'confirmed').length;
+        const cPending = deviceMatched.filter(r => r.status === 'pending').length;
+        const cCancelled = deviceMatched.filter(r => r.status === 'cancelled').length;
+        const sumPrice = visible.reduce((s, r) => activePreviewStatus === 'cancelled'
+          ? s + (Number(r.price) || 0)
+          : s + (r.status !== 'cancelled' ? (Number(r.price) || 0) : 0), 0);
 
-        document.getElementById('dpCountAll').textContent = String(visible.length);
+        document.getElementById('dpCountAll').textContent = String(deviceMatched.length);
         document.getElementById('dpCountConfirmed').textContent = String(cConfirmed);
         document.getElementById('dpCountPending').textContent = String(cPending);
         document.getElementById('dpCountCancelled').textContent = String(cCancelled);
         document.getElementById('dpSumPrice').textContent = `${sumPrice.toLocaleString('en-US')} ج.م`;
+
+        // Highlight active status filter pill
+        if (modal) {
+          modal.querySelectorAll('[data-dp-status]').forEach(pBtn => {
+            const st = pBtn.getAttribute('data-dp-status');
+            const isAct = st === activePreviewStatus;
+            pBtn.classList.toggle('ring-2', isAct);
+            pBtn.classList.toggle('ring-offset-1', isAct);
+            pBtn.classList.toggle('ring-[#1B4D3E]', isAct);
+            pBtn.classList.toggle('shadow-sm', isAct);
+          });
+        }
 
         // Overlap detection per device/room on active rows
         const activeByDev = {};
@@ -12832,6 +12859,9 @@
         const devFilterEl = document.getElementById('filterDevice');
         const mainDevVal = devFilterEl ? String(devFilterEl.value || 'all').trim() : 'all';
         activePreviewDevice = (mainDevVal && mainDevVal !== 'all') ? mainDevVal : 'all';
+        const stFilterEl = document.getElementById('filterStatus');
+        const mainStVal = stFilterEl ? String(stFilterEl.value || 'all').trim() : 'all';
+        activePreviewStatus = (['confirmed', 'pending', 'cancelled', 'all'].includes(mainStVal)) ? mainStVal : 'all';
         modal.classList.remove('hidden');
         modal.classList.add('flex');
         if (window.lucide && typeof window.lucide.createIcons === 'function') window.lucide.createIcons();
@@ -12870,7 +12900,8 @@
           'تاريخ التسجيل': r.createdLabel || ''
         }));
         const safeDev = String(payload.device || 'all') === 'all' ? 'الكل' : String(payload.device).replace(/[\/:*?"<>|\s]+/g, '_');
-        const fileName = `حجوزات_مركز_الماسة_${payload.iso}_${safeDev}.xlsx`;
+        const stSuffix = payload.status && payload.status !== 'all' ? '_' + statusAr(payload.status).replace(/\s+/g, '_') : '';
+        const fileName = `حجوزات_مركز_الماسة_${payload.iso}_${safeDev}${stSuffix}.xlsx`;
         if (typeof XLSX !== 'undefined' && XLSX.utils) {
           const ws = XLSX.utils.json_to_sheet(sheetRows);
           ws['!views'] = [{ rightToLeft: true }];
@@ -12894,6 +12925,15 @@
         }
       }
 
+      if (modal) {
+        modal.querySelectorAll('[data-dp-status]').forEach(pBtn => {
+          pBtn.addEventListener('click', () => {
+            const st = pBtn.getAttribute('data-dp-status') || 'all';
+            activePreviewStatus = (st === activePreviewStatus && st !== 'all') ? 'all' : st;
+            renderDayPreviewModal();
+          });
+        });
+      }
       const exportHdrBtn = document.getElementById('dayPreviewExportExcelBtn');
       const exportFtrBtn = document.getElementById('dayPreviewExportExcelFooterBtn');
       if (exportHdrBtn) exportHdrBtn.addEventListener('click', exportDayPreviewToExcel);

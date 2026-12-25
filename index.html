@@ -353,6 +353,36 @@
     body.staff-merged-wizard #todayTrackCardWrapper {
       display: none !important;
     }
+
+    /* Patient Site Desktop (>=640px): Top row 4 equal cards (span 5/20), Bottom row 5 equal cards (span 4/20) — v230 */
+    @media (min-width: 640px) {
+      body:not(.staff-merged-wizard) #modalityGrid {
+        display: grid !important;
+        grid-template-columns: repeat(20, minmax(0, 1fr)) !important;
+        gap: 10px !important;
+        align-items: stretch !important;
+      }
+      body:not(.staff-merged-wizard) #modalityGrid > div {
+        display: contents !important;
+      }
+      body:not(.staff-merged-wizard) #modalityGrid button {
+        grid-column: span 4 / span 4 !important;
+        min-width: 0 !important;
+        width: 100% !important;
+        height: 100% !important;
+        min-height: 158px !important;
+        display: flex !important;
+        flex-direction: column !important;
+        align-items: center !important;
+        justify-content: center !important;
+      }
+      body:not(.staff-merged-wizard) #modalityGrid > button:nth-child(1),
+      body:not(.staff-merged-wizard) #modalityGrid > button:nth-child(2),
+      body:not(.staff-merged-wizard) #modalityGrid > button:nth-child(3),
+      body:not(.staff-merged-wizard) #modalityGrid > button:nth-child(4) {
+        grid-column: span 5 / span 5 !important;
+      }
+    }
   </style>
 </head>
 <body class="font-cairo antialiased min-h-screen">

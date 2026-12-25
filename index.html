@@ -499,6 +499,46 @@
     display: none !important;
   }
 </style>
+
+<style id="almasa-v238-clock-seconds">
+  #headerLiveClock {
+    min-width: 100px !important;
+    padding: 3px 7px !important;
+  }
+  #headerLiveClockText {
+    font-size: 0.72rem !important;
+    letter-spacing: 0.01em !important;
+    text-shadow:
+      0 0 3px rgba(186, 230, 253, 0.72),
+      0 0 8px rgba(56, 189, 248, 0.45) !important;
+  }
+  #headerLiveClockText .clk-sec {
+    display: inline-flex;
+    align-items: center;
+    font-size: 0.8em;
+    opacity: 0.8;
+    -webkit-text-stroke: 0.4px rgba(224, 247, 255, 0.75);
+    text-shadow: 0 0 5px rgba(56, 189, 248, 0.35) !important;
+  }
+  #headerLiveClockText .clk-ampm {
+    margin-left: 4px !important;
+    padding: 1px 3px !important;
+    font-size: 0.58em !important;
+  }
+  @media (min-width: 640px) {
+    #headerLiveClock {
+      min-width: 178px !important;
+      padding: 6px 14px !important;
+    }
+    #headerLiveClockText {
+      font-size: 1.32rem !important;
+    }
+    #headerLiveClockText .clk-sec {
+      font-size: 0.82em;
+      opacity: 0.85;
+    }
+  }
+</style>
 </head>
 <body class="font-cairo antialiased min-h-screen">
 
@@ -7656,7 +7696,7 @@
           }
           if (window.caches && typeof window.caches.keys === 'function') {
             window.caches.keys().then(keys => {
-              keys.forEach(k => { if (k.startsWith('almasa-cache-') && k !== 'almasa-cache-v237') caches.delete(k).catch(() => {}); });
+              keys.forEach(k => { if (k.startsWith('almasa-cache-') && k !== 'almasa-cache-v238') caches.delete(k).catch(() => {}); });
             }).catch(() => {});
           }
         } catch (_) {}
@@ -10394,11 +10434,8 @@
           const sec = get('second');
           const period = h24 >= 12 ? 'PM' : 'AM';
           const h12 = String(h24 % 12 === 0 ? 12 : h24 % 12).padStart(2, '0');
-          const isWide = window.innerWidth >= 640;
           const wrapDigits = (str) => str.split('').map(ch => `<span class="clk-d">${ch}</span>`).join('');
-          el.innerHTML = isWide
-            ? `${wrapDigits(h12)}<span class="clk-c">:</span>${wrapDigits(mi)}<span class="clk-c">:</span>${wrapDigits(sec)}<span class="clk-ampm">${period}</span>`
-            : `${wrapDigits(h12)}<span class="clk-c">:</span>${wrapDigits(mi)}<span class="clk-ampm">${period}</span>`;
+          el.innerHTML = `${wrapDigits(h12)}<span class="clk-c">:</span>${wrapDigits(mi)}<span class="clk-sec"><span class="clk-c">:</span>${wrapDigits(sec)}</span><span class="clk-ampm">${period}</span>`;
         } catch (e) {
           el.textContent = '';
         }
@@ -14286,7 +14323,7 @@
           if (typeof window.__almasaClearPerExamSchedule === 'function') window.__almasaClearPerExamSchedule();
           if (window.caches && typeof window.caches.keys === 'function') {
             const keys = await window.caches.keys();
-            await Promise.all(keys.map(k => (k.startsWith('almasa-cache-') && k !== 'almasa-cache-v237') ? caches.delete(k) : Promise.resolve()));
+            await Promise.all(keys.map(k => (k.startsWith('almasa-cache-') && k !== 'almasa-cache-v238') ? caches.delete(k) : Promise.resolve()));
           }
           if (navigator.serviceWorker && navigator.serviceWorker.controller) {
             navigator.serviceWorker.controller.postMessage({ type: 'CLEAR_OLD_CACHES' });

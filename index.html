@@ -273,8 +273,8 @@
 <body class="font-cairo antialiased min-h-screen">
 
   <!-- Full-Screen Patient Auth Gate (v64) -->
-  <div id="patientAuthGate" style="background-image: linear-gradient(180deg, rgba(7,24,50,0.74) 0%, rgba(14,42,84,0.78) 50%, rgba(8,29,60,0.88) 100%), url('og-preview.jpg'); background-size: cover; background-position: center center;" class="hidden fixed inset-0 z-50 bg-[#071832] overflow-y-auto px-3 py-4 flex flex-col items-center justify-center">
-    <div class="w-full max-w-[392px] rounded-[28px] overflow-hidden shadow-[0_24px_70px_rgba(2,12,27,0.65)] border border-white/15 bg-white flex flex-col">
+  <div id="patientAuthGate" style="background: linear-gradient(160deg, #f8fafc 0%, #eef2f7 55%, #e2e8f0 100%);" class="hidden fixed inset-0 z-50 overflow-y-auto overflow-x-hidden px-3 py-4 flex flex-col items-center justify-center">
+    <div class="w-full max-w-[392px] rounded-[28px] overflow-hidden shadow-[0_20px_55px_rgba(15,35,68,0.14)] border border-slate-200/90 bg-white flex flex-col will-change-transform select-none">
 
       <!-- Exact Main-App Styled Header Bar (v173) -->
       <div class="relative glass-header px-3.5 py-3.5 sm:py-4 flex items-center justify-between gap-2 border-b border-white/15">
@@ -455,8 +455,8 @@
 
 
   <!-- Full-Screen Staff & Admin Auth Gate (v182 — visual twin of #patientAuthGate) -->
-  <div id="staffPortalAuthGate" style="display:none; background-image: linear-gradient(180deg, rgba(7,24,50,0.74) 0%, rgba(14,42,84,0.78) 50%, rgba(8,29,60,0.88) 100%), url('og-preview.jpg'); background-size: cover; background-position: center center;" class="hidden fixed inset-0 z-[60] bg-[#071832] overflow-y-auto px-3 py-4 flex flex-col items-center justify-center">
-    <div class="w-full max-w-[392px] rounded-[28px] overflow-hidden shadow-[0_24px_70px_rgba(2,12,27,0.65)] border border-white/15 bg-white flex flex-col">
+  <div id="staffPortalAuthGate" style="display:none; background: linear-gradient(160deg, #f8fafc 0%, #eef2f7 55%, #e2e8f0 100%);" class="hidden fixed inset-0 z-[60] overflow-y-auto overflow-x-hidden px-3 py-4 flex flex-col items-center justify-center">
+    <div class="w-full max-w-[392px] rounded-[28px] overflow-hidden shadow-[0_20px_55px_rgba(15,35,68,0.14)] border border-slate-200/90 bg-white flex flex-col will-change-transform select-none">
 
       <!-- Exact Main-App Styled Header Bar -->
       <div class="relative glass-header px-3.5 py-3.5 sm:py-4 flex items-center justify-between gap-2 border-b border-white/15">
@@ -11594,6 +11594,68 @@
       obs.observe(document.body, { attributes: true, attributeFilter: ['class'] });
 
       syncStaffPortalGate();
+    })();
+  </script>
+
+  <script>
+    (function initElasticGateCards() {
+      const gateIds = ['patientAuthGate', 'staffPortalAuthGate'];
+      const INTERACTIVE = 'input, button, textarea, select, a, label, [role="button"], [data-toggle-pass]';
+
+      function rubber(delta, maxPull) {
+        const sign = delta < 0 ? -1 : 1;
+        const abs = Math.abs(delta);
+        return sign * (maxPull * abs) / (abs + maxPull * 0.9);
+      }
+
+      gateIds.forEach(gid => {
+        const gate = document.getElementById(gid);
+        if (!gate) return;
+        const card = gate.firstElementChild;
+        if (!card) return;
+
+        let dragging = false;
+        let startX = 0, startY = 0;
+        let activePointerId = null;
+
+        card.style.touchAction = 'pan-y';
+        card.style.cursor = 'grab';
+
+        const snapBack = () => {
+          if (!dragging) return;
+          dragging = false;
+          activePointerId = null;
+          card.style.cursor = 'grab';
+          card.style.transition = 'transform 0.55s cubic-bezier(0.22, 1.28, 0.36, 1)';
+          card.style.transform = 'translate3d(0px, 0px, 0px) rotate(0deg)';
+        };
+
+        card.addEventListener('pointerdown', (e) => {
+          if (e.target && e.target.closest && e.target.closest(INTERACTIVE)) return;
+          if (e.button !== undefined && e.button !== 0 && e.pointerType === 'mouse') return;
+          dragging = true;
+          activePointerId = e.pointerId;
+          startX = e.clientX;
+          startY = e.clientY;
+          card.style.transition = 'none';
+          card.style.cursor = 'grabbing';
+          try { card.setPointerCapture(e.pointerId); } catch (err) {}
+        });
+
+        card.addEventListener('pointermove', (e) => {
+          if (!dragging || e.pointerId !== activePointerId) return;
+          const dx = e.clientX - startX;
+          const dy = e.clientY - startY;
+          const pullX = rubber(dx, 140);
+          const pullY = rubber(dy, 52);
+          const tilt = Math.max(-4.5, Math.min(4.5, pullX / 26));
+          card.style.transform = `translate3d(${pullX.toFixed(1)}px, ${pullY.toFixed(1)}px, 0px) rotate(${tilt.toFixed(2)}deg)`;
+        });
+
+        card.addEventListener('pointerup', snapBack);
+        card.addEventListener('pointercancel', snapBack);
+        card.addEventListener('lostpointercapture', snapBack);
+      });
     })();
   </script>
 </body>

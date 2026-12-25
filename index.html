@@ -1086,6 +1086,23 @@
                 </div>
               </div>
 
+              <div id="patientPayTypeWrap" class="hidden space-y-2 pt-1" dir="rtl">
+                <input type="hidden" id="patientPayType" value="cash">
+                <div class="flex items-center justify-between gap-2 flex-wrap">
+                  <span class="text-[11.5px] font-bold text-slate-700 whitespace-nowrap">نوع التعاقد <span class="text-rose-500">*</span></span>
+                  <div class="grid grid-cols-2 gap-1.5 flex-1 min-w-[200px] max-w-[320px]">
+                    <button type="button" id="patientPayCashBtn" class="py-1.5 px-3 rounded-xl text-xs font-extrabold border transition bg-brand-700 text-white border-brand-700 shadow-xs">نقدي</button>
+                    <button type="button" id="patientPayInsBtn" class="py-1.5 px-3 rounded-xl text-xs font-extrabold border transition bg-white text-slate-700 border-slate-300 hover:bg-slate-50">تعاقد (شركة تأمين)</button>
+                  </div>
+                </div>
+                <div id="patientInsuranceBox" class="hidden relative">
+                  <label for="patientInsuranceInput" class="block text-[11px] font-bold text-slate-700 mb-0.5">اختر شركة التأمين / جهة التعاقد <span class="text-rose-500">*</span></label>
+                  <input type="text" id="patientInsuranceInput" autocomplete="off" placeholder="ابحث أو اختر اسم الشركة..." class="w-full border border-slate-300 rounded-xl px-3 py-2 text-xs sm:text-sm font-bold text-right focus:outline-none focus:ring-2 focus:ring-brand-500 bg-white">
+                  <div id="patientInsuranceMenu" class="hidden absolute left-0 right-0 top-full mt-1 z-50 bg-white border border-slate-200 rounded-xl shadow-xl max-h-52 overflow-y-auto text-right"></div>
+                  <p class="text-[10.5px] font-semibold text-amber-800 bg-amber-50 border border-amber-200 rounded-lg px-2.5 py-1.5 mt-1.5">حالات التعاقد يتم تحديد قيمتها وفق لائحة الشركة المعتمدة بالمركز (زر معرفة السعر مخصص للحجز النقدي فقط).</p>
+                </div>
+              </div>
+
               <div>
                 <label for="customerNotes" class="block text-[11.5px] font-bold text-slate-700 mb-0.5 whitespace-nowrap">ملاحظات (اختياري)</label>
                 <textarea id="customerNotes" rows="1" placeholder="صبغة / بدون صبغة أو ملاحظات الطبيب..." class="w-full border border-slate-300 rounded-xl px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-brand-500 resize-none bg-slate-50/40"></textarea>
@@ -1171,11 +1188,11 @@
       <div id="clientsDashboardContent" class="hidden space-y-4">
         <!-- Sub-Tab Switcher: Loyalty vs Price Inquiries -->
         <div class="bg-white rounded-2xl p-1.5 shadow-sm border border-slate-200/80 grid grid-cols-2 gap-1.5">
-          <button type="button" id="clientsSubTabLoyalty" class="py-2.5 px-3 rounded-xl bg-brand-700 text-white font-extrabold text-xs sm:text-sm flex items-center justify-center gap-1.5 shadow-sm transition">
+          <button type="button" id="clientsSubTabLoyalty" class="py-2.5 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs sm:text-sm flex items-center justify-center gap-1.5 shadow-sm transition">
             <i data-lucide="award" class="w-4 h-4"></i>
             نقاط العملاء
           </button>
-          <button type="button" id="clientsSubTabInquiries" class="py-2.5 px-3 rounded-xl bg-slate-50 hover:bg-slate-100 text-slate-700 font-extrabold text-xs sm:text-sm flex items-center justify-center gap-1.5 transition">
+          <button type="button" id="clientsSubTabInquiries" class="py-2.5 px-3 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-extrabold text-xs sm:text-sm flex items-center justify-center gap-1.5 transition">
             <i data-lucide="eye" class="w-4 h-4"></i>
             <span>استعلامات الأسعار</span>
             <span id="inquiriesUnconvertedBadge" class="hidden px-1.5 py-0.5 rounded-full bg-rose-500 text-white text-[10px] font-extrabold leading-none">0</span>
@@ -1936,6 +1953,34 @@
               </button>
             </div>
           </div>
+        </div>
+
+        <!-- Admin Insurance Companies Management Card (v228) -->
+        <div id="adminInsuranceCard" class="bg-white rounded-3xl p-4 sm:p-6 shadow-sm border border-slate-200/80 space-y-4" dir="rtl">
+          <div class="flex items-center justify-between gap-2 flex-wrap border-b border-slate-100 pb-3">
+            <div class="flex items-center gap-2.5">
+              <div class="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-700 flex items-center justify-center border border-emerald-100">
+                <i data-lucide="building-2" class="w-4.5 h-4.5"></i>
+              </div>
+              <div>
+                <h3 class="text-sm sm:text-base font-extrabold text-slate-800">إعدادات شركات التأمين والتعاقدات</h3>
+                <p class="text-[11px] font-semibold text-slate-500">أضف أو احذف أي شركة وتُحدّث تلقائياً في شاشة العملاء والاستقبال</p>
+              </div>
+            </div>
+            <span id="adminInsCountBadge" class="px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-extrabold tabular-nums">41 شركة</span>
+          </div>
+
+          <form id="adminAddInsForm" class="flex flex-col sm:flex-row gap-2">
+            <input type="text" id="adminNewInsName" placeholder="اكتب اسم شركة التأمين أو التعاقد الجديدة..." class="flex-1 border border-slate-300 rounded-xl px-3 py-2 text-xs sm:text-sm font-bold text-right focus:outline-none focus:ring-2 focus:ring-emerald-500 bg-slate-50/50">
+            <button type="submit" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-extrabold flex items-center justify-center gap-1.5 whitespace-nowrap shadow-xs transition">
+              <i data-lucide="plus" class="w-4 h-4"></i>
+              <span>إضافة شركة</span>
+            </button>
+          </form>
+
+          <input type="text" id="adminSearchInsInput" placeholder="ابحث باسم الشركة..." class="w-full border border-slate-200 rounded-xl px-3 py-1.5 text-xs font-semibold text-right bg-slate-50 focus:outline-none focus:ring-2 focus:ring-brand-500">
+
+          <div id="adminInsListWrap" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2 max-h-72 overflow-y-auto pl-1"></div>
         </div>
       </div>
     </section>
@@ -5618,11 +5663,11 @@
         viewInq.classList.toggle('hidden', !isInq);
 
         btnLoyalty.className = isInq
-          ? 'py-2.5 px-3 rounded-xl bg-slate-50 hover:bg-slate-100 text-slate-700 font-extrabold text-xs sm:text-sm flex items-center justify-center gap-1.5 transition'
-          : 'py-2.5 px-3 rounded-xl bg-brand-700 text-white font-extrabold text-xs sm:text-sm flex items-center justify-center gap-1.5 shadow-sm transition';
+          ? 'py-2.5 px-3 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 font-extrabold text-xs sm:text-sm flex items-center justify-center gap-1.5 transition'
+          : 'py-2.5 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs sm:text-sm flex items-center justify-center gap-1.5 shadow-sm transition';
         btnInq.className = isInq
           ? 'py-2.5 px-3 rounded-xl bg-rose-600 text-white font-extrabold text-xs sm:text-sm flex items-center justify-center gap-1.5 shadow-sm transition'
-          : 'py-2.5 px-3 rounded-xl bg-slate-50 hover:bg-slate-100 text-slate-700 font-extrabold text-xs sm:text-sm flex items-center justify-center gap-1.5 transition';
+          : 'py-2.5 px-3 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-extrabold text-xs sm:text-sm flex items-center justify-center gap-1.5 transition';
 
         if (isInq) renderInquiriesDashboard();
         refreshIcons();
@@ -7936,9 +7981,23 @@
           staffMetaParts.push(`الطبيب المعالج: ${staffDocVal}`);
         }
         const staffPayTypeVal = (document.getElementById('staffPayType') ? document.getElementById('staffPayType').value : 'cash');
+        const patPayTypeVal = (document.getElementById('patientPayType') ? document.getElementById('patientPayType').value : 'cash');
+        const patInsVal = (document.getElementById('patientInsuranceInput') ? document.getElementById('patientInsuranceInput').value : '').trim();
         if (typeof isStaffMode !== 'undefined' && isStaffMode) {
           if (staffPayTypeVal === 'insurance' && staffInsVal) {
             staffMetaParts.push(`شركة التأمين: ${staffInsVal}`);
+          } else {
+            staffMetaParts.push('الدفع: نقدي');
+          }
+        } else {
+          if (patPayTypeVal === 'insurance') {
+            if (!patInsVal) {
+              showToast('يرجى اختيار شركة التأمين أولاً');
+              const inp = document.getElementById('patientInsuranceInput');
+              if (inp) { inp.focus(); inp.classList.add('ring-2', 'ring-rose-500'); setTimeout(() => inp.classList.remove('ring-2', 'ring-rose-500'), 2200); }
+              return;
+            }
+            staffMetaParts.push(`شركة التأمين: ${patInsVal}`);
           } else {
             staffMetaParts.push('الدفع: نقدي');
           }
@@ -13807,6 +13866,207 @@
       </div>
     </div>
   </div>
+
+
+  <!-- Patient Contract Type (نقدي / تعاقد) & Hide Price Button Logic (v227) -->
+  <script>
+    (function initPatientPayType() {
+      const wrap = document.getElementById('patientPayTypeWrap');
+      const hidden = document.getElementById('patientPayType');
+      const cashBtn = document.getElementById('patientPayCashBtn');
+      const insBtn = document.getElementById('patientPayInsBtn');
+      const insBox = document.getElementById('patientInsuranceBox');
+      const insInp = document.getElementById('patientInsuranceInput');
+      const insMenu = document.getElementById('patientInsuranceMenu');
+      const priceBtn = document.getElementById('checkPriceBtn');
+      if (!wrap || !hidden || !cashBtn || !insBtn || !insBox || !insInp || !insMenu) return;
+
+      const isPatientUrl = () => {
+        try {
+          const m = (new URLSearchParams(window.location.search).get('mode') || '').toLowerCase();
+          return (m !== 'staff' && m !== 'admin');
+        } catch { return true; }
+      };
+
+      const syncVisibility = () => {
+        if (!isPatientUrl()) {
+          wrap.classList.add('hidden');
+          return;
+        }
+        wrap.classList.remove('hidden');
+      };
+
+      const getCompanies = () => {
+        const dl = document.getElementById('staffInsuranceDatalist');
+        if (!dl) return [];
+        return Array.from(dl.querySelectorAll('option')).map(o => String(o.value || '').trim()).filter(Boolean);
+      };
+
+      const renderMenu = (q) => {
+        const list = getCompanies();
+        const query = String(q || '').trim().toLowerCase();
+        const filtered = query ? list.filter(c => c.toLowerCase().includes(query)) : list;
+        if (!filtered.length) {
+          insMenu.innerHTML = '<div class="px-3 py-2 text-xs text-slate-400 text-right">لا توجد شركة مطابقة</div>';
+          return;
+        }
+        insMenu.innerHTML = filtered.map(c =>
+          `<button type="button" data-pat-ins="${c.replace(/"/g, '&quot;')}" class="w-full text-right px-3 py-2 text-xs font-bold text-slate-800 hover:bg-brand-50 hover:text-brand-800 border-b border-slate-100 last:border-b-0 transition">${c}</button>`
+        ).join('');
+        insMenu.querySelectorAll('[data-pat-ins]').forEach(btn => {
+          btn.addEventListener('mousedown', (e) => {
+            e.preventDefault();
+            insInp.value = btn.getAttribute('data-pat-ins') || '';
+            insMenu.classList.add('hidden');
+          });
+        });
+      };
+
+      const setMode = (mode) => {
+        hidden.value = mode;
+        const isIns = mode === 'insurance';
+        cashBtn.className = 'py-1.5 px-3 rounded-xl text-xs font-extrabold border transition ' +
+          (!isIns ? 'bg-brand-700 text-white border-brand-700 shadow-xs' : 'bg-white text-slate-700 border-slate-300 hover:bg-slate-50');
+        insBtn.className = 'py-1.5 px-3 rounded-xl text-xs font-extrabold border transition ' +
+          (isIns ? 'bg-brand-700 text-white border-brand-700 shadow-xs' : 'bg-white text-slate-700 border-slate-300 hover:bg-slate-50');
+        insBox.classList.toggle('hidden', !isIns);
+        if (priceBtn) {
+          if (isIns && isPatientUrl()) {
+            priceBtn.style.display = 'none';
+            priceBtn.classList.add('hidden');
+            priceBtn.disabled = true;
+            if (priceBtn.parentElement) priceBtn.parentElement.classList.add('!grid-cols-1');
+          } else {
+            priceBtn.style.display = '';
+            priceBtn.classList.remove('hidden');
+            priceBtn.disabled = false;
+            if (priceBtn.parentElement) priceBtn.parentElement.classList.remove('!grid-cols-1');
+          }
+        }
+        if (!isIns) {
+          insInp.value = '';
+          insMenu.classList.add('hidden');
+        }
+      };
+
+      cashBtn.addEventListener('click', () => setMode('cash'));
+      insBtn.addEventListener('click', () => {
+        setMode('insurance');
+        setTimeout(() => { insInp.focus(); renderMenu(insInp.value); insMenu.classList.remove('hidden'); }, 60);
+      });
+      insInp.addEventListener('focus', () => { renderMenu(insInp.value); insMenu.classList.remove('hidden'); });
+      insInp.addEventListener('input', () => { renderMenu(insInp.value); insMenu.classList.remove('hidden'); });
+      insInp.addEventListener('blur', () => setTimeout(() => insMenu.classList.add('hidden'), 150));
+
+      syncVisibility();
+      setMode('cash');
+      window.__almasaResetPatientPayType = () => { syncVisibility(); setMode('cash'); };
+    })();
+  </script>
+
+
+  <!-- Admin Insurance Companies Manager (v228) -->
+  <script>
+    (function initAdminInsuranceManager() {
+      const STORAGE_KEY = 'almasa_insurance_companies_v1';
+      const dl = document.getElementById('staffInsuranceDatalist');
+      const form = document.getElementById('adminAddInsForm');
+      const nameInp = document.getElementById('adminNewInsName');
+      const searchInp = document.getElementById('adminSearchInsInput');
+      const listWrap = document.getElementById('adminInsListWrap');
+      const countBadge = document.getElementById('adminInsCountBadge');
+      if (!dl) return;
+
+      const defaultCompanies = Array.from(dl.querySelectorAll('option'))
+        .map(o => String(o.value || '').trim())
+        .filter(Boolean);
+
+      const loadCompanies = () => {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+          }
+        } catch {}
+        return defaultCompanies.slice();
+      };
+
+      let companies = loadCompanies();
+
+      const syncDatalist = () => {
+        dl.innerHTML = companies
+          .map(c => `<option value="${String(c).replace(/"/g, '&quot;')}"></option>`)
+          .join('');
+      };
+
+      const saveCompanies = () => {
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(companies)); } catch {}
+        syncDatalist();
+      };
+
+      const renderList = () => {
+        if (countBadge) countBadge.textContent = `${companies.length} شركة`;
+        if (!listWrap) return;
+        const q = String(searchInp ? searchInp.value : '').trim().toLowerCase();
+        const filtered = q ? companies.filter(c => c.toLowerCase().includes(q)) : companies;
+        if (!filtered.length) {
+          listWrap.innerHTML = '<div class="col-span-full text-center py-6 text-xs text-slate-400 font-bold">لا توجد شركات مطابقة</div>';
+          return;
+        }
+        listWrap.innerHTML = filtered.map((c) => {
+          const origIdx = companies.indexOf(c);
+          const code = `INS-${String(origIdx + 1).padStart(3, '0')}`;
+          return `<div class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl border border-slate-200 bg-slate-50/70 hover:bg-white transition">
+            <div class="min-w-0">
+              <p class="text-xs font-extrabold text-slate-800 truncate">${c}</p>
+              <span class="text-[10px] font-bold text-slate-400 font-mono">${code}</span>
+            </div>
+            <button type="button" data-del-ins-name="${String(c).replace(/"/g, '&quot;')}" title="حذف الشركة" class="w-7 h-7 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 flex items-center justify-center shrink-0 transition text-xs font-black">×</button>
+          </div>`;
+        }).join('');
+
+        listWrap.querySelectorAll('[data-del-ins-name]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const targetName = btn.getAttribute('data-del-ins-name');
+            if (!targetName) return;
+            if (!window.confirm(`هل أنت متأكد من حذف شركة "${targetName}"؟`)) return;
+            companies = companies.filter(x => x !== targetName);
+            saveCompanies();
+            renderList();
+            if (typeof showToast === 'function') showToast(`تم حذف "${targetName}"`);
+          });
+        });
+      };
+
+      if (form && nameInp) {
+        form.addEventListener('submit', (e) => {
+          e.preventDefault();
+          const val = nameInp.value.trim();
+          if (!val) {
+            if (typeof showToast === 'function') showToast('اكتب اسم الشركة أولاً');
+            nameInp.focus();
+            return;
+          }
+          if (companies.some(c => c.toLowerCase() === val.toLowerCase())) {
+            if (typeof showToast === 'function') showToast('الشركة موجودة بالفعل في القائمة');
+            return;
+          }
+          companies.unshift(val);
+          saveCompanies();
+          nameInp.value = '';
+          renderList();
+          if (typeof showToast === 'function') showToast(`تمت إضافة "${val}" وتحديث قوائم الحجز`);
+        });
+      }
+
+      if (searchInp) searchInp.addEventListener('input', renderList);
+
+      syncDatalist();
+      renderList();
+      if (window.lucide && typeof window.lucide.createIcons === 'function') window.lucide.createIcons();
+    })();
+  </script>
 
 </body>
 </html>

@@ -7796,7 +7796,7 @@
           }
           if (window.caches && typeof window.caches.keys === 'function') {
             window.caches.keys().then(keys => {
-              keys.forEach(k => { if (k.startsWith('almasa-cache-') && k !== 'almasa-cache-v241') caches.delete(k).catch(() => {}); });
+              keys.forEach(k => { if (k.startsWith('almasa-cache-') && k !== 'almasa-cache-v244') caches.delete(k).catch(() => {}); });
             }).catch(() => {});
           }
         } catch (_) {}
@@ -10602,8 +10602,7 @@
             lastStr = str;
             for (let i = 0; i < 6; i++) setDigit(i, str[i]);
             if (ampmEl) ampmEl.textContent = period;
-            const pulse = parseInt(sec, 10) % 2 === 0;
-            dotEls.forEach(d => d.classList.toggle('dim', !pulse));
+            // Steady colons (no blinking); only seconds digits tick
           }
         } catch (e) {}
       };
@@ -14489,7 +14488,7 @@
           if (typeof window.__almasaClearPerExamSchedule === 'function') window.__almasaClearPerExamSchedule();
           if (window.caches && typeof window.caches.keys === 'function') {
             const keys = await window.caches.keys();
-            await Promise.all(keys.map(k => (k.startsWith('almasa-cache-') && k !== 'almasa-cache-v241') ? caches.delete(k) : Promise.resolve()));
+            await Promise.all(keys.map(k => (k.startsWith('almasa-cache-') && k !== 'almasa-cache-v244') ? caches.delete(k) : Promise.resolve()));
           }
           if (navigator.serviceWorker && navigator.serviceWorker.controller) {
             navigator.serviceWorker.controller.postMessage({ type: 'CLEAR_OLD_CACHES' });
@@ -14506,7 +14505,7 @@
   </script>
 
   <!-- Staff/Admin-Only Hover Slot Peek Tooltip (v241) -->
-  <div id="staffSlotHoverTooltip" dir="rtl" class="hidden fixed z-[9999] pointer-events-none max-w-[320px] min-w-[230px] rounded-2xl bg-slate-900/95 text-white border border-sky-400/35 shadow-2xl p-3 text-right backdrop-blur-md"></div>
+  <div id="staffSlotHoverTooltip" dir="rtl" class="hidden fixed z-[9999] pointer-events-none max-w-[320px] min-w-[235px] rounded-2xl bg-white text-slate-800 border-2 border-sky-200 shadow-2xl p-2.5 text-right"></div>
   <script>
     (function initStaffSlotHoverPeek() {
       const tip = document.getElementById('staffSlotHoverTooltip');
@@ -14622,28 +14621,33 @@
           const matches = findBookingsForSlot(dateVal, slotVal);
           const eng = window.__almasaMriEngine;
 
+          tip.className = 'fixed z-[9999] pointer-events-none max-w-[320px] min-w-[235px] rounded-2xl bg-white text-slate-800 shadow-2xl p-2.5 text-right border-2 ' +
+            (st === 'confirmed' ? 'border-rose-300' : 'border-amber-300');
           if (!matches.length) {
-            tip.innerHTML = `<div class="text-xs font-bold text-slate-200">${st === 'confirmed' ? 'موعد مؤكد / مقفول' : 'موعد قيد الانتظار'}</div>`;
+            tip.innerHTML = `<div class="text-xs font-bold text-slate-700">${st === 'confirmed' ? 'موعد مؤكد / مقفول' : 'موعد قيد الانتظار'}</div>`;
           } else {
             tip.innerHTML = matches.map((b, i) => {
               const bSt = String(b.status || '').trim().toLowerCase();
               const isConf = (bSt === 'confirmed' || bSt === 'مؤكد');
+              const headBg = isConf ? 'bg-rose-50 border-rose-200' : 'bg-amber-50 border-amber-200';
               const badge = isConf
-                ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-emerald-500/20 text-emerald-300 border border-emerald-400/30">مؤكد</span>'
-                : '<span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-amber-500/20 text-amber-300 border border-amber-400/30">انتظار</span>';
+                ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-rose-100 text-rose-800 border border-rose-300">مؤكد / مقفول</span>'
+                : '<span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-amber-100 text-amber-800 border border-amber-300">انتظار</span>';
               const dur = eng ? eng.getDurationMinutes(b.serviceName || '', '') : 0;
-              const durBadge = dur > 0 ? `<span class="px-1.5 py-0.5 rounded bg-sky-500/20 text-sky-200 text-[10px] font-bold">${dur} د</span>` : '';
+              const durBadge = dur > 0 ? `<span class="px-1.5 py-0.5 rounded-md bg-sky-50 text-sky-800 border border-sky-200 text-[10px] font-extrabold">${dur} د</span>` : '';
               const ageTxt = b.customerAge ? ` (${esc(b.customerAge)} سنة)` : '';
               const timeTxt = eng ? eng.formatMins12Ar(eng.parseTimeToMins(b.time)) : esc(b.time);
               return `
-                <div class="${i > 0 ? 'mt-2 pt-2 border-t border-white/15' : ''} space-y-1">
-                  <div class="flex items-center justify-between gap-2">
-                    <span class="text-[11px] font-extrabold text-sky-300">${esc(b.code || 'حجز')}</span>
+                <div class="${i > 0 ? 'mt-2 pt-2 border-t border-slate-200' : ''} space-y-1.5">
+                  <div class="flex items-center justify-between gap-2 px-2 py-1 rounded-xl border ${headBg}">
+                    <span class="text-[11px] font-extrabold text-brand-800">${esc(b.code || 'حجز')}</span>
                     <div class="flex items-center gap-1">${durBadge}${badge}</div>
                   </div>
-                  <div class="text-xs font-extrabold text-white leading-snug">${esc(b.serviceName || 'فحص')}</div>
-                  <div class="text-[11px] text-slate-300 font-semibold">${esc(b.customerName || 'مريض')}${ageTxt}</div>
-                  <div class="text-[10.5px] text-slate-400 font-bold">الوقت: ${timeTxt}</div>
+                  <div class="text-xs font-extrabold text-slate-900 leading-snug px-0.5">${esc(b.serviceName || 'فحص')}</div>
+                  <div class="flex items-center justify-between gap-2 text-[11px] px-0.5">
+                    <span class="text-slate-700 font-bold">${esc(b.customerName || 'مريض')}${ageTxt}</span>
+                    <span class="text-slate-500 font-bold whitespace-nowrap">${timeTxt}</span>
+                  </div>
                 </div>
               `;
             }).join('');

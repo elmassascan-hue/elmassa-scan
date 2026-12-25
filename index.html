@@ -272,6 +272,70 @@
   <link rel="manifest" href="./manifest.json">
   <meta name="theme-color" content="#0c2d57">
   <link rel="apple-touch-icon" href="./icon-192.png">
+  <style id="almasa-staff-merged-wizard-css">
+    /* Staff/Admin ONLY: compact single-row device cards merged above Step 2 (v207) */
+    body.staff-merged-wizard #modalityGrid {
+      display: grid !important;
+      grid-template-columns: repeat(9, minmax(84px, 1fr)) !important;
+      gap: 6px !important;
+      overflow-x: auto !important;
+      padding-bottom: 4px !important;
+    }
+    @media (max-width: 900px) {
+      body.staff-merged-wizard #modalityGrid {
+        display: flex !important;
+        flex-wrap: nowrap !important;
+        overflow-x: auto !important;
+        gap: 6px !important;
+        -webkit-overflow-scrolling: touch;
+      }
+      body.staff-merged-wizard #modalityGrid > button {
+        flex: 0 0 92px !important;
+      }
+    }
+    body.staff-merged-wizard #modalityGrid > button {
+      padding: 6px 4px !important;
+      border-radius: 12px !important;
+      min-height: 0 !important;
+      gap: 4px !important;
+    }
+    body.staff-merged-wizard #modalityGrid > button img,
+    body.staff-merged-wizard #modalityGrid > button svg {
+      max-height: 30px !important;
+      height: 30px !important;
+      width: auto !important;
+      object-fit: contain !important;
+    }
+    body.staff-merged-wizard #modalityGrid > button .w-12,
+    body.staff-merged-wizard #modalityGrid > button .h-12,
+    body.staff-merged-wizard #modalityGrid > button .w-14,
+    body.staff-merged-wizard #modalityGrid > button .h-14 {
+      width: 34px !important;
+      height: 34px !important;
+    }
+    body.staff-merged-wizard #modalityGrid > button span,
+    body.staff-merged-wizard #modalityGrid > button p,
+    body.staff-merged-wizard #modalityGrid > button div {
+      font-size: 10.5px !important;
+      line-height: 1.2 !important;
+    }
+    body.staff-merged-wizard #modalityGrid > button .text-slate-400,
+    body.staff-merged-wizard #modalityGrid > button .text-\[10px\],
+    body.staff-merged-wizard #modalityGrid > button .text-\[11px\] {
+      font-size: 9px !important;
+    }
+    body.staff-merged-wizard #bookingStep1 {
+      margin-bottom: 10px !important;
+    }
+    body.staff-merged-wizard #bookingStep1 [data-wizard-go="2"],
+    body.staff-merged-wizard #bookingStep2 [data-wizard-go="1"],
+    body.staff-merged-wizard #wizardStepTabs button[data-wizard-step="1"] {
+      display: none !important;
+    }
+    body.staff-merged-wizard #todayTrackCardWrapper {
+      display: none !important;
+    }
+  </style>
 </head>
 <body class="font-cairo antialiased min-h-screen">
 
@@ -4292,25 +4356,47 @@
         }
       }
 
+      function isStaffMergedWizardMode() {
+        try {
+          const sp = new URLSearchParams(window.location.search);
+          const m = (sp.get('mode') || '').toLowerCase();
+          if (m === 'staff' || m === 'admin') return true;
+        } catch (e) {}
+        try {
+          if (typeof isStaffMode !== 'undefined' && isStaffMode) return true;
+        } catch (e) {}
+        try {
+          if (typeof window.__almasaIsAdminLoggedIn === 'function' && window.__almasaIsAdminLoggedIn()) return true;
+        } catch (e) {}
+        return !!sessionStorage.getItem('almasa_active_staff');
+      }
+
       function setBookingStep(step, doScroll) {
+        const merged = isStaffMergedWizardMode();
+        document.body.classList.toggle('staff-merged-wizard', merged);
         if (step === 3 && typeof window.__almasaSyncSecretaryToggle === 'function') window.__almasaSyncSecretaryToggle();
-        currentBookingStep = Math.min(3, Math.max(1, Number(step) || 1));
+        let target = Math.min(3, Math.max(1, Number(step) || 1));
+        if (merged && target === 1) target = 2; // Reception merges Step 1 into Step 2 (only 2 steps total!)
+        currentBookingStep = target;
         [1, 2, 3].forEach(n => {
           const panel = document.getElementById(`bookingStep${n}`);
-          if (panel) panel.classList.toggle('hidden', n !== currentBookingStep);
+          if (!panel) return;
+          if (merged && currentBookingStep === 2 && (n === 1 || n === 2)) {
+            panel.classList.remove('hidden');
+          } else {
+            panel.classList.toggle('hidden', n !== currentBookingStep);
+          }
         });
         const trackWrap = document.getElementById('todayTrackCardWrapper');
-        if (trackWrap) trackWrap.classList.toggle('hidden', currentBookingStep !== 1);
+        if (trackWrap) trackWrap.classList.toggle('hidden', merged ? true : currentBookingStep !== 1);
         const infoCard = document.getElementById('centerInfoCard');
-        if (infoCard) infoCard.classList.toggle('hidden', currentBookingStep !== 1);
+        if (infoCard) infoCard.classList.toggle('hidden', merged ? true : currentBookingStep !== 1);
 
-        const stepTitles = {
-          1: 'اختر نوع الفحص',
-          2: 'الروشتة والميعاد',
-          3: 'بياناتك والتأكيد'
-        };
+        const stepTitles = merged
+          ? { 2: 'نوع الفحص والميعاد', 3: 'بيانات المريض والتأكيد' }
+          : { 1: 'اختر نوع الفحص', 2: 'الروشتة والميعاد', 3: 'بياناتك والتأكيد' };
         const titleEl = document.getElementById('wizardStepTitle');
-        if (titleEl) titleEl.textContent = stepTitles[currentBookingStep] || stepTitles[1];
+        if (titleEl) titleEl.textContent = stepTitles[currentBookingStep] || (merged ? stepTitles[2] : stepTitles[1]);
         const counterEl = document.getElementById('wizardStepCounter');
         if (counterEl) counterEl.textContent = `خطوة ${currentBookingStep} من 3`;
 
@@ -12873,6 +12959,7 @@
       window.__almasaSyncStaffPatientFields = applyStaffFieldsLayout;
       setPayType('cash');
       applyStaffFieldsLayout();
+        document.body.classList.toggle('staff-merged-wizard', isStaffPortalContext());
       setTimeout(applyStaffFieldsLayout, 400);
       document.addEventListener('click', () => setTimeout(applyStaffFieldsLayout, 150), true);
     })();

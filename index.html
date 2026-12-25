@@ -489,6 +489,16 @@
     }
   }
 </style>
+
+<style id="almasa-v237-staff-2bar">
+  /* Staff merged 2-step wizard: show 2 progress lines matching "خطوة 1/2 من 2" */
+  body.staff-merged-wizard #wizardProgressBar > .grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+  body.staff-merged-wizard #wizardProgressBar .wizard-step-tab[data-wizard-go="2"] {
+    display: none !important;
+  }
+</style>
 </head>
 <body class="font-cairo antialiased min-h-screen">
 
@@ -1230,15 +1240,15 @@
                     <button type="button" id="patientPayInsBtn" class="py-1.5 px-3 rounded-lg text-xs font-extrabold border transition bg-white text-slate-700 border-slate-200 hover:bg-slate-50">تعاقد (شركة تأمين)</button>
                   </div>
                 </div>
-                <div id="patientInsuranceBox" class="hidden relative">
+                <div id="patientInsuranceBox" class="hidden">
                   <label for="patientInsuranceInput" class="block text-[11.5px] font-bold text-slate-700 mb-1">اختر شركة التأمين / جهة التعاقد <span class="text-rose-500">*</span></label>
                   <div class="relative">
                     <input type="text" id="patientInsuranceInput" autocomplete="off" placeholder="اضغط لاختيار أو بحث اسم الشركة..." class="w-full border border-slate-300 rounded-xl pr-3 pl-9 py-2 text-xs sm:text-sm font-bold text-right focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-brand-500 bg-white cursor-pointer">
                     <button type="button" id="patientInsuranceToggleBtn" tabindex="-1" aria-label="عرض قائمة الشركات" class="absolute left-1.5 top-1/2 -translate-y-1/2 w-7 h-7 flex items-center justify-center rounded-lg text-slate-500 hover:text-brand-700 hover:bg-slate-100 transition">
                       <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
                     </button>
+                    <div id="patientInsuranceMenu" class="hidden absolute left-0 right-0 top-full mt-1 z-[90] bg-white border border-slate-200 rounded-xl shadow-2xl max-h-56 overflow-y-auto text-right divide-y divide-slate-100"></div>
                   </div>
-                  <div id="patientInsuranceMenu" class="hidden absolute left-0 right-0 top-full mt-1 z-50 bg-white border border-slate-200 rounded-xl shadow-2xl max-h-56 overflow-y-auto text-right divide-y divide-slate-100"></div>
                   <p class="text-[10.5px] font-semibold text-amber-800 bg-amber-50 border border-amber-200 rounded-lg px-2.5 py-1.5 mt-1.5 leading-relaxed">حالات التعاقد يتم تحديد قيمتها وفق لائحة الشركة المعتمدة بالمركز (زر معرفة السعر مخصص للحجز النقدي فقط).</p>
                 </div>
               </div>
@@ -2180,10 +2190,14 @@
           <i data-lucide="share-2" class="w-4 h-4"></i>
           إرسال الروشتة مع التفاصيل
         </button>
+        <a id="modalWhatsappBtn" href="#" target="_blank" rel="noopener noreferrer" class="w-full py-2.5 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs sm:text-sm flex items-center justify-center gap-1.5 whitespace-nowrap transition shadow-md">
+          <i data-lucide="message-circle" class="w-4 h-4"></i>
+          إرسال تفاصيل الحجز على واتساب المركز
+        </a>
         <div id="modalReminderBox" class="hidden rounded-xl bg-amber-50 border border-amber-200 p-2 space-y-1.5">
           <div class="flex items-center justify-between gap-2">
             <span class="text-[11px] font-extrabold text-amber-900 flex items-center gap-1">
-              <span>🔔 تم تفعيل التذكير قبل الموعد بساعتين</span>
+              <span>🔔 تم تفعيل التذكير داخل التطبيق قبل الموعد بساعتين</span>
             </span>
             <button type="button" id="modalTestBeepBtn" class="text-[10px] font-bold px-2 py-0.5 rounded-md bg-white border border-amber-300 text-amber-800 hover:bg-amber-100 transition whitespace-nowrap">🔊 تجربة الصوت</button>
           </div>
@@ -2192,10 +2206,6 @@
             <a id="modalGcalBtn" href="#" target="_blank" rel="noopener noreferrer" class="py-1.5 px-2 rounded-lg bg-white hover:bg-amber-100 text-amber-900 border border-amber-300 font-bold text-[10.5px] flex items-center justify-center gap-1 transition whitespace-nowrap">تقويم Google</a>
           </div>
         </div>
-        <a id="modalWhatsappBtn" href="#" target="_blank" rel="noopener noreferrer" class="w-full py-2 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs sm:text-sm flex items-center justify-center gap-1.5 whitespace-nowrap transition">
-          <i data-lucide="message-circle" class="w-4 h-4"></i>
-          إرسال على واتساب المركز
-        </a>
         <a id="modalSmsBtn" href="#" class="w-full py-2 px-3 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-bold text-xs sm:text-sm flex items-center justify-center gap-1.5 whitespace-nowrap transition">
           <i data-lucide="message-square-text" class="w-4 h-4"></i>
           إرسال رسالة SMS
@@ -7621,6 +7631,17 @@
         if (dateEl) dateEl.value = curDate;
         clearPrescription();
         if (typeof window.__almasaClearPerExamSchedule === 'function') window.__almasaClearPerExamSchedule();
+        if (typeof window.__almasaResetPatientPayType === 'function') window.__almasaResetPatientPayType();
+        window.__almasaMriOverrideAcceptedOnce = false;
+        window.__almasaMriOverrideActorName = '';
+        const __clinNotice = document.getElementById('clinicalScheduleNotice');
+        if (__clinNotice) { __clinNotice.classList.add('hidden'); __clinNotice.textContent = ''; }
+        const __staffInsInp = document.getElementById('staffInsuranceCompany');
+        if (__staffInsInp) __staffInsInp.value = '';
+        const __staffPayCash = document.getElementById('staffPayCashBtn');
+        if (__staffPayCash && document.getElementById('staffPayType')?.value === 'insurance') {
+          try { __staffPayCash.click(); } catch (_) {}
+        }
         if (typeof renderModalityGrid === 'function') renderModalityGrid();
         if (typeof renderSelectedExams === 'function') renderSelectedExams();
         if (typeof renderSuggestedTimeSlots === 'function') renderSuggestedTimeSlots();
@@ -7628,6 +7649,17 @@
         if (typeof setBookingStep === 'function') setBookingStep(1, false);
         if (typeof syncSelectedModalityUI === 'function') syncSelectedModalityUI();
         renderAll();
+        // Auto cache-refresh: pull fresh live bookings from server after each completed action
+        try {
+          if (typeof syncBookingsFromSheet === 'function') {
+            setTimeout(() => { try { syncBookingsFromSheet(true); } catch (_) {} }, 350);
+          }
+          if (window.caches && typeof window.caches.keys === 'function') {
+            window.caches.keys().then(keys => {
+              keys.forEach(k => { if (k.startsWith('almasa-cache-') && k !== 'almasa-cache-v237') caches.delete(k).catch(() => {}); });
+            }).catch(() => {});
+          }
+        } catch (_) {}
         if (showMsg) showToast('تم إلغاء الطلب وتفريغ البيانات');
       }
 
@@ -8202,7 +8234,7 @@
             if (dur <= 0) return;
             let eDate = dateVal;
             let eTime = selectedTime;
-            if (__tagParts.length > 0) {
+            if (__listToCheck.length > 1 && __tagParts.length > 0) {
               const matched = __tagParts.find(tp => tp.includes(eName.slice(0, 12))) || __tagParts[idx];
               if (matched) {
                 const dm = matched.match(/(\d{4}-\d{2}-\d{2})/);
@@ -8404,9 +8436,11 @@
             <p><strong>السعر:</strong> يُحدد عند تواصل المركز وتأكيد الموعد</p>
             ${hasRx ? `<div class="pt-1.5 flex items-center gap-2"><img src="${newBooking.prescriptionImage}" alt="الروشتة" class="w-11 h-11 rounded-lg object-cover border border-emerald-200"><p class="text-emerald-700 font-bold">تم إرفاق صورة الروشتة ✓</p></div>` : ''}
           `;
-          const centerSmsTarget = state.settings.smsPhone || state.settings.whatsapp;
+          const centerSmsTarget = state.settings.smsPhone || state.settings.whatsapp || '01002915573';
+          const centerWaTarget = state.settings.whatsapp || '01002915573';
+          const centerWaUrl = buildWhatsappLink(centerWaTarget, msgText);
           document.getElementById('modalCenterPhoneLabel').textContent = centerSmsTarget;
-          document.getElementById('modalWhatsappBtn').href = buildWhatsappLink(state.settings.whatsapp, msgText);
+          document.getElementById('modalWhatsappBtn').href = centerWaUrl;
           document.getElementById('modalSmsBtn').href = buildSmsLink(centerSmsTarget, msgText);
           if (typeof window.__almasaSetupBookingReminder === 'function') {
             window.__almasaSetupBookingReminder(newBooking, !!isStaffBooking);
@@ -8415,6 +8449,10 @@
           const modal = document.getElementById('successModal');
           modal.classList.remove('hidden');
           modal.classList.add('flex');
+          try {
+            window.open(centerWaUrl, '_blank', 'noopener');
+          } catch (err) {}
+          showToast(`✓ تم تسجيل الحجز (${newBooking.code}) وتفعيل التنبيه — جارٍ فتح واتساب المركز`);
         }
 
         if (window.__almasaSyncSecretaryToggle) window.__almasaSyncSecretaryToggle();
@@ -13868,7 +13906,9 @@
         const allBookings = (bridge && typeof bridge.getBookings === 'function') ? bridge.getBookings() : [];
         const existingMri = [];
         allBookings.forEach(b => {
-          if (!b || b.status === 'cancelled') return;
+          if (!b) return;
+          const __stRaw = String(b.status || '').trim().toLowerCase();
+          if (__stRaw === 'cancelled' || __stRaw === 'ملغي' || __stRaw === 'ملغى') return;
           if (excludeBookingId && b.id === excludeBookingId) return;
           extractExamItemsFromBooking(b).forEach(it => existingMri.push(it));
         });
@@ -14044,15 +14084,17 @@
 
       const renderMenu = (q) => {
         const list = getCompanies();
+        const curVal = String(insInp.value || '').trim();
         const query = String(q || '').trim().toLowerCase();
         const filtered = query ? list.filter(c => c.toLowerCase().includes(query)) : list;
         if (!filtered.length) {
           insMenu.innerHTML = '<div class="px-3 py-2 text-xs text-slate-400 text-right">لا توجد شركة مطابقة</div>';
           return;
         }
-        insMenu.innerHTML = filtered.map(c =>
-          `<button type="button" data-pat-ins="${c.replace(/"/g, '&quot;')}" class="w-full text-right px-3 py-2 text-xs font-bold text-slate-800 hover:bg-brand-50 hover:text-brand-800 border-b border-slate-100 last:border-b-0 transition">${c}</button>`
-        ).join('');
+        insMenu.innerHTML = filtered.map(c => {
+          const isSel = c === curVal;
+          return `<button type="button" data-pat-ins="${c.replace(/"/g, '&quot;')}" class="w-full text-right px-3 py-2 text-xs font-bold ${isSel ? 'bg-brand-50 text-brand-800' : 'text-slate-800'} hover:bg-brand-50 hover:text-brand-800 border-b border-slate-100 last:border-b-0 transition flex items-center justify-between gap-2"><span>${c}</span>${isSel ? '<span class="text-brand-700 font-extrabold text-[11px]">✓</span>' : ''}</button>`;
+        }).join('');
         insMenu.querySelectorAll('[data-pat-ins]').forEach(btn => {
           btn.addEventListener('mousedown', (e) => {
             e.preventDefault();
@@ -14094,7 +14136,12 @@
         setMode('insurance');
         setTimeout(() => { insInp.focus(); renderMenu(insInp.value); insMenu.classList.remove('hidden'); }, 60);
       });
-      insInp.addEventListener('focus', () => { renderMenu(insInp.value); insMenu.classList.remove('hidden'); });
+      insInp.addEventListener('focus', () => {
+        const list = getCompanies();
+        const isExact = list.includes(String(insInp.value || '').trim());
+        renderMenu(isExact ? '' : insInp.value);
+        insMenu.classList.remove('hidden');
+      });
       insInp.addEventListener('input', () => { renderMenu(insInp.value); insMenu.classList.remove('hidden'); });
       const insToggleBtn = document.getElementById('patientInsuranceToggleBtn');
       if (insToggleBtn) {
@@ -14102,7 +14149,7 @@
           e.preventDefault();
           const isHidden = insMenu.classList.contains('hidden');
           if (isHidden) {
-            renderMenu(insInp.value);
+            renderMenu('');
             insMenu.classList.remove('hidden');
             insInp.focus();
           } else {
@@ -14111,10 +14158,10 @@
         });
       }
       insInp.addEventListener('click', () => {
-        if (insMenu.classList.contains('hidden')) {
-          renderMenu(insInp.value);
-          insMenu.classList.remove('hidden');
-        }
+        const list = getCompanies();
+        const isExact = list.includes(String(insInp.value || '').trim());
+        renderMenu(isExact ? '' : insInp.value);
+        insMenu.classList.remove('hidden');
       });
       insInp.addEventListener('blur', () => setTimeout(() => insMenu.classList.add('hidden'), 180));
 
@@ -14228,5 +14275,31 @@
     })();
   </script>
 
+
+  <!-- Auto Cache Refresh Helper (v235) -->
+  <script>
+    (function() {
+      window.__almasaForceCacheRefresh = async function() {
+        try {
+          window.__almasaMriOverrideAcceptedOnce = false;
+          window.__almasaMriOverrideActorName = '';
+          if (typeof window.__almasaClearPerExamSchedule === 'function') window.__almasaClearPerExamSchedule();
+          if (window.caches && typeof window.caches.keys === 'function') {
+            const keys = await window.caches.keys();
+            await Promise.all(keys.map(k => (k.startsWith('almasa-cache-') && k !== 'almasa-cache-v237') ? caches.delete(k) : Promise.resolve()));
+          }
+          if (navigator.serviceWorker && navigator.serviceWorker.controller) {
+            navigator.serviceWorker.controller.postMessage({ type: 'CLEAR_OLD_CACHES' });
+          }
+        } catch (_) {}
+      };
+      // Automatically ask SW to clean old caches once on load
+      window.addEventListener('load', () => {
+        if (navigator.serviceWorker && navigator.serviceWorker.controller) {
+          try { navigator.serviceWorker.controller.postMessage({ type: 'CLEAR_OLD_CACHES' }); } catch (_) {}
+        }
+      });
+    })();
+  </script>
 </body>
 </html>

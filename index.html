@@ -7796,7 +7796,7 @@
           }
           if (window.caches && typeof window.caches.keys === 'function') {
             window.caches.keys().then(keys => {
-              keys.forEach(k => { if (k.startsWith('almasa-cache-') && k !== 'almasa-cache-v245') caches.delete(k).catch(() => {}); });
+              keys.forEach(k => { if (k.startsWith('almasa-cache-') && k !== 'almasa-cache-v246') caches.delete(k).catch(() => {}); });
             }).catch(() => {});
           }
         } catch (_) {}
@@ -8593,13 +8593,17 @@
             window.__almasaSetupBookingReminder(newBooking, !!isStaffBooking);
           }
 
+          let __waPopupOk = false;
+          try {
+            const __w = window.open(centerWaUrl, '_blank', 'noopener');
+            __waPopupOk = !!__w;
+          } catch (err) {}
           const modal = document.getElementById('successModal');
           modal.classList.remove('hidden');
           modal.classList.add('flex');
-          try {
-            window.open(centerWaUrl, '_blank', 'noopener');
-          } catch (err) {}
-          showToast(`✓ تم تسجيل الحجز (${newBooking.code}) وتفعيل التنبيه — جارٍ فتح واتساب المركز`);
+          showToast(__waPopupOk
+            ? `✓ تم تسجيل الحجز (${newBooking.code}) وتفعيل التنبيه — تم فتح واتساب المركز`
+            : `✓ تم تسجيل الحجز (${newBooking.code}) — اضغط زر «إرسال على واتساب المركز» لإرسال التفاصيل`);
         }
 
         if (window.__almasaSyncSecretaryToggle) window.__almasaSyncSecretaryToggle();
@@ -13052,7 +13056,8 @@
         const timeParts = String(b.time || '').split(',').map(x => x.trim()).filter(Boolean);
         const scheds = (br && br.getExamSchedules) ? br.getExamSchedules(b) : [];
         const flexScheds = parseFlexibleNoteSchedules(b.notes);
-        const allScheds = (Array.isArray(scheds) && scheds.length) ? scheds : flexScheds;
+        const allSchedsRaw = (Array.isArray(scheds) && scheds.length) ? scheds : flexScheds;
+        const allScheds = allSchedsRaw.map(s => ({ ...s, __used: false }));
 
         const ageLabel = extractAgeFromBooking(b);
         const regDate = formatCreatedAt(b.createdAt);
@@ -13088,15 +13093,17 @@
 
         return examParts.map((examName, idx) => {
           const eDev = detectExamDevice(examName, '');
-          // Match schedule entry by index, device keyword, or name
-          let sc = allScheds[idx] || null;
-          if (!sc || allScheds.length > 0) {
-            const devMatch = allScheds.find(s => detectExamDevice(s.name || s.device || '', '') === eDev && !s.__used);
-            if (devMatch) {
-              sc = devMatch;
-            } else if (allScheds[idx]) {
-              sc = allScheds[idx];
-            }
+          // Match schedule entry strictly 1-to-1: exact index first (if same length), else unused same-name/same-device
+          let sc = null;
+          if (allScheds.length === examParts.length && allScheds[idx] && !allScheds[idx].__used) {
+            sc = allScheds[idx];
+            sc.__used = true;
+          } else {
+            const normEq = (s) => String(s || '').trim().toLowerCase().replace(/[أإآ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي');
+            const nameMatch = allScheds.find(s => !s.__used && normEq(s.name || '') === normEq(examName));
+            const devMatch = allScheds.find(s => !s.__used && detectExamDevice(s.name || s.device || '', '') === eDev);
+            sc = nameMatch || devMatch || (allScheds[idx] && !allScheds[idx].__used ? allScheds[idx] : null);
+            if (sc) sc.__used = true;
           }
           const eDate = normIsoDate((sc && sc.date) ? sc.date : b.date);
           const eTime = (sc && sc.time) ? sc.time : (timeParts[idx] || timeParts[0] || b.time || '');
@@ -14497,7 +14504,7 @@
           if (typeof window.__almasaClearPerExamSchedule === 'function') window.__almasaClearPerExamSchedule();
           if (window.caches && typeof window.caches.keys === 'function') {
             const keys = await window.caches.keys();
-            await Promise.all(keys.map(k => (k.startsWith('almasa-cache-') && k !== 'almasa-cache-v245') ? caches.delete(k) : Promise.resolve()));
+            await Promise.all(keys.map(k => (k.startsWith('almasa-cache-') && k !== 'almasa-cache-v246') ? caches.delete(k) : Promise.resolve()));
           }
           if (navigator.serviceWorker && navigator.serviceWorker.controller) {
             navigator.serviceWorker.controller.postMessage({ type: 'CLEAR_OLD_CACHES' });

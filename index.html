@@ -489,7 +489,7 @@
             <span>مركز الماسة للأشعة — الإسماعيلية</span>
           </div>
           <h2 class="text-slate-900 font-extrabold text-base sm:text-lg leading-tight whitespace-nowrap">بوابة دخول الإدارة والسكرتارية</h2>
-          <p id="staffPortalSubtitle" class="text-[11px] text-slate-500 whitespace-nowrap">سجّلي دخولك باسمك وكلمة المرور لفتح الحجوزات.</p>
+          <p id="staffPortalSubtitle" class="text-[11px] text-slate-500 whitespace-nowrap">سجّلي دخولك ببيانات حسابك.</p>
         </div>
 
         <div class="grid grid-cols-2 gap-1.5 bg-slate-100 p-1 rounded-2xl">
@@ -542,7 +542,7 @@
             <div class="pt-2">
               <button type="submit" id="staffPortalAdminSubmitBtn" class="w-full py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-sm font-extrabold transition shadow-sm flex items-center justify-center gap-1.5 whitespace-nowrap">
                 <i data-lucide="shield-check" class="w-4 h-4 shrink-0"></i>
-                <span>دخول الأدمن (فتح كل التابات)</span>
+                <span>دخول الأدمن</span>
               </button>
             </div>
           </form>
@@ -626,6 +626,10 @@
       <div class="flex items-center gap-2 min-w-0">
         <span class="w-2 h-2 rounded-full bg-emerald-400 shrink-0 shadow-[0_0_6px_rgba(52,211,153,0.85)]"></span>
         <span id="patientWelcomeText" class="font-extrabold text-brand-900 truncate"></span>
+      <button type="button" id="openStaffSheetBtn" class="hidden shrink-0 inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200/90 text-[10.5px] font-extrabold transition whitespace-nowrap" title="فتح شيت الحجوزات">
+        <i data-lucide="sheet" class="w-3 h-3 text-emerald-600 shrink-0"></i>
+        <span>شيت الحجوزات</span>
+      </button>
       </div>
       <span id="patientWelcomeSub" class="text-[10.5px] font-bold text-sky-700 whitespace-nowrap shrink-0"></span>
     </div>
@@ -1442,6 +1446,10 @@
                 إعدادات المركز
               </button>
             </div>
+            <a href="https://docs.google.com/spreadsheets/d/12UUsbYRtL13KUD8ztPSbJvdNryPEkny9SJhTxH8XsEg/edit#gid=1895645717" target="_blank" rel="noopener noreferrer" id="openMasterSheetBtn" class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold flex items-center gap-1.5 shadow-sm transition whitespace-nowrap">
+              <i data-lucide="sheet" class="w-3.5 h-3.5 shrink-0"></i>
+              <span>فتح Google Sheet</span>
+            </a>
             <button type="button" id="adminLogoutBtn" class="px-3 py-1.5 rounded-xl border border-rose-200 text-rose-600 hover:bg-rose-50 text-xs font-bold flex items-center gap-1 transition">
               <i data-lucide="log-out" class="w-3.5 h-3.5"></i>
               خروج
@@ -1687,6 +1695,28 @@
                 حفظ ومزامنة الآن
               </button>
             </div>
+
+            <!-- شيت السكرتارية المنفصل (الحجوزات فقط — آمن v192) -->
+            <div class="mt-3 pt-3 border-t border-emerald-200/70 space-y-2">
+              <div class="flex items-center justify-between gap-2 flex-wrap">
+                <p class="text-xs font-extrabold text-slate-800 flex items-center gap-1.5">
+                  <i data-lucide="shield-check" class="w-4 h-4 text-emerald-600 shrink-0"></i>
+                  <span>رابط شيت السكرتارية المنفصل (الحجوزات فقط)</span>
+                </p>
+                <span class="text-[10px] font-bold bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded-full">معزول وآمن</span>
+              </div>
+              <p class="text-[11px] text-slate-500 leading-relaxed">
+                أنشئ شيت جوجل منفصل للسكرتارية واستخدم فيه المعادلة دي لعرض تاب الحجوزات فقط بدون باقي التابات الحساسة:
+              </p>
+              <div dir="ltr" class="bg-slate-900 text-emerald-300 text-[10.5px] font-mono px-3 py-2 rounded-xl overflow-x-auto select-all">=IMPORTRANGE("12UUsbYRtL13KUD8ztPSbJvdNryPEkny9SJhTxH8XsEg", "الحجوزات!A:K")</div>
+              <div class="flex flex-col sm:flex-row gap-2">
+                <input type="url" id="setStaffSheetUrl" dir="ltr" placeholder="https://docs.google.com/spreadsheets/d/... (رابط شيت السكرتارية المنفصل)" class="flex-1 text-left border border-slate-300 rounded-xl px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-emerald-500 bg-white">
+                <button type="button" id="saveStaffSheetUrlBtn" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold flex items-center justify-center gap-1.5 transition shrink-0">
+                  <i data-lucide="save" class="w-3.5 h-3.5"></i>
+                  <span>حفظ رابط السكرتارية</span>
+                </button>
+              </div>
+            </div>
             <p id="sheetSyncStatusText" class="hidden text-xs font-bold rounded-xl px-3 py-2 border"></p>
           </div>
 
@@ -1829,7 +1859,7 @@
             <i data-lucide="calendar-clock" class="w-5 h-5"></i>
           </div>
           <div>
-            <h3 class="font-extrabold text-slate-800 text-base">تحديد / تعديل مواعيد الفحوصات</h3>
+            <h3 class="font-extrabold text-slate-800 text-base">تعديل الفحص والموعد</h3>
             <p id="rescheduleSubtitle" class="text-xs text-slate-500"></p>
           </div>
         </div>
@@ -2162,6 +2192,7 @@
             whatsapp: '201002915573',
             smsPhone: '01002915573',
             sheetUrl: 'https://script.google.com/macros/s/AKfycbySuyRHuWXapX7trIuI_u1FnmLSEK0MEdNqo9iPfkx-_mEtJk512xzpUxf3r-4BkO4T/exec',
+            staffSheetUrl: '',
             appUrl: 'https://elmassascan-hue.github.io/elmassa-scan/',
             staffAccounts: [
               { id: 'st-1', name: 'سكرتارية 1', password: '1111' }
@@ -2572,14 +2603,41 @@
         `;
 
         const listEl = document.getElementById('rescheduleExamsList');
-        listEl.innerHTML = schedules.map((ex, idx) => `
+        let dlEl = document.getElementById('rescheduleExamsDatalist');
+        if (!dlEl) {
+          dlEl = document.createElement('datalist');
+          dlEl.id = 'rescheduleExamsDatalist';
+          document.body.appendChild(dlEl);
+        }
+        dlEl.innerHTML = (Array.isArray(state.services) ? state.services : [])
+          .map(srv => `<option value="${escapeHtml(srv.name)}">${escapeHtml(srv.category || '')} — ${Number(srv.price) || 0} ${escapeHtml(state.settings.currency || 'ج.م')}</option>`)
+          .join('');
+
+        const perExamDefaultPrice = schedules.length === 1
+          ? (Number(booking.price) || 0)
+          : Math.round((Number(booking.price) || 0) / Math.max(1, schedules.length));
+
+        listEl.innerHTML = schedules.map((ex, idx) => {
+          const matchedSrv = (Array.isArray(state.services) ? state.services : []).find(srv => String(srv.name || '').trim() === String(ex.name || '').trim());
+          const initPrice = matchedSrv ? (Number(matchedSrv.price) || 0) : perExamDefaultPrice;
+          return `
           <div class="bg-slate-50 border border-slate-200 rounded-2xl p-3 space-y-2.5" data-reschedule-exam-row="${idx}">
-            <div class="flex items-start justify-between gap-2">
-              <div class="flex items-start gap-2 min-w-0">
-                <span class="w-5 h-5 rounded-full bg-brand-700 text-white text-[10px] font-extrabold flex items-center justify-center shrink-0 mt-0.5">${idx + 1}</span>
-                <span class="font-bold text-slate-800 text-xs leading-snug" data-exam-name>${escapeHtml(ex.name)}</span>
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2 min-w-0 flex-1">
+                <span class="w-5 h-5 rounded-full bg-brand-700 text-white text-[10px] font-extrabold flex items-center justify-center shrink-0">${idx + 1}</span>
+                <span class="text-[11px] font-bold text-slate-600 whitespace-nowrap">اسم الفحص (قابل للتعديل):</span>
               </div>
-              <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-white border border-slate-200 text-slate-600 whitespace-nowrap shrink-0">${escapeHtml(ex.device)}</span>
+              <span data-exam-device-badge="${idx}" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-white border border-slate-200 text-slate-600 whitespace-nowrap shrink-0">${escapeHtml(ex.device)}</span>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+              <div class="sm:col-span-2">
+                <input type="text" data-exam-name-input="${idx}" list="rescheduleExamsDatalist" value="${escapeHtml(ex.name)}" placeholder="ابحث عن الفحص أو اكتبه..."
+                  class="w-full border border-slate-300 rounded-xl px-2.5 py-1.5 text-xs font-bold bg-white text-slate-800 focus:outline-none focus:ring-2 focus:ring-sky-500">
+              </div>
+              <div>
+                <input type="number" min="0" step="1" data-exam-price-input="${idx}" value="${initPrice}" placeholder="السعر"
+                  class="w-full border border-slate-300 rounded-xl px-2.5 py-1.5 text-xs font-bold bg-white text-slate-800 focus:outline-none focus:ring-2 focus:ring-sky-500" title="سعر الفحص">
+              </div>
             </div>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
               <div>
@@ -2596,7 +2654,27 @@
               </div>
             </div>
           </div>
-        `).join('');
+        `; }).join('');
+
+        // Live auto-fill price & device badge when editing exam name
+        listEl.querySelectorAll('[data-exam-name-input]').forEach(inp => {
+          const rIdx = inp.getAttribute('data-exam-name-input');
+          const priceInp = listEl.querySelector(`[data-exam-price-input="${rIdx}"]`);
+          const devBadge = listEl.querySelector(`[data-exam-device-badge="${rIdx}"]`);
+          const syncExamMeta = () => {
+            const val = String(inp.value || '').trim();
+            const found = (Array.isArray(state.services) ? state.services : []).find(srv => String(srv.name || '').trim() === val);
+            if (found && priceInp) priceInp.value = Number(found.price) || 0;
+            if (devBadge) devBadge.textContent = detectDeviceFromText(val);
+          };
+          inp.addEventListener('change', syncExamMeta);
+          inp.addEventListener('input', () => {
+            const val = String(inp.value || '').trim();
+            if (devBadge) devBadge.textContent = detectDeviceFromText(val);
+            const found = (Array.isArray(state.services) ? state.services : []).find(srv => String(srv.name || '').trim() === val);
+            if (found && priceInp) priceInp.value = Number(found.price) || 0;
+          });
+        });
 
         const applyAllBtn = document.getElementById('applyFirstScheduleAllBtn');
         if (applyAllBtn) {
@@ -2631,10 +2709,12 @@
 
         const updatedSchedules = [];
         for (const row of rows) {
-          const nameEl = row.querySelector('[data-exam-name]');
+          const nameInp = row.querySelector('[data-exam-name-input]');
+          const priceInp = row.querySelector('[data-exam-price-input]');
           const dateEl = row.querySelector('[data-exam-date]');
           const timeEl = row.querySelector('[data-exam-time]');
-          const name = nameEl ? nameEl.textContent.trim() : '';
+          const name = nameInp ? nameInp.value.trim() : '';
+          const rowPrice = priceInp ? (Number(priceInp.value) || 0) : 0;
           const date = dateEl ? dateEl.value : '';
           const time = timeEl ? timeEl.value : '';
           if (!date || !time) {
@@ -2645,7 +2725,8 @@
             name,
             device: detectDeviceFromText(name),
             date,
-            time
+            time,
+            price: rowPrice
           });
         }
 
@@ -2656,12 +2737,17 @@
         const sorted = [...updatedSchedules].sort((a, b) => `${a.date} ${a.time}`.localeCompare(`${b.date} ${b.time}`));
         const actorName = getActiveStaffName();
         const actorTs = formatAuditTimestamp();
+        const newServiceName = updatedSchedules.map(x => x.name).filter(Boolean).join(' + ');
+        const newTotalPrice = updatedSchedules.reduce((sum, x) => sum + (Number(x.price) || 0), 0);
+        const examChanged = String(item.serviceName || '').trim() !== newServiceName;
+        if (newServiceName) item.serviceName = newServiceName;
+        if (newTotalPrice > 0 || examChanged) item.price = newTotalPrice;
         item.examSchedules = updatedSchedules;
         item.date = sorted[0].date;
         item.time = sorted[0].time;
         item.modifiedBy = actorName;
         item.lastActionBy = actorName;
-        item.lastActionLabel = 'تعديل الموعد';
+        item.lastActionLabel = examChanged ? 'تعديل الفحص والموعد' : 'تعديل الموعد';
         item.lastActionAt = actorTs;
         if (autoConfirm) item.status = 'confirmed';
 
@@ -2678,10 +2764,17 @@
         pushBookingActionToSheet({
           action: 'reschedule',
           code: item.code,
+          phone: item.customerPhone,
+          serviceName: item.serviceName,
+          price: item.price,
           date: item.date,
           time: item.time,
           status: item.status,
           notes: item.notes
+        }).then(r => {
+          if (r && !r.ok && !r.skipped) {
+            showToast('⚠️ تم التعديل محلياً لكن تعذر الحفظ في الشيت: ' + (r.message || 'تأكد من وجود الكود'));
+          }
         });
 
         const patientPhone = item.customerPhone.startsWith('0') ? `2${item.customerPhone}` : item.customerPhone;
@@ -2873,43 +2966,13 @@
             state.clients = Array.from(byPhone.values());
           }
           if (Array.isArray(data.inquiries)) {
-            const makeKey = (inq) => {
-              const ph = normalizeEgyptMobile(inq.phone) || 'unknown';
-              const ev = inq.eventType === 'cancelled' ? 'cancelled' : 'price_check';
-              const dt = String(inq.timestamp || '').slice(0, 16);
-              const ex = Array.isArray(inq.exams) ? inq.exams.join('|') : '';
-              return `${ph}|${ev}|${dt}|${ex}`;
-            };
-            const mergedMap = new Map();
-            (Array.isArray(state.priceInquiries) ? state.priceInquiries : []).forEach(inq => {
-              mergedMap.set(makeKey(inq), inq);
-            });
-            data.inquiries.forEach(inq => {
-              const normInq = {
-                ...inq,
-                phone: normalizeEgyptMobile(inq.phone),
-                total: Number(inq.total) || 0,
-                exams: Array.isArray(inq.exams) ? inq.exams : []
-              };
-              mergedMap.set(makeKey(normInq), normInq);
-            });
-            state.priceInquiries = Array.from(mergedMap.values())
-              .sort((a, b) => String(b.timestamp || '').localeCompare(String(a.timestamp || '')))
-              .slice(0, 500);
-          }
-          saveState();
-          renderAll();
-          if (Array.isArray(data.redemptions)) {
-            state.redemptions = data.redemptions;
-          }
-          if (Array.isArray(data.staffAccounts) && data.staffAccounts.length > 0) {
-            state.settings.staffAccounts = data.staffAccounts.map((a, i) => ({
-              id: String(a.id || ('st-' + (i + 1))),
-              name: String(a.name || '').trim(),
-              password: String(a.password || '').trim()
-            })).filter(a => a.name && a.password);
-            saveState();
-            if (typeof renderStaffAccountsList === 'function') renderStaffAccountsList();
+            // Make Google Sheets the single source of truth so deleting rows in the Sheet clears them in the app immediately (v194)
+            state.priceInquiries = data.inquiries.map(inq => ({
+              ...inq,
+              phone: normalizeEgyptMobile(inq.phone) || String(inq.phone || '').trim(),
+              total: Number(inq.total) || 0,
+              exams: Array.isArray(inq.exams) ? inq.exams : []
+            })).sort((a, b) => String(b.timestamp || '').localeCompare(String(a.timestamp || '')));
           }
           if (typeof renderInquiriesDashboard === 'function') renderInquiriesDashboard();
           if (!silent) {
@@ -8031,7 +8094,7 @@
           renderAll();
           if (typeof syncRxMandatoryHint === 'function') syncRxMandatoryHint();
           if (typeof window.__almasaSyncWelcomeBar === 'function') window.__almasaSyncWelcomeBar();
-          showToast('تم تسجيل دخول الأدمن بنجاح — كل التابات مفتوحة');
+          showToast('تم تسجيل دخول الأدمن بنجاح');
         } else {
           errEl.textContent = 'اسم المستخدم أو كلمة المرور غير صحيحة';
           errEl.classList.remove('hidden');
@@ -8484,7 +8547,7 @@
             renderAll();
             if (typeof syncRxMandatoryHint === 'function') syncRxMandatoryHint();
             if (typeof window.__almasaSyncWelcomeBar === 'function') window.__almasaSyncWelcomeBar();
-            showToast('تم الدخول بحساب الأدمن — كل التابات مفتوحة');
+            showToast('تم الدخول بحساب الأدمن');
             return;
           }
           errEl.textContent = 'الاسم أو كلمة المرور غير صحيحة';
@@ -10939,6 +11002,7 @@
           const nm = shortArabicName(pat.name);
           txt.textContent = `مرحباً، ${nm}`;
           sub.textContent = 'أهلاً بك في مركز الماسة للأشعة';
+          const _sb2 = document.getElementById('openStaffSheetBtn'); if (_sb2) _sb2.classList.add('hidden');
           bar.classList.remove('hidden');
           bar.classList.add('flex');
         } else if (isStaff) {
@@ -10954,6 +11018,7 @@
             txt.textContent = 'الأدمن';
           }
           sub.textContent = 'مركز الماسة للأشعة • لوحة المتابعة';
+          const _sb = document.getElementById('openStaffSheetBtn'); if (_sb) _sb.classList.remove('hidden');
           bar.classList.remove('hidden');
           bar.classList.add('flex');
           if (typeof window.__almasaSyncRxMandatoryHint === 'function') window.__almasaSyncRxMandatoryHint();
@@ -11437,11 +11502,11 @@
         if (isAdmin) {
           tabAdmin.className = 'py-2 px-2 rounded-xl text-xs font-extrabold bg-white text-brand-800 shadow-xs transition whitespace-nowrap';
           tabStaff.className = 'py-2 px-2 rounded-xl text-xs font-bold text-slate-500 hover:text-slate-700 transition whitespace-nowrap';
-          if (subtitle) subtitle.textContent = 'سجّل دخولك بحساب الأدمن لفتح جميع الصلاحيات.';
+          if (subtitle) subtitle.textContent = 'سجّل دخولك بحساب الأدمن.';
         } else {
           tabStaff.className = 'py-2 px-2 rounded-xl text-xs font-extrabold bg-white text-brand-800 shadow-xs transition whitespace-nowrap';
           tabAdmin.className = 'py-2 px-2 rounded-xl text-xs font-bold text-slate-500 hover:text-slate-700 transition whitespace-nowrap';
-          if (subtitle) subtitle.textContent = 'سجّلي دخولك باسمك وكلمة المرور لفتح الحجوزات.';
+          if (subtitle) subtitle.textContent = 'سجّلي دخولك ببيانات حسابك.';
         }
       }
 
@@ -11656,6 +11721,59 @@
         card.addEventListener('pointercancel', snapBack);
         card.addEventListener('lostpointercapture', snapBack);
       });
+    })();
+  </script>
+
+  <script>
+    (function initSplitSheetButtons() {
+      const staffInput = document.getElementById('setStaffSheetUrl');
+      const saveBtn = document.getElementById('saveStaffSheetUrlBtn');
+      const openStaffBtn = document.getElementById('openStaffSheetBtn');
+
+      function loadSavedStaffUrl() {
+        if (!staffInput) return;
+        try {
+          if (typeof state !== 'undefined' && state.settings) {
+            staffInput.value = state.settings.staffSheetUrl || '';
+          }
+        } catch (e) {}
+      }
+
+      if (saveBtn && staffInput) {
+        saveBtn.addEventListener('click', () => {
+          const val = (staffInput.value || '').trim();
+          if (typeof state !== 'undefined' && state.settings) {
+            state.settings.staffSheetUrl = val;
+            if (typeof saveState === 'function') saveState();
+            if (typeof showToast === 'function') {
+              showToast(val ? 'تم حفظ رابط شيت السكرتارية المنفصل بنجاح ✓' : 'تم مسح رابط شيت السكرتارية');
+            }
+          }
+        });
+      }
+
+      if (openStaffBtn) {
+        openStaffBtn.addEventListener('click', () => {
+          const isAdmin = typeof window.__almasaIsAdminLoggedIn === 'function' ? window.__almasaIsAdminLoggedIn() : false;
+          const staffUrl = (typeof state !== 'undefined' && state.settings && state.settings.staffSheetUrl)
+            ? String(state.settings.staffSheetUrl).trim()
+            : '';
+          if (staffUrl) {
+            window.open(staffUrl, '_blank', 'noopener,noreferrer');
+            return;
+          }
+          if (isAdmin) {
+            window.open('https://docs.google.com/spreadsheets/d/12UUsbYRtL13KUD8ztPSbJvdNryPEkny9SJhTxH8XsEg/edit#gid=1895645717', '_blank', 'noopener,noreferrer');
+            return;
+          }
+          if (typeof showToast === 'function') {
+            showToast('لم يتم ضبط رابط شيت السكرتارية بعد — أضفه من إعدادات المركز في لوحة الأدمن');
+          }
+        });
+      }
+
+      setTimeout(loadSavedStaffUrl, 200);
+      if (typeof refreshIcons === 'function') setTimeout(refreshIcons, 220);
     })();
   </script>
 </body>

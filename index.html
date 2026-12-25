@@ -1892,6 +1892,7 @@
             <button type="button" data-reschedule-reason="لوجود ازدحام في هذا التوقيت ولتقليل وقت الانتظار" class="reschedule-reason-chip px-2.5 py-1 rounded-xl bg-slate-100 hover:bg-sky-50 hover:text-sky-700 hover:border-sky-200 border border-slate-200 text-[11px] font-bold text-slate-700 transition">ازدحام في هذا التوقيت</button>
             <button type="button" data-reschedule-reason="لإجراء صيانة فنية للجهاز لضمان دقة الفحص" class="reschedule-reason-chip px-2.5 py-1 rounded-xl bg-slate-100 hover:bg-sky-50 hover:text-sky-700 hover:border-sky-200 border border-slate-200 text-[11px] font-bold text-slate-700 transition">صيانة فنية للجهاز</button>
             <button type="button" data-reschedule-reason="تم تعديل الموعد بناءً على طلب المريض" class="reschedule-reason-chip px-2.5 py-1 rounded-xl bg-slate-100 hover:bg-sky-50 hover:text-sky-700 hover:border-sky-200 border border-slate-200 text-[11px] font-bold text-slate-700 transition">بناءً على طلب المريض</button>
+            <button type="button" data-reschedule-reason="تم تعديل الفحص حسب الروشتة المرفقة" class="reschedule-reason-chip px-2.5 py-1 rounded-xl bg-slate-100 hover:bg-sky-50 hover:text-sky-700 hover:border-sky-200 border border-slate-200 text-[11px] font-bold text-slate-700 transition">تعديل الفحص حسب الروشتة</button>
           </div>
           <input type="text" id="rescheduleReason" placeholder="اختر سبباً أو أكثر بالأعلى أو اكتب ملاحظة مخصصة..." value="" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-sky-500 bg-slate-50/60">
         </div>
@@ -4450,6 +4451,15 @@
             return `${a.date || ''} ${a.time || ''}`.localeCompare(`${b.date || ''} ${b.time || ''}`);
           });
       }
+
+      window.__almasaAppBridge = {
+        getState: () => state,
+        getBookings: () => (state && Array.isArray(state.bookings) ? state.bookings : []),
+        syncFromSheet: (silent) => syncBookingsFromSheet(silent),
+        renderBookings: () => renderBookings(),
+        openReschedule: (id) => openRescheduleModal(id),
+        detectDevices: (b) => (typeof detectBookingDevices === 'function' ? detectBookingDevices(b) : [])
+      };
 
       function printBookingsReport() {
         const list = getFilteredBookings();
@@ -11943,8 +11953,9 @@
       // Shared silent background refresh (safe against rapid clicks)
       window.__almasaAutoRefreshBookings = async function (force) {
         try {
-          if (typeof state === 'undefined' || !state.settings || !(state.settings.sheetUrl || '').trim()) return;
-          if (typeof syncBookingsFromSheet !== 'function') return;
+          const br = window.__almasaAppBridge;
+          const st = br && br.getState ? br.getState() : null;
+          if (!br || !st || !st.settings || !(st.settings.sheetUrl || '').trim()) return;
           const now = Date.now();
           if (!force && (syncInFlight || (now - lastSyncAt < 1500))) return;
           syncInFlight = true;
@@ -11952,9 +11963,9 @@
           const refIcon = refBtn ? refBtn.querySelector('svg, i') : null;
           if (refIcon) refIcon.classList.add('animate-spin');
 
-          await syncBookingsFromSheet(true);
+          await br.syncFromSheet(true);
           lastSyncAt = Date.now();
-          if (typeof renderBookings === 'function') renderBookings();
+          if (br.renderBookings) br.renderBookings();
           const modal = document.getElementById('dayPreviewModal');
           if (modal && !modal.classList.contains('hidden')) {
             renderDayPreviewModal();
@@ -11986,9 +11997,17 @@
         const iso = dateInput.value || getCairoTodayIso();
         dateLabel.textContent = formatArabicDayLabel(iso);
 
-        const allBookings = (typeof state !== 'undefined' && Array.isArray(state.bookings)) ? state.bookings : [];
+        const br = window.__almasaAppBridge;
+        const allBookings = (br && br.getBookings) ? br.getBookings() : [];
+        const normIso = (d) => {
+          const s = String(d || '').trim().split('T')[0].split(' ')[0];
+          if (/^\d{4}-\d{2}-\d{2}$/.test(s)) return s;
+          const m = s.match(/^(\d{1,2})[\/-](\d{1,2})[\/-](\d{4})$/);
+          if (m) return `${m[3]}-${String(m[2]).padStart(2, '0')}-${String(m[1]).padStart(2, '0')}`;
+          return s;
+        };
         const dayBookings = allBookings
-          .filter(b => String(b.date || '').trim() === iso)
+          .filter(b => normIso(b.date) === iso)
           .map(b => ({
             ...b,
             _dev: detectBookingDevice(b),
@@ -12101,8 +12120,9 @@
           btn.addEventListener('click', () => {
             const bid = btn.getAttribute('data-dp-edit');
             closeModal();
-            if (typeof openRescheduleModal === 'function' && bid) {
-              openRescheduleModal(bid);
+            const br2 = window.__almasaAppBridge;
+            if (br2 && br2.openReschedule && bid) {
+              br2.openReschedule(bid);
             }
           });
         });

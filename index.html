@@ -3610,18 +3610,34 @@
                     !activeList.includes(sl.val)
                   );
                   if (__nextFree) {
-                    const __confReason = __mriConflictMap[val] === 'intra'
-                      ? `تم تعديل الميعاد من ${formatTime24To12Ar(val)} إلى ${__nextFree.label} بسبب التداخل مع الفحص السابق (${__durPrev} دقيقة)`
-                      : `تم تعديل الميعاد من ${formatTime24To12Ar(val)} إلى ${__nextFree.label} بسبب التداخل مع حجز رنين آخر`;
+                    const __detailTxt = __mriConflictMap[val] === 'intra'
+                      ? `تم النقل تلقائياً من ${formatTime24To12Ar(val)} إلى ${__nextFree.label} (مدة الفحص السابق: ${__durPrev} دقيقة)`
+                      : `تم النقل تلقائياً من ${formatTime24To12Ar(val)} إلى ${__nextFree.label} لتداخله مع حجز رنين آخر`;
+                    const __confReason = `تم تعديل الموعد لتداخله مع الموعد السابق — ${__detailTxt}`;
                     activeList.push(__nextFree.val);
                     hiddenInput.value = activeList.join(',');
                     selectedTime = activeList.join(',');
-                    showToast(__confReason);
                     const __nEl = document.getElementById('clinicalScheduleNotice');
                     if (__nEl) {
-                      __nEl.className = 'rounded-lg px-2.5 py-1 text-[10.5px] font-extrabold border leading-snug bg-amber-50 border-amber-300 text-amber-900';
+                      __nEl.className = 'rounded-lg px-2.5 py-1 text-[10.5px] font-extrabold border leading-snug bg-rose-50 border-rose-300 text-rose-800';
                       __nEl.textContent = __confReason;
                       __nEl.classList.remove('hidden');
+                    }
+                    const __redModal = document.getElementById('mriAutoShiftAlertModal');
+                    const __redDet = document.getElementById('mriAutoShiftAlertDetail');
+                    const __redOk = document.getElementById('mriAutoShiftAlertOkBtn');
+                    if (__redModal && __redDet) {
+                      __redDet.textContent = __detailTxt;
+                      __redModal.classList.remove('hidden');
+                      __redModal.classList.add('flex');
+                      const __closeRed = () => {
+                        __redModal.classList.add('hidden');
+                        __redModal.classList.remove('flex');
+                      };
+                      if (__redOk) __redOk.onclick = __closeRed;
+                      __redModal.onclick = (ev) => { if (ev.target === __redModal) __closeRed(); };
+                    } else {
+                      showToast(__confReason);
                     }
                     renderSuggestedTimeSlots();
                     updateBookingSummary();
@@ -3629,6 +3645,54 @@
                   } else {
                     showToast('لا يوجد ميعاد متاح بعد هذا الوقت في نفس اليوم، اختر يوماً آخر');
                   }
+                  return;
+                }
+                if (__hasMriSug && __isStaffSug && __mriConflictMap[val]) {
+                  const __actor = (typeof getActiveStaffName === 'function' && getActiveStaffName() !== 'غير محدد')
+                    ? getActiveStaffName()
+                    : ((document.getElementById('secretaryBookedByInput')?.value || '').trim() || 'السكرتارية');
+                  const __clickedM = __mriE.parseTimeToMins(val);
+                  const __durPrev = activeList.length > 0 ? __mriCandDur(activeList.length - 1) : 30;
+                  const __prevStr = activeList.length > 0 ? formatTime24To12Ar(activeList[activeList.length - 1]) : '';
+                  const __cfItem = [{
+                    candidate: {
+                      examName: __mriExSug[Math.min(activeList.length, Math.max(0, __mriExSug.length - 1))]?.name || 'رنين مغناطيسي',
+                      date: dateVal,
+                      start: __clickedM,
+                      end: __clickedM + __mriCandDur(activeList.length),
+                      duration: __mriCandDur(activeList.length)
+                    },
+                    existing: {
+                      code: __mriConflictMap[val] === 'intra' ? 'نفس الحجز' : 'حجز سابق',
+                      examName: __mriConflictMap[val] === 'intra' ? ('الفحص السابق الساعة ' + __prevStr) : 'فحص رنين في نفس الوقت',
+                      date: dateVal,
+                      start: __mriConflictMap[val] === 'intra' ? __mriE.parseTimeToMins(activeList[activeList.length - 1]) : __clickedM,
+                      end: (__mriConflictMap[val] === 'intra' ? __mriE.parseTimeToMins(activeList[activeList.length - 1]) : __clickedM) + __durPrev,
+                      duration: __durPrev
+                    }
+                  }];
+                  __mriE.openOverlapModal({
+                    isStaff: true,
+                    conflicts: __cfItem,
+                    actorName: __actor,
+                    onConfirm: () => {
+                      window.__almasaMriOverrideAcceptedOnce = true;
+                      window.__almasaMriOverrideActorName = __actor;
+                      activeList.push(val);
+                      hiddenInput.value = activeList.join(',');
+                      selectedTime = activeList.join(',');
+                      const __nEl = document.getElementById('clinicalScheduleNotice');
+                      if (__nEl) {
+                        __nEl.className = 'rounded-lg px-2.5 py-1 text-[10.5px] font-extrabold border leading-snug bg-amber-50 border-amber-300 text-amber-900';
+                        __nEl.textContent = `تم قبول تداخل الموعد (${formatTime24To12Ar(val)}) على مسؤولية: ${__actor}`;
+                        __nEl.classList.remove('hidden');
+                      }
+                      renderSuggestedTimeSlots();
+                      updateBookingSummary();
+                      if (typeof window.__almasaRefreshPerExamTabs === 'function') window.__almasaRefreshPerExamTabs();
+                    },
+                    onCancel: () => {}
+                  });
                   return;
                 }
                 activeList.push(val);
@@ -11171,7 +11235,7 @@
             setNotice('اختر اليوم لعرض مواعيد السونار المتاحة.', 'amber');
           }
         } else if (active.kind === 'mri' && otherMriMins.length > 0) {
-          if (!noticeEl || !String(noticeEl.textContent || '').includes('تم تعديل الميعاد')) {
+          if (!noticeEl || !(String(noticeEl.textContent || '').includes('تم تعديل الميعاد') || String(noticeEl.textContent || '').includes('تم تعديل الموعد'))) {
             setNotice('يتم ترتيب الميعاد الثاني تلقائياً بعد انتهاء مدة الفحص الأول لمنع التداخل.', 'emerald');
           }
         } else {
@@ -13444,11 +13508,11 @@
   <!-- MRI Overlap Confirmation Modal (Secretary Override) & Patient Block Alert -->
   <div id="mriOverlapConfirmModal" class="fixed inset-0 z-[9999] hidden items-center justify-center bg-slate-900/60 backdrop-blur-[2px] p-4" dir="rtl">
     <div class="bg-white rounded-2xl shadow-2xl border border-amber-200 max-w-md w-full overflow-hidden">
-      <div class="px-5 py-3.5 bg-amber-50 border-b border-amber-200 flex items-center gap-2.5">
+      <div class="px-5 py-3.5 bg-rose-600 text-white border-b border-rose-700 flex items-center gap-2.5">
         <span class="w-8 h-8 rounded-full bg-amber-100 text-amber-700 flex items-center justify-center text-base font-black shrink-0">⚠</span>
         <div>
-          <h3 id="mriOverlapModalTitle" class="text-sm font-extrabold text-amber-950">تنبيه تداخل في مواعيد الرنين</h3>
-          <p id="mriOverlapModalSubtitle" class="text-[11px] font-semibold text-amber-800">هناك تداخل في الحجز، هل تريد التخطي؟</p>
+          <h3 id="mriOverlapModalTitle" class="text-sm font-extrabold text-white">تنبيه تداخل في مواعيد الرنين</h3>
+          <p id="mriOverlapModalSubtitle" class="text-[11px] font-semibold text-rose-100">هناك تداخل في الحجز، هل تريد التخطي؟</p>
         </div>
       </div>
       <div class="p-4 space-y-3">
@@ -13457,7 +13521,7 @@
       </div>
       <div id="mriOverlapActionsStaff" class="px-4 py-3 bg-slate-50 border-t border-slate-200 flex items-center justify-end gap-2">
         <button type="button" id="mriOverlapCancelBtn" class="px-4 py-2 rounded-xl border border-slate-300 bg-white text-slate-700 text-xs font-extrabold hover:bg-slate-100 transition">لا، اختيار موعد آخر</button>
-        <button type="button" id="mriOverlapConfirmBtn" class="px-4 py-2 rounded-xl bg-amber-600 text-white text-xs font-extrabold hover:bg-amber-700 shadow-sm transition">نعم، تخطي وحجز</button>
+        <button type="button" id="mriOverlapConfirmBtn" class="px-4 py-2 rounded-xl bg-amber-600 text-white text-xs font-extrabold hover:bg-amber-700 shadow-sm transition">نعم، موافق على مسؤوليتي</button>
       </div>
       <div id="mriOverlapActionsPatient" class="px-4 py-3 bg-slate-50 border-t border-slate-200 hidden items-center justify-end">
         <button type="button" id="mriOverlapPatientOkBtn" class="px-5 py-2 rounded-xl bg-rose-600 text-white text-xs font-extrabold hover:bg-rose-700 shadow-sm transition">اختيار موعد آخر</button>
@@ -13652,7 +13716,7 @@
 
         if (isStaff) {
           titleEl.textContent = 'تنبيه تداخل في مواعيد الرنين';
-          subEl.textContent = 'هناك تداخل في الحجز، هل تريد التخطي؟';
+          subEl.textContent = 'يوجد تداخل مع الميعاد السابق، هل أنت موافق على الحجز على مسؤوليتك؟';
           staffBtns.classList.remove('hidden');
           staffBtns.classList.add('flex');
           patBtns.classList.add('hidden');
@@ -13728,6 +13792,21 @@
       };
     })();
   </script>
+
+
+  <!-- Red Auto-Shift Alert Box (v225) -->
+  <div id="mriAutoShiftAlertModal" class="fixed inset-0 z-[10000] hidden items-center justify-center bg-slate-900/55 backdrop-blur-[2px] p-4" dir="rtl" role="alertdialog" aria-modal="true">
+    <div class="bg-white rounded-2xl shadow-2xl border-2 border-rose-400 max-w-sm w-full overflow-hidden">
+      <div class="bg-rose-600 text-white px-5 py-3.5 flex items-center gap-2.5">
+        <span class="w-8 h-8 rounded-full bg-white/20 flex items-center justify-center text-base font-black shrink-0">!</span>
+        <h3 class="text-sm font-extrabold leading-snug">تم تعديل الموعد لتداخله مع الموعد السابق</h3>
+      </div>
+      <div class="p-4 space-y-2.5">
+        <p id="mriAutoShiftAlertDetail" class="text-xs font-bold text-rose-900 bg-rose-50 border border-rose-200 rounded-xl px-3 py-2.5 leading-relaxed text-center"></p>
+        <button type="button" id="mriAutoShiftAlertOkBtn" class="w-full py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-extrabold transition shadow-sm">حسناً، فهمت</button>
+      </div>
+    </div>
+  </div>
 
 </body>
 </html>

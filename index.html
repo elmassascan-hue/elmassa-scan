@@ -3498,11 +3498,52 @@
           clearBtn.classList.toggle('hidden', activeList.length === 0);
         }
 
+        const __mriE = window.__almasaMriEngine;
+        const __isStaffSug = (typeof isStaffAuthorized === 'function' && isStaffAuthorized()) || (typeof isStaffMode !== 'undefined' && !!isStaffMode);
+        const __curExSug = (typeof getCurrentBookingExams === 'function') ? getCurrentBookingExams() : [];
+        const __mriExSug = __mriE ? __curExSug.filter(x => __mriE.getDurationMinutes(x.name, x.code) > 0) : [];
+        const __hasMriSug = __mriE && (__mriExSug.length > 0 || (Array.isArray(window.__almasaSelectedModalities) && window.__almasaSelectedModalities.some(m => __mriE.isMriExam(m))));
+        const __mriCandDur = (idx) => {
+          if (__mriExSug.length > 0) {
+            const it = __mriExSug[Math.min(idx, __mriExSug.length - 1)];
+            return __mriE.getDurationMinutes(it.name, it.code) || 30;
+          }
+          return 30;
+        };
+        const __mriConflictMap = {};
+        if (__hasMriSug && dateVal) {
+          const __nextIdx = activeList.length;
+          const __durNew = __mriCandDur(__nextIdx);
+          const __nameNew = __mriExSug[Math.min(__nextIdx, Math.max(0, __mriExSug.length - 1))]?.name || 'رنين مغناطيسي';
+          slots.forEach(s => {
+            if (activeList.includes(s.val)) return;
+            // (a) Check against existing non-cancelled MRI bookings on same date
+            const ovExt = __mriE.findOverlaps([{ examName: __nameNew, date: dateVal, time: s.val, duration: __durNew }]);
+            if (ovExt && ovExt.length > 0) {
+              __mriConflictMap[s.val] = 'external';
+              return;
+            }
+            // (b) Check against already-selected MRI slots inside THIS SAME booking (e.g., 11:30 & 12:00)
+            const sStart = __mriE.parseTimeToMins(s.val);
+            const sEnd = sStart + __durNew;
+            for (let k = 0; k < activeList.length; k++) {
+              const aStart = __mriE.parseTimeToMins(activeList[k]);
+              const aDur = __mriCandDur(k);
+              const aEnd = aStart + aDur;
+              if (sStart < aEnd && aStart < sEnd) {
+                __mriConflictMap[s.val] = 'intra';
+                break;
+              }
+            }
+          });
+        }
+
         grid.innerHTML = slots.map(s => {
           const active = activeList.includes(s.val);
           const isConfirmed = confirmedTimes.has(s.val);
           const isPending = !isConfirmed && pendingTimes.has(s.val);
-          const locked = isConfirmed || isPending;
+          const mriConf = __mriConflictMap[s.val] || '';
+          const locked = isConfirmed || isPending || (!!mriConf && !__isStaffSug);
           const cls = active
             ? 'bg-brand-800 border-brand-800 text-white shadow-xs'
             : isConfirmed
@@ -3510,11 +3551,18 @@
               : isPending
                 ? 'bg-amber-50 border-amber-300/90 text-amber-800 cursor-not-allowed'
                 : 'bg-emerald-50/80 border-emerald-300/80 text-emerald-900 hover:bg-emerald-100 hover:border-emerald-400';
+          const __mriBtnCls = (mriConf && !active && !isConfirmed && !isPending)
+            ? (__isStaffSug ? 'bg-amber-50 border-amber-400 text-amber-900 hover:bg-amber-100' : 'bg-rose-50 border-rose-300 text-rose-500 line-through cursor-not-allowed')
+            : cls;
+          const __mriTitle = isConfirmed ? 'موعد مقفول' : isPending ? 'موعد قيد الانتظار' : (mriConf ? (__isStaffSug ? 'تداخل رنين (يمكن التخطي بمعرفة السكرتارية)' : 'الميعاد غير متاح لوجود تداخل مع فحص رنين آخر') : 'موعد متاح');
+          const __mriSub = (mriConf && !active && !isConfirmed && !isPending)
+            ? (__isStaffSug ? '<span class="block text-[8.5px] font-extrabold text-amber-700 leading-tight">تداخل</span>' : '<span class="block text-[8.5px] font-bold text-rose-600 leading-tight">غير متاح</span>')
+            : '';
           return `
             <button type="button" ${locked ? 'disabled' : `data-slot-time="${s.val}"`}
-              title="${isConfirmed ? 'موعد مقفول' : isPending ? 'موعد قيد الانتظار' : 'موعد متاح'}"
-              class="slot-btn w-full min-w-0 px-0.5 py-1.5 sm:py-2 rounded-lg sm:rounded-xl border text-[10.5px] sm:text-xs font-extrabold whitespace-nowrap transition text-center ${cls}">
-              ${s.label}
+              title="${__mriTitle}"
+              class="slot-btn w-full min-w-0 px-0.5 py-1.5 sm:py-2 rounded-lg sm:rounded-xl border text-[10.5px] sm:text-xs font-extrabold whitespace-nowrap transition text-center ${__mriBtnCls}">
+              ${s.label}${__mriSub}
             </button>
           `;
         }).join('') + `
@@ -3536,6 +3584,10 @@
                 if (maxSlots === 1) activeList[0] = val;
                 else { showToast(`يمكنك اختيار حتى ${maxSlots} مواعيد كحد أقصى`); return; }
               } else {
+                if (__hasMriSug && !__isStaffSug && __mriConflictMap[val]) {
+                  showToast('الميعاد غير متاح لوجود تداخل مع فحص رنين آخر');
+                  return;
+                }
                 activeList.push(val);
               }
             }
@@ -4687,7 +4739,10 @@
         renderBookings: () => renderBookings(),
         openReschedule: (id) => openRescheduleModal(id),
         detectDevices: (b) => (typeof detectBookingDevices === 'function' ? detectBookingDevices(b) : []),
-        getExamSchedules: (b) => (typeof getBookingExamSchedules === 'function' ? getBookingExamSchedules(b) : [])
+        getExamSchedules: (b) => (typeof getBookingExamSchedules === 'function' ? getBookingExamSchedules(b) : []),
+        pushSheetAction: (payload) => (typeof pushBookingActionToSheet === 'function' ? pushBookingActionToSheet(payload) : Promise.resolve({ skipped: true })),
+        saveLocalState: () => { if (typeof saveState === 'function') saveState(); },
+        getCurrentExams: () => (typeof getCurrentBookingExams === 'function' ? getCurrentBookingExams() : [])
       };
 
       function printBookingsReport() {
@@ -7849,8 +7904,40 @@
               __candMriList.push({ examName: eName, examCode: eCode, date: eDate, time: eTime, duration: dur });
             }
           });
+          // Also detect MRI exams in comma-separated suggestedTime when perExamTag has fewer entries
+          if (__candMriList.length === 1 && selectedTime && selectedTime.includes(',') && __listToCheck.length > 1) {
+            const __cTimes = selectedTime.split(',').map(x => x.trim()).filter(Boolean);
+            __candMriList.length = 0;
+            __listToCheck.forEach((it, idx) => {
+              const eName = it.name || chosenServiceName;
+              const eCode = it.code || (state.services.find(s => s.id === it.serviceId) || {}).code || '';
+              const dur = __mriEngSub.getDurationMinutes(eName, eCode);
+              const eTime = __cTimes[idx] || __cTimes[0];
+              if (dur > 0 && dateVal && eTime) {
+                __candMriList.push({ examName: eName, examCode: eCode, date: dateVal, time: eTime, duration: dur });
+              }
+            });
+          }
           if (__candMriList.length > 0) {
             const __ovConflicts = __mriEngSub.findOverlaps(__candMriList);
+            // Intra-booking overlap check (e.g. 2 MRI exams booked at 11:30 & 12:00 with 45m/60m durations)
+            for (let __i = 0; __i < __candMriList.length; __i++) {
+              const __a = __candMriList[__i];
+              const __aS = __mriEngSub.parseTimeToMins(__a.time);
+              const __aE = __aS + __a.duration;
+              for (let __j = __i + 1; __j < __candMriList.length; __j++) {
+                const __b = __candMriList[__j];
+                if (__a.date !== __b.date) continue;
+                const __bS = __mriEngSub.parseTimeToMins(__b.time);
+                const __bE = __bS + __b.duration;
+                if (__aS < __bE && __bS < __aE) {
+                  __ovConflicts.push({
+                    candidate: { examName: __b.examName, date: __b.date, start: __bS, end: __bE, duration: __b.duration },
+                    existing: { code: 'نفس الحجز', examName: __a.examName, date: __a.date, start: __aS, end: __aE, duration: __a.duration }
+                  });
+                }
+              }
+            }
             if (__ovConflicts.length > 0) {
               if (!isSecBooking) {
                 showToast('الميعاد غير متاح لوجود تداخل مع فحص رنين آخر');
@@ -10600,6 +10687,8 @@
             const bp = String(b.customerPhone || '').replace(/\D/g, '');
             const matchPhone = bp && (bp === myPhone || bp.endsWith(myPhone.slice(-10)) || myPhone.endsWith(bp.slice(-10)));
             if (!matchPhone) return false;
+            const nTxt = String(b.notes || '');
+            if (nTxt.includes('تم إطلاع المريض') || nTxt.includes('تم حذف إشعار الإلغاء')) return false;
             const codeKey = 'CODE:' + String(b.code || '').trim().toUpperCase();
             return !seen.has(codeKey) && !seen.has(cancelSig(b));
           });
@@ -10703,37 +10792,56 @@
       if (closeBtn) closeBtn.addEventListener('click', closeModal);
       modal.addEventListener('click', (e) => { if (e.target === modal) closeModal(); });
 
+      const ACK_TAG = '[تم إطلاع المريض وحذف الإشعار]';
+      const persistCancelDismissal = (items) => {
+        const seen = loadSeen();
+        const br = window.__almasaAppBridge;
+        const allBks = (br && typeof br.getBookings === 'function') ? br.getBookings() : [];
+        (items || []).forEach(b => {
+          if (!b) return;
+          const c = String(b.code || '').trim().toUpperCase();
+          if (c) seen.add('CODE:' + c);
+          seen.add(cancelSig(b));
+          // Also persist permanently inside the booking notes in memory + Google Sheets
+          const target = allBks.find(x => x && ((b.id && x.id === b.id) || (c && String(x.code || '').trim().toUpperCase() === c))) || b;
+          const curNotes = String(target.notes || '');
+          if (!curNotes.includes('تم إطلاع المريض')) {
+            const nextNotes = curNotes ? `${curNotes} — ${ACK_TAG}` : ACK_TAG;
+            target.notes = nextNotes;
+            if (br && typeof br.pushSheetAction === 'function') {
+              br.pushSheetAction({
+                action: 'updateStatus',
+                code: target.code || b.code,
+                phone: target.customerPhone || b.customerPhone,
+                date: target.date || b.date,
+                status: 'cancelled',
+                notes: nextNotes
+              }).catch(() => {});
+            }
+          }
+        });
+        saveSeen(seen);
+        if (br && typeof br.saveLocalState === 'function') br.saveLocalState();
+      };
+
       if (ackBtn) {
         ackBtn.addEventListener('click', () => {
-          const seen = loadSeen();
           const toDismiss = (lastShownItems && lastShownItems.length) ? lastShownItems : getUnreadCancels();
-          toDismiss.forEach(b => {
-            const c = String(b.code || '').trim().toUpperCase();
-            if (c) seen.add('CODE:' + c);
-            seen.add(cancelSig(b));
-          });
-          saveSeen(seen);
+          persistCancelDismissal(toDismiss);
           lastShownItems = [];
           closeModal();
           window.__almasaRenderPatientCancelInbox();
-          if (typeof window.__almasaRenderPatientInbox === 'function') window.__almasaRenderPatientInbox();
-          if (typeof showToast === 'function') showToast('تم حذف إشعار الإلغاء نهائياً');
+          if (typeof showToast === 'function') showToast('تم حذف إشعار الإلغاء نهائياً ولن يظهر مجدداً');
         });
       }
       const quickDismissBtn = document.getElementById('dismissPatientCancelBannerBtn');
       if (quickDismissBtn) {
         quickDismissBtn.addEventListener('click', (e) => {
           e.stopPropagation();
-          const seen = loadSeen();
-          getUnreadCancels().forEach(b => {
-            const c = String(b.code || '').trim().toUpperCase();
-            if (c) seen.add('CODE:' + c);
-            seen.add(cancelSig(b));
-          });
-          saveSeen(seen);
+          persistCancelDismissal(getUnreadCancels());
           lastShownItems = [];
           window.__almasaRenderPatientCancelInbox();
-          if (typeof showToast === 'function') showToast('تم حذف إشعار الإلغاء نهائياً');
+          if (typeof showToast === 'function') showToast('تم حذف إشعار الإلغاء نهائياً ولن يظهر مجدداً');
         });
       }
 
@@ -10830,6 +10938,7 @@
         let exams = [];
         try {
           if (typeof getCurrentBookingExams === 'function') exams = getCurrentBookingExams() || [];
+          else if (window.__almasaAppBridge && typeof window.__almasaAppBridge.getCurrentExams === 'function') exams = window.__almasaAppBridge.getCurrentExams() || [];
         } catch {}
         if (exams.length > 0) {
           return exams.map((ex, i) => {
@@ -11107,8 +11216,14 @@
           const inlineSty = isAct
             ? (it.kind === 'noslot' ? 'background:#6d28d9;color:#fff;border-color:#5b21b6;' : entry.time ? 'background:#047857;color:#fff;border-color:#065f46;' : 'background:#1e3a8a;color:#fff;border-color:#1e3a8a;')
             : '';
+          const __ordLabels = ['الفحص الأول', 'الفحص الثاني', 'الفحص الثالث', 'الفحص الرابع', 'الفحص الخامس'];
+          const __ordPrefix = items.length > 1 ? ((__ordLabels[idx] || ('فحص ' + (idx + 1))) + ': ') : '';
+          const __mriDur = (window.__almasaMriEngine && typeof window.__almasaMriEngine.getDurationMinutes === 'function')
+            ? window.__almasaMriEngine.getDurationMinutes(it.name, it.code || '')
+            : 0;
+          const __durTag = __mriDur > 0 ? ` • ${__mriDur} د` : '';
           return `<button type="button" data-exam-tab-key="${it.key.replace(/"/g, '&quot;')}" style="${inlineSty}" class="px-2.5 py-1.5 rounded-xl border text-[11px] font-extrabold transition flex items-center gap-1.5 whitespace-nowrap ${cls}">
-            <span>${shortName}</span>
+            <span>${__ordPrefix}${shortName}${__durTag}</span>
             <span class="opacity-90 text-[10px] font-bold">(${badge})</span>
           </button>`;
         }).join('');
@@ -12154,6 +12269,10 @@
           <p id="dayPreviewDateLabel" class="text-[11px] text-emerald-100 mt-0.5 font-medium">—</p>
         </div>
         <div class="flex items-center gap-1.5 shrink-0">
+          <button type="button" id="dayPreviewExportExcelBtn" class="h-8 px-2.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-white text-[11px] font-extrabold flex items-center gap-1.5 transition shadow-sm whitespace-nowrap" title="تصدير المعروض حالياً إلى ملف إكسيل">
+            <i data-lucide="download" class="w-3.5 h-3.5 shrink-0"></i>
+            <span>تصدير إكسيل</span>
+          </button>
           <button type="button" id="dayPreviewRefreshBtn" class="w-8 h-8 rounded-lg bg-white/15 hover:bg-white/25 text-white flex items-center justify-center transition" title="مزامنة أحدث الحجوزات من الشيت" aria-label="تحديث">
             <i data-lucide="refresh-cw" class="w-4 h-4"></i>
           </button>
@@ -12195,7 +12314,13 @@
       <!-- Footer -->
       <div class="px-3.5 sm:px-5 py-2 bg-slate-50 border-t border-slate-200 flex items-center justify-between gap-2 text-[11px] text-slate-600 shrink-0">
         <span>كل فحص معروض في سطر مستقل حسب الغرفة والوقت لتسهيل المراجعة والتنسيق</span>
-        <button type="button" id="closeDayPreviewFooterBtn" class="px-3 py-1.5 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold transition">إغلاق</button>
+        <div class="flex items-center gap-2">
+          <button type="button" id="dayPreviewExportExcelFooterBtn" class="px-3 py-1.5 rounded-lg bg-[#1B4D3E] hover:bg-[#143b2f] text-white font-bold flex items-center gap-1.5 transition whitespace-nowrap">
+            <i data-lucide="file-spreadsheet" class="w-3.5 h-3.5 shrink-0"></i>
+            <span>تصدير إلى إكسيل</span>
+          </button>
+          <button type="button" id="closeDayPreviewFooterBtn" class="px-3 py-1.5 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold transition">إغلاق</button>
+        </div>
       </div>
     </div>
   </div>
@@ -12497,14 +12622,25 @@
 
         // Device filter pills
         const devices = Array.from(new Set(dayRows.map(r => r.device)));
-        if (activePreviewDevice !== 'all' && !devices.includes(activePreviewDevice)) {
-          activePreviewDevice = 'all';
-        }
+        const __matchesActiveDev = (rowDev, filterKey) => {
+          if (!filterKey || filterKey === 'all') return true;
+          const rd = String(rowDev || '').trim();
+          const fk = String(filterKey || '').trim();
+          if (rd === fk) return true;
+          if (fk.includes('رنين') && rd.includes('رنين')) return true;
+          if (fk.includes('مقطعية') && rd.includes('مقطعية')) return true;
+          if ((fk.includes('سينية') || fk.includes('عادية')) && (rd.includes('سينية') || rd.includes('عادية'))) return true;
+          if ((fk.includes('سونار') || fk.includes('دوبلر')) && (rd.includes('سونار') || rd.includes('دوبلر') || rd.includes('إيكو'))) return true;
+          if (fk.includes('إيكو') && rd.includes('إيكو')) return true;
+          if (fk.includes('رسم مخ') && rd.includes('رسم مخ')) return true;
+          if (fk.includes('رسم عصب') && rd.includes('رسم عصب')) return true;
+          return false;
+        };
         pillsWrap.innerHTML = [
           `<button type="button" data-dp-dev="all" class="px-2.5 py-1 rounded-full text-[11px] font-bold whitespace-nowrap transition ${activePreviewDevice === 'all' ? 'bg-[#1B4D3E] text-white' : 'bg-white border border-slate-200 text-slate-700 hover:bg-slate-100'}">كل الغرف والأجهزة (${dayRows.length})</button>`,
           ...devices.map(dev => {
             const cnt = dayRows.filter(r => r.device === dev).length;
-            const active = activePreviewDevice === dev;
+            const active = activePreviewDevice !== 'all' && (activePreviewDevice === dev || __matchesActiveDev(dev, activePreviewDevice));
             return `<button type="button" data-dp-dev="${esc(dev)}" class="px-2.5 py-1 rounded-full text-[11px] font-bold whitespace-nowrap transition ${active ? 'bg-[#1B4D3E] text-white' : 'bg-white border border-slate-200 text-slate-700 hover:bg-slate-100'}">${esc(dev)} (${cnt})</button>`;
           })
         ].join('');
@@ -12518,7 +12654,8 @@
 
         const visible = activePreviewDevice === 'all'
           ? dayRows
-          : dayRows.filter(r => r.device === activePreviewDevice);
+          : dayRows.filter(r => __matchesActiveDev(r.device, activePreviewDevice));
+        window.__almasaLastPreviewExportData = { iso, device: activePreviewDevice, rows: visible };
 
         const cConfirmed = visible.filter(r => r.status === 'confirmed').length;
         const cPending = visible.filter(r => r.status === 'pending').length;
@@ -12654,7 +12791,9 @@
       function openModal() {
         const filterInput = document.getElementById('filterBookingDate');
         dateInput.value = (filterInput && filterInput.value) ? filterInput.value : getCairoTodayIso();
-        activePreviewDevice = 'all';
+        const devFilterEl = document.getElementById('filterDevice');
+        const mainDevVal = devFilterEl ? String(devFilterEl.value || 'all').trim() : 'all';
+        activePreviewDevice = (mainDevVal && mainDevVal !== 'all') ? mainDevVal : 'all';
         modal.classList.remove('hidden');
         modal.classList.add('flex');
         if (window.lucide && typeof window.lucide.createIcons === 'function') window.lucide.createIcons();
@@ -12669,6 +12808,58 @@
         modal.classList.remove('flex');
       }
 
+      function exportDayPreviewToExcel() {
+        const payload = window.__almasaLastPreviewExportData || { iso: (dateInput && dateInput.value) || getCairoTodayIso(), device: activePreviewDevice, rows: [] };
+        const rows = Array.isArray(payload.rows) ? payload.rows : [];
+        if (!rows.length) {
+          alert('لا توجد بيانات مطابقة للفلتر الحالي لتصديرها.');
+          return;
+        }
+        const statusAr = (s) => s === 'confirmed' ? 'مؤكد' : (s === 'cancelled' ? 'ملغي' : 'قيد الانتظار');
+        const sheetRows = rows.map((r, i) => ({
+          '#': i + 1,
+          'كود الحجز': r.code || '',
+          'الاسم': r.customerName || '',
+          'الموبايل': r.customerPhone || '',
+          'السن': r.age || '',
+          'الفحص': r.examName || '',
+          'الجهاز / الغرفة': r.device || '',
+          'المدة (دقيقة)': (r.device && r.device.includes('رنين') && r._durMins > 0) ? r._durMins : '',
+          'السعر (ج.م)': Number(r.price) || 0,
+          'التاريخ': r.date || '',
+          'الوقت': r.time || '',
+          'الحالة': statusAr(r.status),
+          'تاريخ التسجيل': r.createdLabel || ''
+        }));
+        const safeDev = String(payload.device || 'all') === 'all' ? 'الكل' : String(payload.device).replace(/[\/:*?"<>|\s]+/g, '_');
+        const fileName = `حجوزات_مركز_الماسة_${payload.iso}_${safeDev}.xlsx`;
+        if (typeof XLSX !== 'undefined' && XLSX.utils) {
+          const ws = XLSX.utils.json_to_sheet(sheetRows);
+          ws['!views'] = [{ rightToLeft: true }];
+          ws['!cols'] = [
+            { wch: 5 }, { wch: 12 }, { wch: 22 }, { wch: 15 }, { wch: 10 },
+            { wch: 42 }, { wch: 16 }, { wch: 13 }, { wch: 12 }, { wch: 13 },
+            { wch: 12 }, { wch: 13 }, { wch: 18 }
+          ];
+          const wb = XLSX.utils.book_new();
+          XLSX.utils.book_append_sheet(wb, ws, 'معاينة الحجوزات');
+          XLSX.writeFile(wb, fileName);
+        } else {
+          const headers = Object.keys(sheetRows[0]);
+          const csv = '\uFEFF' + [headers.join(','), ...sheetRows.map(obj => headers.map(h => `"${String(obj[h] ?? '').replace(/"/g, '""')}"`).join(','))].join('\n');
+          const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+          const a = document.createElement('a');
+          a.href = URL.createObjectURL(blob);
+          a.download = fileName.replace(/\.xlsx$/, '.csv');
+          a.click();
+          URL.revokeObjectURL(a.href);
+        }
+      }
+
+      const exportHdrBtn = document.getElementById('dayPreviewExportExcelBtn');
+      const exportFtrBtn = document.getElementById('dayPreviewExportExcelFooterBtn');
+      if (exportHdrBtn) exportHdrBtn.addEventListener('click', exportDayPreviewToExcel);
+      if (exportFtrBtn) exportFtrBtn.addEventListener('click', exportDayPreviewToExcel);
       if (openBtn) openBtn.addEventListener('click', openModal);
       if (closeBtn) closeBtn.addEventListener('click', closeModal);
       if (closeFooterBtn) closeFooterBtn.addEventListener('click', closeModal);

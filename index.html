@@ -500,25 +500,28 @@
   }
 </style>
 
-<style id="almasa-v238-clock-seconds">
+<style id="almasa-v239-clock-seconds-uniform">
   #headerLiveClock {
-    min-width: 100px !important;
-    padding: 3px 7px !important;
+    min-width: 108px !important;
+    padding: 4px 8px !important;
   }
   #headerLiveClockText {
-    font-size: 0.72rem !important;
-    letter-spacing: 0.01em !important;
+    font-size: 0.74rem !important;
+    letter-spacing: 0.015em !important;
+    color: #f0fbff !important;
+    -webkit-text-stroke: 0.85px rgba(224, 247, 255, 0.94) !important;
     text-shadow:
-      0 0 3px rgba(186, 230, 253, 0.72),
-      0 0 8px rgba(56, 189, 248, 0.45) !important;
+      0 0 4px rgba(186, 230, 253, 0.95),
+      0 0 10px rgba(56, 189, 248, 0.8),
+      0 0 18px rgba(14, 165, 233, 0.55) !important;
   }
   #headerLiveClockText .clk-sec {
     display: inline-flex;
     align-items: center;
-    font-size: 0.8em;
-    opacity: 0.8;
-    -webkit-text-stroke: 0.4px rgba(224, 247, 255, 0.75);
-    text-shadow: 0 0 5px rgba(56, 189, 248, 0.35) !important;
+    font-size: 1em !important;
+    opacity: 1 !important;
+    -webkit-text-stroke: inherit !important;
+    text-shadow: inherit !important;
   }
   #headerLiveClockText .clk-ampm {
     margin-left: 4px !important;
@@ -527,15 +530,111 @@
   }
   @media (min-width: 640px) {
     #headerLiveClock {
-      min-width: 178px !important;
+      min-width: 182px !important;
       padding: 6px 14px !important;
     }
     #headerLiveClockText {
-      font-size: 1.32rem !important;
+      font-size: 1.34rem !important;
     }
-    #headerLiveClockText .clk-sec {
-      font-size: 0.82em;
-      opacity: 0.85;
+  }
+</style>
+
+<style id="almasa-v240-7seg-clock">
+  #headerLiveClock {
+    min-width: auto !important;
+    padding: 5px 8px !important;
+    border-radius: 11px !important;
+    background: rgba(5, 18, 38, 0.72) !important;
+    border: 1px solid rgba(125, 211, 252, 0.34) !important;
+    box-shadow: inset 0 1px 4px rgba(0, 0, 0, 0.45), 0 0 12px rgba(14, 165, 233, 0.18) !important;
+  }
+  #headerLiveClockText.seg-clock-wrap {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 2.5px !important;
+    line-height: 1 !important;
+    -webkit-text-stroke: 0px !important;
+    text-shadow: none !important;
+  }
+  .seg-digit {
+    width: 11px;
+    height: 18px;
+    display: block;
+    overflow: visible;
+    flex-shrink: 0;
+  }
+  .seg-bar {
+    fill: rgba(125, 211, 252, 0.11);
+    transition: fill 0.16s ease, filter 0.16s ease, opacity 0.16s ease;
+  }
+  .seg-bar.on {
+    fill: #e0f7ff;
+    filter: drop-shadow(0 0 2.5px rgba(56, 189, 248, 0.95));
+  }
+  .seg-colon {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    width: 4px;
+    height: 18px;
+    flex-shrink: 0;
+  }
+  .seg-dot {
+    width: 2.5px;
+    height: 2.5px;
+    border-radius: 50%;
+    background: #e0f7ff;
+    box-shadow: 0 0 5px rgba(56, 189, 248, 0.95);
+    transition: opacity 0.25s ease;
+    display: block;
+  }
+  .seg-dot.dim {
+    opacity: 0.38;
+  }
+  .seg-ampm {
+    font-family: 'Share Tech Mono', 'Cairo', monospace !important;
+    font-size: 9px !important;
+    font-weight: 800 !important;
+    letter-spacing: 0.04em !important;
+    color: #7dd3fc !important;
+    margin-left: 3px !important;
+    padding: 1px 3px !important;
+    border-radius: 4px !important;
+    background: rgba(56, 189, 248, 0.12);
+    border: 1px solid rgba(125, 211, 252, 0.25);
+    line-height: 1.1 !important;
+  }
+  @media (min-width: 640px) {
+    #headerLiveClock {
+      padding: 6px 14px !important;
+      border-radius: 13px !important;
+    }
+    #headerLiveClockText.seg-clock-wrap {
+      gap: 4.5px !important;
+    }
+    .seg-digit {
+      width: 17px;
+      height: 28px;
+    }
+    .seg-bar.on {
+      filter: drop-shadow(0 0 4px rgba(56, 189, 248, 0.95));
+    }
+    .seg-colon {
+      width: 6px;
+      height: 28px;
+      gap: 7px;
+    }
+    .seg-dot {
+      width: 3.5px;
+      height: 3.5px;
+    }
+    .seg-ampm {
+      font-size: 11px !important;
+      margin-left: 6px !important;
+      padding: 2px 5px !important;
     }
   }
 </style>
@@ -7696,7 +7795,7 @@
           }
           if (window.caches && typeof window.caches.keys === 'function') {
             window.caches.keys().then(keys => {
-              keys.forEach(k => { if (k.startsWith('almasa-cache-') && k !== 'almasa-cache-v238') caches.delete(k).catch(() => {}); });
+              keys.forEach(k => { if (k.startsWith('almasa-cache-') && k !== 'almasa-cache-v240') caches.delete(k).catch(() => {}); });
             }).catch(() => {});
           }
         } catch (_) {}
@@ -10418,6 +10517,69 @@
     (function startHeaderLiveClock() {
       const el = document.getElementById('headerLiveClockText');
       if (!el) return;
+
+      // Real 7-Segment LED Digit Map: [a, b, c, d, e, f, g]
+      const SEG_MAP = {
+        '0': [1,1,1,1,1,1,0],
+        '1': [0,1,1,0,0,0,0],
+        '2': [1,1,0,1,1,0,1],
+        '3': [1,1,1,1,0,0,1],
+        '4': [0,1,1,0,0,1,1],
+        '5': [1,0,1,1,0,1,1],
+        '6': [1,0,1,1,1,1,1],
+        '7': [1,1,1,0,0,0,0],
+        '8': [1,1,1,1,1,1,1],
+        '9': [1,1,1,1,0,1,1]
+      };
+
+      const SEG_POLYS = [
+        '6,2 22,2 24,4 21,7 7,7 4,4',         // a (top)
+        '25,5 27,7 27,20 25,22 22,19 22,8',   // b (top-right)
+        '25,24 27,26 27,39 25,41 22,38 22,27',// c (bottom-right)
+        '7,39 21,39 24,42 22,44 6,44 4,42',   // d (bottom)
+        '3,24 6,27 6,38 3,41 1,39 1,26',      // e (bottom-left)
+        '3,5 6,8 6,19 3,22 1,20 1,7',         // f (top-left)
+        '6,20.5 22,20.5 24,23 22,25.5 6,25.5 4,23' // g (middle)
+      ];
+
+      function buildDigitSvg(slotKey) {
+        const polys = SEG_POLYS.map((pts, i) =>
+          `<polygon class="seg-bar" data-s="${i}" points="${pts}" />`
+        ).join('');
+        return `<svg class="seg-digit" data-slot="${slotKey}" viewBox="0 0 28 46" aria-hidden="true">${polys}</svg>`;
+      }
+
+      const buildColon = () =>
+        `<span class="seg-colon" aria-hidden="true"><i class="seg-dot"></i><i class="seg-dot"></i></span>`;
+
+      el.classList.add('seg-clock-wrap');
+      el.innerHTML = [
+        buildDigitSvg('h0'),
+        buildDigitSvg('h1'),
+        buildColon(),
+        buildDigitSvg('m0'),
+        buildDigitSvg('m1'),
+        buildColon(),
+        buildDigitSvg('s0'),
+        buildDigitSvg('s1'),
+        `<span class="seg-ampm" id="segClockAmpm">AM</span>`
+      ].join('');
+
+      const digitEls = Array.from(el.querySelectorAll('.seg-digit'));
+      const ampmEl = document.getElementById('segClockAmpm');
+      const dotEls = Array.from(el.querySelectorAll('.seg-dot'));
+
+      function setDigit(idx, ch) {
+        const svg = digitEls[idx];
+        if (!svg) return;
+        const mask = SEG_MAP[ch] || SEG_MAP['0'];
+        const bars = svg.querySelectorAll('.seg-bar');
+        for (let i = 0; i < 7; i++) {
+          bars[i].classList.toggle('on', !!mask[i]);
+        }
+      }
+
+      let lastStr = '';
       const update = () => {
         try {
           const now = new Date();
@@ -10434,15 +10596,18 @@
           const sec = get('second');
           const period = h24 >= 12 ? 'PM' : 'AM';
           const h12 = String(h24 % 12 === 0 ? 12 : h24 % 12).padStart(2, '0');
-          const wrapDigits = (str) => str.split('').map(ch => `<span class="clk-d">${ch}</span>`).join('');
-          el.innerHTML = `${wrapDigits(h12)}<span class="clk-c">:</span>${wrapDigits(mi)}<span class="clk-sec"><span class="clk-c">:</span>${wrapDigits(sec)}</span><span class="clk-ampm">${period}</span>`;
-        } catch (e) {
-          el.textContent = '';
-        }
+          const str = h12 + mi + sec;
+          if (str !== lastStr) {
+            lastStr = str;
+            for (let i = 0; i < 6; i++) setDigit(i, str[i]);
+            if (ampmEl) ampmEl.textContent = period;
+            const pulse = parseInt(sec, 10) % 2 === 0;
+            dotEls.forEach(d => d.classList.toggle('dim', !pulse));
+          }
+        } catch (e) {}
       };
       update();
-      setInterval(update, 1000);
-      window.addEventListener('resize', update);
+      setInterval(update, 500);
     })();
   </script>
 
@@ -14323,7 +14488,7 @@
           if (typeof window.__almasaClearPerExamSchedule === 'function') window.__almasaClearPerExamSchedule();
           if (window.caches && typeof window.caches.keys === 'function') {
             const keys = await window.caches.keys();
-            await Promise.all(keys.map(k => (k.startsWith('almasa-cache-') && k !== 'almasa-cache-v238') ? caches.delete(k) : Promise.resolve()));
+            await Promise.all(keys.map(k => (k.startsWith('almasa-cache-') && k !== 'almasa-cache-v240') ? caches.delete(k) : Promise.resolve()));
           }
           if (navigator.serviceWorker && navigator.serviceWorker.controller) {
             navigator.serviceWorker.controller.postMessage({ type: 'CLEAR_OLD_CACHES' });

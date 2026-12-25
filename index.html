@@ -3601,6 +3601,7 @@
               } else {
                 if (__hasMriSug && !__isStaffSug && __mriConflictMap[val]) {
                   const __clickedM = __mriE.parseTimeToMins(val);
+                  const __durPrev = activeList.length > 0 ? __mriCandDur(activeList.length - 1) : 30;
                   const __nextFree = slots.find(sl =>
                     __mriE.parseTimeToMins(sl.val) > __clickedM &&
                     !confirmedTimes.has(sl.val) &&
@@ -3609,9 +3610,24 @@
                     !activeList.includes(sl.val)
                   );
                   if (__nextFree) {
-                    showToast(`الميعاد يتداخل مع فحص آخر — أقرب ميعاد مناسب بعده: ${__nextFree.label}`);
+                    const __confReason = __mriConflictMap[val] === 'intra'
+                      ? `تم تعديل الميعاد من ${formatTime24To12Ar(val)} إلى ${__nextFree.label} بسبب التداخل مع الفحص السابق (${__durPrev} دقيقة)`
+                      : `تم تعديل الميعاد من ${formatTime24To12Ar(val)} إلى ${__nextFree.label} بسبب التداخل مع حجز رنين آخر`;
+                    activeList.push(__nextFree.val);
+                    hiddenInput.value = activeList.join(',');
+                    selectedTime = activeList.join(',');
+                    showToast(__confReason);
+                    const __nEl = document.getElementById('clinicalScheduleNotice');
+                    if (__nEl) {
+                      __nEl.className = 'rounded-lg px-2.5 py-1 text-[10.5px] font-extrabold border leading-snug bg-amber-50 border-amber-300 text-amber-900';
+                      __nEl.textContent = __confReason;
+                      __nEl.classList.remove('hidden');
+                    }
+                    renderSuggestedTimeSlots();
+                    updateBookingSummary();
+                    if (typeof window.__almasaRefreshPerExamTabs === 'function') window.__almasaRefreshPerExamTabs();
                   } else {
-                    showToast('الميعاد غير متاح لوجود تداخل مع فحص رنين آخر، اختر ميعاداً آخر');
+                    showToast('لا يوجد ميعاد متاح بعد هذا الوقت في نفس اليوم، اختر يوماً آخر');
                   }
                   return;
                 }
@@ -11155,7 +11171,9 @@
             setNotice('اختر اليوم لعرض مواعيد السونار المتاحة.', 'amber');
           }
         } else if (active.kind === 'mri' && otherMriMins.length > 0) {
-          setNotice('اختر ميعاد كل فحص حسب مدته — وسيُقترح تلقائياً أقرب ميعاد متاح بعد انتهاء الفحص السابق.', 'emerald');
+          if (!noticeEl || !String(noticeEl.textContent || '').includes('تم تعديل الميعاد')) {
+            setNotice('يتم ترتيب الميعاد الثاني تلقائياً بعد انتهاء مدة الفحص الأول لمنع التداخل.', 'emerald');
+          }
         } else {
           setNotice('', '');
         }

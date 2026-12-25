@@ -273,29 +273,34 @@
   <meta name="theme-color" content="#0c2d57">
   <link rel="apple-touch-icon" href="./icon-192.png">
   <style id="almasa-staff-merged-wizard-css">
-    /* Staff/Admin ONLY: 9 EQUAL full-width compact cards + bigger clear device images (v208) */
+    /* Staff/Admin ONLY: unwrap stacked NCS/Echo wrapper using display:contents so ALL 9 cards fill 100% width equally in 1 short crisp row (v210) */
     body.staff-merged-wizard #modalityGrid {
       display: grid !important;
       grid-template-columns: repeat(9, minmax(0, 1fr)) !important;
       gap: 6px !important;
       width: 100% !important;
       align-items: stretch !important;
-      padding-bottom: 4px !important;
+      padding-bottom: 2px !important;
     }
-    body.staff-merged-wizard #modalityGrid > * {
+    /* Make any nested wrapper div (like the stacked NCS + Echo column) transparent to the 9-col grid */
+    body.staff-merged-wizard #modalityGrid > div {
+      display: contents !important;
+    }
+    body.staff-merged-wizard #modalityGrid button {
       grid-column: span 1 / span 1 !important;
       min-width: 0 !important;
       width: 100% !important;
       height: 100% !important;
-      min-height: 112px !important;
-      padding: 8px 4px 7px !important;
+      min-height: 98px !important;
+      max-height: 112px !important;
+      padding: 7px 4px 6px !important;
       border-radius: 14px !important;
       display: flex !important;
       flex-direction: column !important;
       align-items: center !important;
       justify-content: center !important;
       text-align: center !important;
-      gap: 5px !important;
+      gap: 4px !important;
     }
     @media (max-width: 960px) {
       body.staff-merged-wizard #modalityGrid {
@@ -305,35 +310,36 @@
         gap: 6px !important;
         -webkit-overflow-scrolling: touch;
       }
-      body.staff-merged-wizard #modalityGrid > * {
-        flex: 0 0 104px !important;
-        width: 104px !important;
+      body.staff-merged-wizard #modalityGrid button {
+        flex: 0 0 102px !important;
+        width: 102px !important;
+        min-height: 96px !important;
       }
     }
-    body.staff-merged-wizard #modalityGrid > * img,
-    body.staff-merged-wizard #modalityGrid > * svg {
-      height: 52px !important;
-      max-height: 52px !important;
+    body.staff-merged-wizard #modalityGrid button img,
+    body.staff-merged-wizard #modalityGrid button svg {
+      height: 46px !important;
+      max-height: 46px !important;
       width: auto !important;
       max-width: 100% !important;
       object-fit: contain !important;
-      transform: scale(1.08);
+      transform: scale(1.06);
     }
-    body.staff-merged-wizard #modalityGrid > * .w-12,
-    body.staff-merged-wizard #modalityGrid > * .h-12,
-    body.staff-merged-wizard #modalityGrid > * .w-14,
-    body.staff-merged-wizard #modalityGrid > * .h-14 {
-      width: 54px !important;
-      height: 54px !important;
+    body.staff-merged-wizard #modalityGrid button .w-12,
+    body.staff-merged-wizard #modalityGrid button .h-12,
+    body.staff-merged-wizard #modalityGrid button .w-14,
+    body.staff-merged-wizard #modalityGrid button .h-14 {
+      width: 48px !important;
+      height: 48px !important;
     }
-    body.staff-merged-wizard #modalityGrid > * span,
-    body.staff-merged-wizard #modalityGrid > * p {
+    body.staff-merged-wizard #modalityGrid button span,
+    body.staff-merged-wizard #modalityGrid button p {
       font-size: 10.5px !important;
-      line-height: 1.2 !important;
+      line-height: 1.15 !important;
     }
-    body.staff-merged-wizard #modalityGrid > * .text-slate-400,
-    body.staff-merged-wizard #modalityGrid > * .text-\[10px\],
-    body.staff-merged-wizard #modalityGrid > * .text-\[11px\] {
+    body.staff-merged-wizard #modalityGrid button .text-slate-400,
+    body.staff-merged-wizard #modalityGrid button .text-\[10px\],
+    body.staff-merged-wizard #modalityGrid button .text-\[11px\] {
       font-size: 9px !important;
     }
     body.staff-merged-wizard #bookingStep1 {
@@ -707,7 +713,7 @@
         <span id="patientWelcomeText" class="font-extrabold text-brand-900 truncate"></span>
       <button type="button" id="openStaffSheetBtn" class="hidden shrink-0 inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200/90 text-[10.5px] font-extrabold transition whitespace-nowrap" title="فتح شيت الحجوزات">
         <i data-lucide="sheet" class="w-3 h-3 text-emerald-600 shrink-0"></i>
-        <span>شيت الحجوزات</span>
+        <span>فتح شيت الحجوزات ↗</span>
       </button>
       </div>
       <span id="patientWelcomeSub" class="text-[10.5px] font-bold text-sky-700 whitespace-nowrap shrink-0"></span>
@@ -1608,7 +1614,7 @@
             </div>
             <a href="https://docs.google.com/spreadsheets/d/12UUsbYRtL13KUD8ztPSbJvdNryPEkny9SJhTxH8XsEg/edit#gid=1895645717" target="_blank" rel="noopener noreferrer" id="openMasterSheetBtn" class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold flex items-center gap-1.5 shadow-sm transition whitespace-nowrap">
               <i data-lucide="sheet" class="w-3.5 h-3.5 shrink-0"></i>
-              <span>فتح Google Sheet</span>
+              <span>شيت الأدمن</span>
             </a>
             <button type="button" id="adminLogoutBtn" class="px-3 py-1.5 rounded-xl border border-rose-200 text-rose-600 hover:bg-rose-50 text-xs font-bold flex items-center gap-1 transition">
               <i data-lucide="log-out" class="w-3.5 h-3.5"></i>
@@ -2365,7 +2371,7 @@
             whatsapp: '201002915573',
             smsPhone: '01002915573',
             sheetUrl: 'https://script.google.com/macros/s/AKfycbySuyRHuWXapX7trIuI_u1FnmLSEK0MEdNqo9iPfkx-_mEtJk512xzpUxf3r-4BkO4T/exec',
-            staffSheetUrl: '',
+            staffSheetUrl: 'https://docs.google.com/spreadsheets/d/1A5GvkLkWrZobnzMzZgnGI2S2v2X1iHSqd9KaqDFSDc/edit?usp=sharing',
             appUrl: 'https://elmassascan-hue.github.io/elmassa-scan/',
             staffAccounts: [
               { id: 'st-1', name: 'سكرتارية 1', password: '1111' }
@@ -7113,6 +7119,7 @@
           restoreTabBookHome(tabName === 'book');
         }
         setTimeout(() => { if (typeof window.__almasaSyncStaffPortalGate === 'function') window.__almasaSyncStaffPortalGate(); }, 0);
+        setTimeout(() => { if (typeof window.__almasaSyncWelcomeBar === 'function') window.__almasaSyncWelcomeBar(); }, 20);
         ['book', 'mybookings', 'clients', 'bookings', 'settings'].forEach(t => {
           const el = document.getElementById(`tab-${t}`);
           if (el) el.classList.toggle('hidden', t !== tabName);
@@ -11275,7 +11282,15 @@
             txt.textContent = 'الأدمن';
           }
           sub.textContent = 'مركز الماسة للأشعة • لوحة المتابعة';
-          const _sb = document.getElementById('openStaffSheetBtn'); if (_sb) _sb.classList.remove('hidden');
+          const _sb = document.getElementById('openStaffSheetBtn');
+          if (_sb) {
+            const _isAdm = (typeof window.__almasaIsAdminLoggedIn === 'function' && window.__almasaIsAdminLoggedIn())
+              || (typeof liveName === 'string' && liveName.startsWith('الأدمن'));
+            const _bkTab = document.getElementById('tab-bookings');
+            const _onBookingsTab = !!(_bkTab && !_bkTab.classList.contains('hidden'));
+            const _show = !_isAdm && _onBookingsTab;
+            _sb.classList.toggle('hidden', !_show);
+          }
           bar.classList.remove('hidden');
           bar.classList.add('flex');
           if (typeof window.__almasaSyncRxMandatoryHint === 'function') window.__almasaSyncRxMandatoryHint();
@@ -11286,6 +11301,11 @@
       };
 
       window.__almasaSyncWelcomeBar();
+      document.addEventListener('click', (ev) => {
+        if (ev.target && ev.target.closest && ev.target.closest('[data-tab]')) {
+          setTimeout(window.__almasaSyncWelcomeBar, 60);
+        }
+      });
       setTimeout(window.__almasaSyncWelcomeBar, 400);
       setTimeout(window.__almasaSyncWelcomeBar, 1200);
       window.addEventListener('storage', window.__almasaSyncWelcomeBar);
@@ -11982,55 +12002,60 @@
   </script>
 
   <script>
-    (function initSplitSheetButtons() {
+    (function initSplitSheetLinks() {
+      const DEFAULT_STAFF_SHEET_URL = 'https://docs.google.com/spreadsheets/d/1A5GvkLkWrZobnzMzZgnGI2S2v2X1iHSqd9KaqDFSDc/edit?usp=sharing';
+      const LS_KEY = 'almasa_staff_sheet_url';
       const staffInput = document.getElementById('setStaffSheetUrl');
       const saveBtn = document.getElementById('saveStaffSheetUrlBtn');
       const openStaffBtn = document.getElementById('openStaffSheetBtn');
 
-      function loadSavedStaffUrl() {
-        if (!staffInput) return;
+      function getStaffSheetUrl() {
         try {
-          if (typeof state !== 'undefined' && state.settings) {
-            staffInput.value = state.settings.staffSheetUrl || '';
+          const stored = (localStorage.getItem(LS_KEY) || '').trim();
+          if (stored) return stored;
+        } catch (e) {}
+        try {
+          const br = window.__almasaAppBridge;
+          const st = br && br.getState ? br.getState() : null;
+          if (st && st.settings && (st.settings.staffSheetUrl || '').trim()) {
+            return st.settings.staffSheetUrl.trim();
           }
         } catch (e) {}
+        return DEFAULT_STAFF_SHEET_URL;
+      }
+
+      function loadSavedStaffUrl() {
+        if (!staffInput) return;
+        staffInput.value = getStaffSheetUrl();
       }
 
       if (saveBtn && staffInput) {
         saveBtn.addEventListener('click', () => {
-          const val = (staffInput.value || '').trim();
-          if (typeof state !== 'undefined' && state.settings) {
-            state.settings.staffSheetUrl = val;
-            if (typeof saveState === 'function') saveState();
-            if (typeof showToast === 'function') {
-              showToast(val ? 'تم حفظ رابط شيت السكرتارية المنفصل بنجاح ✓' : 'تم مسح رابط شيت السكرتارية');
-            }
+          const val = (staffInput.value || '').trim() || DEFAULT_STAFF_SHEET_URL;
+          try { localStorage.setItem(LS_KEY, val); } catch (e) {}
+          try {
+            const br = window.__almasaAppBridge;
+            const st = br && br.getState ? br.getState() : null;
+            if (st && st.settings) st.settings.staffSheetUrl = val;
+          } catch (e) {}
+          staffInput.value = val;
+          const statusEl = document.getElementById('sheetSyncStatusText');
+          if (statusEl) {
+            statusEl.className = 'text-xs font-bold rounded-xl px-3 py-2 border bg-emerald-50 text-emerald-800 border-emerald-200';
+            statusEl.textContent = '✓ تم حفظ رابط شيت السكرتارية (الحجوزات فقط) بنجاح.';
           }
         });
       }
 
       if (openStaffBtn) {
         openStaffBtn.addEventListener('click', () => {
-          const isAdmin = typeof window.__almasaIsAdminLoggedIn === 'function' ? window.__almasaIsAdminLoggedIn() : false;
-          const staffUrl = (typeof state !== 'undefined' && state.settings && state.settings.staffSheetUrl)
-            ? String(state.settings.staffSheetUrl).trim()
-            : '';
-          if (staffUrl) {
-            window.open(staffUrl, '_blank', 'noopener,noreferrer');
-            return;
-          }
-          if (isAdmin) {
-            window.open('https://docs.google.com/spreadsheets/d/12UUsbYRtL13KUD8ztPSbJvdNryPEkny9SJhTxH8XsEg/edit#gid=1895645717', '_blank', 'noopener,noreferrer');
-            return;
-          }
-          if (typeof showToast === 'function') {
-            showToast('لم يتم ضبط رابط شيت السكرتارية بعد — أضفه من إعدادات المركز في لوحة الأدمن');
-          }
+          const url = getStaffSheetUrl();
+          window.open(url, '_blank', 'noopener,noreferrer');
         });
       }
 
-      setTimeout(loadSavedStaffUrl, 200);
-      if (typeof refreshIcons === 'function') setTimeout(refreshIcons, 220);
+      loadSavedStaffUrl();
+      setTimeout(loadSavedStaffUrl, 500);
     })();
   </script>
 

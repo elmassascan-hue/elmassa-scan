@@ -237,6 +237,38 @@
     }
   </style>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alexandria:wght@700;800;900&display=swap">
+  <script>
+    (function () {
+      try {
+        var m = new URLSearchParams(window.location.search).get('mode') || '';
+        if (m === 'staff' || m === 'admin') {
+          document.documentElement.classList.add('almasa-boot-staff');
+          var hasStaff = false;
+          try {
+            var obj = JSON.parse(sessionStorage.getItem('almasa_active_staff_v1') || 'null');
+            hasStaff = Boolean(obj && obj.name);
+          } catch (e) {}
+          if (!hasStaff) {
+            document.documentElement.classList.add('almasa-boot-staff-gate');
+          }
+        }
+      } catch (e) {}
+    })();
+  </script>
+  <style id="almasa-boot-style">
+    html.almasa-boot-staff-gate #staffPortalAuthGate {
+      display: flex !important;
+      visibility: visible !important;
+    }
+    html.almasa-boot-staff-gate #patientAuthGate {
+      display: none !important;
+    }
+    html.almasa-boot-staff-gate header,
+    html.almasa-boot-staff-gate main,
+    html.almasa-boot-staff-gate nav {
+      visibility: hidden !important;
+    }
+  </style>
 </head>
 <body class="font-cairo antialiased min-h-screen">
 
@@ -11475,6 +11507,10 @@
           gate.style.display = 'none';
           gateInitializedTab = false;
         }
+        // Remove initial zero-flicker boot classes once JS auth state is live
+        if (staffModeOn || authed) {
+          document.documentElement.classList.remove('almasa-boot-staff', 'almasa-boot-staff-gate');
+        }
       }
       window.__almasaSyncStaffPortalGate = syncStaffPortalGate;
 
@@ -11557,7 +11593,7 @@
       const obs = new MutationObserver(() => syncStaffPortalGate());
       obs.observe(document.body, { attributes: true, attributeFilter: ['class'] });
 
-      setTimeout(syncStaffPortalGate, 80);
+      syncStaffPortalGate();
     })();
   </script>
 </body>

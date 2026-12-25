@@ -269,6 +269,9 @@
       visibility: hidden !important;
     }
   </style>
+  <link rel="manifest" href="./manifest.json">
+  <meta name="theme-color" content="#0c2d57">
+  <link rel="apple-touch-icon" href="./icon-192.png">
 </head>
 <body class="font-cairo antialiased min-h-screen">
 
@@ -904,20 +907,47 @@
             </div>
 
             <div class="space-y-2">
+              <!-- Row 1: Name + (Staff Only: Birth Date) + Age (Auto-calculated from Birth Date / National ID) -->
               <div class="grid grid-cols-12 gap-2">
-                <div class="col-span-9">
+                <div id="customerNameWrap" class="col-span-9">
                   <label for="customerName" class="block text-[11.5px] font-bold text-slate-700 mb-0.5 whitespace-nowrap">الاسم بالكامل <span class="text-rose-500">*</span></label>
                   <input type="text" id="customerName" placeholder="اكتب اسم المريض بالكامل" autocomplete="off" required class="w-full border border-slate-300 rounded-xl px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-brand-500 bg-slate-50/40">
                 </div>
-                <div class="col-span-3">
+                <div id="staffBirthDateWrap" class="hidden col-span-8 sm:col-span-4">
+                  <label for="staffBirthDate" class="block text-[11.5px] font-bold text-slate-700 mb-0.5 whitespace-nowrap">تاريخ الميلاد</label>
+                  <input type="date" id="staffBirthDate" max="2099-12-31" class="w-full border border-slate-300 rounded-xl px-2 py-1.5 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-brand-500 bg-slate-50/40">
+                </div>
+                <div id="customerAgeWrap" class="col-span-3">
                   <label for="customerAge" class="block text-[11.5px] font-bold text-slate-700 mb-0.5 text-center whitespace-nowrap">السن</label>
                   <input type="number" id="customerAge" min="0" max="120" inputmode="numeric" placeholder="35" class="w-full border border-slate-300 rounded-xl px-2 py-1.5 text-sm text-center focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-brand-500 bg-slate-50/40">
                 </div>
               </div>
 
-              <div>
-                <label for="customerPhone" class="block text-[11.5px] font-bold text-slate-700 mb-0.5 whitespace-nowrap">رقم الموبايل / واتساب <span class="text-rose-500">*</span></label>
-                <input type="tel" id="customerPhone" dir="ltr" placeholder="01xxxxxxxxx" autocomplete="off" required class="w-full text-right border border-slate-300 rounded-xl px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-brand-500 bg-slate-50/40">
+              <!-- Row 2: (Staff Only: National ID) + Phone -->
+              <div id="staffIdPhoneGrid" class="grid grid-cols-12 gap-2">
+                <div id="staffNationalIdWrap" class="hidden col-span-12 sm:col-span-6">
+                  <label for="staffNationalId" class="block text-[11.5px] font-bold text-slate-700 mb-0.5 whitespace-nowrap">الرقم القومي / رقم البطاقة</label>
+                  <input type="text" id="staffNationalId" dir="ltr" inputmode="numeric" maxlength="14" placeholder="14 رقم (اختياري)" autocomplete="off" class="w-full text-right border border-slate-300 rounded-xl px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-brand-500 bg-slate-50/40">
+                </div>
+                <div id="customerPhoneWrap" class="col-span-12">
+                  <label for="customerPhone" class="block text-[11.5px] font-bold text-slate-700 mb-0.5 whitespace-nowrap">رقم الموبايل / واتساب <span class="text-rose-500">*</span></label>
+                  <input type="tel" id="customerPhone" dir="ltr" placeholder="01xxxxxxxxx" autocomplete="off" required class="w-full text-right border border-slate-300 rounded-xl px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-brand-500 bg-slate-50/40">
+                </div>
+              </div>
+
+              <!-- Row 3: (Staff Only: Referring Doctor + Insurance Company) -->
+              <div id="staffDoctorInsuranceRow" class="hidden grid grid-cols-12 gap-2">
+                <div class="col-span-12 sm:col-span-6">
+                  <label for="staffReferringDoctor" class="block text-[11.5px] font-bold text-slate-700 mb-0.5 whitespace-nowrap">الطبيب المعالج</label>
+                  <input type="text" id="staffReferringDoctor" placeholder="اسم الطبيب المُحوِّل (اختياري)" autocomplete="off" class="w-full border border-slate-300 rounded-xl px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-brand-500 bg-slate-50/40">
+                </div>
+                <div class="col-span-12 sm:col-span-6">
+                  <label for="staffInsuranceCompany" class="block text-[11.5px] font-bold text-slate-700 mb-0.5 whitespace-nowrap">شركة التأمين / جهة التعاقد</label>
+                  <input type="text" id="staffInsuranceCompany" list="staffInsuranceDatalist" placeholder="نقدي (كاش) أو اختر الشركة..." autocomplete="off" class="w-full border border-slate-300 rounded-xl px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-brand-500 bg-slate-50/40">
+                  <datalist id="staffInsuranceDatalist">
+                    <option value="نقدي (كاش)"></option>
+                  </datalist>
+                </div>
               </div>
 
               <div>
@@ -936,7 +966,7 @@
             <div class="grid grid-cols-2 gap-2">
               <button type="submit" class="px-2 py-2.5 rounded-xl bg-brand-700 hover:bg-brand-800 active:scale-[0.98] text-white font-extrabold text-xs sm:text-sm shadow-sm flex items-center justify-center gap-1.5 transition whitespace-nowrap overflow-hidden">
                 <i data-lucide="check-circle-2" class="w-4 h-4 shrink-0"></i>
-                <span>تأكيد الحجز</span>
+                <span>تأكيد الحجز وتفعيل التنبيه</span>
               </button>
               <button type="button" id="checkPriceBtn" class="px-2 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 active:scale-[0.98] text-white font-extrabold text-xs sm:text-sm shadow-sm flex items-center justify-center gap-1.5 transition whitespace-nowrap overflow-hidden">
                 <i data-lucide="receipt" class="w-4 h-4 shrink-0"></i>
@@ -1829,6 +1859,18 @@
           <i data-lucide="share-2" class="w-4 h-4"></i>
           إرسال الروشتة مع التفاصيل
         </button>
+        <div id="modalReminderBox" class="hidden rounded-xl bg-amber-50 border border-amber-200 p-2 space-y-1.5">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-[11px] font-extrabold text-amber-900 flex items-center gap-1">
+              <span>🔔 تم تفعيل التذكير قبل الموعد بساعتين</span>
+            </span>
+            <button type="button" id="modalTestBeepBtn" class="text-[10px] font-bold px-2 py-0.5 rounded-md bg-white border border-amber-300 text-amber-800 hover:bg-amber-100 transition whitespace-nowrap">🔊 تجربة الصوت</button>
+          </div>
+          <div class="grid grid-cols-2 gap-1.5">
+            <button type="button" id="modalIcsBtn" class="py-1.5 px-2 rounded-lg bg-amber-600 hover:bg-amber-700 text-white font-bold text-[10.5px] flex items-center justify-center gap-1 transition whitespace-nowrap">حفظ منبه التقويم</button>
+            <a id="modalGcalBtn" href="#" target="_blank" rel="noopener noreferrer" class="py-1.5 px-2 rounded-lg bg-white hover:bg-amber-100 text-amber-900 border border-amber-300 font-bold text-[10.5px] flex items-center justify-center gap-1 transition whitespace-nowrap">تقويم Google</a>
+          </div>
+        </div>
         <a id="modalWhatsappBtn" href="#" target="_blank" rel="noopener noreferrer" class="w-full py-2 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs sm:text-sm flex items-center justify-center gap-1.5 whitespace-nowrap transition">
           <i data-lucide="message-circle" class="w-4 h-4"></i>
           إرسال على واتساب المركز
@@ -2956,6 +2998,15 @@
               prescriptionImages: localRxListMap.get(b.code) || []
             };
           });
+          if (Array.isArray(data.staffAccounts) && data.staffAccounts.length > 0) {
+            state.settings.staffAccounts = data.staffAccounts
+              .map(a => ({
+                id: String(a.id || '').trim() || ('st-' + Math.random().toString(36).slice(2, 7)),
+                name: String(a.name || '').trim(),
+                password: String(a.password || '').trim()
+              }))
+              .filter(a => a.name && a.password);
+          }
           if (Array.isArray(data.services) && data.services.length > 0) {
             state.services = data.services.map(s => {
               const name = String(s.name || '').trim();
@@ -4458,7 +4509,8 @@
         syncFromSheet: (silent) => syncBookingsFromSheet(silent),
         renderBookings: () => renderBookings(),
         openReschedule: (id) => openRescheduleModal(id),
-        detectDevices: (b) => (typeof detectBookingDevices === 'function' ? detectBookingDevices(b) : [])
+        detectDevices: (b) => (typeof detectBookingDevices === 'function' ? detectBookingDevices(b) : []),
+        getExamSchedules: (b) => (typeof getBookingExamSchedules === 'function' ? getBookingExamSchedules(b) : [])
       };
 
       function printBookingsReport() {
@@ -7522,9 +7574,27 @@
         const ageNum = rawAge ? parseInt(rawAge, 10) : NaN;
         const customerAge = (!Number.isNaN(ageNum) && ageNum >= 0 && ageNum <= 120) ? String(ageNum) : '';
         const rawNotes = document.getElementById('customerNotes').value.trim();
-        const notes = customerAge
-          ? (rawNotes ? `السن: ${customerAge} سنة — ${rawNotes}` : `السن: ${customerAge} سنة`)
-          : rawNotes;
+        const staffBirthVal = (document.getElementById('staffBirthDate') ? document.getElementById('staffBirthDate').value : '').trim();
+        const staffNidVal = (document.getElementById('staffNationalId') ? document.getElementById('staffNationalId').value : '').replace(/\D/g, '').trim();
+        const staffMetaParts = [];
+        if (customerAge) staffMetaParts.push(`السن: ${customerAge} سنة`);
+        if (staffBirthVal && typeof isStaffMode !== 'undefined' && isStaffMode) {
+          const bm = staffBirthVal.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+          staffMetaParts.push(`تاريخ الميلاد: ${bm ? bm[3] + '/' + bm[2] + '/' + bm[1] : staffBirthVal}`);
+        }
+        if (staffNidVal && typeof isStaffMode !== 'undefined' && isStaffMode) {
+          staffMetaParts.push(`الرقم القومي: ${staffNidVal}`);
+        }
+        const staffDocVal = (document.getElementById('staffReferringDoctor') ? document.getElementById('staffReferringDoctor').value : '').trim();
+        const staffInsVal = (document.getElementById('staffInsuranceCompany') ? document.getElementById('staffInsuranceCompany').value : '').trim();
+        if (staffDocVal && typeof isStaffMode !== 'undefined' && isStaffMode) {
+          staffMetaParts.push(`الطبيب المعالج: ${staffDocVal}`);
+        }
+        if (staffInsVal && typeof isStaffMode !== 'undefined' && isStaffMode) {
+          staffMetaParts.push(`التأمين: ${staffInsVal}`);
+        }
+        if (rawNotes) staffMetaParts.push(rawNotes);
+        const notes = staffMetaParts.join(' — ');
 
         const chosenItems = getCurrentBookingExams();
         let chosenServiceId = '';
@@ -7694,6 +7764,9 @@
           document.getElementById('modalCenterPhoneLabel').textContent = centerSmsTarget;
           document.getElementById('modalWhatsappBtn').href = buildWhatsappLink(state.settings.whatsapp, msgText);
           document.getElementById('modalSmsBtn').href = buildSmsLink(centerSmsTarget, msgText);
+          if (typeof window.__almasaSetupBookingReminder === 'function') {
+            window.__almasaSetupBookingReminder(newBooking, !!isStaffBooking);
+          }
 
           const modal = document.getElementById('successModal');
           modal.classList.remove('hidden');
@@ -8541,8 +8614,7 @@
 
           const findStaff = () => {
             const list = state.settings.staffAccounts || [];
-            return list.find(a => norm(a.name) === nName && normPwd(a.password) === pass)
-              || list.find(a => normPwd(a.password) === pass);
+            return list.find(a => norm(a.name) === nName && normPwd(a.password) === pass) || null;
           };
 
           let matchedStaff = findStaff();
@@ -11805,17 +11877,17 @@
     })();
   </script>
 
-  <!-- Day Bookings Timeline Preview Modal (v197) -->
-  <div id="dayPreviewModal" class="fixed inset-0 z-[75] hidden items-center justify-center bg-slate-900/55 backdrop-blur-[2px] p-2 sm:p-4" dir="rtl" role="dialog" aria-modal="true" aria-labelledby="dayPreviewTitle">
-    <div class="bg-white w-full max-w-3xl max-h-[90vh] rounded-2xl shadow-2xl border border-slate-200 flex flex-col overflow-hidden">
-      <!-- Header -->
-      <div class="bg-gradient-to-l from-brand-800 to-brand-700 text-white px-3.5 sm:px-5 py-3 flex items-center justify-between gap-2 shrink-0">
+  <!-- Day Bookings Sheet Preview Modal (v200) -->
+  <div id="dayPreviewModal" class="fixed inset-0 z-[75] hidden items-center justify-center bg-slate-900/60 backdrop-blur-[2px] p-2 sm:p-4" dir="rtl" role="dialog" aria-modal="true" aria-labelledby="dayPreviewTitle">
+    <div class="bg-white w-full max-w-[97vw] xl:max-w-[1340px] max-h-[92vh] rounded-2xl shadow-2xl border border-slate-200 flex flex-col overflow-hidden">
+      <!-- Dark-Green Excel-style Header -->
+      <div class="bg-[#1B4D3E] text-white px-4 sm:px-5 py-3 flex items-center justify-between gap-2 shrink-0">
         <div class="min-w-0">
           <div class="flex items-center gap-2">
-            <i data-lucide="calendar-days" class="w-4 h-4 text-sky-200 shrink-0"></i>
-            <h3 id="dayPreviewTitle" class="text-sm sm:text-base font-extrabold truncate">معاينة حجوزات اليوم</h3>
+            <i data-lucide="sheet" class="w-4 h-4 text-emerald-200 shrink-0"></i>
+            <h3 id="dayPreviewTitle" class="text-sm sm:text-base font-extrabold truncate">مركز الماسة للأشعة — شيت معاينة حجوزات اليوم</h3>
           </div>
-          <p id="dayPreviewDateLabel" class="text-[11px] text-sky-100 mt-0.5 font-medium">—</p>
+          <p id="dayPreviewDateLabel" class="text-[11px] text-emerald-100 mt-0.5 font-medium">—</p>
         </div>
         <div class="flex items-center gap-1.5 shrink-0">
           <button type="button" id="dayPreviewRefreshBtn" class="w-8 h-8 rounded-lg bg-white/15 hover:bg-white/25 text-white flex items-center justify-center transition" title="مزامنة أحدث الحجوزات من الشيت" aria-label="تحديث">
@@ -11827,7 +11899,7 @@
         </div>
       </div>
 
-      <!-- Date Controls & Summary Strip -->
+      <!-- Controls & Summary Bar -->
       <div class="px-3.5 sm:px-5 py-2.5 bg-slate-50 border-b border-slate-200 space-y-2 shrink-0">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div class="flex items-center gap-1.5">
@@ -11835,30 +11907,31 @@
               <button type="button" id="dayPreviewPrevBtn" class="w-7 h-full flex items-center justify-center text-slate-600 hover:bg-slate-100 border-l border-slate-200" title="اليوم السابق">
                 <i data-lucide="chevron-right" class="w-4 h-4"></i>
               </button>
-              <button type="button" id="dayPreviewTodayBtn" class="px-2.5 h-full text-[11px] font-extrabold text-brand-700 hover:bg-brand-50">اليوم</button>
+              <button type="button" id="dayPreviewTodayBtn" class="px-2.5 h-full text-[11px] font-extrabold text-[#1B4D3E] hover:bg-emerald-50">اليوم</button>
               <button type="button" id="dayPreviewNextBtn" class="w-7 h-full flex items-center justify-center text-slate-600 hover:bg-slate-100 border-r border-slate-200" title="اليوم التالي">
                 <i data-lucide="chevron-left" class="w-4 h-4"></i>
               </button>
             </div>
-            <input type="date" id="dayPreviewDateInput" class="h-[30px] px-2 border border-slate-200 rounded-lg text-xs bg-white font-semibold focus:outline-none focus:ring-2 focus:ring-brand-500">
+            <input type="date" id="dayPreviewDateInput" class="h-[30px] px-2 border border-slate-200 rounded-lg text-xs bg-white font-semibold focus:outline-none focus:ring-2 focus:ring-emerald-600">
           </div>
-          <div class="flex items-center gap-1.5 text-[11px] font-bold">
-            <span class="px-2 py-0.5 rounded-full bg-slate-200/80 text-slate-800">الكل: <span id="dpCountAll" class="tabular-nums">0</span></span>
+          <div class="flex flex-wrap items-center gap-1.5 text-[11px] font-bold">
+            <span class="px-2 py-0.5 rounded-full bg-slate-200/80 text-slate-800">عدد الفحوصات: <span id="dpCountAll" class="tabular-nums">0</span></span>
             <span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800">مؤكد: <span id="dpCountConfirmed" class="tabular-nums">0</span></span>
             <span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800">انتظار: <span id="dpCountPending" class="tabular-nums">0</span></span>
             <span class="px-2 py-0.5 rounded-full bg-rose-100 text-rose-800">ملغي: <span id="dpCountCancelled" class="tabular-nums">0</span></span>
+            <span class="px-2.5 py-0.5 rounded-full bg-[#1B4D3E] text-white">الإجمالي: <span id="dpSumPrice" class="tabular-nums">0 ج.م</span></span>
           </div>
         </div>
         <div id="dayPreviewDevicePills" class="flex items-center gap-1.5 overflow-x-auto pb-0.5"></div>
       </div>
 
-      <!-- Timeline List -->
-      <div id="dayPreviewList" class="flex-1 overflow-y-auto p-3 sm:p-4 space-y-2 bg-slate-50/50"></div>
+      <!-- Spreadsheet-style Table -->
+      <div id="dayPreviewList" class="flex-1 overflow-auto bg-white"></div>
 
       <!-- Footer -->
-      <div class="px-3.5 sm:px-5 py-2 bg-white border-t border-slate-200 flex items-center justify-between gap-2 text-[11px] text-slate-500 shrink-0">
-        <span>مرتّب زمنياً لمراجعة الضغط والتداخل بين الفحوصات</span>
-        <button type="button" id="closeDayPreviewFooterBtn" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold transition">إغلاق</button>
+      <div class="px-3.5 sm:px-5 py-2 bg-slate-50 border-t border-slate-200 flex items-center justify-between gap-2 text-[11px] text-slate-600 shrink-0">
+        <span>كل فحص معروض في سطر مستقل حسب الغرفة والوقت لتسهيل المراجعة والتنسيق</span>
+        <button type="button" id="closeDayPreviewFooterBtn" class="px-3 py-1.5 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold transition">إغلاق</button>
       </div>
     </div>
   </div>
@@ -11894,9 +11967,29 @@
         return `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}-${String(dt.getDate()).padStart(2, '0')}`;
       }
 
+      function normIsoDate(d) {
+        const s = String(d || '').trim().split('T')[0].split(' ')[0];
+        if (/^\d{4}-\d{2}-\d{2}$/.test(s)) return s;
+        const m = s.match(/^(\d{1,2})[\/-](\d{1,2})[\/-](\d{4})$/);
+        if (m) {
+          // Handle DD-MM-YYYY or YYYY-MM-DD
+          if (m[3].length === 4) {
+            return `${m[3]}-${String(m[2]).padStart(2, '0')}-${String(m[1]).padStart(2, '0')}`;
+          }
+        }
+        return s;
+      }
+
+      function formatDisplayDate(iso) {
+        const n = normIsoDate(iso);
+        const m = n.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+        return m ? `${m[3]}/${m[2]}/${m[1]}` : (String(iso || '—'));
+      }
+
       function formatArabicDayLabel(iso) {
-        if (!iso || !/^\d{4}-\d{2}-\d{2}$/.test(iso)) return '—';
-        const [y, m, d] = iso.split('-').map(Number);
+        const n = normIsoDate(iso);
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(n)) return '—';
+        const [y, m, d] = n.split('-').map(Number);
         const dt = new Date(y, m - 1, d);
         const weekday = dt.toLocaleDateString('ar-EG', { weekday: 'long' });
         return `${weekday} — ${String(d).padStart(2, '0')}/${String(m).padStart(2, '0')}/${y}`;
@@ -11927,23 +12020,150 @@
         return `${h}:${String(m).padStart(2, '0')} ${suffix}`;
       }
 
-      function detectBookingDevice(b) {
-        const text = `${b.device || ''} ${b.serviceName || ''} ${b.notes || ''}`.toLowerCase();
+      function detectExamDevice(examName, fallbackText) {
+        const text = `${examName || ''} ${fallbackText || ''}`.toLowerCase();
         if (text.includes('رنين مفتوح') || text.includes('open mri')) return 'رنين مفتوح';
         if (text.includes('رنين مغلق') || text.includes('closed mri')) return 'رنين مغلق';
         if (text.includes('رنين') || text.includes('mri')) return 'رنين مغناطيسي';
         if (text.includes('مقطعية') || text.includes('ct')) return 'أشعة مقطعية';
         if (text.includes('إيكو') || text.includes('ايكو') || text.includes('echo')) return 'إيكو';
-        if (text.includes('سونار') || text.includes('دوبلر') || text.includes('sonar') || text.includes('doppler')) return 'سونار ودوبلر';
+        if (text.includes('سونار') || text.includes('دوبلر') || text.includes('موجات صوتية') || text.includes('sonar') || text.includes('doppler')) return 'سونار ودوبلر';
         if (text.includes('رسم مخ') || text.includes('eeg')) return 'رسم مخ';
         if (text.includes('رسم عصب') || text.includes('ncs')) return 'رسم عصب';
         if (text.includes('عادية') || text.includes('سينية') || text.includes('x-ray') || text.includes('xray')) return 'أشعة عادية';
-        return b.device || 'فحص أشعة';
+        return 'فحص أشعة';
       }
 
-      function isLikelyLongExam(b) {
-        const s = String(b.serviceName || '');
-        return s.includes('+') || s.includes('صبغة') || s.includes('ديناميك') || s.includes('كامل') || s.includes('فحصين') || s.includes('متعدد');
+      function extractAgeFromBooking(b) {
+        if (b.age && String(b.age).trim()) return `${String(b.age).trim()} سنة`;
+        const notes = String(b.notes || '');
+        const m = notes.match(/السن\s*[:：]?\s*(\d{1,3})/);
+        return m ? `${m[1]} سنة` : '—';
+      }
+
+      function formatCreatedAt(val) {
+        if (!val) return '—';
+        const s = String(val).trim();
+        if (!s) return '—';
+        const dt = new Date(s);
+        if (!isNaN(dt.getTime())) {
+          const d = String(dt.getDate()).padStart(2, '0');
+          const m = String(dt.getMonth() + 1).padStart(2, '0');
+          const y = dt.getFullYear();
+          const hh = String(dt.getHours()).padStart(2, '0');
+          const mm = String(dt.getMinutes()).padStart(2, '0');
+          return `${d}/${m}/${y} ${hh}:${mm}`;
+        }
+        return s.slice(0, 16);
+      }
+
+      function lookupExamPrice(examName, servicesList) {
+        if (!Array.isArray(servicesList) || !examName) return null;
+        const clean = String(examName).replace(/^M\./i, '').trim().toLowerCase();
+        if (!clean) return null;
+        const exact = servicesList.find(s => String(s.name || '').replace(/^M\./i, '').trim().toLowerCase() === clean);
+        if (exact && !isNaN(Number(exact.price))) return Number(exact.price);
+        return null;
+      }
+
+      // Parse bracketed note format: [مواعيد الفحوصات: رنين مفتوح 26-12-2026 7:00 م | سونار 26-12-2026 4:30 م]
+      function parseFlexibleNoteSchedules(notes) {
+        const txt = String(notes || '');
+        const mColon = txt.match(/\[مواعيد الفحوصات\s*:\s*([^\]]+)\]/);
+        if (mColon && mColon[1]) {
+          return mColon[1].split('|').map(part => {
+            const p = part.trim();
+            const m = p.match(/^(.+?)\s+(\d{1,2}-\d{1,2}-\d{4}|\d{4}-\d{2}-\d{2})\s+(\d{1,2}:\d{2}\s*(?:ص|م|AM|PM|am|pm)?)/i);
+            if (!m) return null;
+            return { name: m[1].trim(), date: normIsoDate(m[2]), time: m[3].trim() };
+          }).filter(Boolean);
+        }
+        return [];
+      }
+
+      function expandBookingToRows(b, servicesList, br) {
+        const baseService = String(b.serviceName || 'فحص أشعة').trim();
+        const examParts = baseService.split(/\s*\+\s*/).map(x => x.trim()).filter(Boolean);
+        const timeParts = String(b.time || '').split(',').map(x => x.trim()).filter(Boolean);
+        const scheds = (br && br.getExamSchedules) ? br.getExamSchedules(b) : [];
+        const flexScheds = parseFlexibleNoteSchedules(b.notes);
+        const allScheds = (Array.isArray(scheds) && scheds.length) ? scheds : flexScheds;
+
+        const ageLabel = extractAgeFromBooking(b);
+        const regDate = formatCreatedAt(b.createdAt);
+
+        if (examParts.length <= 1) {
+          const singleSched = allScheds[0] || {};
+          const eDate = normIsoDate(singleSched.date || b.date);
+          const eTime = singleSched.time || b.time || '';
+          const eDev = detectExamDevice(baseService, singleSched.name || b.device || '');
+          return [{
+            bookingId: b.id || '',
+            code: b.code || '—',
+            customerName: b.customerName || '—',
+            customerPhone: b.customerPhone || '',
+            age: ageLabel,
+            examName: baseService,
+            device: eDev,
+            price: Number(b.price) || 0,
+            priceIsSplit: false,
+            date: eDate,
+            time: eTime,
+            mins: timeToMinutes(eTime),
+            status: b.status || 'pending',
+            createdAt: regDate
+          }];
+        }
+
+        // Multiple exams: emit ONE row per exam with its OWN device, date, time, and matched price
+        const matchedPrices = examParts.map(name => lookupExamPrice(name, servicesList));
+        const allPricesFound = matchedPrices.every(p => p !== null);
+        const totalBookingPrice = Number(b.price) || 0;
+        const matchedSum = matchedPrices.reduce((acc, p) => acc + (p || 0), 0);
+
+        return examParts.map((examName, idx) => {
+          const eDev = detectExamDevice(examName, '');
+          // Match schedule entry by index, device keyword, or name
+          let sc = allScheds[idx] || null;
+          if (!sc || allScheds.length > 0) {
+            const devMatch = allScheds.find(s => detectExamDevice(s.name || s.device || '', '') === eDev && !s.__used);
+            if (devMatch) {
+              sc = devMatch;
+            } else if (allScheds[idx]) {
+              sc = allScheds[idx];
+            }
+          }
+          const eDate = normIsoDate((sc && sc.date) ? sc.date : b.date);
+          const eTime = (sc && sc.time) ? sc.time : (timeParts[idx] || timeParts[0] || b.time || '');
+
+          let rowPrice = 0;
+          if (allPricesFound && matchedPrices[idx] !== null) {
+            rowPrice = matchedPrices[idx];
+          } else if (matchedPrices[idx] !== null) {
+            rowPrice = matchedPrices[idx];
+          } else if (idx === 0 && matchedSum === 0) {
+            rowPrice = totalBookingPrice;
+          } else {
+            rowPrice = Math.max(0, Math.round((totalBookingPrice - matchedSum) / Math.max(1, matchedPrices.filter(p => p === null).length)));
+          }
+
+          return {
+            bookingId: b.id || '',
+            code: b.code || '—',
+            customerName: b.customerName || '—',
+            customerPhone: b.customerPhone || '',
+            age: ageLabel,
+            examName,
+            device: eDev,
+            price: rowPrice,
+            priceIsSplit: true,
+            date: eDate,
+            time: eTime,
+            mins: timeToMinutes(eTime),
+            status: b.status || 'pending',
+            createdAt: regDate
+          };
+        });
       }
 
       function esc(str) {
@@ -11994,47 +12214,34 @@
 
       function renderDayPreviewModal() {
         if (!modal || !dateInput || !listWrap) return;
-        const iso = dateInput.value || getCairoTodayIso();
+        const iso = normIsoDate(dateInput.value || getCairoTodayIso());
         dateLabel.textContent = formatArabicDayLabel(iso);
 
         const br = window.__almasaAppBridge;
+        const st = br && br.getState ? br.getState() : {};
+        const servicesList = Array.isArray(st.services) ? st.services : [];
         const allBookings = (br && br.getBookings) ? br.getBookings() : [];
-        const normIso = (d) => {
-          const s = String(d || '').trim().split('T')[0].split(' ')[0];
-          if (/^\d{4}-\d{2}-\d{2}$/.test(s)) return s;
-          const m = s.match(/^(\d{1,2})[\/-](\d{1,2})[\/-](\d{4})$/);
-          if (m) return `${m[3]}-${String(m[2]).padStart(2, '0')}-${String(m[1]).padStart(2, '0')}`;
-          return s;
-        };
-        const dayBookings = allBookings
-          .filter(b => normIso(b.date) === iso)
-          .map(b => ({
-            ...b,
-            _dev: detectBookingDevice(b),
-            _mins: timeToMinutes(b.time),
-            _long: isLikelyLongExam(b)
-          }))
-          .sort((a, b) => a._mins - b._mins);
 
-        const cConfirmed = dayBookings.filter(b => b.status === 'confirmed').length;
-        const cPending = dayBookings.filter(b => b.status === 'pending').length;
-        const cCancelled = dayBookings.filter(b => b.status === 'cancelled').length;
-        document.getElementById('dpCountAll').textContent = String(dayBookings.length);
-        document.getElementById('dpCountConfirmed').textContent = String(cConfirmed);
-        document.getElementById('dpCountPending').textContent = String(cPending);
-        document.getElementById('dpCountCancelled').textContent = String(cCancelled);
+        // Expand every multi-exam booking into separate individual rows and filter by THAT exam's date
+        const dayRows = [];
+        allBookings.forEach(b => {
+          expandBookingToRows(b, servicesList, br).forEach(row => {
+            if (row.date === iso) dayRows.push(row);
+          });
+        });
+        dayRows.sort((a, b) => a.mins - b.mins);
 
         // Device filter pills
-        const devices = Array.from(new Set(dayBookings.map(b => b._dev)));
+        const devices = Array.from(new Set(dayRows.map(r => r.device)));
         if (activePreviewDevice !== 'all' && !devices.includes(activePreviewDevice)) {
           activePreviewDevice = 'all';
         }
         pillsWrap.innerHTML = [
-          `<button type="button" data-dp-dev="all" class="px-2.5 py-1 rounded-full text-[11px] font-bold whitespace-nowrap transition ${activePreviewDevice === 'all' ? 'bg-brand-700 text-white' : 'bg-white border border-slate-200 text-slate-700 hover:bg-slate-100'}">كل الأجهزة (${dayBookings.length})</button>`,
+          `<button type="button" data-dp-dev="all" class="px-2.5 py-1 rounded-full text-[11px] font-bold whitespace-nowrap transition ${activePreviewDevice === 'all' ? 'bg-[#1B4D3E] text-white' : 'bg-white border border-slate-200 text-slate-700 hover:bg-slate-100'}">كل الغرف والأجهزة (${dayRows.length})</button>`,
           ...devices.map(dev => {
-            const cnt = dayBookings.filter(b => b._dev === dev).length;
+            const cnt = dayRows.filter(r => r.device === dev).length;
             const active = activePreviewDevice === dev;
-            return `<button type="button" data-dp-dev="${esc(dev)}" class="px-2.5 py-1 rounded-full text-[11px] font-bold whitespace-nowrap transition ${active ? 'bg-brand-700 text-white' : 'bg-white border border-slate-200 text-slate-700 hover:bg-slate-100'}">${esc(dev)} (${cnt})</button>`;
+            return `<button type="button" data-dp-dev="${esc(dev)}" class="px-2.5 py-1 rounded-full text-[11px] font-bold whitespace-nowrap transition ${active ? 'bg-[#1B4D3E] text-white' : 'bg-white border border-slate-200 text-slate-700 hover:bg-slate-100'}">${esc(dev)} (${cnt})</button>`;
           })
         ].join('');
 
@@ -12045,76 +12252,112 @@
           });
         });
 
-        // Compute overlap flags on active (non-cancelled) bookings per device
+        const visible = activePreviewDevice === 'all'
+          ? dayRows
+          : dayRows.filter(r => r.device === activePreviewDevice);
+
+        const cConfirmed = visible.filter(r => r.status === 'confirmed').length;
+        const cPending = visible.filter(r => r.status === 'pending').length;
+        const cCancelled = visible.filter(r => r.status === 'cancelled').length;
+        const sumPrice = visible.filter(r => r.status !== 'cancelled').reduce((s, r) => s + (Number(r.price) || 0), 0);
+
+        document.getElementById('dpCountAll').textContent = String(visible.length);
+        document.getElementById('dpCountConfirmed').textContent = String(cConfirmed);
+        document.getElementById('dpCountPending').textContent = String(cPending);
+        document.getElementById('dpCountCancelled').textContent = String(cCancelled);
+        document.getElementById('dpSumPrice').textContent = `${sumPrice.toLocaleString('en-US')} ج.م`;
+
+        // Overlap detection per device/room on active rows
         const activeByDev = {};
-        dayBookings.filter(b => b.status !== 'cancelled' && b._mins < 9999).forEach(b => {
-          if (!activeByDev[b._dev]) activeByDev[b._dev] = [];
-          activeByDev[b._dev].push(b);
+        dayRows.filter(r => r.status !== 'cancelled' && r.mins < 9999).forEach(r => {
+          if (!activeByDev[r.device]) activeByDev[r.device] = [];
+          activeByDev[r.device].push(r);
         });
-        const conflictIds = new Set();
+        const conflictKeys = new Set();
         Object.keys(activeByDev).forEach(dev => {
-          const arr = activeByDev[dev].sort((a, b) => a._mins - b._mins);
-          const minGap = (dev.includes('رنين')) ? 60 : 30;
+          const arr = activeByDev[dev].sort((a, b) => a.mins - b.mins);
+          const minGap = dev.includes('رنين') ? 60 : 30;
           for (let i = 0; i < arr.length - 1; i++) {
-            const gap = arr[i + 1]._mins - arr[i]._mins;
-            if (gap < minGap) {
-              conflictIds.add(arr[i].id || arr[i].code);
-              conflictIds.add(arr[i + 1].id || arr[i + 1].code);
+            if (arr[i + 1].mins - arr[i].mins < minGap) {
+              conflictKeys.add(`${arr[i].code}|${arr[i].examName}|${arr[i].time}`);
+              conflictKeys.add(`${arr[i + 1].code}|${arr[i + 1].examName}|${arr[i + 1].time}`);
             }
           }
         });
 
-        const visible = activePreviewDevice === 'all'
-          ? dayBookings
-          : dayBookings.filter(b => b._dev === activePreviewDevice);
-
         if (!visible.length) {
-          listWrap.innerHTML = `<div class="text-center py-10 text-slate-400">
-            <p class="text-sm font-bold text-slate-500">لا توجد حجوزات في هذا اليوم</p>
+          listWrap.innerHTML = `<div class="text-center py-12 text-slate-400">
+            <p class="text-sm font-bold text-slate-500">لا توجد فحوصات مجدولة في هذا اليوم</p>
             <p class="text-[11px] mt-1">استخدم الأسهم بالأعلى لمعاينة اليوم السابق أو التالي</p>
           </div>`;
           return;
         }
 
-        listWrap.innerHTML = visible.map(b => {
-          const statusCls = b.status === 'confirmed'
+        const rowsHtml = visible.map((r, idx) => {
+          const key = `${r.code}|${r.examName}|${r.time}`;
+          const isConflict = conflictKeys.has(key) && r.status !== 'cancelled';
+          const statusTxt = r.status === 'confirmed' ? 'مؤكد' : r.status === 'cancelled' ? 'ملغي' : 'قيد الانتظار';
+          const statusCls = r.status === 'confirmed'
             ? 'bg-emerald-100 text-emerald-800 border-emerald-200'
-            : b.status === 'cancelled'
+            : r.status === 'cancelled'
               ? 'bg-rose-100 text-rose-800 border-rose-200'
               : 'bg-amber-100 text-amber-800 border-amber-200';
-          const statusTxt = b.status === 'confirmed' ? 'مؤكد' : b.status === 'cancelled' ? 'ملغي' : 'قيد الانتظار';
-          const hasConflict = conflictIds.has(b.id || b.code) && b.status !== 'cancelled';
-          const borderCls = hasConflict
-            ? 'border-amber-400 ring-1 ring-amber-200/70'
-            : b.status === 'cancelled'
-              ? 'border-slate-200 opacity-65'
-              : 'border-slate-200';
+          const trBg = isConflict
+            ? 'bg-amber-50/80 hover:bg-amber-50'
+            : r.status === 'cancelled'
+              ? 'bg-slate-50/70 opacity-65'
+              : (idx % 2 === 0 ? 'bg-white hover:bg-emerald-50/30' : 'bg-slate-50/60 hover:bg-emerald-50/30');
 
-          return `<div class="bg-white rounded-xl border ${borderCls} p-2.5 sm:p-3 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-            <div class="flex items-start gap-2.5 min-w-0">
-              <div class="px-2.5 py-1.5 rounded-lg bg-brand-50 border border-brand-200 text-brand-800 text-xs font-extrabold whitespace-nowrap shrink-0 tabular-nums text-center min-w-[74px]">
-                ${esc(formatTime12Ar(b.time))}
+          return `<tr class="${trBg} border-b border-slate-200 transition">
+            <td class="px-2.5 py-2 text-[11.5px] font-extrabold text-slate-800 whitespace-nowrap">${esc(r.code)}</td>
+            <td class="px-2.5 py-2 text-[12px] font-bold text-slate-900 whitespace-nowrap">${esc(r.customerName)}</td>
+            <td class="px-2.5 py-2 text-[11.5px] font-semibold text-slate-700 whitespace-nowrap tabular-nums">${r.customerPhone ? `<a href="tel:${esc(r.customerPhone)}" class="hover:text-[#1B4D3E]">${esc(r.customerPhone)}</a>` : '—'}</td>
+            <td class="px-2 py-2 text-[11.5px] font-semibold text-slate-600 whitespace-nowrap text-center">${esc(r.age)}</td>
+            <td class="px-2.5 py-2 text-[12px] font-bold text-slate-800 min-w-[230px]">
+              <div class="flex flex-wrap items-center gap-1.5">
+                <span>${esc(r.examName)}</span>
+                <span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-sky-50 text-sky-800 border border-sky-200 whitespace-nowrap">${esc(r.device)}</span>
+                ${isConflict ? '<span class="text-[10px] font-extrabold px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 border border-amber-300 whitespace-nowrap">تداخل وقت</span>' : ''}
               </div>
-              <div class="min-w-0">
-                <div class="flex flex-wrap items-center gap-1.5">
-                  <span class="text-[13px] font-extrabold text-slate-900 truncate">${esc(b.customerName)}</span>
-                  <span class="text-[10px] font-bold text-slate-500 bg-slate-100 px-1.5 py-0.5 rounded">${esc(b.code)}</span>
-                  <span class="text-[10px] font-bold px-2 py-0.5 rounded-full border ${statusCls}">${statusTxt}</span>
-                </div>
-                <p class="text-[11.5px] font-bold text-slate-700 mt-0.5">${esc(b.serviceName)}</p>
-                <div class="flex flex-wrap items-center gap-1.5 mt-1">
-                  <span class="text-[10px] font-bold bg-sky-50 text-sky-800 border border-sky-200 px-1.5 py-0.5 rounded">${esc(b._dev)}</span>
-                  ${b._long ? '<span class="text-[10px] font-bold bg-indigo-50 text-indigo-700 border border-indigo-200 px-1.5 py-0.5 rounded">قد يحتاج أكثر من 30 دقيقة</span>' : ''}
-                  ${hasConflict ? '<span class="text-[10px] font-extrabold bg-amber-100 text-amber-800 border border-amber-300 px-1.5 py-0.5 rounded">تداخل / وقت متقارب</span>' : ''}
-                  ${b.customerPhone ? `<a href="tel:${esc(b.customerPhone)}" class="text-[10.5px] font-semibold text-slate-500 hover:text-brand-700 tabular-nums">${esc(b.customerPhone)}</a>` : ''}
-                </div>
-              </div>
-            </div>
-            <div class="flex items-center gap-1.5 shrink-0 sm:flex-col sm:items-end">
-              ${b.id ? `<button type="button" data-dp-edit="${esc(b.id)}" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-brand-50 hover:text-brand-800 border border-slate-200 text-slate-700 text-[11px] font-bold whitespace-nowrap transition">تعديل الموعد</button>` : ''}
-            </div>
-          </div>`;
+            </td>
+            <td class="px-2.5 py-2 text-[12px] font-extrabold text-slate-800 whitespace-nowrap tabular-nums text-center">${Number(r.price) ? Number(r.price).toLocaleString('en-US') : '0'}</td>
+            <td class="px-2.5 py-2 text-[11.5px] font-semibold text-slate-700 whitespace-nowrap tabular-nums text-center">${esc(formatDisplayDate(r.date))}</td>
+            <td class="px-2.5 py-2 text-[12px] font-extrabold text-[#1B4D3E] whitespace-nowrap tabular-nums text-center">${esc(formatTime12Ar(r.time))}</td>
+            <td class="px-2.5 py-2 text-center whitespace-nowrap">
+              <span class="inline-block text-[10.5px] font-extrabold px-2 py-0.5 rounded-full border ${statusCls}">${statusTxt}</span>
+            </td>
+            <td class="px-2.5 py-2 text-[11px] font-medium text-slate-500 whitespace-nowrap tabular-nums text-center">${esc(r.createdAt)}</td>
+            <td class="px-2 py-2 text-center whitespace-nowrap">
+              ${r.bookingId ? `<button type="button" data-dp-edit="${esc(r.bookingId)}" class="px-2 py-1 rounded-md bg-slate-100 hover:bg-[#1B4D3E] hover:text-white border border-slate-200 text-slate-700 text-[10.5px] font-bold transition">تعديل</button>` : '—'}
+            </td>
+          </tr>`;
         }).join('');
+
+        listWrap.innerHTML = `<table class="w-full text-right border-collapse">
+          <thead class="sticky top-0 z-10 bg-[#1B4D3E] text-white text-[11.5px] font-extrabold">
+            <tr>
+              <th class="px-2.5 py-2.5 whitespace-nowrap border-l border-emerald-800/70">كود الحجز</th>
+              <th class="px-2.5 py-2.5 whitespace-nowrap border-l border-emerald-800/70">الاسم</th>
+              <th class="px-2.5 py-2.5 whitespace-nowrap border-l border-emerald-800/70">الموبايل</th>
+              <th class="px-2 py-2.5 whitespace-nowrap text-center border-l border-emerald-800/70">السن</th>
+              <th class="px-2.5 py-2.5 whitespace-nowrap border-l border-emerald-800/70">الفحص / الغرفة</th>
+              <th class="px-2.5 py-2.5 whitespace-nowrap text-center border-l border-emerald-800/70">السعر</th>
+              <th class="px-2.5 py-2.5 whitespace-nowrap text-center border-l border-emerald-800/70">التاريخ</th>
+              <th class="px-2.5 py-2.5 whitespace-nowrap text-center border-l border-emerald-800/70">الوقت</th>
+              <th class="px-2.5 py-2.5 whitespace-nowrap text-center border-l border-emerald-800/70">الحالة</th>
+              <th class="px-2.5 py-2.5 whitespace-nowrap text-center border-l border-emerald-800/70">تاريخ التسجيل</th>
+              <th class="px-2 py-2.5 whitespace-nowrap text-center">إجراء</th>
+            </tr>
+          </thead>
+          <tbody>${rowsHtml}</tbody>
+          <tfoot class="bg-slate-100 border-t-2 border-[#1B4D3E] text-[12px] font-extrabold text-slate-800">
+            <tr>
+              <td colspan="5" class="px-3 py-2.5">الإجمالي (${visible.length} فحص) — مؤكدة: ${cConfirmed} | انتظار: ${cPending} | ملغية: ${cCancelled}</td>
+              <td class="px-2.5 py-2.5 text-center text-[#1B4D3E] tabular-nums">${sumPrice.toLocaleString('en-US')} ج.م</td>
+              <td colspan="5" class="px-2.5 py-2.5"></td>
+            </tr>
+          </tfoot>
+        </table>`;
 
         listWrap.querySelectorAll('[data-dp-edit]').forEach(btn => {
           btn.addEventListener('click', () => {
@@ -12170,6 +12413,362 @@
         renderDayPreviewModal();
         window.__almasaAutoRefreshBookings(false);
       });
+    })();
+  </script>
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      });
+    }
+  </script>
+
+  <!-- In-App 2-Hour Appointment Reminder Modal (v202) -->
+  <div id="appointmentReminderModal" class="fixed inset-0 z-[85] hidden items-center justify-center bg-slate-900/60 backdrop-blur-[2px] p-4" dir="rtl" role="alertdialog" aria-modal="true">
+    <div class="bg-white w-full max-w-sm rounded-2xl shadow-2xl border-2 border-amber-400 overflow-hidden">
+      <div class="bg-amber-500 text-white px-4 py-3 flex items-center justify-between">
+        <span class="font-extrabold text-sm flex items-center gap-1.5">🔔 تذكير بموعد الأشعة</span>
+        <button type="button" id="armReplaySoundBtn" class="text-[11px] font-bold px-2 py-0.5 rounded-lg bg-white/20 hover:bg-white/30">🔊 إعادة الصوت</button>
+      </div>
+      <div class="p-4 space-y-2 text-right">
+        <p class="text-sm font-extrabold text-slate-900" id="armExamTitle">فحص أشعة</p>
+        <p class="text-xs font-bold text-amber-800 bg-amber-50 border border-amber-200 rounded-lg px-2.5 py-1.5" id="armTimeInfo">اقترب موعدك</p>
+        <p class="text-[11.5px] text-slate-600"><strong>مركز الماسة للأشعة</strong> — الإسماعيلية، حي أول، شارع التحرير</p>
+        <p class="text-[11px] text-slate-500" id="armCodeInfo">كود الحجز: —</p>
+        <button type="button" id="armDismissBtn" class="w-full mt-2 py-2.5 rounded-xl bg-brand-700 hover:bg-brand-800 text-white font-extrabold text-xs transition">حسناً — تم الاطلاع</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function initBookingReminders() {
+      const REM_KEY = 'almasa_reminders_v1';
+      let audioCtx = null;
+      let latestBookingForReminder = null;
+      let activeReminderCode = null;
+
+      function loadReminders() {
+        try {
+          const arr = JSON.parse(localStorage.getItem(REM_KEY) || '[]');
+          return Array.isArray(arr) ? arr : [];
+        } catch (e) { return []; }
+      }
+
+      function saveReminders(arr) {
+        try { localStorage.setItem(REM_KEY, JSON.stringify(arr.slice(-30))); } catch (e) {}
+      }
+
+      function unlockAudio() {
+        try {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (!AC) return;
+          if (!audioCtx) audioCtx = new AC();
+          if (audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
+        } catch (e) {}
+      }
+
+      function playBeepBeepBeep() {
+        try {
+          unlockAudio();
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (!AC) return;
+          if (!audioCtx) audioCtx = new AC();
+          const now = audioCtx.currentTime;
+          // 3 crisp "تيت تيت تيت" tones
+          [0, 0.28, 0.56].forEach(offset => {
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(880, now + offset);
+            gain.gain.setValueAtTime(0.001, now + offset);
+            gain.gain.exponentialRampToValueAtTime(0.28, now + offset + 0.02);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + offset + 0.19);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start(now + offset);
+            osc.stop(now + offset + 0.20);
+          });
+        } catch (e) {}
+      }
+
+      function parseApptDate(dateStr, timeStr) {
+        const dMatch = String(dateStr || '').trim().match(/^(\d{4})-(\d{2})-(\d{2})$/);
+        if (!dMatch) return null;
+        const y = parseInt(dMatch[1], 10);
+        const m = parseInt(dMatch[2], 10) - 1;
+        const d = parseInt(dMatch[3], 10);
+        let hh = 12, mm = 0;
+        const firstTime = String(timeStr || '').split(',')[0].trim();
+        const tMatch = firstTime.match(/(\d{1,2}):(\d{2})\s*(ص|م|AM|PM|am|pm)?/);
+        if (tMatch) {
+          hh = parseInt(tMatch[1], 10);
+          mm = parseInt(tMatch[2], 10);
+          const ap = (tMatch[3] || '').toLowerCase();
+          if ((ap === 'م' || ap === 'pm') && hh < 12) hh += 12;
+          if ((ap === 'ص' || ap === 'am') && hh === 12) hh = 0;
+        }
+        return new Date(y, m, d, hh, mm, 0);
+      }
+
+      function toIcsUtcStamp(dt) {
+        const pad = n => String(n).padStart(2, '0');
+        return `${dt.getUTCFullYear()}${pad(dt.getUTCMonth() + 1)}${pad(dt.getUTCDate())}T${pad(dt.getUTCHours())}${pad(dt.getUTCMinutes())}00Z`;
+      }
+
+      function buildIcsContent(b) {
+        const startDt = parseApptDate(b.date, b.time);
+        if (!startDt) return null;
+        const endDt = new Date(startDt.getTime() + 45 * 60000);
+        const nowDt = new Date();
+        const summary = `موعد أشعة — ${String(b.serviceName || 'فحص أشعة').replace(/[\r\n]/g, ' ')}`;
+        const desc = `مركز الماسة للأشعة\nكود الحجز: ${b.code || ''}\nالفحص: ${String(b.serviceName || '').replace(/[\r\n]/g, ' ')}\nللاستفسار: 01002915573`;
+        const loc = 'مركز الماسة للأشعة، الإسماعيلية، حي أول، شارع التحرير';
+        return [
+          'BEGIN:VCALENDAR',
+          'VERSION:2.0',
+          'PRODID:-//Elmasa Radiology//Mawedi//AR',
+          'CALSCALE:GREGORIAN',
+          'METHOD:PUBLISH',
+          'BEGIN:VEVENT',
+          `UID:${String(b.code || Date.now())}@elmasascan`,
+          `DTSTAMP:${toIcsUtcStamp(nowDt)}`,
+          `DTSTART:${toIcsUtcStamp(startDt)}`,
+          `DTEND:${toIcsUtcStamp(endDt)}`,
+          `SUMMARY:${summary}`,
+          `DESCRIPTION:${desc}`,
+          `LOCATION:${loc}`,
+          'BEGIN:VALARM',
+          'TRIGGER:-PT120M',
+          'ACTION:DISPLAY',
+          'DESCRIPTION:تذكير: موعد الأشعة في مركز الماسة للأشعة بعد ساعتين',
+          'END:VALARM',
+          'END:VEVENT',
+          'END:VCALENDAR'
+        ].join('\r\n');
+      }
+
+      function downloadIcs(b) {
+        const ics = buildIcsContent(b);
+        if (!ics) return false;
+        try {
+          const blob = new Blob([ics], { type: 'text/calendar;charset=utf-8' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = `almasa_${String(b.code || 'appointment').replace(/[^a-zA-Z0-9_-]/g, '')}.ics`;
+          document.body.appendChild(a);
+          a.click();
+          setTimeout(() => {
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+          }, 500);
+          return true;
+        } catch (e) {
+          return false;
+        }
+      }
+
+      function buildGoogleCalendarUrl(b) {
+        const startDt = parseApptDate(b.date, b.time);
+        if (!startDt) return '#';
+        const endDt = new Date(startDt.getTime() + 45 * 60000);
+        const text = encodeURIComponent(`موعد أشعة — ${b.serviceName || 'فحص أشعة'}`);
+        const details = encodeURIComponent(`مركز الماسة للأشعة\nكود الحجز: ${b.code || ''}\nللاستفسار: 01002915573`);
+        const location = encodeURIComponent('مركز الماسة للأشعة، الإسماعيلية، حي أول، شارع التحرير');
+        return `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${text}&dates=${toIcsUtcStamp(startDt)}/${toIcsUtcStamp(endDt)}&details=${details}&location=${location}`;
+      }
+
+      window.__almasaPlayTestBeep = playBeepBeepBeep;
+      window.__almasaSetupBookingReminder = function (booking, isStaff) {
+        const box = document.getElementById('modalReminderBox');
+        const gcalBtn = document.getElementById('modalGcalBtn');
+        if (!box) return;
+        if (isStaff || !booking || !booking.date || !booking.time) {
+          box.classList.add('hidden');
+          return;
+        }
+        latestBookingForReminder = booking;
+        unlockAudio();
+
+        // Save reminder locally for in-app "تيت تيت تيت" alert
+        const list = loadReminders().filter(x => x.code !== booking.code);
+        list.push({
+          code: booking.code || '',
+          serviceName: booking.serviceName || 'فحص أشعة',
+          date: booking.date,
+          time: booking.time,
+          acknowledged: false
+        });
+        saveReminders(list);
+
+        if (gcalBtn) gcalBtn.href = buildGoogleCalendarUrl(booking);
+        box.classList.remove('hidden');
+
+        // Auto-trigger .ics 2-hour alarm download on the same user click gesture
+        setTimeout(() => downloadIcs(booking), 250);
+      };
+
+      function checkDueReminders() {
+        const modal = document.getElementById('appointmentReminderModal');
+        if (!modal || !modal.classList.contains('hidden')) return;
+        const nowMs = Date.now();
+        const list = loadReminders();
+        for (let i = 0; i < list.length; i++) {
+          const r = list[i];
+          if (r.acknowledged) continue;
+          const dt = parseApptDate(r.date, r.time);
+          if (!dt) continue;
+          const diffMin = (dt.getTime() - nowMs) / 60000;
+          if (diffMin > -15 && diffMin <= 120) {
+            activeReminderCode = r.code;
+            const minsLeft = Math.max(0, Math.round(diffMin));
+            document.getElementById('armExamTitle').textContent = r.serviceName || 'فحص أشعة';
+            document.getElementById('armTimeInfo').textContent = minsLeft > 0
+              ? `متبقي تقريباً ${minsLeft} دقيقة على موعدك (${r.time})`
+              : `موعدك الآن (${r.time})`;
+            document.getElementById('armCodeInfo').textContent = `كود الحجز: ${r.code || '—'}`;
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            playBeepBeepBeep();
+            break;
+          }
+        }
+      }
+
+      const icsBtn = document.getElementById('modalIcsBtn');
+      if (icsBtn) icsBtn.addEventListener('click', () => {
+        if (latestBookingForReminder) downloadIcs(latestBookingForReminder);
+      });
+      const testBtn = document.getElementById('modalTestBeepBtn');
+      if (testBtn) testBtn.addEventListener('click', playBeepBeepBeep);
+
+      const armReplay = document.getElementById('armReplaySoundBtn');
+      if (armReplay) armReplay.addEventListener('click', playBeepBeepBeep);
+      const armDismiss = document.getElementById('armDismissBtn');
+      if (armDismiss) armDismiss.addEventListener('click', () => {
+        const modal = document.getElementById('appointmentReminderModal');
+        if (modal) {
+          modal.classList.add('hidden');
+          modal.classList.remove('flex');
+        }
+        if (activeReminderCode) {
+          const list = loadReminders().map(x => x.code === activeReminderCode ? { ...x, acknowledged: true } : x);
+          saveReminders(list);
+          activeReminderCode = null;
+        }
+      });
+
+      // Check reminders on load and every 30 seconds while app is open
+      setTimeout(checkDueReminders, 2500);
+      setInterval(checkDueReminders, 30000);
+    })();
+  </script>
+
+  <script>
+    (function initStaffPatientExtraFields() {
+      const dobWrap = document.getElementById('staffBirthDateWrap');
+      const nidWrap = document.getElementById('staffNationalIdWrap');
+      const nameWrap = document.getElementById('customerNameWrap');
+      const ageWrap = document.getElementById('customerAgeWrap');
+      const phoneWrap = document.getElementById('customerPhoneWrap');
+      const dobInput = document.getElementById('staffBirthDate');
+      const nidInput = document.getElementById('staffNationalId');
+      const ageInput = document.getElementById('customerAge');
+      if (!dobWrap || !nidWrap || !dobInput || !nidInput || !ageInput) return;
+
+      function isStaffPortalContext() {
+        try {
+          const sp = new URLSearchParams(window.location.search);
+          const mode = (sp.get('mode') || '').toLowerCase();
+          if (mode === 'staff' || mode === 'admin') return true;
+        } catch (e) {}
+        try {
+          if (typeof window.__almasaIsAdminLoggedIn === 'function' && window.__almasaIsAdminLoggedIn()) return true;
+        } catch (e) {}
+        try {
+          const br = window.__almasaAppBridge;
+          const st = br && br.getState ? br.getState() : null;
+          if (st && st.settings && sessionStorage.getItem('almasa_active_staff')) return true;
+        } catch (e) {}
+        return document.body.classList.contains('staff-mode') || !document.getElementById('staffModePill')?.classList.contains('hidden');
+      }
+
+      function applyStaffFieldsLayout() {
+        const showStaff = isStaffPortalContext();
+        dobWrap.classList.toggle('hidden', !showStaff);
+        nidWrap.classList.toggle('hidden', !showStaff);
+        const docInsRow = document.getElementById('staffDoctorInsuranceRow');
+        if (docInsRow) docInsRow.classList.toggle('hidden', !showStaff);
+        if (nameWrap) nameWrap.className = showStaff ? 'col-span-12 sm:col-span-5' : 'col-span-9';
+        if (ageWrap) ageWrap.className = showStaff ? 'col-span-4 sm:col-span-3' : 'col-span-3';
+        if (phoneWrap) phoneWrap.className = showStaff ? 'col-span-12 sm:col-span-6' : 'col-span-12';
+        ageInput.placeholder = showStaff ? 'تلقائي' : '35';
+      }
+
+      function calcAgeFromIso(iso) {
+        const m = String(iso || '').match(/^(\d{4})-(\d{2})-(\d{2})$/);
+        if (!m) return '';
+        const by = parseInt(m[1], 10);
+        const bm = parseInt(m[2], 10) - 1;
+        const bd = parseInt(m[3], 10);
+        const today = new Date();
+        let age = today.getFullYear() - by;
+        const diffM = today.getMonth() - bm;
+        if (diffM < 0 || (diffM === 0 && today.getDate() < bd)) age--;
+        if (age < 0 || age > 125 || isNaN(age)) return '';
+        return String(age);
+      }
+
+      function extractDobFromEgyptianNid(nidRaw) {
+        const nid = String(nidRaw || '').replace(/[٠-٩]/g, c => String(c.charCodeAt(0) - 1632)).replace(/\D/g, '');
+        if (nid.length !== 14) return null;
+        const centuryDigit = nid[0];
+        const yy = parseInt(nid.slice(1, 3), 10);
+        const mm = parseInt(nid.slice(3, 5), 10);
+        const dd = parseInt(nid.slice(5, 7), 10);
+        const baseYear = centuryDigit === '2' ? 1900 : centuryDigit === '3' ? 2000 : null;
+        if (!baseYear || mm < 1 || mm > 12 || dd < 1 || dd > 31) return null;
+        const yyyy = baseYear + yy;
+        const dt = new Date(yyyy, mm - 1, dd);
+        if (dt.getFullYear() !== yyyy || dt.getMonth() !== mm - 1 || dt.getDate() !== dd) return null;
+        if (dt > new Date()) return null;
+        return `${yyyy}-${String(mm).padStart(2, '0')}-${String(dd).padStart(2, '0')}`;
+      }
+
+      dobInput.addEventListener('change', () => {
+        const age = calcAgeFromIso(dobInput.value);
+        if (age !== '') ageInput.value = age;
+      });
+      dobInput.addEventListener('input', () => {
+        const age = calcAgeFromIso(dobInput.value);
+        if (age !== '') ageInput.value = age;
+      });
+
+      nidInput.addEventListener('input', () => {
+        const digits = nidInput.value.replace(/[٠-٩]/g, c => String(c.charCodeAt(0) - 1632)).replace(/\D/g, '').slice(0, 14);
+        if (nidInput.value !== digits) nidInput.value = digits;
+        if (digits.length === 14) {
+          const iso = extractDobFromEgyptianNid(digits);
+          if (iso) {
+            dobInput.value = iso;
+            const age = calcAgeFromIso(iso);
+            if (age !== '') ageInput.value = age;
+          }
+        }
+      });
+
+            const _bf = document.getElementById('bookingForm');
+      if (_bf) _bf.addEventListener('reset', () => {
+        ['staffBirthDate', 'staffNationalId', 'staffReferringDoctor', 'staffInsuranceCompany'].forEach(id => {
+          const el = document.getElementById(id);
+          if (el) el.value = '';
+        });
+      });
+      window.__almasaSyncStaffPatientFields = applyStaffFieldsLayout;
+      applyStaffFieldsLayout();
+      setTimeout(applyStaffFieldsLayout, 400);
+      // Re-sync whenever switching modes/tabs
+      document.addEventListener('click', () => setTimeout(applyStaffFieldsLayout, 150), true);
     })();
   </script>
 </body>

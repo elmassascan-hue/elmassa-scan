@@ -3538,12 +3538,29 @@
           });
         }
 
+        if (selText && __hasMriSug && activeList.length > 0 && activeList.length < maxSlots) {
+          const __lastChosen = __mriE.parseTimeToMins(activeList[activeList.length - 1]);
+          const __lastDur = __mriCandDur(activeList.length - 1);
+          const __minNextStart = __lastChosen + __lastDur;
+          const __suggSlot = slots.find(sl =>
+            __mriE.parseTimeToMins(sl.val) >= __minNextStart &&
+            !confirmedTimes.has(sl.val) &&
+            !pendingTimes.has(sl.val) &&
+            !__mriConflictMap[sl.val] &&
+            !activeList.includes(sl.val)
+          );
+          if (__suggSlot) {
+            selText.textContent = `المختار (${activeList.length}/${maxSlots}): ${activeList.map(t => formatTime24To12Ar(t)).join(' • ')} — المقترح للفحص التالي: ${__suggSlot.label}`;
+          }
+        }
+
         grid.innerHTML = slots.map(s => {
           const active = activeList.includes(s.val);
           const isConfirmed = confirmedTimes.has(s.val);
           const isPending = !isConfirmed && pendingTimes.has(s.val);
           const mriConf = __mriConflictMap[s.val] || '';
-          const locked = isConfirmed || isPending || (!!mriConf && !__isStaffSug);
+          // Keep unbooked slots visible; only hard-lock confirmed/pending slots (patients get an instant suggestion if they click an overlapping MRI slot)
+          const locked = isConfirmed || isPending;
           const cls = active
             ? 'bg-brand-800 border-brand-800 text-white shadow-xs'
             : isConfirmed
@@ -3552,11 +3569,11 @@
                 ? 'bg-amber-50 border-amber-300/90 text-amber-800 cursor-not-allowed'
                 : 'bg-emerald-50/80 border-emerald-300/80 text-emerald-900 hover:bg-emerald-100 hover:border-emerald-400';
           const __mriBtnCls = (mriConf && !active && !isConfirmed && !isPending)
-            ? (__isStaffSug ? 'bg-amber-50 border-amber-400 text-amber-900 hover:bg-amber-100' : 'bg-rose-50 border-rose-300 text-rose-500 line-through cursor-not-allowed')
+            ? 'bg-amber-50/90 border-amber-300 text-amber-900 hover:bg-amber-100'
             : cls;
           const __mriTitle = isConfirmed ? 'موعد مقفول' : isPending ? 'موعد قيد الانتظار' : (mriConf ? (__isStaffSug ? 'تداخل رنين (يمكن التخطي بمعرفة السكرتارية)' : 'الميعاد غير متاح لوجود تداخل مع فحص رنين آخر') : 'موعد متاح');
           const __mriSub = (mriConf && !active && !isConfirmed && !isPending)
-            ? (__isStaffSug ? '<span class="block text-[8.5px] font-extrabold text-amber-700 leading-tight">تداخل</span>' : '<span class="block text-[8.5px] font-bold text-rose-600 leading-tight">غير متاح</span>')
+            ? '<span class="block text-[8.5px] font-extrabold text-amber-700 leading-tight">تداخل</span>'
             : '';
           return `
             <button type="button" ${locked ? 'disabled' : `data-slot-time="${s.val}"`}
@@ -3585,7 +3602,19 @@
                 else { showToast(`يمكنك اختيار حتى ${maxSlots} مواعيد كحد أقصى`); return; }
               } else {
                 if (__hasMriSug && !__isStaffSug && __mriConflictMap[val]) {
-                  showToast('الميعاد غير متاح لوجود تداخل مع فحص رنين آخر');
+                  const __clickedM = __mriE.parseTimeToMins(val);
+                  const __nextFree = slots.find(sl =>
+                    __mriE.parseTimeToMins(sl.val) > __clickedM &&
+                    !confirmedTimes.has(sl.val) &&
+                    !pendingTimes.has(sl.val) &&
+                    !__mriConflictMap[sl.val] &&
+                    !activeList.includes(sl.val)
+                  );
+                  if (__nextFree) {
+                    showToast(`الميعاد يتداخل مع فحص آخر — أقرب ميعاد مناسب بعده: ${__nextFree.label}`);
+                  } else {
+                    showToast('الميعاد غير متاح لوجود تداخل مع فحص رنين آخر، اختر ميعاداً آخر');
+                  }
                   return;
                 }
                 activeList.push(val);
@@ -4453,15 +4482,9 @@
         try {
           const sp = new URLSearchParams(window.location.search);
           const m = (sp.get('mode') || '').toLowerCase();
-          if (m === 'staff' || m === 'admin') return true;
+          return (m === 'staff' || m === 'admin');
         } catch (e) {}
-        try {
-          if (typeof isStaffMode !== 'undefined' && isStaffMode) return true;
-        } catch (e) {}
-        try {
-          if (typeof window.__almasaIsAdminLoggedIn === 'function' && window.__almasaIsAdminLoggedIn()) return true;
-        } catch (e) {}
-        return !!sessionStorage.getItem('almasa_active_staff');
+        return false;
       }
 
       function setBookingStep(step, doScroll) {
@@ -4742,7 +4765,8 @@
         getExamSchedules: (b) => (typeof getBookingExamSchedules === 'function' ? getBookingExamSchedules(b) : []),
         pushSheetAction: (payload) => (typeof pushBookingActionToSheet === 'function' ? pushBookingActionToSheet(payload) : Promise.resolve({ skipped: true })),
         saveLocalState: () => { if (typeof saveState === 'function') saveState(); },
-        getCurrentExams: () => (typeof getCurrentBookingExams === 'function' ? getCurrentBookingExams() : [])
+        getCurrentExams: () => (typeof getCurrentBookingExams === 'function' ? getCurrentBookingExams() : []),
+        goToStep: (step, doScroll) => { if (typeof setBookingStep === 'function') setBookingStep(step, doScroll); }
       };
 
       function printBookingsReport() {
@@ -10948,11 +10972,27 @@
             return { key, name: nm, modality: mod, kind: classifyExam(nm, mod) };
           });
         }
-        // Fallback: modalities selected before adding a specific exam name
+        // Fallback: modalities selected (if multiple slots needed inside 1 modality, split into الفحص الأول / الفحص الثاني!)
         const mods = Array.isArray(window.__almasaSelectedModalities) && window.__almasaSelectedModalities.length
           ? window.__almasaSelectedModalities
           : [];
         if (mods.length > 0) {
+          const __slotCountHint = (() => {
+            try {
+              const stTxt = (document.getElementById('suggestedTimeSlotsSelectedText')?.textContent || '');
+              const mm = stTxt.match(/\/(\d+)\)/);
+              if (mm) return Math.max(1, parseInt(mm[1], 10));
+            } catch {}
+            return mods.length;
+          })();
+          if (mods.length === 1 && __slotCountHint > 1) {
+            return Array.from({ length: __slotCountHint }, (_, i) => ({
+              key: `mod__${mods[0]}__${i}`,
+              name: String(mods[0]).trim(),
+              modality: String(mods[0]).trim(),
+              kind: classifyExam(mods[0], mods[0])
+            }));
+          }
           return mods.map((mod, i) => ({
             key: `mod__${mod}__${i}`,
             name: String(mod).trim(),
@@ -11107,7 +11147,7 @@
             setNotice('اختر اليوم لعرض مواعيد السونار المتاحة.', 'amber');
           }
         } else if (active.kind === 'mri' && otherMriMins.length > 0) {
-          setNotice('الرنين المغناطيسي يتطلب فاصلاً ساعة على الأقل بين كل فحص وآخر.', 'sky');
+          setNotice('اختر ميعاد كل فحص حسب مدته — وسيُقترح تلقائياً أقرب ميعاد متاح بعد انتهاء الفحص السابق.', 'emerald');
         } else {
           setNotice('', '');
         }
@@ -11144,9 +11184,7 @@
           }
 
           let blockedReason = '';
-          if (active.kind === 'mri' && mins >= 0 && otherMriMins.some(om => Math.abs(mins - om) < 60)) {
-            blockedReason = 'فاصل ساعة على الأقل بين فحوصات الرنين';
-          }
+          // Old fixed 1-hour MRI lockout removed in v221 — duration-based overlap engine handles exact exam lengths (30/40/45/60m) without hiding valid slots.
 
           if (blockedReason) {
             btn.disabled = true;
@@ -13162,15 +13200,9 @@
         try {
           const sp = new URLSearchParams(window.location.search);
           const mode = (sp.get('mode') || '').toLowerCase();
-          if (mode === 'staff' || mode === 'admin') return true;
+          return (mode === 'staff' || mode === 'admin');
         } catch (e) {}
-        try {
-          if (typeof window.__almasaIsAdminLoggedIn === 'function' && window.__almasaIsAdminLoggedIn()) return true;
-        } catch (e) {}
-        try {
-          if (sessionStorage.getItem('almasa_active_staff')) return true;
-        } catch (e) {}
-        return document.body.classList.contains('staff-mode') || !document.getElementById('staffModePill')?.classList.contains('hidden');
+        return false;
       }
 
       function setPayType(type) {
@@ -13607,9 +13639,24 @@
         const cancelBtn = document.getElementById('mriOverlapCancelBtn');
         const patOkBtn = document.getElementById('mriOverlapPatientOkBtn');
 
+        const jumpToSlotsStep = () => {
+          const br = window.__almasaAppBridge;
+          if (br && typeof br.goToStep === 'function') {
+            br.goToStep(2, true);
+          } else {
+            const tab2 = document.querySelector('#wizardStepTabs button[data-wizard-step="2"]');
+            if (tab2) tab2.click();
+          }
+          setTimeout(() => {
+            const target = document.getElementById('perExamScheduleWrap') || document.getElementById('suggestedTimeSlotsGrid') || document.getElementById('bookingDate');
+            if (target && typeof target.scrollIntoView === 'function') {
+              target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            }
+          }, 120);
+        };
         confirmBtn.onclick = () => { close(); if (onConfirm) onConfirm(); };
-        cancelBtn.onclick = () => { close(); if (onCancel) onCancel(); };
-        patOkBtn.onclick = () => { close(); if (onCancel) onCancel(); };
+        cancelBtn.onclick = () => { close(); if (onCancel) onCancel(); jumpToSlotsStep(); };
+        patOkBtn.onclick = () => { close(); if (onCancel) onCancel(); jumpToSlotsStep(); };
       }
 
       window.__almasaMriEngine = {

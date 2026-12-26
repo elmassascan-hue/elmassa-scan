@@ -1169,7 +1169,7 @@
                     <div id="prescriptionThumbsGrid" class="w-full"></div>
                     <p id="prescriptionFileName" class="hidden text-[10.5px] font-bold text-emerald-700 mt-1 px-1"></p>
                   </div>
-                  <p id="rxMandatoryHintText" class="text-[10.5px] font-bold text-rose-600 px-0.5 leading-tight">صورة الروشتة إجبارية للمتابعة وحجز الموعد *</p>
+                  <p id="rxMandatoryHintText" class="text-[10.5px] font-bold text-slate-500 px-0.5 leading-tight">صورة الروشتة اختيارية — تساعدنا في تأكيد الفحص والموعد أسرع</p>
                 </div>
               </div>
 
@@ -2728,25 +2728,18 @@
     </div>
   </div>
 
-  <!-- In-App Live Camera Capture Modal for Prescription (v150 stabilized) -->
-  <div id="rxCameraModal" class="fixed inset-0 bg-slate-950/95 z-[9990] hidden flex-col items-center justify-center p-3">
-    <div class="w-full max-w-sm bg-slate-900 rounded-3xl overflow-hidden shadow-2xl border border-white/15 flex flex-col">
-      <div class="flex items-center justify-between gap-2 px-3.5 py-2.5 text-white">
+  <!-- Simple Desktop/Laptop Webcam Capture Modal (v286: Mobile uses native camera directly) -->
+  <div id="rxCameraModal" class="fixed inset-0 bg-slate-950/90 z-[9990] hidden flex-col items-center justify-center p-3">
+    <div class="w-full max-w-md bg-slate-900 rounded-3xl overflow-hidden shadow-2xl border border-white/15 flex flex-col">
+      <div class="flex items-center justify-between gap-2 px-4 py-3 text-white">
         <span class="text-xs font-extrabold flex items-center gap-1.5">
           <i data-lucide="camera" class="w-4 h-4 text-sky-300"></i>
           تصوير الروشتة
         </span>
-        <div class="flex items-center gap-1.5">
-          <button type="button" id="rxCameraTorchBtn" class="hidden px-2 py-1 rounded-lg bg-amber-500/25 hover:bg-amber-500/40 text-amber-100 text-[11px] font-bold" title="تشغيل الفلاش">فلاش</button>
-          <button type="button" id="rxCameraSwitchBtn" class="hidden px-2 py-1 rounded-lg bg-white/15 hover:bg-white/25 text-white text-[11px] font-bold" title="تبديل العدسة">عدسة</button>
-          <button type="button" id="rxCameraNativeBtn" class="px-2.5 py-1 rounded-lg bg-emerald-500/30 hover:bg-emerald-500/50 text-emerald-100 border border-emerald-400/40 text-[11px] font-extrabold">كاميرا الهاتف (أوضح)</button>
-          <button type="button" id="rxCameraCloseBtn" class="px-2.5 py-1 rounded-lg bg-white/15 hover:bg-white/25 text-white text-xs font-bold">إغلاق</button>
-        </div>
+        <button type="button" id="rxCameraCloseBtn" class="px-3 py-1 rounded-lg bg-white/15 hover:bg-white/25 text-white text-xs font-bold transition">إغلاق</button>
       </div>
-      <div id="rxCameraViewport" class="relative bg-black w-full aspect-[3/4] max-h-[58vh] overflow-hidden cursor-crosshair select-none">
+      <div id="rxCameraViewport" class="relative bg-black w-full aspect-[4/3] max-h-[60vh] overflow-hidden select-none">
         <video id="rxCameraVideo" playsinline autoplay muted class="w-full h-full object-cover block"></video>
-        <div id="rxCameraFocusRing" class="hidden pointer-events-none absolute w-14 h-14 -ml-7 -mt-7 rounded-full border-2 border-amber-300 shadow-[0_0_0_2px_rgba(0,0,0,0.35)] transition-transform duration-150"></div>
-        <div id="rxCameraFocusHint" class="pointer-events-none absolute bottom-2 left-1/2 -translate-x-1/2 px-2.5 py-0.5 rounded-full bg-black/55 text-white/90 text-[10px] font-bold whitespace-nowrap">اضغط على الشاشة لضبط الفوكس</div>
         <div id="rxCameraLoadingHint" class="hidden absolute inset-0 bg-black/75 flex items-center justify-center text-white text-xs font-bold">جاري تشغيل الكاميرا...</div>
       </div>
       <div class="p-3.5 flex items-center justify-center gap-2.5 bg-slate-900">
@@ -5487,13 +5480,16 @@
           setBookingStep(2);
         } else if (currentBookingStep === 2) {
           const isStaffOrAdmin = (typeof isStaffAuthorized === 'function' && isStaffAuthorized()) || !!isStaffMode;
-          if (!isStaffOrAdmin && (!Array.isArray(uploadedPrescriptions) || uploadedPrescriptions.length === 0)) {
-            showToast('برجاء تصوير أو رفع صورة الروشتة أولاً للمتابعة *');
-            const box = document.getElementById('prescriptionPreviewBox');
+          const __hasRx = Array.isArray(uploadedPrescriptions) && uploadedPrescriptions.length > 0;
+          const __hasExam = (typeof getCurrentBookingExams === 'function' && getCurrentBookingExams().length > 0)
+            || Boolean((document.getElementById('manualExamInput')?.value || '').trim());
+          if (!isStaffOrAdmin && !__hasRx && !__hasExam) {
+            showToast('من فضلك اختر اسم الفحص أو ارفع صورة الروشتة للمتابعة');
+            const box = document.getElementById('examAndRxColumn') || document.getElementById('prescriptionPreviewBox');
             if (box) {
               box.scrollIntoView({ behavior: 'smooth', block: 'center' });
-              box.classList.add('ring-2', 'ring-rose-500', 'rounded-2xl');
-              setTimeout(() => box.classList.remove('ring-2', 'ring-rose-500', 'rounded-2xl'), 2600);
+              box.classList.add('ring-2', 'ring-amber-500', 'rounded-2xl');
+              setTimeout(() => box.classList.remove('ring-2', 'ring-amber-500', 'rounded-2xl'), 2400);
             }
             return;
           }
@@ -6290,8 +6286,8 @@
           hintEl.textContent = 'اختياري للسكرتارية والأدمن — يمكنك المتابعة بدون رفع روشتة ✓';
           hintEl.className = 'text-[10px] font-bold text-teal-700 mt-1 truncate';
         } else {
-          hintEl.textContent = 'صورة الروشتة إجبارية للمتابعة وحجز الموعد *';
-          hintEl.className = 'text-[10px] font-bold text-rose-600 mt-1 truncate';
+          hintEl.textContent = 'صورة الروشتة اختيارية — تساعدنا في تأكيد الفحص والموعد أسرع';
+          hintEl.className = 'text-[10.5px] font-bold text-slate-500 mt-1 leading-tight';
         }
       }
       window.__almasaSyncRxMandatoryHint = syncRxMandatoryHint;
@@ -8455,7 +8451,7 @@
           }
           if (window.caches && typeof window.caches.keys === 'function') {
             window.caches.keys().then(keys => {
-              keys.forEach(k => { if (k.startsWith('almasa-cache-') && k !== 'almasa-cache-v285') caches.delete(k).catch(() => {}); });
+              keys.forEach(k => { if (k.startsWith('almasa-cache-') && k !== 'almasa-cache-v286') caches.delete(k).catch(() => {}); });
             }).catch(() => {});
           }
         } catch (_) {}
@@ -8508,20 +8504,6 @@
       }
 
       function openPriceModal() {
-        const __isStaffOrAdmin = (typeof isStaffAuthorized === 'function' && isStaffAuthorized()) || !!isStaffMode;
-        if (!__isStaffOrAdmin && (!Array.isArray(uploadedPrescriptions) || uploadedPrescriptions.length === 0)) {
-          showToast('برجاء تصوير أو رفع صورة الروشتة أولاً للاستعلام عن السعر *');
-          if (typeof setBookingStep === 'function') setBookingStep(2);
-          setTimeout(() => {
-            const box = document.getElementById('prescriptionPreviewBox');
-            if (box) {
-              box.scrollIntoView({ behavior: 'smooth', block: 'center' });
-              box.classList.add('ring-2', 'ring-rose-500', 'rounded-2xl');
-              setTimeout(() => box.classList.remove('ring-2', 'ring-rose-500', 'rounded-2xl'), 2600);
-            }
-          }, 120);
-          return;
-        }
         const guardBtn = document.getElementById('checkPriceBtn');
         if (guardBtn && guardBtn.getAttribute('data-wa-guard') === '1') {
           const items = getCurrentBookingExams();
@@ -8914,15 +8896,18 @@
       document.getElementById('bookingForm').addEventListener('submit', (e) => {
         e.preventDefault();
         const __isStaffOrAdmin = (typeof isStaffAuthorized === 'function' && isStaffAuthorized()) || !!isStaffMode;
-        if (!__isStaffOrAdmin && (!Array.isArray(uploadedPrescriptions) || uploadedPrescriptions.length === 0)) {
-          showToast('رفع أو تصوير الروشتة إجباري لإتمام الحجز *');
+        const __hasRxSub = Array.isArray(uploadedPrescriptions) && uploadedPrescriptions.length > 0;
+        const __hasExamSub = (typeof getCurrentBookingExams === 'function' && getCurrentBookingExams().length > 0)
+          || Boolean((document.getElementById('manualExamInput')?.value || '').trim());
+        if (!__isStaffOrAdmin && !__hasRxSub && !__hasExamSub) {
+          showToast('من فضلك اختر اسم الفحص أو ارفع صورة الروشتة لإتمام الحجز');
           setBookingStep(2);
           setTimeout(() => {
-            const box = document.getElementById('prescriptionPreviewBox');
+            const box = document.getElementById('examAndRxColumn') || document.getElementById('prescriptionPreviewBox');
             if (box) {
               box.scrollIntoView({ behavior: 'smooth', block: 'center' });
-              box.classList.add('ring-2', 'ring-rose-500', 'rounded-2xl');
-              setTimeout(() => box.classList.remove('ring-2', 'ring-rose-500', 'rounded-2xl'), 2600);
+              box.classList.add('ring-2', 'ring-amber-500', 'rounded-2xl');
+              setTimeout(() => box.classList.remove('ring-2', 'ring-amber-500', 'rounded-2xl'), 2400);
             }
           }, 120);
           return;
@@ -11134,24 +11119,60 @@
         __rxCamOpening = false;
         refreshIcons();
       };
+      // v286: Mobile -> native phone camera directly (zero flicker); Laptop/Desktop -> clean simple webcam modal
       window.__almasaOpenRxCamera = async () => {
-        if (__rxCamOpening) return;
         if (uploadedPrescriptions.length >= MAX_RX_IMAGES) {
           return showToast(`تم الوصول للحد الأقصى (${MAX_RX_IMAGES} صور)`);
         }
-        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        const isMobileDevice = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent || '') || (navigator.maxTouchPoints > 1 && window.innerWidth <= 900);
+        const openNativeFilePicker = () => {
           const camInp = document.getElementById('prescriptionCameraInput');
           if (camInp) { camInp.value = ''; camInp.click(); }
+        };
+        if (isMobileDevice || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+          openNativeFilePicker();
           return;
         }
+        if (__rxCamOpening) return;
         __rxCamOpening = true;
+        const video = document.getElementById('rxCameraVideo');
+        const m = document.getElementById('rxCameraModal');
+        const hint = document.getElementById('rxCameraLoadingHint');
         try {
-          await openRxCameraWithDevice(null);
-        } catch (err) {
+          if (__rxCamStream) {
+            __rxCamStream.getTracks().forEach(t => { try { t.stop(); } catch (_) {} });
+            __rxCamStream = null;
+          }
+          if (m) { m.classList.remove('hidden'); m.classList.add('flex'); }
+          if (hint) hint.classList.remove('hidden');
+          let stream;
+          try {
+            stream = await navigator.mediaDevices.getUserMedia({ video: { width: { ideal: 1280 }, height: { ideal: 720 } }, audio: false });
+          } catch (_) {
+            stream = await navigator.mediaDevices.getUserMedia({ video: true, audio: false });
+          }
+          if (!__rxCamOpening) {
+            stream.getTracks().forEach(t => { try { t.stop(); } catch (_) {} });
+            return;
+          }
+          __rxCamStream = stream;
+          if (!video || !m) { stopRxCamera(); return; }
+          video.muted = true;
+          video.playsInline = true;
+          video.srcObject = stream;
+          await new Promise((resolve) => {
+            if (video.readyState >= 1) return resolve();
+            const timer = setTimeout(resolve, 1800);
+            video.onloadedmetadata = () => { clearTimeout(timer); resolve(); };
+          });
+          await video.play().catch(() => {});
+          if (hint) hint.classList.add('hidden');
+          __rxCamOpening = false;
+          refreshIcons();
+        } catch (_) {
           stopRxCamera();
-          showToast('تعذّر فتح الكاميرا — جاري فتح كاميرا الهاتف');
-          const camInp = document.getElementById('prescriptionCameraInput');
-          if (camInp) { camInp.value = ''; camInp.click(); }
+          showToast('تعذّر تشغيل كاميرا الجهاز — يمكنك اختيار صورة من الملفات');
+          openNativeFilePicker();
         }
       };
       document.getElementById('rxCameraTorchBtn')?.addEventListener('click', async () => {
@@ -16130,7 +16151,13 @@
             </p>
           </div>
         </div>
-        <button type="button" id="smartAssistantCloseBtn" aria-label="إغلاق" class="w-8 h-8 rounded-xl bg-white/15 hover:bg-white/25 text-white font-extrabold text-base flex items-center justify-center transition shrink-0">×</button>
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button type="button" id="smartAssistantTtsBtn" aria-label="تشغيل أو كتم صوت لذيذ" title="قراءة ردود لذيذ بالصوت" class="h-8 px-2.5 rounded-xl bg-white/15 hover:bg-white/25 text-white text-[11px] font-extrabold flex items-center justify-center gap-1 transition">
+            <span id="smartAssistantTtsIcon">🔊</span>
+            <span id="smartAssistantTtsLabel" class="hidden sm:inline">الصوت</span>
+          </button>
+          <button type="button" id="smartAssistantCloseBtn" aria-label="إغلاق" class="w-8 h-8 rounded-xl bg-white/15 hover:bg-white/25 text-white font-extrabold text-base flex items-center justify-center transition shrink-0">×</button>
+        </div>
       </div>
 
       <!-- Messages -->
@@ -16147,8 +16174,13 @@
 
       <!-- Input & WhatsApp Handoff -->
       <form id="smartAssistantForm" class="p-3 bg-white border-t border-slate-200 space-y-2 shrink-0">
+        <div id="smartAssistantVoiceStatus" class="hidden items-center justify-between gap-2 px-3 py-1.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 text-[11px] font-extrabold">
+          <span class="flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-rose-600 animate-ping inline-block"></span><span id="smartAssistantVoiceStatusText">أتكلم الآن... «لذيذ» يسمعك</span></span>
+          <button type="button" id="smartAssistantVoiceStopBtn" class="px-2 py-0.5 rounded-lg bg-rose-600 text-white text-[10px] font-extrabold">إيقاف</button>
+        </div>
         <div class="flex items-center gap-1.5">
-          <input type="text" id="smartAssistantInput" placeholder="اكتب سؤالك هنا (مثلاً: سعر رنين الركبة، شركة تأمين...)" autocomplete="off" class="flex-1 min-w-0 px-3 py-2 rounded-xl border border-slate-300 bg-slate-50 text-xs font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-sky-500">
+          <button type="button" id="smartAssistantMicBtn" aria-label="تحدث بالصوت مع لذيذ" title="اضغط وتكلم مع لذيذ بالصوت" class="w-9 h-9 rounded-xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-800 flex items-center justify-center shrink-0 transition active:scale-95 text-base">🎙️</button>
+          <input type="text" id="smartAssistantInput" placeholder="اكتب أو اضغط 🎙️ واتكلم مع لذيذ..." autocomplete="off" class="flex-1 min-w-0 px-3 py-2 rounded-xl border border-slate-300 bg-slate-50 text-xs font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-sky-500">
           <button type="submit" class="px-3.5 py-2 rounded-xl bg-brand-700 hover:bg-brand-800 text-white text-xs font-extrabold shrink-0 transition">إرسال</button>
         </div>
         <button type="button" id="smartAssistantWaBtn" class="w-full py-2 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold flex items-center justify-center gap-1.5 transition shadow-xs">
@@ -16505,13 +16537,171 @@
                 <div>ولو تحب تتكلم مع موظف الاستقبال مباشرة، اضغط <strong>«تحويل استفساري مباشرة لواتساب المركز»</strong> تحت.</div>`;
       };
 
-      const handleQuestion = (text) => {
+      // v286: Free In-Browser Voice Mode (Web Speech API ar-EG + SpeechSynthesis TTS)
+      const micBtn = document.getElementById('smartAssistantMicBtn');
+      const ttsBtn = document.getElementById('smartAssistantTtsBtn');
+      const ttsIcon = document.getElementById('smartAssistantTtsIcon');
+      const voiceStatusEl = document.getElementById('smartAssistantVoiceStatus');
+      const voiceStatusTxt = document.getElementById('smartAssistantVoiceStatusText');
+      const voiceStopBtn = document.getElementById('smartAssistantVoiceStopBtn');
+      const TTS_PREF_KEY = 'almasa_laziz_tts_v1';
+
+      let ttsEnabled = true;
+      try {
+        const savedTts = localStorage.getItem(TTS_PREF_KEY);
+        if (savedTts === '0') ttsEnabled = false;
+      } catch (_) {}
+
+      const syncTtsUi = () => {
+        if (!ttsBtn) return;
+        if (ttsIcon) ttsIcon.textContent = ttsEnabled ? '🔊' : '🔇';
+        ttsBtn.classList.toggle('bg-emerald-500/30', ttsEnabled);
+        ttsBtn.classList.toggle('bg-white/10', !ttsEnabled);
+        ttsBtn.classList.toggle('opacity-70', !ttsEnabled);
+        ttsBtn.title = ttsEnabled ? 'الصوت شغال — اضغط لكتم صوت لذيذ' : 'الصوت مكتوم — اضغط لتشغيل صوت لذيذ';
+      };
+      syncTtsUi();
+
+      const stopSpeaking = () => {
+        try { if (window.speechSynthesis) window.speechSynthesis.cancel(); } catch (_) {}
+      };
+
+      const htmlToSpokenArabic = (htmlStr) => {
+        const tmp = document.createElement('div');
+        tmp.innerHTML = String(htmlStr || '');
+        // Remove inline action buttons from spoken text so Laziz reads only natural sentences
+        tmp.querySelectorAll('button').forEach(b => b.remove());
+        return String(tmp.textContent || '')
+          .replace(/[👋🎙️🔊🔇✓✔•·✅❌📋🏥📞💬⏰💡✨🔹🔸📌⬇️⬆️➡️⬅️]/g, ' ')
+          .replace(/\s+/g, ' ')
+          .trim()
+          .slice(0, 420);
+      };
+
+      const speakReply = (htmlStr) => {
+        if (!ttsEnabled || !('speechSynthesis' in window)) return;
+        const spoken = htmlToSpokenArabic(htmlStr);
+        if (!spoken) return;
+        try {
+          window.speechSynthesis.cancel();
+          const utter = new SpeechSynthesisUtterance(spoken);
+          utter.lang = 'ar-EG';
+          utter.rate = 1.02;
+          utter.pitch = 1.0;
+          const voices = window.speechSynthesis.getVoices ? window.speechSynthesis.getVoices() : [];
+          const arVoice = voices.find(v => /ar[-_]eg/i.test(v.lang)) || voices.find(v => /^ar/i.test(v.lang));
+          if (arVoice) utter.voice = arVoice;
+          window.speechSynthesis.speak(utter);
+        } catch (_) {}
+      };
+
+      if (ttsBtn) {
+        ttsBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          ttsEnabled = !ttsEnabled;
+          try { localStorage.setItem(TTS_PREF_KEY, ttsEnabled ? '1' : '0'); } catch (_) {}
+          if (!ttsEnabled) stopSpeaking();
+          syncTtsUi();
+        });
+      }
+
+      const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition || null;
+      let recognition = null;
+      let isListening = false;
+
+      const setListeningUi = (active, customMsg) => {
+        isListening = !!active;
+        if (micBtn) {
+          micBtn.className = active
+            ? 'w-9 h-9 rounded-xl bg-rose-600 hover:bg-rose-700 border border-rose-700 text-white flex items-center justify-center shrink-0 transition animate-pulse text-base shadow-sm'
+            : 'w-9 h-9 rounded-xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-800 flex items-center justify-center shrink-0 transition active:scale-95 text-base';
+          micBtn.textContent = active ? '⏹️' : '🎙️';
+        }
+        if (voiceStatusEl) {
+          voiceStatusEl.classList.toggle('hidden', !active);
+          voiceStatusEl.classList.toggle('flex', !!active);
+        }
+        if (voiceStatusTxt && customMsg) voiceStatusTxt.textContent = customMsg;
+      };
+
+      const stopListening = () => {
+        if (recognition && isListening) {
+          try { recognition.stop(); } catch (_) {}
+        }
+        setListeningUi(false);
+      };
+
+      const startListening = () => {
+        if (!SpeechRec) {
+          appendBubble('bot', '<div>المتصفح الحالي لا يدعم التحدث الصوتي المباشر — يمكنك الكتابة هنا أو فتح التطبيق من متصفح <strong>Chrome</strong> أو <strong>Safari</strong> لاستخدام الميكروفون 🎙️.</div>');
+          return;
+        }
+        stopSpeaking();
+        try {
+          recognition = new SpeechRec();
+          recognition.lang = 'ar-EG';
+          recognition.interimResults = true;
+          recognition.maxAlternatives = 1;
+          recognition.continuous = false;
+
+          let finalTranscript = '';
+          recognition.onstart = () => {
+            setListeningUi(true, 'أتكلم الآن... «لذيذ» يسمعك');
+          };
+          recognition.onresult = (event) => {
+            let interim = '';
+            for (let i = event.resultIndex; i < event.results.length; i++) {
+              const res = event.results[i];
+              if (res.isFinal) finalTranscript += res[0].transcript;
+              else interim += res[0].transcript;
+            }
+            const preview = (finalTranscript || interim).trim();
+            if (preview) inp.value = preview;
+          };
+          recognition.onerror = (event) => {
+            setListeningUi(false);
+            const err = event && event.error;
+            if (err === 'not-allowed' || err === 'service-not-allowed') {
+              appendBubble('bot', '<div>من فضلك اسمح للمتصفح باستخدام <strong>الميكروفون</strong> من إعدادات الصفحة عشان تقدر تكلم «لذيذ» بالصوت 🎙️.</div>');
+            } else if (err === 'no-speech') {
+              if (typeof window.showToast === 'function') window.showToast('لم يتم سماع صوت — اضغط 🎙️ وجرّب مرة أخرى');
+            }
+          };
+          recognition.onend = () => {
+            const spoken = (finalTranscript || inp.value || '').trim();
+            setListeningUi(false);
+            if (spoken) {
+              inp.value = '';
+              handleQuestion(spoken, true);
+            }
+          };
+          recognition.start();
+        } catch (_) {
+          setListeningUi(false);
+        }
+      };
+
+      if (micBtn) {
+        micBtn.addEventListener('click', () => {
+          if (isListening) stopListening();
+          else startListening();
+        });
+      }
+      if (voiceStopBtn) {
+        voiceStopBtn.addEventListener('click', stopListening);
+      }
+
+      const handleQuestion = (text, fromVoice) => {
         const clean = String(text || '').trim();
         if (!clean) return;
         userHistory.push(clean);
         appendBubble('user', esc(clean));
         setTimeout(() => {
-          appendBubble('bot', buildSmartReply(clean));
+          const replyHtml = buildSmartReply(clean);
+          appendBubble('bot', replyHtml);
+          if (ttsEnabled || fromVoice) {
+            speakReply(replyHtml);
+          }
         }, 180);
       };
 
@@ -16522,12 +16712,14 @@
         if (!greeted) {
           greeted = true;
           appendBubble('bot', `<div>أهلاً بحضرتك في <strong>مركز الماسة للأشعة</strong> 👋</div>
-                              <div>أنا <strong>«لذيذ»</strong> مساعدك الذكي — اتفضل أقدر أساعدك بإيه؟ اكتب لي الفحص أو استفسارك وهتابع معاك خطوة بخطوة.</div>`);
+                              <div>أنا <strong>«لذيذ»</strong> مساعدك الذكي — تقدر تكتب لي أو تضغط زرار الميكروفون <strong>🎙️</strong> وتكلمني بصوتك عن أي فحص أو شركة تأمين!</div>`);
         }
         setTimeout(() => { try { inp.focus(); } catch (_) {} }, 120);
       };
 
       const closeModal = () => {
+        stopListening();
+        stopSpeaking();
         modal.classList.add('hidden');
         modal.classList.remove('flex');
         document.body.classList.remove('sa-modal-open');
@@ -16545,7 +16737,7 @@
 
       if (dragHeader && dragCard) {
         dragHeader.addEventListener('pointerdown', (e) => {
-          if (e.target && e.target.closest && e.target.closest('#smartAssistantCloseBtn')) return;
+          if (e.target && e.target.closest && e.target.closest('#smartAssistantCloseBtn, #smartAssistantTtsBtn')) return;
           dragging = true;
           startX = e.clientX;
           startY = e.clientY;

@@ -1081,9 +1081,14 @@
           </form>
           <button type="button" id="trackBookingLiveStatus" class="hidden w-full mt-1.5 px-2.5 py-1.5 rounded-xl border text-[11px] font-extrabold text-right flex items-center justify-between gap-2 transition hover:opacity-95"></button>
           <div id="trackBookingResultWrap" class="hidden mt-1.5 overflow-hidden">
-            <div class="flex items-start justify-between gap-2 bg-slate-50 border border-slate-200 rounded-xl p-2">
-              <div id="trackBookingResult" class="hidden text-xs flex-1 min-w-0"></div>
-              <button type="button" id="clearTrackResultBtn" aria-label="إخفاء نتيجة البحث" title="إخفاء" class="w-6 h-6 rounded-full bg-slate-200/80 hover:bg-slate-300 text-slate-600 flex items-center justify-center text-xs font-bold leading-none shrink-0 transition">×</button>
+            <div class="bg-slate-50 border border-slate-200 rounded-xl p-2 space-y-2">
+              <div class="flex items-start justify-between gap-2">
+                <div id="trackBookingResult" class="hidden text-xs flex-1 min-w-0"></div>
+                <button type="button" id="clearTrackResultBtn" aria-label="إخفاء نتيجة البحث" title="إخفاء" class="w-6 h-6 rounded-full bg-slate-200/80 hover:bg-slate-300 text-slate-600 flex items-center justify-center text-xs font-bold leading-none shrink-0 transition">×</button>
+              </div>
+              <div class="flex items-center justify-end border-t border-slate-200/80 pt-1.5">
+                <button type="button" id="ackTrackNotifBtn" class="px-3 py-1 rounded-lg bg-brand-700 hover:bg-brand-800 text-white text-[11px] font-extrabold transition shadow-xs">تم الاطلاع وإخفاء الإشعار</button>
+              </div>
             </div>
           </div>
         </div>
@@ -5106,7 +5111,16 @@
         });
       });
 
+      document.getElementById('ackTrackNotifBtn')?.addEventListener('click', () => {
+        if (typeof window.__almasaDismissAllCurrentTrackNotifs === 'function') {
+          window.__almasaDismissAllCurrentTrackNotifs();
+        }
+        if (typeof showToast === 'function') showToast('تم الاطلاع وإخفاء الإشعار ✓');
+      });
       document.getElementById('clearTrackResultBtn')?.addEventListener('click', () => {
+        if (typeof window.__almasaDismissAllCurrentTrackNotifs === 'function') {
+          window.__almasaDismissAllCurrentTrackNotifs();
+        }
         const resEl = document.getElementById('trackBookingResult');
         const wrapEl = document.getElementById('trackBookingResultWrap');
         const inpEl = document.getElementById('trackBookingInput');
@@ -11556,7 +11570,28 @@
 
           if (!finalTxt) throw new Error('لم يتم استخراج نص من الصورة.');
           if (resText) resText.textContent = finalTxt;
-          if (resBox) resBox.classList.remove('hidden');
+          if (resBox)         // v263: For confirmed bookings, add 1-tap Mobile Calendar (.ics w/ 2h alarm) & Google Calendar buttons
+        if (b.status === 'confirmed' || b.status === 'مؤكد') {
+          const gUrl = (typeof window.__almasaBuildGcalUrl === 'function') ? window.__almasaBuildGcalUrl(b) : '#';
+          const calRow = document.createElement('div');
+          calRow.className = 'grid grid-cols-2 gap-1.5 pt-2 border-t border-emerald-200/80';
+          calRow.innerHTML = `
+            <button type="button" class="track-add-ics-btn py-1.5 px-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-[11px] flex items-center justify-center gap-1 transition shadow-xs whitespace-nowrap">📅 إضافة لتقويم الموبايل</button>
+            <a href="${gUrl}" target="_blank" rel="noopener noreferrer" class="py-1.5 px-2 rounded-xl bg-white hover:bg-emerald-100 text-emerald-900 border border-emerald-300 font-extrabold text-[11px] flex items-center justify-center gap-1 transition whitespace-nowrap">تقويم Google</a>
+          `;
+          const icsB = calRow.querySelector('.track-add-ics-btn');
+          if (icsB) {
+            icsB.addEventListener('click', () => {
+              if (typeof window.__almasaDownloadIcs === 'function' && window.__almasaDownloadIcs(b)) {
+                showToast('تم تحميل ملف الموعد — افتحه لإضافته لمنظم مواعيد الموبايل بمنبه قبل ساعتين ✓');
+              } else {
+                showToast('تأكد من وجود تاريخ ووقت محدد للحجز أولاً');
+              }
+            });
+          }
+          resBox.appendChild(calRow);
+        }
+        resBox.classList.remove('hidden');
           if (statusEl) statusEl.classList.add('hidden');
         } catch (err) {
           setStatus(err && err.message ? err.message : 'حدث خطأ أثناء قراءة الروشتة.', 'err');
@@ -11707,6 +11742,43 @@
       let lastShownItems = [];
 
       const CONF_SEEN_KEY = 'almasa_seen_confirmed_v1';
+      const DISMISSED_NOTIF_KEY = 'almasa_dismissed_track_notif_v1';
+      const loadDismissedNotif = () => {
+        try { return new Set(JSON.parse(localStorage.getItem(DISMISSED_NOTIF_KEY) || '[]')); }
+        catch { return new Set(); }
+      };
+      const saveDismissedNotif = (s) => {
+        try { localStorage.setItem(DISMISSED_NOTIF_KEY, JSON.stringify(Array.from(s).slice(-300))); } catch {}
+      };
+      const normTrackStatusKey = (b) => {
+        const st = String((b && b.status) || '').trim().toLowerCase();
+        if (st === 'cancelled' || st === 'ملغي' || st === 'ملغى') return 'cancelled';
+        if (st === 'confirmed' || st === 'مؤكد') return 'confirmed';
+        return 'pending';
+      };
+      const makeDismissKey = (b) => `${String((b && (b.code || b.id)) || '').trim().toUpperCase()}|${normTrackStatusKey(b)}`;
+      window.__almasaDismissAllCurrentTrackNotifs = () => {
+        try {
+          const myBks = getMyPatientBookings();
+          const dis = loadDismissedNotif();
+          let changed = false;
+          myBks.forEach(b => {
+            const dk = makeDismissKey(b);
+            if (dk && !dis.has(dk)) { dis.add(dk); changed = true; }
+          });
+          if (changed) saveDismissedNotif(dis);
+          if (typeof window.__almasaAckConfirmedBadge === 'function') window.__almasaAckConfirmedBadge();
+          // Also mark currently displayed cancel notices as seen if user explicitly dismissed via track bar
+          syncAppIconBadge(0);
+          const inp = document.getElementById('trackBookingInput');
+          if (inp) inp.value = '';
+          const wrapEl = document.getElementById('trackBookingResultWrap');
+          const resEl = document.getElementById('trackBookingResult');
+          if (resEl) { resEl.classList.add('hidden'); resEl.innerHTML = ''; }
+          if (wrapEl) wrapEl.classList.add('hidden');
+          if (typeof window.__almasaRenderPatientCancelInbox === 'function') window.__almasaRenderPatientCancelInbox();
+        } catch (_) {}
+      };
       const loadSeenConf = () => {
         try { return new Set(JSON.parse(localStorage.getItem(CONF_SEEN_KEY) || '[]')); }
         catch { return new Set(); }
@@ -11762,13 +11834,14 @@
         const myBookings = getMyPatientBookings();
         const seenConf = loadSeenConf();
 
+        const dismissedNotifs = loadDismissedNotif();
         const myConfirmed = myBookings.filter(b => {
           const st = String(b.status || '').trim().toLowerCase();
-          return st === 'confirmed' || st === 'مؤكد';
+          return (st === 'confirmed' || st === 'مؤكد') && !dismissedNotifs.has(makeDismissKey(b));
         });
         const myPending = myBookings.filter(b => {
           const st = String(b.status || '').trim().toLowerCase();
-          return st === 'pending' || st === 'قيد الانتظار' || st === 'انتظار' || st === '';
+          return (st === 'pending' || st === 'قيد الانتظار' || st === 'انتظار' || st === '') && !dismissedNotifs.has(makeDismissKey(b));
         });
         const unreadConfirmed = myConfirmed.filter(b => {
           const k = String(b.code || b.id || '').trim().toUpperCase();
@@ -14254,6 +14327,8 @@
       }
 
       window.__almasaPlayTestBeep = playBeepBeepBeep;
+      window.__almasaDownloadIcs = downloadIcs;
+      window.__almasaBuildGcalUrl = buildGoogleCalendarUrl;
       window.__almasaSetupBookingReminder = function (booking, isStaff) {
         const box = document.getElementById('modalReminderBox');
         const gcalBtn = document.getElementById('modalGcalBtn');
@@ -15570,36 +15645,105 @@
           }
         }
 
-        // 6) Search real services & prices!
+        // 6) v262: Conversational, Anti-Scraping Smart Assistant (NO bulk price list dump!)
+        // Guides the patient step-by-step: (a) contrast vs non-contrast -> (b) right vs left -> (c) single exam confirmation + soft range/WhatsApp handoff
         const services = getServices();
-        const stopWords = new Set(['عايز', 'اعرف', 'سعر', 'فحص', 'كام', 'بكام', 'في', 'علي', 'على', 'من', 'الي', 'إلى', 'لو', 'سمحت', 'ممكن', 'هل', 'عندكم', 'اعمل', 'اشعه', 'أشعة', 'تكلفه', 'تكلفة']);
-        const tokens = q.split(' ').filter(w => w.length >= 2 && !stopWords.has(w));
+        const stopWords = new Set(['عايز', 'اعرف', 'سعر', 'فحص', 'كام', 'بكام', 'في', 'علي', 'على', 'من', 'الي', 'إلى', 'لو', 'سمحت', 'ممكن', 'هل', 'عندكم', 'اعمل', 'اشعه', 'أشعة', 'تكلفه', 'تكلفة', 'بالصبغه', 'بدون', 'صبغه', 'صبغة', 'يمين', 'اليمني', 'اليمين', 'شمال', 'اليسري', 'الشمال']);
+        const wantsContrast = q.includes('بالصبغه') || (q.includes('صبغ') && !q.includes('بدون') && !q.includes('غير'));
+        const wantsNoContrast = q.includes('بدون صبغ') || q.includes('من غير صبغ') || q.includes('بغير صبغ');
+        const wantsRight = q.includes('يمين') || q.includes('يمني');
+        const wantsLeft = q.includes('شمال') || q.includes('يسري') || q.includes('يسار');
+
+        // Also combine context from previous user message if they just replied "بالصبغة" / "يمين" etc.
+        let searchText = q;
+        if ((wantsContrast || wantsNoContrast || wantsRight || wantsLeft) && userHistory.length > 1) {
+          const prevQ = normAr(userHistory.slice(0, -1).reverse().find(x => {
+            const nx = normAr(x);
+            return !nx.includes('سعر') && nx.split(' ').some(w => w.length >= 3 && !stopWords.has(w));
+          }) || '');
+          if (prevQ) searchText = prevQ + ' ' + q;
+        }
+        const tokens = normAr(searchText).split(' ').filter(w => w.length >= 2 && !stopWords.has(w));
+
+        // Anti-scraping guard: track distinct exam inquiries per chat session
+        if (!window.__saExamLookupCount) window.__saExamLookupCount = 0;
+
         if (tokens.length > 0 && services.length > 0) {
-          const scored = services.map(s => {
+          let matches = services.map(s => {
             const ns = normAr(s.name) + ' ' + normAr(s.category || '');
             let score = 0;
             tokens.forEach(tok => { if (ns.includes(tok)) score += tok.length; });
             return { s, score };
-          }).filter(x => x.score > 0).sort((a, b) => b.score - a.score).slice(0, 5);
+          }).filter(x => x.score > 0).sort((a, b) => b.score - a.score);
 
-          if (scored.length > 0) {
-            const rows = scored.map(({ s }) => {
-              const nm = esc(String(s.name || '').replace(/^M\.\s*/i, '').trim());
-              const pr = Number(s.price) > 0 ? `<span class="text-emerald-700 font-extrabold whitespace-nowrap">${Number(s.price)} ج.م</span>` : '';
-              return `<div class="flex items-center justify-between gap-2 py-1 border-b border-slate-100 last:border-b-0">
-                        <span class="min-w-0 truncate text-slate-800">${nm}</span>
-                        ${pr}
+          // Keep strictly top-scoring modality/region family
+          if (matches.length > 0) {
+            const topScore = matches[0].score;
+            let pool = matches.filter(x => x.score >= Math.max(2, topScore - 2)).map(x => x.s);
+
+            // Narrow by contrast choice if stated
+            const isContrastItem = (x) => normAr(x.name).includes('بالصبغ');
+            if (wantsContrast) pool = pool.filter(isContrastItem);
+            else if (wantsNoContrast) pool = pool.filter(x => !isContrastItem(x));
+
+            // Narrow by side if stated
+            const isRightItem = (x) => normAr(x.name).includes('ايمن') || normAr(x.name).includes('يمني');
+            const isLeftItem = (x) => normAr(x.name).includes('ايسر') || normAr(x.name).includes('يسري');
+            if (wantsRight) pool = pool.filter(isRightItem);
+            else if (wantsLeft) pool = pool.filter(isLeftItem);
+
+            // Step A: Ask contrast vs non-contrast first if both exist (NO prices yet!)
+            const hasC = pool.some(isContrastItem);
+            const hasNC = pool.some(x => !isContrastItem(x));
+            if (hasC && hasNC && !wantsContrast && !wantsNoContrast) {
+              const baseTopic = esc(tokens.slice(0, 3).join(' '));
+              return `<div>موجود عندنا الفحص ده بالخيارين — عشان أساعدك صح:</div>
+                      <div class="font-extrabold text-slate-900 mt-0.5">هل المطلوب <strong>${baseTopic}</strong> بالصبغة ولا بدون صبغة؟</div>
+                      <div class="flex flex-wrap gap-1.5 mt-2">
+                        <button type="button" data-sa-inline-q="${baseTopic} بالصبغة" class="sa-inline-chip px-3 py-1.5 rounded-xl bg-sky-50 hover:bg-sky-100 border border-sky-300 text-sky-900 text-[11px] font-extrabold transition">بالصبغة</button>
+                        <button type="button" data-sa-inline-q="${baseTopic} بدون صبغة" class="sa-inline-chip px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 border border-slate-300 text-slate-800 text-[11px] font-extrabold transition">بدون صبغة</button>
                       </div>`;
-            }).join('');
-            return `<div>دي أقرب الفحوصات المطابقة لاستفسارك (الأسعار النقدية):</div>
-                    <div class="bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-1.5 mt-1">${rows}</div>
-                    <div class="text-[10.5px] text-slate-500 mt-1">لو حجزك تعاقد/تأمين، السعر وهامش المساهمة بيتحددا وفق لائحة الشركة.</div>`;
+            }
+
+            // Step B: Ask Right vs Left side if both exist (NO prices yet!)
+            const hasR = pool.some(isRightItem);
+            const hasL = pool.some(isLeftItem);
+            if (hasR && hasL && !wantsRight && !wantsLeft) {
+              const baseTopic = esc([tokens.slice(0, 3).join(' '), wantsContrast ? 'بالصبغة' : (wantsNoContrast ? 'بدون صبغة' : '')].filter(Boolean).join(' '));
+              return `<div>تمام، الفحص متاح للجهتين —</div>
+                      <div class="font-extrabold text-slate-900 mt-0.5">هل الجهة المطلوبة <strong>اليمين (اليمنى)</strong> ولا <strong>الشمال (اليسرى)</strong>؟</div>
+                      <div class="flex flex-wrap gap-1.5 mt-2">
+                        <button type="button" data-sa-inline-q="${baseTopic} يمين" class="sa-inline-chip px-3 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-300 text-emerald-900 text-[11px] font-extrabold transition">اليمين (اليمنى)</button>
+                        <button type="button" data-sa-inline-q="${baseTopic} شمال" class="sa-inline-chip px-3 py-1.5 rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-300 text-amber-900 text-[11px] font-extrabold transition">الشمال (اليسرى)</button>
+                      </div>`;
+            }
+
+            // Step C: Anti-scraping guard (max 3 finalized price inquiries per session)
+            window.__saExamLookupCount++;
+            if (window.__saExamLookupCount > 3) {
+              return `<div>علشان نقدر نخدمك بأدق تفاصيل وأحدث عروض للباقات والفحوصات المتعددة، تقدر تضغط على <strong>«تحويل استفساري مباشرة لواتساب المركز»</strong> تحت وفريق الاستقبال هيرد عليك فوراً.</div>`;
+            }
+
+            // Step D: Narrowed down! Give ONLY the single matched scan name + approximate bracket (NOT exact public dump)
+            const picked = pool[0] || matches[0].s;
+            const cleanName = esc(String(picked.name || '').replace(/^M\.\s*/i, '').trim());
+            const pNum = Number(picked.price) || 0;
+            let approxLine = 'يُحدد السعر النهائي عند التواصل مع فريق الاستقبال.';
+            if (pNum > 0) {
+              const low = Math.floor((pNum * 0.9) / 50) * 50;
+              const high = Math.ceil((pNum * 1.1) / 50) * 50;
+              approxLine = `التكلفة النقدية التقريبية تبدأ من حدود <strong>${low} – ${high} ج.م</strong> (السعر النهائي يتأكد من الاستقبال حسب التحضير والصبغة أو جهة التعاقد).`;
+            }
+            return `<div>✅ الفحص متاح في <strong>مركز الماسة للأشعة</strong>:</div>
+                    <div class="bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-2 mt-1 font-extrabold text-slate-900">${cleanName}</div>
+                    <div class="text-[11px] text-slate-700 mt-1.5">${approxLine}</div>
+                    <div class="text-[10.5px] text-slate-500 mt-1">لو عندك تحويل أو تأمين، أو عايز تحجز الميعاد الآن، اضغط <strong>«تحويل استفساري مباشرة لواتساب المركز»</strong> تحت.</div>`;
           }
         }
 
         // 7) Price prompt fallback
         if (q.includes('سعر') || q.includes('بكام') || q.includes('تكلف')) {
-          return `<div>اتفضل اكتب اسم الفحص أو الجزء المطلوب (مثلاً: <strong>رنين على الركبة</strong>، <strong>سونار بطن وحوض</strong>، <strong>مقطعية مخ</strong>) وهعرض لك السعر النقدي مباشرة.</div>`;
+          return `<div>اتفضل اكتب اسم الفحص المطلوب (مثلاً: <strong>رنين على الركبة</strong>، <strong>سونار بطن</strong>، <strong>مقطعية مخ</strong>) وهسألك كام سؤال سريع عشان أوصلك لأدق معلومة بدون ما تتلخبط.</div>`;
         }
 
         // 8) Default helpful handoff
@@ -15625,7 +15769,7 @@
         if (!greeted) {
           greeted = true;
           appendBubble('bot', `<div>أهلاً بحضرتك في <strong>مركز الماسة للأشعة</strong> 👋</div>
-                              <div>أنا المساعد الذكي — اتفضل أقدر أساعدك بإيه؟ لو معندكش روشتة، اكتب لي الفحص أو استفسارك أو اختار من الأزرار تحت.</div>`);
+                              <div>أنا المساعد الذكي — اتفضل أقدر أساعدك بإيه؟ اكتب لي الفحص أو استفسارك وهسألك التفاصيل المطلوبة خطوة بخطوة.</div>`);
         }
         setTimeout(() => { try { inp.focus(); } catch (_) {} }, 120);
       };
@@ -15654,6 +15798,12 @@
         btn.addEventListener('click', () => {
           handleQuestion(btn.getAttribute('data-sa-q') || btn.textContent);
         });
+      });
+      msgBox.addEventListener('click', (e) => {
+        const inlineBtn = e.target.closest('[data-sa-inline-q]');
+        if (!inlineBtn) return;
+        const val = inlineBtn.getAttribute('data-sa-inline-q') || '';
+        if (val) handleQuestion(val);
       });
 
       if (waBtn) {

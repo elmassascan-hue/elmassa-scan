@@ -2660,21 +2660,25 @@
   <!-- In-App Live Camera Capture Modal for Prescription (v150 stabilized) -->
   <div id="rxCameraModal" class="fixed inset-0 bg-slate-950/95 z-[9990] hidden flex-col items-center justify-center p-3">
     <div class="w-full max-w-sm bg-slate-900 rounded-3xl overflow-hidden shadow-2xl border border-white/15 flex flex-col">
-      <div class="flex items-center justify-between gap-2 px-4 py-2.5 text-white">
+      <div class="flex items-center justify-between gap-2 px-3.5 py-2.5 text-white">
         <span class="text-xs font-extrabold flex items-center gap-1.5">
           <i data-lucide="camera" class="w-4 h-4 text-sky-300"></i>
           تصوير الروشتة
         </span>
         <div class="flex items-center gap-1.5">
-          <button type="button" id="rxCameraNativeBtn" class="px-2.5 py-1 rounded-lg bg-sky-500/25 hover:bg-sky-500/40 text-sky-100 text-[11px] font-bold">كاميرا الهاتف</button>
+          <button type="button" id="rxCameraTorchBtn" class="hidden px-2 py-1 rounded-lg bg-amber-500/25 hover:bg-amber-500/40 text-amber-100 text-[11px] font-bold" title="تشغيل الفلاش">فلاش</button>
+          <button type="button" id="rxCameraSwitchBtn" class="hidden px-2 py-1 rounded-lg bg-white/15 hover:bg-white/25 text-white text-[11px] font-bold" title="تبديل العدسة">عدسة</button>
+          <button type="button" id="rxCameraNativeBtn" class="px-2.5 py-1 rounded-lg bg-emerald-500/30 hover:bg-emerald-500/50 text-emerald-100 border border-emerald-400/40 text-[11px] font-extrabold">كاميرا الهاتف (أوضح)</button>
           <button type="button" id="rxCameraCloseBtn" class="px-2.5 py-1 rounded-lg bg-white/15 hover:bg-white/25 text-white text-xs font-bold">إغلاق</button>
         </div>
       </div>
-      <div class="relative bg-black w-full aspect-[3/4] max-h-[58vh] overflow-hidden">
+      <div id="rxCameraViewport" class="relative bg-black w-full aspect-[3/4] max-h-[58vh] overflow-hidden cursor-crosshair select-none">
         <video id="rxCameraVideo" playsinline autoplay muted class="w-full h-full object-cover block"></video>
+        <div id="rxCameraFocusRing" class="hidden pointer-events-none absolute w-14 h-14 -ml-7 -mt-7 rounded-full border-2 border-amber-300 shadow-[0_0_0_2px_rgba(0,0,0,0.35)] transition-transform duration-150"></div>
+        <div id="rxCameraFocusHint" class="pointer-events-none absolute bottom-2 left-1/2 -translate-x-1/2 px-2.5 py-0.5 rounded-full bg-black/55 text-white/90 text-[10px] font-bold whitespace-nowrap">اضغط على الشاشة لضبط الفوكس</div>
         <div id="rxCameraLoadingHint" class="hidden absolute inset-0 bg-black/75 flex items-center justify-center text-white text-xs font-bold">جاري تشغيل الكاميرا...</div>
       </div>
-      <div class="p-4 flex items-center justify-center bg-slate-900">
+      <div class="p-3.5 flex items-center justify-center gap-2.5 bg-slate-900">
         <button type="button" id="rxCameraCaptureBtn" class="px-6 py-2.5 rounded-full bg-white hover:bg-sky-50 text-slate-900 font-extrabold text-sm shadow-lg flex items-center gap-2 active:scale-95 transition">
           <i data-lucide="aperture" class="w-5 h-5 text-brand-700"></i>
           التقاط الصورة
@@ -10386,8 +10390,44 @@
       // v76: Real Live Camera Capture for Prescription via getUserMedia (works like QR scanner!)
       let __rxCamStream = null;
       let __rxCamOpening = false;
+      let __rxCamTorchOn = false;
+      let __rxRearDevices = [];
+      let __rxRearIdx = 0;
+      const getRxVideoTrack = () => (__rxCamStream && __rxCamStream.getVideoTracks()[0]) || null;
+      const applyRxFocus = async (track, mode, poi) => {
+        if (!track || typeof track.applyConstraints !== 'function') return;
+        try {
+          const caps = (typeof track.getCapabilities === 'function') ? (track.getCapabilities() || {}) : {};
+          const adv = {};
+          if (Array.isArray(caps.focusMode)) {
+            if (mode && caps.focusMode.includes(mode)) adv.focusMode = mode;
+            else if (caps.focusMode.includes('continuous')) adv.focusMode = 'continuous';
+            else if (caps.focusMode.includes('auto')) adv.focusMode = 'auto';
+          }
+          if (poi && caps.pointsOfInterest) adv.pointsOfInterest = [poi];
+          if (Array.isArray(caps.exposureMode) && caps.exposureMode.includes('continuous')) adv.exposureMode = 'continuous';
+          if (Array.isArray(caps.whiteBalanceMode) && caps.whiteBalanceMode.includes('continuous')) adv.whiteBalanceMode = 'continuous';
+          if (Object.keys(adv).length > 0) {
+            await track.applyConstraints({ advanced: [adv] });
+          }
+        } catch (_) {}
+      };
+      const updateRxCamControls = () => {
+        const track = getRxVideoTrack();
+        const caps = (track && typeof track.getCapabilities === 'function') ? (track.getCapabilities() || {}) : {};
+        const torchBtn = document.getElementById('rxCameraTorchBtn');
+        if (torchBtn) {
+          torchBtn.classList.toggle('hidden', !caps.torch);
+          torchBtn.textContent = __rxCamTorchOn ? 'إيقاف الفلاش' : 'فلاش';
+        }
+        const swBtn = document.getElementById('rxCameraSwitchBtn');
+        if (swBtn) {
+          swBtn.classList.toggle('hidden', __rxRearDevices.length < 2);
+        }
+      };
       const stopRxCamera = () => {
         __rxCamOpening = false;
+        __rxCamTorchOn = false;
         const video = document.getElementById('rxCameraVideo');
         if (video) {
           try { video.pause(); } catch (e) {}
@@ -10399,8 +10439,67 @@
         }
         const hint = document.getElementById('rxCameraLoadingHint');
         if (hint) hint.classList.add('hidden');
+        const torchBtn = document.getElementById('rxCameraTorchBtn');
+        if (torchBtn) torchBtn.classList.add('hidden');
+        const swBtn = document.getElementById('rxCameraSwitchBtn');
+        if (swBtn) swBtn.classList.add('hidden');
         const m = document.getElementById('rxCameraModal');
         if (m) { m.classList.add('hidden'); m.classList.remove('flex'); }
+      };
+      const openRxCameraWithDevice = async (deviceId) => {
+        const video = document.getElementById('rxCameraVideo');
+        const m = document.getElementById('rxCameraModal');
+        const hint = document.getElementById('rxCameraLoadingHint');
+        if (__rxCamStream) {
+          __rxCamStream.getTracks().forEach(t => { try { t.stop(); } catch (e) {} });
+          __rxCamStream = null;
+        }
+        if (m) { m.classList.remove('hidden'); m.classList.add('flex'); }
+        if (hint) hint.classList.remove('hidden');
+        const baseConstraints = deviceId
+          ? { deviceId: { exact: deviceId }, width: { ideal: 1920 }, height: { ideal: 1080 }, frameRate: { ideal: 30 } }
+          : { facingMode: { ideal: 'environment' }, width: { ideal: 1920 }, height: { ideal: 1080 }, frameRate: { ideal: 30 } };
+        let stream;
+        try {
+          stream = await navigator.mediaDevices.getUserMedia({
+            video: { ...baseConstraints, advanced: [{ focusMode: 'continuous' }] },
+            audio: false
+          });
+        } catch (_) {
+          // Fallback for browsers rejecting advanced focusMode constraint
+          stream = await navigator.mediaDevices.getUserMedia({ video: baseConstraints, audio: false });
+        }
+        if (!__rxCamOpening) {
+          stream.getTracks().forEach(t => { try { t.stop(); } catch (e) {} });
+          return;
+        }
+        __rxCamStream = stream;
+        if (!video || !m) { stopRxCamera(); return; }
+        video.muted = true;
+        video.playsInline = true;
+        video.srcObject = stream;
+        await new Promise((resolve) => {
+          if (video.readyState >= 1) return resolve();
+          const timer = setTimeout(resolve, 1800);
+          video.onloadedmetadata = () => { clearTimeout(timer); resolve(); };
+        });
+        await video.play().catch(() => {});
+        const track = getRxVideoTrack();
+        await applyRxFocus(track, 'continuous');
+        // Enumerate rear cameras so user can switch away from a blurry macro/ultrawide lens if needed
+        try {
+          const allDevs = await navigator.mediaDevices.enumerateDevices();
+          const vids = allDevs.filter(d => d.kind === 'videoinput');
+          const rears = vids.filter(d => /back|rear|environment|0/i.test(d.label || ''));
+          __rxRearDevices = rears.length >= 2 ? rears : vids;
+          const activeId = track && track.getSettings ? track.getSettings().deviceId : '';
+          const foundIdx = __rxRearDevices.findIndex(d => d.deviceId === activeId);
+          if (foundIdx >= 0) __rxRearIdx = foundIdx;
+        } catch (_) {}
+        updateRxCamControls();
+        if (hint) hint.classList.add('hidden');
+        __rxCamOpening = false;
+        refreshIcons();
       };
       window.__almasaOpenRxCamera = async () => {
         if (__rxCamOpening) return;
@@ -10413,43 +10512,8 @@
           return;
         }
         __rxCamOpening = true;
-        const video = document.getElementById('rxCameraVideo');
-        const m = document.getElementById('rxCameraModal');
-        const hint = document.getElementById('rxCameraLoadingHint');
         try {
-          if (__rxCamStream) {
-            __rxCamStream.getTracks().forEach(t => { try { t.stop(); } catch (e) {} });
-            __rxCamStream = null;
-          }
-          if (m) { m.classList.remove('hidden'); m.classList.add('flex'); }
-          if (hint) hint.classList.remove('hidden');
-          const stream = await navigator.mediaDevices.getUserMedia({
-            video: {
-              facingMode: { ideal: 'environment' },
-              width: { ideal: 1280, max: 1920 },
-              height: { ideal: 960, max: 1440 },
-              frameRate: { ideal: 24, max: 30 }
-            },
-            audio: false
-          });
-          if (!__rxCamOpening) {
-            stream.getTracks().forEach(t => { try { t.stop(); } catch (e) {} });
-            return;
-          }
-          __rxCamStream = stream;
-          if (!video || !m) { stopRxCamera(); return; }
-          video.muted = true;
-          video.playsInline = true;
-          video.srcObject = stream;
-          await new Promise((resolve) => {
-            if (video.readyState >= 1) return resolve();
-            const timer = setTimeout(resolve, 1800);
-            video.onloadedmetadata = () => { clearTimeout(timer); resolve(); };
-          });
-          await video.play().catch(() => {});
-          if (hint) hint.classList.add('hidden');
-          __rxCamOpening = false;
-          refreshIcons();
+          await openRxCameraWithDevice(null);
         } catch (err) {
           stopRxCamera();
           showToast('تعذّر فتح الكاميرا — جاري فتح كاميرا الهاتف');
@@ -10457,6 +10521,49 @@
           if (camInp) { camInp.value = ''; camInp.click(); }
         }
       };
+      document.getElementById('rxCameraTorchBtn')?.addEventListener('click', async () => {
+        const track = getRxVideoTrack();
+        if (!track) return;
+        try {
+          __rxCamTorchOn = !__rxCamTorchOn;
+          await track.applyConstraints({ advanced: [{ torch: __rxCamTorchOn }] });
+          updateRxCamControls();
+        } catch (_) {
+          __rxCamTorchOn = false;
+          updateRxCamControls();
+          showToast('الفلاش غير مدعوم على هذه العدسة');
+        }
+      });
+      document.getElementById('rxCameraSwitchBtn')?.addEventListener('click', async () => {
+        if (__rxRearDevices.length < 2 || __rxCamOpening) return;
+        __rxCamOpening = true;
+        __rxRearIdx = (__rxRearIdx + 1) % __rxRearDevices.length;
+        try {
+          await openRxCameraWithDevice(__rxRearDevices[__rxRearIdx].deviceId);
+          showToast(`تم التبديل للعدسة (${__rxRearIdx + 1}/${__rxRearDevices.length})`);
+        } catch (_) {
+          __rxCamOpening = false;
+          showToast('تعذّر التبديل لهذه العدسة');
+        }
+      });
+      document.getElementById('rxCameraViewport')?.addEventListener('click', async (e) => {
+        const track = getRxVideoTrack();
+        const vp = e.currentTarget;
+        const rect = vp.getBoundingClientRect();
+        const x = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+        const y = Math.max(0, Math.min(1, (e.clientY - rect.top) / rect.height));
+        const ring = document.getElementById('rxCameraFocusRing');
+        if (ring) {
+          ring.style.left = `${(x * 100).toFixed(1)}%`;
+          ring.style.top = `${(y * 100).toFixed(1)}%`;
+          ring.classList.remove('hidden');
+          ring.style.transform = 'scale(1.15)';
+          setTimeout(() => { ring.style.transform = 'scale(0.95)'; }, 60);
+          setTimeout(() => { ring.classList.add('hidden'); }, 750);
+        }
+        await applyRxFocus(track, 'single-shot', { x, y });
+        setTimeout(() => applyRxFocus(track, 'continuous'), 450);
+      });
       document.getElementById('rxCameraCloseBtn')?.addEventListener('click', stopRxCamera);
       document.getElementById('rxCameraNativeBtn')?.addEventListener('click', () => {
         stopRxCamera();
@@ -10469,14 +10576,14 @@
       document.getElementById('rxCameraCaptureBtn')?.addEventListener('click', () => {
         const video = document.getElementById('rxCameraVideo');
         if (!video || !video.videoWidth) return;
-        const maxW = 1280;
+        const maxW = 1600;
         const scale = Math.min(1, maxW / video.videoWidth);
         const canvas = document.createElement('canvas');
         canvas.width = Math.round(video.videoWidth * scale);
         canvas.height = Math.round(video.videoHeight * scale);
         const ctx = canvas.getContext('2d');
         ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
-        const dataUrl = canvas.toDataURL('image/jpeg', 0.85);
+        const dataUrl = canvas.toDataURL('image/jpeg', 0.9);
         uploadedPrescriptions.push({ name: `rx_cam_${Date.now()}.jpg`, dataUrl });
         stopRxCamera();
         renderUploadedRxThumbs();

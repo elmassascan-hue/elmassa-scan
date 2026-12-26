@@ -1153,9 +1153,23 @@
                   <div id="manualExamSuggestions" class="hidden absolute inset-x-0 top-full mt-1.5 z-40 bg-white border border-slate-200 rounded-2xl shadow-xl max-h-60 overflow-y-auto results-scroll divide-y divide-slate-100"></div>
                 </div>
                 <p id="rxMandatoryHintText" class="text-[10px] font-bold text-rose-600 mt-1 truncate">صورة الروشتة إجبارية للمتابعة وحجز الموعد *</p>
-                <button type="button" id="openNoRxAssistantBtn" class="mt-2 w-full py-2 px-3 rounded-xl border border-sky-200 bg-sky-50 hover:bg-sky-100 text-sky-900 text-[11px] sm:text-xs font-extrabold flex items-center justify-center gap-1.5 transition shadow-xs">
-                  <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse shrink-0"></span>
-                  <span>معندكش روشتة أو عندك استفسار؟ اسأل «لزيز» مساعدك الذكي</span>
+                <button type="button" id="openNoRxAssistantBtn" class="mt-2.5 w-full p-2 sm:p-2.5 rounded-2xl border-2 border-emerald-200/90 bg-gradient-to-l from-emerald-50/90 via-sky-50/80 to-white hover:from-emerald-100/80 hover:to-sky-50 text-right flex items-center justify-between gap-2.5 transition shadow-sm active:scale-[0.99] group">
+                  <div class="flex items-center gap-2.5 min-w-0">
+                    <div class="relative shrink-0">
+                      <img src="data:image/jpeg;base64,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" alt="لذيذ مساعدك الذكي" class="w-11 h-11 rounded-full object-cover border-2 border-emerald-500/80 shadow-sm bg-sky-50">
+                      <span class="w-3 h-3 rounded-full bg-emerald-500 border-2 border-white absolute -bottom-0.5 -left-0.5 animate-pulse"></span>
+                    </div>
+                    <div class="min-w-0">
+                      <div class="flex items-center gap-1.5 flex-wrap">
+                        <span class="text-xs sm:text-[13px] font-black text-[#1B4D3E]">لذيذ — مساعدك الذكي</span>
+                        <span class="px-1.5 py-0.5 rounded-full bg-emerald-600 text-white text-[9.5px] font-extrabold leading-none">متاح الآن</span>
+                      </div>
+                      <p class="text-[11px] font-bold text-slate-600 truncate mt-0.5">معندكش روشتة أو عندك استفسار؟ استعين بـ «لذيذ»</p>
+                    </div>
+                  </div>
+                  <span class="shrink-0 w-7 h-7 rounded-xl bg-white/90 group-hover:bg-emerald-600 group-hover:text-white border border-emerald-200 text-emerald-700 flex items-center justify-center transition">
+                    <i data-lucide="message-circle" class="w-3.5 h-3.5"></i>
+                  </span>
                 </button>
               </div>
 
@@ -2873,13 +2887,38 @@
         }
       }
 
-      function saveState() {
+      let __almasaSaveTimer = null;
+      function flushSaveStateNow() {
+        if (__almasaSaveTimer) {
+          clearTimeout(__almasaSaveTimer);
+          __almasaSaveTimer = null;
+        }
         try {
-          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+          // v277: Keep localStorage compact & fast — strip heavy base64 Rx previews from older bookings (already synced to Drive/Sheet)
+          const bList = Array.isArray(state.bookings) ? state.bookings : [];
+          const compactBookings = bList.length > 15
+            ? bList.map((b, idx) => {
+                if (idx >= bList.length - 15) return b;
+                if (!b || (!b.prescriptionImage && !(Array.isArray(b.prescriptionImages) && b.prescriptionImages.length))) return b;
+                return { ...b, prescriptionImage: '', prescriptionImages: [] };
+              })
+            : bList;
+          const payload = compactBookings === bList ? state : { ...state, bookings: compactBookings };
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
         } catch (err) {
           // Ignore storage quota/sandbox issues
         }
       }
+      function saveState(immediate) {
+        if (immediate === true) {
+          flushSaveStateNow();
+          return;
+        }
+        if (__almasaSaveTimer) return;
+        __almasaSaveTimer = setTimeout(flushSaveStateNow, 120);
+      }
+      window.addEventListener('pagehide', flushSaveStateNow);
+      window.addEventListener('beforeunload', flushSaveStateNow);
 
       let state = loadState();
       let selectedServiceId = null;
@@ -3597,6 +3636,18 @@
         document.body.removeChild(ta);
       }
 
+      function isStaffDesktopWhatsappMode() {
+        try {
+          const sp = new URLSearchParams(window.location.search);
+          const m = (sp.get('mode') || '').toLowerCase();
+          const isStaffOrAdmin = (m === 'staff' || m === 'admin');
+          const isMobile = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent || '');
+          return isStaffOrAdmin && !isMobile;
+        } catch (_) {
+          return false;
+        }
+      }
+
       function buildWhatsappLink(phone, message) {
         let clean = String(phone || '').replace(/[^\d]/g, '');
         // Auto-format Egyptian local mobile numbers to international format (201xxxxxxxxx)
@@ -3604,8 +3655,14 @@
         else if (clean.startsWith('0') && clean.length === 11) clean = '2' + clean;
         else if (clean.startsWith('1') && clean.length === 10) clean = '20' + clean;
         const encoded = encodeURIComponent(message || '');
+        // v276: On Reception/Admin Desktop PC -> launch WhatsApp Desktop App directly (whatsapp://)
+        // On Patient Site & Mobile -> keep universal https://wa.me/ so it never breaks on devices without Desktop app
+        if (isStaffDesktopWhatsappMode()) {
+          return `whatsapp://send?phone=${clean}&text=${encoded}`;
+        }
         return `https://wa.me/${clean}?text=${encoded}`;
       }
+      window.buildWhatsappLink = buildWhatsappLink;
 
       document.addEventListener('click', (ev) => {
         const a = ev.target && ev.target.closest ? ev.target.closest('a[href^="whatsapp://"]') : null;
@@ -3622,6 +3679,7 @@
           window.open(url, '_blank', 'noopener,noreferrer');
         }
       }
+      window.openWhatsappUrl = openWhatsappUrl;
 
       function buildSmsLink(phone, message) {
         const clean = String(phone || '').replace(/[^\d+]/g, '');
@@ -3752,7 +3810,10 @@
               exams: Array.isArray(inq.exams) ? inq.exams : []
             })).sort((a, b) => String(b.timestamp || '').localeCompare(String(a.timestamp || '')));
           }
-          if (typeof renderInquiriesDashboard === 'function') renderInquiriesDashboard();
+          const _clientsTabEl = document.getElementById('tab-clients');
+          if (_clientsTabEl && !_clientsTabEl.classList.contains('hidden') && typeof renderInquiriesDashboard === 'function') {
+            renderInquiriesDashboard();
+          }
           if (!silent) {
             setSheetStatusBanner(`تمت المزامنة بنجاح: ${state.bookings.length} حجز و${state.services.length} فحص و${(state.settings.staffAccounts || []).length} حساب سكرتارية.`, 'success');
             showToast('تم تحديث الحجوزات والمواعيد من الشيت');
@@ -3804,13 +3865,44 @@
         return res;
       }
 
+      let __almasaIconRaf = 0;
+      let __almasaIconFullPending = false;
+      const __almasaIconRoots = new Set();
+      function __almasaRunIconPass() {
+        __almasaIconRaf = 0;
+        if (!window.lucide || typeof window.lucide.createIcons !== 'function') {
+          __almasaIconFullPending = false;
+          __almasaIconRoots.clear();
+          return;
+        }
+        let nodes = [];
+        if (__almasaIconFullPending) {
+          nodes = Array.from(document.querySelectorAll('i[data-lucide]'));
+        } else {
+          const seen = new Set();
+          __almasaIconRoots.forEach((root) => {
+            if (!root || !root.querySelectorAll) return;
+            root.querySelectorAll('i[data-lucide]').forEach((n) => {
+              if (!seen.has(n)) { seen.add(n); nodes.push(n); }
+            });
+          });
+        }
+        __almasaIconFullPending = false;
+        __almasaIconRoots.clear();
+        if (nodes.length > 0) {
+          window.lucide.createIcons({ nodes });
+        }
+      }
       function refreshIcons(rootEl) {
-        if (window.lucide && typeof window.lucide.createIcons === 'function') {
-          if (rootEl && rootEl.querySelectorAll) {
-            window.lucide.createIcons({ nodes: Array.from(rootEl.querySelectorAll('[data-lucide]')) });
-          } else {
-            window.lucide.createIcons();
-          }
+        if (!window.lucide || typeof window.lucide.createIcons !== 'function') return;
+        if (rootEl && rootEl.querySelectorAll) {
+          if (!__almasaIconFullPending) __almasaIconRoots.add(rootEl);
+        } else {
+          __almasaIconFullPending = true;
+          __almasaIconRoots.clear();
+        }
+        if (!__almasaIconRaf) {
+          __almasaIconRaf = requestAnimationFrame(__almasaRunIconPass);
         }
       }
 
@@ -3854,9 +3946,14 @@
         refreshIcons();
       }
 
-      function renderModalityGrid() {
+      let __almasaLastModalitySig = '';
+      function renderModalityGrid(force) {
         const grid = document.getElementById('modalityGrid');
         if (!grid) return;
+        const _curSel = Array.isArray(window.__almasaSelectedModalities) ? window.__almasaSelectedModalities : (selectedModality ? [selectedModality] : []);
+        const _modSig = _curSel.join('|');
+        if (!force && grid.childElementCount > 0 && _modSig === __almasaLastModalitySig) return;
+        __almasaLastModalitySig = _modSig;
         grid.innerHTML = MODALITIES.map(m => {
           const isDisabled = Boolean(m.disabled);
           const _selList = Array.isArray(window.__almasaSelectedModalities) ? window.__almasaSelectedModalities : (selectedModality ? [selectedModality] : []);
@@ -5816,13 +5913,6 @@
               item.lastActionLabel = 'تأكيد';
               item.lastActionAt = actorTs;
               item.notes = updateAuditInNotes(item.notes, 'تأكيد', actorName, actorTs);
-              saveState();
-              renderAll();
-              pushBookingActionToSheet({ action: 'updateStatus', code: item.code, phone: item.customerPhone, date: item.date, status: 'confirmed', notes: item.notes }).then(r => {
-                if (r && !r.ok && !r.skipped) {
-                  showToast('⚠️ تم التأكيد محلياً لكن تعذر الحفظ في الشيت: ' + (r.message || 'تأكد من وجود الكود'));
-                }
-              });
               const pPhone = String(item.customerPhone || '').startsWith('0') ? `2${item.customerPhone}` : String(item.customerPhone || '');
               const scheds = Array.isArray(item.examSchedules) && item.examSchedules.length ? item.examSchedules : [];
               const _exPtsC = String(item.serviceName || '').split(/\s*\+\s*/).map(x => x.trim()).filter(Boolean);
@@ -5852,10 +5942,18 @@
                 ``,
                 `نتمنى لك دوام الصحة والعافية.`
               ].join('\n');
+              // v277: Launch WhatsApp & Sheet sync immediately, defer heavy DOM re-render by 30ms for zero lag
               if (pPhone) {
                 openWhatsappUrl(buildWhatsappLink(pPhone, cMsg));
               }
               showToast(`تم تأكيد حجز ${item.customerName} وفتح واتساب المريض`);
+              pushBookingActionToSheet({ action: 'updateStatus', code: item.code, phone: item.customerPhone, date: item.date, status: 'confirmed', notes: item.notes }).then(r => {
+                if (r && !r.ok && !r.skipped) {
+                  showToast('⚠️ تم التأكيد محلياً لكن تعذر الحفظ في الشيت: ' + (r.message || 'تأكد من وجود الكود'));
+                }
+              });
+              saveState();
+              setTimeout(() => renderAll(), 30);
               };
               const __mriEngC = window.__almasaMriEngine;
               const __actorC = getActiveStaffName();
@@ -8103,24 +8201,33 @@
         syncSelectedExamsWithAdminPrices();
         renderStaffGate();
         updateHeaderAndInfo();
-        renderModalityGrid();
-        if (typeof renderUploadedRxThumbs === 'function') renderUploadedRxThumbs();
-        renderExamCategoryChips();
-        renderSelectedExamsBasket();
-        renderSelectedExamCard();
-        renderExamSearchResults();
-        const sugBoxLive = document.getElementById('manualExamSuggestions');
-        if (sugBoxLive && !sugBoxLive.classList.contains('hidden')) {
-          renderManualExamSuggestions();
+        const _isVis = (id) => {
+          const el = document.getElementById(id);
+          return Boolean(el && !el.classList.contains('hidden'));
+        };
+        const _bookTabVis = _isVis('tab-book') || (_isVis('tab-bookings') && bookingsActiveSubTab === 'new');
+        if (_bookTabVis) {
+          renderModalityGrid();
+          if (typeof renderUploadedRxThumbs === 'function') renderUploadedRxThumbs();
+          renderExamCategoryChips();
+          renderSelectedExamsBasket();
+          renderSelectedExamCard();
+          renderExamSearchResults();
+          const sugBoxLive = document.getElementById('manualExamSuggestions');
+          if (sugBoxLive && !sugBoxLive.classList.contains('hidden')) {
+            renderManualExamSuggestions();
+          }
+          renderTimeSlots();
+          if (typeof renderSuggestedTimeSlots === 'function') renderSuggestedTimeSlots();
+          updateBookingSummary();
         }
-        renderTimeSlots();
-        if (typeof renderSuggestedTimeSlots === 'function') renderSuggestedTimeSlots();
-        updateBookingSummary();
-        renderMyBookings();
-        renderClientsDashboard();
-        renderInquiriesDashboard();
-        renderBookings();
-        renderAdminPanel();
+        if (_isVis('tab-mybookings')) renderMyBookings();
+        if (_isVis('tab-clients')) {
+          renderClientsDashboard();
+          renderInquiriesDashboard();
+        }
+        if (_isVis('tab-bookings')) renderBookings();
+        if (_isVis('tab-settings')) renderAdminPanel();
       }
 
       window.__almasaResetBookingFormState = resetBookingFormState;
@@ -8261,7 +8368,7 @@
           const items = getCurrentBookingExams();
           const names = items.map(x => x.name).join('، ') || selectedModality;
           const waMsg = `مرحباً ${state.settings.centerName}، أريد معرفة سعر وحجز: ${names}`;
-          window.open(buildWhatsappLink(state.settings.whatsapp, waMsg), '_blank', 'noopener');
+          openWhatsappUrl(buildWhatsappLink(state.settings.whatsapp, waMsg));
           return;
         }
         const items = getCurrentBookingExams();
@@ -9001,7 +9108,7 @@
           const patientWaUrl = buildWhatsappLink(waTarget, confirmMsg);
           lastCreatedBookingText = confirmMsg;
           try {
-            window.open(patientWaUrl, '_blank', 'noopener');
+            openWhatsappUrl(patientWaUrl);
           } catch (err) {}
           showToast(`✓ تم تأكيد الحجز (${newBooking.code}) — جارٍ فتح واتساب المريض`);
         } else {
@@ -9363,7 +9470,58 @@
             </div>
           </div>
         `;
-        refreshIcons();
+        // v273: Confirmed booking action buttons — Attendance Confirm (WhatsApp) + Mobile Calendar (.ics) + Google Calendar
+        if (b.status === 'confirmed' || b.status === 'مؤكد') {
+          const gUrl = (typeof window.__almasaBuildGcalUrl === 'function') ? window.__almasaBuildGcalUrl(b) : '#';
+          const alreadyAtt = String(b.notes || '').includes('[تأكيد حضور المريض');
+          const actWrap = document.createElement('div');
+          actWrap.className = 'space-y-1.5 pt-2.5 mt-1 border-t border-emerald-200/80';
+          actWrap.innerHTML = `
+            <button type="button" class="track-confirm-attendance-btn w-full py-2 px-3 rounded-xl ${alreadyAtt ? 'bg-emerald-700' : 'bg-emerald-600 hover:bg-emerald-700'} text-white font-extrabold text-xs flex items-center justify-center gap-1.5 transition shadow-sm">
+              <span>${alreadyAtt ? '✓ تم تأكيد حضورك — إعادة إرسال عبر واتساب' : '✅ تأكيد حضوري للمركز (واتساب)'}</span>
+            </button>
+            <div class="grid grid-cols-2 gap-1.5">
+              <button type="button" class="track-add-ics-btn py-1.5 px-2 rounded-xl bg-white hover:bg-emerald-100 text-emerald-900 border border-emerald-300 font-extrabold text-[11px] flex items-center justify-center gap-1 transition whitespace-nowrap">📅 إضافة لتقويم الموبايل</button>
+              <a href="${gUrl}" target="_blank" rel="noopener noreferrer" class="py-1.5 px-2 rounded-xl bg-white hover:bg-emerald-100 text-emerald-900 border border-emerald-300 font-extrabold text-[11px] flex items-center justify-center gap-1 transition whitespace-nowrap">تقويم Google</a>
+            </div>
+          `;
+          const attBtn = actWrap.querySelector('.track-confirm-attendance-btn');
+          if (attBtn) {
+            attBtn.addEventListener('click', () => {
+              const waNum = String((state.settings && state.settings.whatsapp) || '201002915573').replace(/\D/g, '') || '201002915573';
+              const waDigits = waNum.startsWith('0') ? ('2' + waNum) : waNum;
+              const msg = `مرحباً مركز الماسة للأشعة،\nأؤكد حضوري في الموعد المحدد:\nكود الحجز: ${b.code}\nالاسم: ${b.customerName}\nالفحص: ${b.serviceName}\nالتاريخ: ${b.date}\nالساعة: ${formatTime12Ar(b.time)}\nشكراً لكم.`;
+              const waUrl = `https://wa.me/${waDigits}?text=${encodeURIComponent(msg)}`;
+              window.open(waUrl, '_blank', 'noopener');
+              if (!String(b.notes || '').includes('[تأكيد حضور المريض')) {
+                b.notes = [String(b.notes || '').trim(), '[تأكيد حضور المريض: موافق وسيحضر في الموعد]'].filter(Boolean).join(' — ');
+                try { saveState(); } catch (_) {}
+                try {
+                  if (typeof pushBookingActionToSheet === 'function') {
+                    pushBookingActionToSheet({ action: 'updateStatus', code: b.code, phone: b.customerPhone, date: b.date, status: 'confirmed', notes: b.notes });
+                  }
+                } catch (_) {}
+              }
+              attBtn.innerHTML = '<span>✓ تم إرسال تأكيد حضورك للمركز</span>';
+              showToast('تم فتح واتساب لتأكيد حضورك في الموعد ✓');
+              if (typeof window.__almasaDismissAllCurrentTrackNotifs === 'function') {
+                window.__almasaDismissAllCurrentTrackNotifs();
+              }
+            });
+          }
+          const icsB = actWrap.querySelector('.track-add-ics-btn');
+          if (icsB) {
+            icsB.addEventListener('click', () => {
+              if (typeof window.__almasaDownloadIcs === 'function' && window.__almasaDownloadIcs(b)) {
+                showToast('تم تحميل ملف الموعد — افتحه لإضافته لمنظم مواعيد الموبايل بمنبه قبل ساعتين ✓');
+              } else {
+                showToast('تأكد من وجود تاريخ ووقت محدد للحجز أولاً');
+              }
+            });
+          }
+          resBox.appendChild(actWrap);
+        }
+        refreshIcons(resBox);
       });
 
       // Search & Filter Bookings
@@ -10384,7 +10542,7 @@
       document.getElementById('gateSendResetWaBtn')?.addEventListener('click', () => {
         const phone = normalizeEgPhone(document.getElementById('gateForgotPhone')?.value);
         const waMsg = `مرحباً ${state.settings.centerName}، نسيت كلمة المرور لحسابي على تطبيق موعدي. رقم موبايلي: ${phone || 'غير مكتوب'}`;
-        window.open(buildWhatsappLink(state.settings.whatsapp, waMsg), '_blank', 'noopener');
+        openWhatsappUrl(buildWhatsappLink(state.settings.whatsapp, waMsg));
       });
 
       document.getElementById('gateBarcodeSubmitBtn')?.addEventListener('click', async () => {
@@ -11035,7 +11193,7 @@
         try { await syncBookingsFromSheet(true); } catch (_) {}
         __almasaAutoSyncBusy = false;
       };
-      setInterval(runStaffAutoSync, 15000);
+      setInterval(runStaffAutoSync, 25000);
       document.addEventListener('visibilitychange', () => { if (!document.hidden) runStaffAutoSync(); });
       renderAll();
       if (typeof window.__almasaUpdatePatientGate === 'function') window.__almasaUpdatePatientGate();
@@ -11220,47 +11378,56 @@
       ].join('');
 
       const digitEls = Array.from(el.querySelectorAll('.seg-digit'));
+      const digitBars = digitEls.map(svg => Array.from(svg.querySelectorAll('.seg-bar')));
       const ampmEl = document.getElementById('segClockAmpm');
-      const dotEls = Array.from(el.querySelectorAll('.seg-dot'));
+      const cairoClockFmt = new Intl.DateTimeFormat('en-GB', {
+        timeZone: 'Africa/Cairo',
+        hour: '2-digit',
+        minute: '2-digit',
+        second: '2-digit',
+        hour12: false
+      });
 
       function setDigit(idx, ch) {
-        const svg = digitEls[idx];
-        if (!svg) return;
+        const bars = digitBars[idx];
+        if (!bars || bars.length < 7) return;
         const mask = SEG_MAP[ch] || SEG_MAP['0'];
-        const bars = svg.querySelectorAll('.seg-bar');
         for (let i = 0; i < 7; i++) {
           bars[i].classList.toggle('on', !!mask[i]);
         }
       }
 
       let lastStr = '';
+      let lastPeriod = '';
       const update = () => {
+        if (document.hidden) return;
         try {
-          const now = new Date();
-          const parts = new Intl.DateTimeFormat('en-GB', {
-            timeZone: 'Africa/Cairo',
-            hour: '2-digit',
-            minute: '2-digit',
-            second: '2-digit',
-            hour12: false
-          }).formatToParts(now);
-          const get = (t) => (parts.find(p => p.type === t) || {}).value || '00';
-          const h24 = parseInt(get('hour'), 10);
-          const mi = get('minute');
-          const sec = get('second');
+          const parts = cairoClockFmt.formatToParts(new Date());
+          let hStr = '00', mi = '00', sec = '00';
+          for (let i = 0; i < parts.length; i++) {
+            const p = parts[i];
+            if (p.type === 'hour') hStr = p.value;
+            else if (p.type === 'minute') mi = p.value;
+            else if (p.type === 'second') sec = p.value;
+          }
+          const h24 = parseInt(hStr, 10);
           const period = h24 >= 12 ? 'PM' : 'AM';
           const h12 = String(h24 % 12 === 0 ? 12 : h24 % 12).padStart(2, '0');
           const str = h12 + mi + sec;
           if (str !== lastStr) {
+            for (let i = 0; i < 6; i++) {
+              if (str[i] !== lastStr[i]) setDigit(i, str[i]);
+            }
             lastStr = str;
-            for (let i = 0; i < 6; i++) setDigit(i, str[i]);
-            if (ampmEl) ampmEl.textContent = period;
-            // Steady colons (no blinking); only seconds digits tick
+            if (ampmEl && period !== lastPeriod) {
+              ampmEl.textContent = period;
+              lastPeriod = period;
+            }
           }
         } catch (e) {}
       };
       update();
-      setInterval(update, 500);
+      setInterval(update, 1000);
     })();
   </script>
 
@@ -11751,28 +11918,7 @@
 
           if (!finalTxt) throw new Error('لم يتم استخراج نص من الصورة.');
           if (resText) resText.textContent = finalTxt;
-          if (resBox)         // v263: For confirmed bookings, add 1-tap Mobile Calendar (.ics w/ 2h alarm) & Google Calendar buttons
-        if (b.status === 'confirmed' || b.status === 'مؤكد') {
-          const gUrl = (typeof window.__almasaBuildGcalUrl === 'function') ? window.__almasaBuildGcalUrl(b) : '#';
-          const calRow = document.createElement('div');
-          calRow.className = 'grid grid-cols-2 gap-1.5 pt-2 border-t border-emerald-200/80';
-          calRow.innerHTML = `
-            <button type="button" class="track-add-ics-btn py-1.5 px-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-[11px] flex items-center justify-center gap-1 transition shadow-xs whitespace-nowrap">📅 إضافة لتقويم الموبايل</button>
-            <a href="${gUrl}" target="_blank" rel="noopener noreferrer" class="py-1.5 px-2 rounded-xl bg-white hover:bg-emerald-100 text-emerald-900 border border-emerald-300 font-extrabold text-[11px] flex items-center justify-center gap-1 transition whitespace-nowrap">تقويم Google</a>
-          `;
-          const icsB = calRow.querySelector('.track-add-ics-btn');
-          if (icsB) {
-            icsB.addEventListener('click', () => {
-              if (typeof window.__almasaDownloadIcs === 'function' && window.__almasaDownloadIcs(b)) {
-                showToast('تم تحميل ملف الموعد — افتحه لإضافته لمنظم مواعيد الموبايل بمنبه قبل ساعتين ✓');
-              } else {
-                showToast('تأكد من وجود تاريخ ووقت محدد للحجز أولاً');
-              }
-            });
-          }
-          resBox.appendChild(calRow);
-        }
-        resBox.classList.remove('hidden');
+          if (resBox) resBox.classList.remove('hidden');
           if (statusEl) statusEl.classList.add('hidden');
         } catch (err) {
           setStatus(err && err.message ? err.message : 'حدث خطأ أثناء قراءة الروشتة.', 'err');
@@ -13301,12 +13447,32 @@
       }
 
       function scanAll() {
-        document.querySelectorAll('input[type="date"]').forEach(enhanceDateInput);
+        document.querySelectorAll('input[type="date"]:not([data-dmy-enhanced="1"])').forEach(enhanceDateInput);
       }
 
       scanAll();
 
-      const obs = new MutationObserver(() => scanAll());
+      let __dmyScanTimer = null;
+      const obs = new MutationObserver((mutations) => {
+        let maybeDate = false;
+        for (let i = 0; i < mutations.length && !maybeDate; i++) {
+          const added = mutations[i].addedNodes;
+          for (let j = 0; j < added.length; j++) {
+            const n = added[j];
+            if (n.nodeType !== 1) continue;
+            if ((n.tagName === 'INPUT' && n.type === 'date' && !n.dataset.dmyEnhanced) ||
+                (n.querySelector && n.querySelector('input[type="date"]:not([data-dmy-enhanced="1"])'))) {
+              maybeDate = true;
+              break;
+            }
+          }
+        }
+        if (!maybeDate || __dmyScanTimer) return;
+        __dmyScanTimer = setTimeout(() => {
+          __dmyScanTimer = null;
+          scanAll();
+        }, 120);
+      });
       obs.observe(document.body, { childList: true, subtree: true });
     })();
   </script>
@@ -15783,14 +15949,14 @@
   </script>
 
   <!-- v258: Smart Assistant Chat Modal for Patients Without Prescription -->
-  <div id="smartAssistantModal" class="fixed inset-0 z-[9996] hidden items-center justify-center bg-slate-900/65 backdrop-blur-[2px] p-2.5 sm:p-4" dir="rtl">
-    <div class="bg-white rounded-3xl shadow-2xl border-2 border-brand-200/80 w-full max-w-lg max-h-[88vh] flex flex-col overflow-hidden">
-      <!-- Header: لزيز — مساعدك الذكي -->
-      <div class="px-4 py-3.5 bg-gradient-to-l from-[#1B4D3E] via-brand-800 to-slate-900 text-white flex items-center justify-between gap-2 shrink-0">
+  <div id="smartAssistantModal" class="fixed inset-0 z-[9996] hidden items-center justify-center bg-slate-900/55 backdrop-blur-[2px] p-2.5 sm:p-4" dir="rtl">
+    <div id="smartAssistantCard" class="bg-white rounded-3xl shadow-2xl border-2 border-brand-200/80 w-full max-w-lg max-h-[88vh] flex flex-col overflow-hidden will-change-transform">
+      <!-- Header: لذيذ — مساعدك الذكي (Draggable) -->
+      <div id="smartAssistantDragHeader" title="اسحب لتحريك النافذة" class="px-4 py-3.5 bg-gradient-to-l from-[#1B4D3E] via-brand-800 to-slate-900 text-white flex items-center justify-between gap-2 shrink-0 cursor-grab active:cursor-grabbing select-none touch-none">
         <div class="flex items-center gap-3 min-w-0">
-          <span class="w-10 h-10 rounded-2xl bg-emerald-400/20 border border-emerald-300/40 flex items-center justify-center text-xl shrink-0 shadow-inner">🤖</span>
+          <img src="data:image/jpeg;base64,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" alt="لذيذ" class="w-11 h-11 rounded-full object-cover border-2 border-emerald-300/80 shadow-md shrink-0 bg-sky-50">
           <div class="min-w-0">
-            <h3 class="text-[15px] font-black text-white truncate tracking-tight">لزيز — مساعدك الذكي</h3>
+            <h3 class="text-[15px] font-black text-white truncate tracking-tight">لذيذ — مساعدك الذكي</h3>
             <p class="text-[11px] font-bold text-emerald-300 flex items-center gap-1.5">
               <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse inline-block"></span>
               متاح الآن لخدمتك • مركز الماسة للأشعة
@@ -16115,7 +16281,7 @@
         if (!greeted) {
           greeted = true;
           appendBubble('bot', `<div>أهلاً بحضرتك في <strong>مركز الماسة للأشعة</strong> 👋</div>
-                              <div>أنا <strong>«لزيز»</strong> مساعدك الذكي — اتفضل أقدر أساعدك بإيه؟ اكتب لي الفحص أو استفسارك وهتابع معاك خطوة بخطوة.</div>`);
+                              <div>أنا <strong>«لذيذ»</strong> مساعدك الذكي — اتفضل أقدر أساعدك بإيه؟ اكتب لي الفحص أو استفسارك وهتابع معاك خطوة بخطوة.</div>`);
         }
         setTimeout(() => { try { inp.focus(); } catch (_) {} }, 120);
       };
@@ -16126,11 +16292,45 @@
         document.body.classList.remove('sa-modal-open');
       };
 
-      openBtn.addEventListener('click', openModal);
+      // v274: Never auto-close on backdrop click (only explicit × button) + free drag-to-move via header
+      const dragCard = document.getElementById('smartAssistantCard');
+      const dragHeader = document.getElementById('smartAssistantDragHeader');
+      let dx = 0, dy = 0, dragging = false, startX = 0, startY = 0, baseX = 0, baseY = 0;
+
+      const resetCardPos = () => {
+        dx = 0; dy = 0;
+        if (dragCard) dragCard.style.transform = '';
+      };
+
+      if (dragHeader && dragCard) {
+        dragHeader.addEventListener('pointerdown', (e) => {
+          if (e.target && e.target.closest && e.target.closest('#smartAssistantCloseBtn')) return;
+          dragging = true;
+          startX = e.clientX;
+          startY = e.clientY;
+          baseX = dx;
+          baseY = dy;
+          try { dragHeader.setPointerCapture(e.pointerId); } catch (_) {}
+        });
+        dragHeader.addEventListener('pointermove', (e) => {
+          if (!dragging) return;
+          const maxX = Math.max(40, (window.innerWidth - dragCard.offsetWidth) / 2 + dragCard.offsetWidth * 0.35);
+          const maxY = Math.max(40, (window.innerHeight - dragCard.offsetHeight) / 2 + dragCard.offsetHeight * 0.25);
+          dx = Math.max(-maxX, Math.min(maxX, baseX + (e.clientX - startX)));
+          dy = Math.max(-maxY, Math.min(maxY, baseY + (e.clientY - startY)));
+          dragCard.style.transform = `translate3d(${dx}px, ${dy}px, 0)`;
+        });
+        const stopDrag = (e) => {
+          if (!dragging) return;
+          dragging = false;
+          try { dragHeader.releasePointerCapture(e.pointerId); } catch (_) {}
+        };
+        dragHeader.addEventListener('pointerup', stopDrag);
+        dragHeader.addEventListener('pointercancel', stopDrag);
+      }
+
+      openBtn.addEventListener('click', () => { resetCardPos(); openModal(); });
       if (closeBtn) closeBtn.addEventListener('click', closeModal);
-      modal.addEventListener('click', (e) => {
-        if (e.target === modal) closeModal();
-      });
 
       form.addEventListener('submit', (e) => {
         e.preventDefault();
@@ -16157,7 +16357,7 @@
           const summary = userHistory.length
             ? userHistory.slice(-4).map((q, i) => `${i + 1}. ${q}`).join('\n')
             : 'أرغب في الاستفسار قبل الحجز (لا يوجد معي روشتة حالياً).';
-          const msg = `مرحباً مركز الماسة للأشعة،\nتواصلت مع «لزيز» (المساعد الذكي) على تطبيق موعدي وأحتاج مساعدة:\n${summary}`;
+          const msg = `مرحباً مركز الماسة للأشعة،\nتواصلت مع «لذيذ» (المساعد الذكي) على تطبيق موعدي وأحتاج مساعدة:\n${summary}`;
           const waUrl = `https://wa.me/${getCenterWaDigits()}?text=${encodeURIComponent(msg)}`;
           window.open(waUrl, '_blank', 'noopener');
         });
@@ -16260,7 +16460,11 @@
       const dismissBtn = document.getElementById('cancelDraftDismissBtn');
 
       function hasAnyDraftData() {
-        const textIds = ['customerName', 'customerPhone', 'customerAge', 'customerNotes', 'staffNationalId', 'staffBirthDate', 'staffReferringDoctor', 'staffInsuranceCompany', 'patientInsuranceInput', 'examSearchInput', 'suggestedTime'];
+        const isStaffView = document.body.classList.contains('staff-merged-wizard');
+        // On Patient Site, ignore auto-filled logged-in profile fields (customerName/Phone/Age) so the red bar never sticks!
+        const textIds = isStaffView
+          ? ['customerName', 'customerPhone', 'customerAge', 'customerNotes', 'staffNationalId', 'staffBirthDate', 'staffReferringDoctor', 'staffInsuranceCompany', 'examSearchInput', 'suggestedTime']
+          : ['customerNotes', 'patientInsuranceInput', 'examSearchInput', 'suggestedTime'];
         for (const id of textIds) {
           const el = document.getElementById(id);
           if (el && String(el.value || '').trim().length > 0) return true;
@@ -16269,8 +16473,6 @@
         if (selectedBox && selectedBox.children.length > 0) return true;
         const rxPreview = document.getElementById('rxPreviewBox');
         if (rxPreview && !rxPreview.classList.contains('hidden')) return true;
-        const sumSrv = document.getElementById('summaryService');
-        if (sumSrv && sumSrv.textContent && !sumSrv.textContent.includes('أضف فحصاً')) return true;
         return false;
       }
 
@@ -16328,9 +16530,7 @@
       if (bottomBtn) bottomBtn.addEventListener('click', handleCancelClick);
       if (confirmBtn) confirmBtn.addEventListener('click', executeClearDraft);
       if (dismissBtn) dismissBtn.addEventListener('click', closeModal);
-      if (modal) {
-        modal.addEventListener('click', (e) => { if (e.target === modal) closeModal(); });
-      }
+      // v274: Keep cancelDraftModal open until explicit confirm/dismiss button is clicked
 
       const form = document.getElementById('bookingForm');
       if (form) {
@@ -16338,7 +16538,7 @@
         form.addEventListener('change', syncTopBarVisibility, { passive: true });
         form.addEventListener('click', () => setTimeout(syncTopBarVisibility, 80), { passive: true });
       }
-      setInterval(syncTopBarVisibility, 1200);
+      setInterval(() => { if (!document.hidden) syncTopBarVisibility(); }, 3000);
     })();
   </script>
 </body>

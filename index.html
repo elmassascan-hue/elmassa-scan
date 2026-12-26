@@ -655,6 +655,10 @@
     overscroll-behavior: contain !important;
   }
 </style>
+  <style>
+    body.staff-mode #lazizAssistantCol { display: none !important; }
+    body.staff-mode #examAndRxColumn { grid-column: 1 / -1 !important; }
+  </style>
 </head>
 <body class="font-cairo antialiased min-h-screen">
 
@@ -1137,52 +1141,61 @@
           </div>
 
           <div class="bg-white rounded-2xl p-3 sm:p-5 shadow-sm border border-slate-200/80 space-y-3 sm:space-y-4 w-full min-w-0">
-            <!-- Mode A: Exam Name Autocomplete + 3 Rx Upload Slots -->
-            <div id="examModeTypeWrapper" class="grid grid-cols-1 sm:grid-cols-2 gap-4 items-start">
-              <div>
-                <div class="flex items-center justify-between gap-2 mb-1.5">
-                  <label for="manualExamName" class="text-xs font-extrabold text-slate-800 whitespace-nowrap">اسم الفحص (اختياري)</label>
-                  <button type="button" id="addManualExamBtn" class="px-3 py-1 rounded-lg bg-brand-700 hover:bg-brand-800 text-white text-[11px] font-bold whitespace-nowrap flex items-center gap-1 transition shrink-0 shadow-xs">
-                    <i data-lucide="plus" class="w-3.5 h-3.5"></i>
-                    إضافة
-                  </button>
-                </div>
-                <div class="relative w-full">
-                  <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
-                  <input type="text" id="manualExamName" autocomplete="off" placeholder="اكتب حرفاً أو اسم الفحص..." class="w-full pr-9 pl-3 py-2.5 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-brand-500">
-                  <div id="manualExamSuggestions" class="hidden absolute inset-x-0 top-full mt-1.5 z-40 bg-white border border-slate-200 rounded-2xl shadow-xl max-h-60 overflow-y-auto results-scroll divide-y divide-slate-100"></div>
-                </div>
-                <p id="rxMandatoryHintText" class="text-[10px] font-bold text-rose-600 mt-1 truncate">صورة الروشتة إجبارية للمتابعة وحجز الموعد *</p>
-                <button type="button" id="openNoRxAssistantBtn" class="mt-2.5 w-full p-2 sm:p-2.5 rounded-2xl border-2 border-emerald-200/90 bg-gradient-to-l from-emerald-50/90 via-sky-50/80 to-white hover:from-emerald-100/80 hover:to-sky-50 text-right flex items-center justify-between gap-2.5 transition shadow-sm active:scale-[0.99] group">
-                  <div class="flex items-center gap-2.5 min-w-0">
-                    <div class="relative shrink-0">
-                      <img src="data:image/jpeg;base64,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" alt="لذيذ مساعدك الذكي" class="w-11 h-11 rounded-full object-cover border-2 border-emerald-500/80 shadow-sm bg-sky-50">
-                      <span class="w-3 h-3 rounded-full bg-emerald-500 border-2 border-white absolute -bottom-0.5 -left-0.5 animate-pulse"></span>
+            <!-- Mode A: Exam Name + Rx stacked (Right) | Laziz Smart Assistant Card (Left) (v279) -->
+            <div id="examModeTypeWrapper" class="grid grid-cols-1 sm:grid-cols-12 gap-3.5 sm:gap-4 items-stretch">
+              <!-- Right Column: Exam Search + Rx Upload -->
+              <div id="examAndRxColumn" class="sm:col-span-7 flex flex-col gap-3 min-w-0">
+                <div class="space-y-1.5">
+                  <label for="manualExamName" class="block text-xs font-extrabold text-slate-800">اسم الفحص <span class="text-slate-400 font-bold">(اختياري)</span></label>
+                  <div class="flex items-stretch gap-1.5">
+                    <div class="relative flex-1 min-w-0">
+                      <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+                      <input type="text" id="manualExamName" autocomplete="off" placeholder="اكتب أي كلمة من الفحص (مثلاً: بطن، حوض، ركبة)..." class="w-full h-[42px] pr-9 pl-3 border border-slate-300 rounded-xl text-xs sm:text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-brand-500 bg-slate-50/70 focus:bg-white transition">
+                      <div id="manualExamSuggestions" class="hidden absolute inset-x-0 top-full mt-1.5 z-40 bg-white border border-slate-200 rounded-2xl shadow-xl max-h-64 overflow-y-auto divide-y divide-slate-100"></div>
                     </div>
-                    <div class="min-w-0">
-                      <div class="flex items-center gap-1.5 flex-wrap">
-                        <span class="text-xs sm:text-[13px] font-black text-[#1B4D3E]">لذيذ — مساعدك الذكي</span>
-                        <span class="px-1.5 py-0.5 rounded-full bg-emerald-600 text-white text-[9.5px] font-extrabold leading-none">متاح الآن</span>
-                      </div>
-                      <p class="text-[11px] font-bold text-slate-600 truncate mt-0.5">معندكش روشتة أو عندك استفسار؟ استعين بـ «لذيذ»</p>
-                    </div>
+                    <button type="button" id="addManualExamBtn" class="h-[42px] px-3.5 rounded-xl bg-brand-700 hover:bg-brand-800 text-white text-xs font-extrabold flex items-center justify-center gap-1 transition shadow-sm shrink-0">
+                      <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+                      <span>إضافة</span>
+                    </button>
                   </div>
-                  <span class="shrink-0 w-7 h-7 rounded-xl bg-white/90 group-hover:bg-emerald-600 group-hover:text-white border border-emerald-200 text-emerald-700 flex items-center justify-center transition">
-                    <i data-lucide="message-circle" class="w-3.5 h-3.5"></i>
-                  </span>
-                </button>
+                </div>
+
+                <!-- Rx Upload directly below Exam Name -->
+                <div class="space-y-1">
+                  <input type="file" id="prescriptionUploadInput" accept="image/*" multiple class="hidden">
+                  <input type="file" id="prescriptionCameraInput" accept="image/*" capture="environment" class="hidden">
+                  <span id="prescriptionDropLabel" class="hidden"></span>
+                  <span id="prescriptionDropText" class="hidden"></span>
+                  <button type="button" id="removePrescriptionBtn" class="hidden"></button>
+                  <div id="prescriptionPreviewBox" class="w-full">
+                    <div id="prescriptionThumbsGrid" class="w-full"></div>
+                    <p id="prescriptionFileName" class="hidden text-[10.5px] font-bold text-emerald-700 mt-1 px-1"></p>
+                  </div>
+                  <p id="rxMandatoryHintText" class="text-[10.5px] font-bold text-rose-600 px-0.5">صورة الروشتة إجبارية للمتابعة وحجز الموعد *</p>
+                </div>
               </div>
 
-              <div>
-                <input type="file" id="prescriptionUploadInput" accept="image/*" multiple class="hidden">
-                <input type="file" id="prescriptionCameraInput" accept="image/*" capture="environment" class="hidden">
-                <span id="prescriptionDropLabel" class="hidden"></span>
-                <span id="prescriptionDropText" class="hidden"></span>
-                <button type="button" id="removePrescriptionBtn" class="hidden"></button>
-                <div id="prescriptionPreviewBox" class="w-full">
-                  <div id="prescriptionThumbsGrid" class="w-full"></div>
-                  <p id="prescriptionFileName" class="hidden text-[10.5px] font-bold text-emerald-700 mt-1 px-1"></p>
-                </div>
+              <!-- Left Column: Laziz Smart Assistant Feature Card (Patient Site only) -->
+              <div id="lazizAssistantCol" class="sm:col-span-5 flex">
+                <button type="button" id="openNoRxAssistantBtn" class="w-full p-3 sm:p-4 rounded-2xl border-2 border-emerald-200/90 bg-gradient-to-br from-emerald-50/95 via-teal-50/80 to-white hover:from-emerald-100/90 hover:border-emerald-400 shadow-xs hover:shadow-md transition-all flex sm:flex-col items-center sm:items-center justify-between sm:justify-center gap-3 text-right sm:text-center group">
+                  <div class="flex sm:flex-col items-center gap-3 sm:gap-2 min-w-0">
+                    <div class="relative shrink-0">
+                      <img src="data:image/jpeg;base64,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" alt="لذيذ — مساعدك الذكي" class="w-12 h-12 sm:w-16 sm:h-16 rounded-2xl object-cover border-2 border-white shadow-md ring-2 ring-emerald-200/80 group-hover:scale-105 transition-transform">
+                      <span class="w-3.5 h-3.5 rounded-full bg-emerald-500 border-2 border-white absolute -bottom-0.5 -left-0.5 animate-pulse"></span>
+                    </div>
+                    <div class="min-w-0 space-y-0.5">
+                      <div class="flex items-center sm:justify-center gap-1.5 flex-wrap">
+                        <span class="text-xs sm:text-sm font-black text-[#1B4D3E]">لذيذ — مساعدك الذكي</span>
+                        <span class="px-1.5 py-0.5 rounded-full bg-emerald-600 text-white text-[9.5px] font-extrabold leading-none">متاح الآن</span>
+                      </div>
+                      <p class="text-[11px] font-bold text-slate-600 leading-relaxed">معندكش روشتة أو عندك استفسار؟ اسأل «لذيذ» عن الفحوصات أو شركات التأمين</p>
+                    </div>
+                  </div>
+                  <span class="shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-600 group-hover:bg-emerald-700 text-white text-[11px] font-extrabold shadow-xs transition-colors">
+                    <i data-lucide="message-circle" class="w-3.5 h-3.5"></i>
+                    <span class="hidden sm:inline">اسأل لذيذ الآن</span>
+                  </span>
+                </button>
               </div>
             </div>
 
@@ -1782,17 +1795,22 @@
       <span id="activeStaffNameLabel" class="hidden">—</span>
 
       <!-- Unified 3-Button Bar aligned to 5-col KPI Row: حجز جديد (2) | الحجز الأونلاين (2) | تبديل / خروج (1 = exact القيمة width) (v174) -->
-      <div id="bookingsSubTabSwitcher" class="bg-white rounded-2xl p-1.5 shadow-sm border border-slate-200/80 grid grid-cols-3 sm:grid-cols-5 gap-1.5 items-stretch">
-        <button type="button" id="bookingsSubTabNew" class="sm:col-span-2 py-2.5 px-2 sm:px-3 rounded-xl bg-slate-50 hover:bg-slate-100 text-slate-700 font-extrabold text-[11px] sm:text-sm flex items-center justify-center gap-1.5 transition whitespace-nowrap">
+      <div id="bookingsSubTabSwitcher" class="bg-white rounded-2xl p-1.5 shadow-sm border border-slate-200/80 grid grid-cols-2 sm:grid-cols-7 gap-1.5 items-stretch">
+        <button type="button" id="bookingsSubTabNew" class="sm:col-span-2 py-2.5 px-2 sm:px-3 rounded-xl bg-slate-50 hover:bg-slate-100 text-slate-700 font-extrabold text-[11px] sm:text-sm flex items-center justify-center gap-1.5 transition">
           <i data-lucide="calendar-plus" class="w-4 h-4 shrink-0"></i>
           <span>حجز جديد</span>
         </button>
-        <button type="button" id="bookingsSubTabOnline" class="sm:col-span-2 py-2.5 px-2 sm:px-3 rounded-xl bg-brand-700 text-white font-extrabold text-[11px] sm:text-sm flex items-center justify-center gap-1.5 shadow-sm transition whitespace-nowrap">
-          <i data-lucide="clipboard-list" class="w-4 h-4 shrink-0"></i>
+        <button type="button" id="bookingsSubTabOnline" class="sm:col-span-2 py-2.5 px-2 sm:px-3 rounded-xl bg-brand-700 text-white font-extrabold text-[11px] sm:text-sm flex items-center justify-center gap-1.5 shadow-sm transition">
+          <i data-lucide="globe" class="w-4 h-4 shrink-0"></i>
           <span>الحجز الأونلاين</span>
-          <span id="onlineSubTabBadgeCount" class="hidden bg-amber-400 text-slate-900 text-[10px] sm:text-xs px-1.5 py-0.5 rounded-full font-extrabold leading-none min-w-[18px] text-center shadow-sm">0</span>
+          <span id="onlineSubTabBadgeCount" class="hidden bg-amber-400 text-slate-900 text-[10px] sm:text-xs px-1.5 py-0.5 rounded-full font-extrabold leading-none">0</span>
         </button>
-        <button type="button" id="staffLogoutBtn" class="sm:col-span-1 py-2.5 px-1.5 sm:px-2 rounded-xl bg-slate-50 hover:bg-rose-50 hover:text-rose-700 text-slate-700 border border-transparent hover:border-rose-200 font-extrabold text-[10.5px] sm:text-xs flex items-center justify-center gap-1 transition whitespace-nowrap">
+        <button type="button" id="bookingsSubTabDaily" class="sm:col-span-2 py-2.5 px-2 sm:px-3 rounded-xl bg-slate-50 hover:bg-slate-100 text-slate-700 font-extrabold text-[11px] sm:text-sm flex items-center justify-center gap-1.5 transition">
+          <i data-lucide="calendar-check-2" class="w-4 h-4 shrink-0"></i>
+          <span>حجوزاتي اليومية</span>
+          <span id="dailySubTabBadgeCount" class="hidden bg-emerald-500 text-white text-[10px] sm:text-xs px-1.5 py-0.5 rounded-full font-extrabold leading-none">0</span>
+        </button>
+        <button type="button" id="staffLogoutBtn" class="sm:col-span-1 py-2.5 px-1.5 sm:px-2 rounded-xl bg-slate-50 hover:bg-rose-50 hover:text-rose-700 text-slate-600 font-bold text-[10px] sm:text-xs flex items-center justify-center gap-1 transition whitespace-nowrap">
           <i data-lucide="log-out" class="w-3.5 h-3.5 shrink-0"></i>
           <span>تبديل / خروج</span>
         </button>
@@ -3924,6 +3942,13 @@
           onlineSubTabBadge.textContent = pendingCount;
           onlineSubTabBadge.classList.toggle('hidden', pendingCount === 0);
         }
+        const dailySubTabBadge = document.getElementById('dailySubTabBadgeCount');
+        if (dailySubTabBadge) {
+          const todayIso = typeof getTodayISO === 'function' ? getTodayISO() : '';
+          const todayConfirmedCount = state.bookings.filter(b => b.status === 'confirmed' && (!todayIso || b.date === todayIso)).length;
+          dailySubTabBadge.textContent = todayConfirmedCount;
+          dailySubTabBadge.classList.toggle('hidden', todayConfirmedCount === 0);
+        }
       }
 
       function setExamMode(mode) {
@@ -4958,30 +4983,76 @@
         return normalizeArSearch(`${srv.name || ''} ${effCat}`).includes(mod);
       }
 
-      function renderManualExamSuggestions() {
+      function __almasaSmartExamTokens(rawStr) {
+        const norm = normalizeArSearch(rawStr)
+          .replace(/[؟?!.,،؛:()\[\]\-\/\\+]/g, ' ')
+          .replace(/[ىئ]/g, 'ي')
+          .replace(/ؤ/g, 'و')
+          .replace(/\s+/g, ' ')
+          .trim();
+        if (!norm) return [];
+        const syn = {
+          'ضهر': 'فقرات', 'ظهر': 'فقرات', 'رقبه': 'عنقيه', 'دماغ': 'مخ',
+          'مقطعي': 'مقطعيه', 'عادي': 'عاديه', 'قلب': 'ايكو', 'اعصاب': 'عصب',
+          'صبغه': 'صبغ', 'بالصبغه': 'صبغ', 'جنين': 'حمل', 'حامل': 'حمل'
+        };
+        const stop = new Set(['علي', 'في', 'من', 'الي', 'فحص', 'اشعه', 'مع', 'و']);
+        return norm.split(' ').map(w => {
+          let t = w;
+          if (t.startsWith('وال') && t.length >= 5) t = t.slice(3);
+          else if (t.startsWith('بال') && t.length >= 5) t = t.slice(3);
+          else if (t.startsWith('لل') && t.length >= 4) t = t.slice(2);
+          else if (t.startsWith('ال') && t.length >= 4) t = t.slice(2);
+          else if (t.startsWith('و') && t.length >= 4) t = t.slice(1);
+          return syn[t] || t;
+        }).filter(t => t.length >= 1 && !stop.has(t));
+      }
+
+      function __almasaExamMatchScore(srv, tokens, rawNorm) {
+        const nameNorm = normalizeArSearch(srv.name).replace(/[ىئ]/g, 'ي').replace(/ؤ/g, 'و');
+        const catNorm = normalizeArSearch(srv.category || '').replace(/[ىئ]/g, 'ي').replace(/ؤ/g, 'و');
+        const hay = nameNorm + ' ' + catNorm;
+        if (!tokens.length) return 1;
+        let score = 0;
+        for (let i = 0; i < tokens.length; i++) {
+          const tok = tokens[i];
+          if (!hay.includes(tok)) return 0;
+          score += nameNorm.includes(tok) ? (tok.length * 3) : tok.length;
+        }
+        if (rawNorm && nameNorm.includes(rawNorm)) score += 20;
+        score += Math.max(0, 40 - Math.min(40, nameNorm.length)) * 0.1;
+        return score;
+      }
+
+      function renderManualExamSuggestions(showAllIfEmpty) {
         const input = document.getElementById('manualExamName');
         const box = document.getElementById('manualExamSuggestions');
         const raw = input.value.trim();
-
-        if (!raw) {
-          box.classList.add('hidden');
-          box.innerHTML = '';
-          return;
-        }
 
         const _activeMods = (Array.isArray(window.__almasaSelectedModalities) && window.__almasaSelectedModalities.length)
           ? window.__almasaSelectedModalities
           : (selectedModality ? [selectedModality] : []);
         const _activeModsLabel = _activeMods.join(' + ');
-        const modServices = state.services.filter(s => _activeMods.some(m => doesServiceMatchModality(s, m)));
-        const q = normalizeArSearch(raw);
+        const modServices = _activeMods.length
+          ? state.services.filter(s => _activeMods.some(m => doesServiceMatchModality(s, m)))
+          : state.services;
 
-        const matches = q
-          ? modServices.filter(s =>
-              normalizeArSearch(s.name).includes(q) ||
-              normalizeArSearch(s.category).includes(q)
-            )
-          : modServices;
+        if (!raw && !showAllIfEmpty) {
+          box.classList.add('hidden');
+          box.innerHTML = '';
+          return;
+        }
+
+        const q = normalizeArSearch(raw).replace(/[ىئ]/g, 'ي').replace(/ؤ/g, 'و');
+        const qTokens = __almasaSmartExamTokens(raw);
+
+        const matches = qTokens.length
+          ? modServices
+              .map(s => ({ s, sc: __almasaExamMatchScore(s, qTokens, q) }))
+              .filter(x => x.sc > 0)
+              .sort((a, b) => b.sc - a.sc)
+              .map(x => x.s)
+          : modServices.slice(0, 25);
 
         if (matches.length === 0) {
           if (!raw) {
@@ -4993,10 +5064,13 @@
             box.classList.remove('hidden');
             return;
           }
-          const otherMatches = state.services.filter(s =>
-            !_activeMods.some(m => doesServiceMatchModality(s, m)) &&
-            (normalizeArSearch(s.name).includes(q) || normalizeArSearch(s.category).includes(q))
-          ).slice(0, 8);
+          const otherMatches = state.services
+            .filter(s => !_activeMods.some(m => doesServiceMatchModality(s, m)))
+            .map(s => ({ s, sc: __almasaExamMatchScore(s, qTokens, q) }))
+            .filter(x => x.sc > 0)
+            .sort((a, b) => b.sc - a.sc)
+            .slice(0, 8)
+            .map(x => x.s);
           const otherHtml = otherMatches.length > 0 ? `
             <div class="border-t border-slate-100 bg-amber-50/70 px-3.5 py-1.5 text-[10px] font-bold text-amber-800">
               موجود في أقسام أخرى (تأكد من نوع الغرفة):
@@ -5264,7 +5338,7 @@
         if (waBtn) {
           const waNum = String(state.settings.whatsapp || '01002915573').replace(/\D/g, '');
           const intl = waNum.startsWith('0') ? '2' + waNum : waNum;
-          waBtn.href = `https://wa.me/${intl}`;
+          waBtn.href = buildWhatsappLink(intl, '');
         }
         if (!footerBar || !footerSummary || !nextBtn) return;
 
@@ -8026,8 +8100,10 @@
       let tabBookHomeAnchor = null;
 
       function setBookingsSubTab(subTab) {
-        bookingsActiveSubTab = subTab === 'new' ? 'new' : 'online';
+        const prevSubTab = bookingsActiveSubTab;
+        bookingsActiveSubTab = (subTab === 'new' || subTab === 'daily') ? subTab : 'online';
         const onlineBtn = document.getElementById('bookingsSubTabOnline');
+        const dailyBtn = document.getElementById('bookingsSubTabDaily');
         const newBtn = document.getElementById('bookingsSubTabNew');
         const onlineView = document.getElementById('bookingsOnlineView');
         const newMount = document.getElementById('bookingsNewInlineMount');
@@ -8036,16 +8112,62 @@
         const activeCls = ['bg-brand-700', 'text-white', 'shadow-sm'];
         const idleCls = ['bg-slate-50', 'hover:bg-slate-100', 'text-slate-700'];
 
-        if (onlineBtn && newBtn) {
-          const isOnline = bookingsActiveSubTab === 'online';
-          onlineBtn.classList.remove(...(isOnline ? idleCls : activeCls));
-          onlineBtn.classList.add(...(isOnline ? activeCls : idleCls));
-          newBtn.classList.remove(...(isOnline ? activeCls : idleCls));
-          newBtn.classList.add(...(isOnline ? idleCls : activeCls));
-        }
+        [
+          { el: newBtn, key: 'new' },
+          { el: onlineBtn, key: 'online' },
+          { el: dailyBtn, key: 'daily' }
+        ].forEach(({ el, key }) => {
+          if (!el) return;
+          const act = bookingsActiveSubTab === key;
+          el.classList.remove(...(act ? idleCls : activeCls));
+          el.classList.add(...(act ? activeCls : idleCls));
+        });
 
-        if (onlineView) onlineView.classList.toggle('hidden', bookingsActiveSubTab !== 'online');
+        const showListView = (bookingsActiveSubTab === 'online' || bookingsActiveSubTab === 'daily');
+        if (onlineView) onlineView.classList.toggle('hidden', !showListView);
         if (newMount) newMount.classList.toggle('hidden', bookingsActiveSubTab !== 'new');
+
+        // v279: Clean tailored filters & action buttons per sub-tab
+        if (showListView) {
+          const isDaily = bookingsActiveSubTab === 'daily';
+          const pillPending = document.querySelector('[data-status-filter="pending"]');
+          const pillConfirmed = document.querySelector('[data-status-filter="confirmed"]');
+          const pillCancelled = document.querySelector('[data-status-filter="cancelled"]');
+          const pillAll = document.querySelector('[data-status-filter="all"]');
+          const pillsWrap = pillPending ? pillPending.parentElement : null;
+
+          // Online tab -> انتظار | ملغي | الكل (3 pills); Daily tab -> مؤكد | الكل (2 pills)
+          if (pillPending) pillPending.classList.toggle('hidden', isDaily);
+          if (pillConfirmed) pillConfirmed.classList.toggle('hidden', !isDaily);
+          if (pillCancelled) pillCancelled.classList.toggle('hidden', isDaily);
+          if (pillAll) pillAll.classList.remove('hidden');
+          if (pillsWrap) {
+            pillsWrap.classList.remove('grid-cols-4', 'grid-cols-3', 'grid-cols-2');
+            pillsWrap.classList.add(isDaily ? 'grid-cols-2' : 'grid-cols-3');
+          }
+
+          // Hide Preview/Print/Export clutter on Online tab (belongs on Daily Schedule tab!)
+          ['previewDayBookingsBtn', 'printBookingsBtn', 'exportCsvBtn'].forEach(id => {
+            const b = document.getElementById(id);
+            if (b) b.classList.toggle('hidden', !isDaily);
+          });
+
+          // Apply smart defaults when switching into Online or Daily
+          const statusInp = document.getElementById('filterStatus');
+          const dateInp = document.getElementById('filterBookingDate');
+          if (prevSubTab !== bookingsActiveSubTab || !statusInp.value ||
+              (isDaily && statusInp.value !== 'confirmed' && statusInp.value !== 'all') ||
+              (!isDaily && statusInp.value === 'confirmed')) {
+            if (statusInp) statusInp.value = isDaily ? 'confirmed' : 'pending';
+            if (typeof window.__almasaApplyStatusPillVisuals === 'function') {
+              window.__almasaApplyStatusPillVisuals(statusInp ? statusInp.value : (isDaily ? 'confirmed' : 'pending'));
+            }
+            if (dateInp) {
+              dateInp.value = isDaily ? (typeof getTodayISO === 'function' ? getTodayISO() : '') : '';
+              if (typeof syncDateFilterQuickBtns === 'function') syncDateFilterQuickBtns();
+            }
+          }
+        }
 
         if (tabBook && newMount) {
           if (!tabBookHomeAnchor) {
@@ -8084,7 +8206,7 @@
             tabBook.classList.add('hidden');
           }
         }
-        if (bookingsActiveSubTab === 'online') {
+        if (bookingsActiveSubTab === 'online' || bookingsActiveSubTab === 'daily') {
           renderBookings();
         }
         refreshIcons();
@@ -8610,9 +8732,7 @@
         renderManualExamSuggestions();
       });
       document.getElementById('manualExamName').addEventListener('focus', () => {
-        if (document.getElementById('manualExamName').value.trim()) {
-          renderManualExamSuggestions();
-        }
+        renderManualExamSuggestions(true);
       });
       document.getElementById('manualExamName').addEventListener('keydown', (e) => {
         if (e.key === 'Enter') {
@@ -9491,8 +9611,8 @@
               const waNum = String((state.settings && state.settings.whatsapp) || '201002915573').replace(/\D/g, '') || '201002915573';
               const waDigits = waNum.startsWith('0') ? ('2' + waNum) : waNum;
               const msg = `مرحباً مركز الماسة للأشعة،\nأؤكد حضوري في الموعد المحدد:\nكود الحجز: ${b.code}\nالاسم: ${b.customerName}\nالفحص: ${b.serviceName}\nالتاريخ: ${b.date}\nالساعة: ${formatTime12Ar(b.time)}\nشكراً لكم.`;
-              const waUrl = `https://wa.me/${waDigits}?text=${encodeURIComponent(msg)}`;
-              window.open(waUrl, '_blank', 'noopener');
+              const waUrl = buildWhatsappLink(waDigits, msg);
+              openWhatsappUrl(waUrl);
               if (!String(b.notes || '').includes('[تأكيد حضور المريض')) {
                 b.notes = [String(b.notes || '').trim(), '[تأكيد حضور المريض: موافق وسيحضر في الموعد]'].filter(Boolean).join(' — ');
                 try { saveState(); } catch (_) {}
@@ -13285,6 +13405,14 @@
           }
         });
       }
+      const dailyBtn = document.getElementById('bookingsSubTabDaily');
+      if (dailyBtn) {
+        dailyBtn.addEventListener('click', () => {
+          if (typeof window.__almasaSetBookingsSubTab === 'function') {
+            window.__almasaSetBookingsSubTab('daily');
+          }
+        });
+      }
       if (newBtn) {
         newBtn.addEventListener('click', () => {
           if (typeof window.__almasaSetBookingsSubTab === 'function') {
@@ -16010,11 +16138,31 @@
       const normAr = (s) => String(s || '')
         .trim().toLowerCase()
         .replace(/^m\.\s*/i, '')
+        .replace(/[\u064B-\u065F\u0670]/g, '')
         .replace(/[أإآ]/g, 'ا')
-        .replace(/ى/g, 'ي')
+        .replace(/[ىئ]/g, 'ي')
+        .replace(/ؤ/g, 'و')
         .replace(/ة/g, 'ه')
         .replace(/معناطيسي/g, 'مغناطيسي')
-        .replace(/\s+/g, ' ');
+        .replace(/[؟?!.,،؛:()\[\]«»"'\-\/\\+]/g, ' ')
+        .replace(/\s+/g, ' ')
+        .trim();
+
+      const stripArPrefix = (w) => {
+        if (!w || w.length < 4) return w;
+        if (w.startsWith('وال') && w.length >= 5) return w.slice(3);
+        if (w.startsWith('بال') && w.length >= 5) return w.slice(3);
+        if (w.startsWith('كال') && w.length >= 5) return w.slice(3);
+        if (w.startsWith('فال') && w.length >= 5) return w.slice(3);
+        if (w.startsWith('لل') && w.length >= 4) return w.slice(2);
+        if (w.startsWith('ال') && w.length >= 4) return w.slice(2);
+        return w;
+      };
+
+      const hasWholeWord = (qStr, wordList) => {
+        const words = qStr.split(' ').filter(Boolean);
+        return words.some(w => wordList.includes(w));
+      };
 
       const getServices = () => {
         try {
@@ -16025,16 +16173,65 @@
       };
 
       const getInsuranceCompanies = () => {
+        const out = [];
+        const seen = new Set();
+        const add = (name) => {
+          const clean = String(name || '').trim();
+          if (!clean) return;
+          const k = normAr(clean);
+          if (k && !seen.has(k)) { seen.add(k); out.push(clean); }
+        };
         try {
           const saved = localStorage.getItem('almasa_insurance_companies_v1');
           if (saved) {
             const arr = JSON.parse(saved);
-            if (Array.isArray(arr) && arr.length) return arr.map(x => String(typeof x === 'string' ? x : (x && x.name) || '').trim()).filter(Boolean);
+            if (Array.isArray(arr)) arr.forEach(x => add(typeof x === 'string' ? x : (x && x.name)));
           }
         } catch (_) {}
         const dl = document.getElementById('staffInsuranceDatalist');
-        if (!dl) return [];
-        return Array.from(dl.querySelectorAll('option')).map(o => String(o.value || '').trim()).filter(Boolean);
+        if (dl) Array.from(dl.querySelectorAll('option')).forEach(o => add(o.value));
+        return out;
+      };
+
+      const findMatchingInsuranceCompanies = (qStr, companies) => {
+        if (!qStr || !companies.length) return [];
+        const insStop = new Set([
+          'شركه', 'شركات', 'تامين', 'تامينات', 'تعاقد', 'تعاقدات', 'متعاقد', 'متعاقده', 'متعاقدين',
+          'معاكم', 'معكم', 'عندكم', 'بتقبلوا', 'بتقبل', 'تقبلوا', 'شغالين', 'شغاله', 'شغال',
+          'في', 'مع', 'علي', 'من', 'الي', 'هل', 'هو', 'هي', 'لو', 'سمحت', 'ممكن', 'اعرف',
+          'عايز', 'تبع', 'تابع', 'كارنيه', 'تحويل', 'موجوده', 'موجود', 'ولا', 'لا', 'ايه',
+          'اسال', 'استفسر', 'بخصوص', 'عن', 'يا', 'لذيذ', 'مركز', 'الماسه', 'اشعه', 'الاشعه',
+          'للرعايه', 'رعايه', 'طبيه', 'صحيه', 'خدمات', 'الطبيه', 'الصحيه', 'للخدمات', 'فرع', 'عاملين', 'اسر', 'معاشات'
+        ]);
+        const qTokens = qStr.split(' ').map(stripArPrefix).filter(w => w.length >= 2 && !insStop.has(w) && !insStop.has('ال' + w));
+        if (!qTokens.length) return [];
+
+        const scored = [];
+        companies.forEach((cName) => {
+          const nc = normAr(cName);
+          const cWords = nc.split(' ').map(stripArPrefix).filter(Boolean);
+          let score = 0;
+          let matchedTokens = 0;
+          qTokens.forEach((tok) => {
+            if (cWords.some(cw => cw === tok)) {
+              score += tok.length * 3;
+              matchedTokens++;
+            } else if (tok.length >= 3 && cWords.some(cw => cw.includes(tok) || (cw.length >= 4 && tok.includes(cw)))) {
+              score += tok.length * 2;
+              matchedTokens++;
+            } else if (tok.length >= 4 && nc.includes(tok)) {
+              score += tok.length;
+              matchedTokens++;
+            }
+          });
+          if (score > 0 && matchedTokens > 0) {
+            scored.push({ name: cName, score, matchedTokens });
+          }
+        });
+        scored.sort((a, b) => (b.matchedTokens - a.matchedTokens) || (b.score - a.score));
+        if (!scored.length) return [];
+        const bestScore = scored[0].score;
+        return scored.filter(x => x.score >= Math.max(4, bestScore * 0.6)).map(x => x.name);
       };
 
       const getCenterWaDigits = () => {
@@ -16063,8 +16260,30 @@
         const q = normAr(rawText);
         if (!q) return 'اتفضل اكتب استفسارك وأنا هساعدك فوراً.';
 
-        // 1) Hours / Days (incl. Friday/weekend) / Address / Phone — Egyptian Arabic phrasing
-        if (/(عنوان|مكان|فين|مواعيد|ميعاد العمل|ساعات|شغالين|بتشتغل|تشتغل|فاتحين|بتفتح|بتقفل|اجاز|الجمعه|جمعه|السبت|الاحد|الاتنين|الاثنين|الثلاثاء|التلات|الاربعاء|الاربع|الخميس|رقم|تليفون|موبايل|واتس)/.test(q)) {
+        const companies = getInsuranceCompanies();
+        const isInsuranceIntent = /(تامين|تعاقد|متعاقد|شركه|شركات|نقابه|كارنيه|بتقبلوا|بتقبل|تحويل|تبع)/.test(q);
+
+        // 1) Insurance companies live database lookup FIRST
+        const insMatches = findMatchingInsuranceCompanies(q, companies);
+        if (insMatches.length > 0 && !q.includes('شركات التامين')) {
+          const listHtml = insMatches.slice(0, 6).map(c => `<div class="bg-emerald-50 border border-emerald-200 rounded-lg px-2.5 py-1 text-emerald-950 font-extrabold text-[11.5px]">✅ ${esc(c)}</div>`).join('');
+          return `<div>نعم، متعاقدين معاها في <strong>مركز الماسة للأشعة</strong> 🎉</div>
+                  <div class="space-y-1 mt-1">${listHtml}</div>
+                  <div class="text-[11px] text-slate-600 mt-1">أحضر الكارنيه والروشتة/التحويل، وفريق الاستقبال هيأكد معاك قيمة هامش المساهمة (إن وجد) عند تأكيد الموعد.</div>`;
+        }
+        if (isInsuranceIntent) {
+          const isGeneralListAsk = /(ايه الشركات|شركات التامين|قائمه الشركات|كل الشركات|الشركات المتعاقده|متعاقدين مع مين|مين الشركات)/.test(q) || q.split(' ').length <= 2;
+          if (isGeneralListAsk) {
+            const previewList = companies.slice(0, 10).map(c => esc(c)).join(' • ');
+            return `<div>نتعاقد مع <strong>${companies.length || 41} جهة وشركة تأمين</strong>، منها: ${previewList}${companies.length > 10 ? ' ...وغيرها' : ''}.</div>
+                    <div>اكتب لي اسم شركتك أو نقابتك بالظبط وهتأكدلك من قاعدة البيانات فوراً!</div>`;
+          }
+          return `<div>بحثت في قائمة الجهات المتعاقدة المسجلة حالياً (<strong>${companies.length || 41} شركة وجهة</strong>) وملاقيتش اسم مطابق لـ «<strong>${esc(rawText.trim())}</strong>».</div>
+                  <div class="text-[11px] text-slate-700 mt-1">ممكن تكون مسجلة باسم مختلف شوية أو اتضافت حديثاً — اضغط <strong>«تحويل استفساري مباشرة لواتساب المركز»</strong> تحت وفريق الاستقبال يأكدلك في ثواني.</div>`;
+        }
+
+        // 2) Hours / Days (incl. Friday/weekend) / Address / Phone
+        if (/(عنوان|مكان|فين|مواعيد|ميعاد العمل|ساعات|شغالين|بتشتغل|تشتغل|فاتحين|بتفتح|بتقفل|اجاز|جمعه|السبت|الاحد|الاتنين|الاثنين|الثلاثاء|التلات|الاربعاء|الاربع|الخميس|رقم|تليفون|موبايل|واتس)/.test(q)) {
           const isFri = q.includes('جمعه');
           const lead = isFri
             ? `<div>✅ <strong>نعم، مركز الماسة للأشعة يعمل يوم الجمعة</strong> أيضاً ضمن مواعيده اليومية.</div>`
@@ -16076,9 +16295,10 @@
                   <div>📞 <strong>للتواصل والواتساب:</strong> <span dir="ltr" class="font-extrabold">01002915573</span></div>`;
         }
 
-        // 1b) Symptoms / "أعمل أشعة إيه؟" — MUST trigger BEFORE exam lookup so we never ask "طيب أنا عندي بالصبغة؟"
-        const hasModalityWord = /(رنين|mri|مقطع|ct|سونار|دوبلر|عاديه|اكس راي|x-?ray|ايكو|رسم عصب|رسم عضلات|مامو|ثدي)/.test(q);
-        const isSymptomOrUnsure = /(الم|وجع|تعب|تورم|ورم|كسر|التهاب|صداع|دوخ|تنميل|حرقان|نزيف|انتفاخ|امساك|مغص|اعمل اشعه ايه|ايه الاشعه|انهي اشعه|اي اشعه|تنصحني|ممكن اعمل|مش عارف اعمل)/.test(q);
+        // 3) Symptoms / "أعمل أشعة إيه؟" — WHOLE-WORD match only (never hijack words starting with "الم..." like المواني/المهندسين!)
+        const hasModalityWord = /(رنين|mri|مقطع|ct|سونار|دوبلر|عاديه|اكس راي|x ray|ايكو|رسم عصب|رسم عضلات|مامو|ثدي)/.test(q);
+        const symptomWords = ['الم', 'الام', 'وجع', 'تعب', 'تعبان', 'تورم', 'ورم', 'كسر', 'مكسور', 'التهاب', 'صداع', 'دوخه', 'تنميل', 'حرقان', 'نزيف', 'انتفاخ', 'امساك', 'مغص'];
+        const isSymptomOrUnsure = hasWholeWord(q, symptomWords) || /(اعمل اشعه ايه|ايه الاشعه|انهي اشعه|اي اشعه|تنصحني|ممكن اعمل|مش عارف اعمل)/.test(q);
         if (isSymptomOrUnsure && !hasModalityWord) {
           return `<div>سلامتك وألف سلامة عليك 🙏</div>
                   <div>عشان أساعدك صح: <strong>هل معاك وصفة طبية (روشتة) أو دكتور محدد لك نوع الأشعة؟</strong></div>
@@ -16091,37 +16311,37 @@
                   </div>`;
         }
 
-        // 1c) Results / Reports / Turnaround
+        // 4) Results / Reports / Turnaround
         if (/(نتيج|تقرير|استلام|تستلم|هستلم|تطلع امتي|بتطلع|بعد قد ايه|فيلم|اسطوان|cd|pdf)/.test(q)) {
           return `<div><strong>استلام التقارير والنتائج:</strong></div>
                   <div>• يتم تسليم الصور والتقرير بعد مراجعة استشاري الأشعة (توقيت الاستلام يختلف حسب نوع الفحص — الأشعة العادية والسونار غالباً نفس اليوم، والرنين والمقطعية حسب الأولوية وتأكيد الاستقبال).</div>
                   <div>• لمتابعة حالة تقريرك مباشرة، اضغط <strong>«تحويل استفساري مباشرة لواتساب المركز»</strong> تحت.</div>`;
         }
 
-        // 1d) Open vs Closed MRI / Claustrophobia / Weight
+        // 5) Open vs Closed MRI / Claustrophobia / Weight
         if (/(رنين مفتوح|رنين مغلق|خوف|فوبيا|ضيق|وزن)/.test(q)) {
           return `<div><strong>جهاز الرنين المغناطيسي في مركز الماسة:</strong></div>
                   <div>• يتوفر حالياً جهاز <strong>الرنين المفتوح (Open MRI)</strong> — مريح جداً لمن يعانون من رهبة الأماكن المغلقة أو كبار السن والأطفال.</div>
                   <div>• جهاز الرنين المغلق <strong>قريباً (Coming Soon)</strong>.</div>`;
         }
 
-        // 1e) Payment methods FAQ
+        // 6) Payment methods FAQ
         if (/(طرق الدفع|الدفع|فيزا|بطاقه|انستا|فودافون كاش|تحويل بنكي|تقسيط|نقدي|كاش)/.test(q)) {
           return `<div><strong>خيارات الدفع والتعاقد:</strong></div>
                   <div>• متاح الحجز <strong>نقدي</strong> أو <strong>تعاقد (شركة تأمين)</strong>.</div>
                   <div>• لأي استفسار عن وسائل الدفع الإلكتروني المتاحة حالياً بالفرع أو قيمة هامش المساهمة للتعاقدات، تواصل مع فريق الاستقبال على واتساب المركز.</div>`;
         }
 
-        // 2) No prescription guidance
-        if (q.includes('روشت') || q.includes('بدون') || q.includes('معنديش') || q.includes('معيش') || q.includes('مش عارف')) {
+        // 7) No prescription guidance
+        if (q.includes('روشت') || q.includes('معنديش') || q.includes('معيش') || q.includes('مش عارف') || (q.includes('بدون') && !hasModalityWord && !q.includes('صبغ'))) {
           return `<div>ولا يهمك خالص 😊 لو لسه معندكش روشتة، تقدر:</div>
-                  <div>1️⃣ تكتب لي <strong>اسم الفحص أو الجزء اللي عايز تطمّن عليه</strong> (مثلاً: رنين ركبة، سونار بطن، أشعة صدر) وهعرض لك الفحوصات المتاحة والأسعار النقدية فوراً.</div>
+                  <div>1️⃣ تكتب لي <strong>اسم الفحص أو الجزء اللي عايز تطمّن عليه</strong> (مثلاً: رنين ركبة، سونار بطن، أشعة صدر) وهعرض لك الفحوصات المتاحة والأسعار التقريبية فوراً.</div>
                   <div>2️⃣ أو تضغط زر <strong>«تحويل استفساري مباشرة لواتساب المركز»</strong> تحت عشان فريق الاستقبال يتابع معاك ويساعدك تحدد الموعد الصح.</div>
                   <div class="text-[11px] text-amber-800 bg-amber-50 border border-amber-200 rounded-lg px-2 py-1 mt-1">تنويه: اختيار نوع الأشعة الأنسب للحالة يكون بناءً على تقييم الطبيب المعالج أو مراجعة فريق المركز.</div>`;
         }
 
-        // 3) Preparation advice
-        if (q.includes('تحضير') || q.includes('صيام') || q.includes('صائم') || q.includes('صبغ') || q.includes('اكل') || q.includes('شرب') || q.includes('معادن')) {
+        // 8) Preparation advice
+        if (q.includes('تحضير') || q.includes('صيام') || q.includes('صائم') || q.includes('اكل') || q.includes('شرب') || q.includes('معادن') || (q.includes('صبغ') && !hasModalityWord && userHistory.length <= 1)) {
           return `<div><strong>أهم التحضيرات العامة:</strong></div>
                   <div>• <strong>الرنين المغناطيسي:</strong> إزالة أي معادن أو ساعات أو مجوهرات، وإبلاغ الفريق بأي شرائح أو منظم ضربات قلب قبل الفحص.</div>
                   <div>• <strong>فحوصات بالصبغة:</strong> غالباً يُطلب تحليل وظائف كلى (كرياتينين) حديث وصيام من 4 إلى 6 ساعات حسب تعليمات المركز.</div>
@@ -16129,82 +16349,67 @@
                   <div class="text-[11px] text-slate-600">التحضير الدقيق لحالتك بيأكد عليه فريق المركز عند تأكيد الموعد.</div>`;
         }
 
-        // 4) Insurance companies lookup
-        const companies = getInsuranceCompanies();
-        if (q.includes('تامين') || q.includes('تعاقد') || q.includes('شركه') || q.includes('شركات') || q.includes('نقابه')) {
-          const hit = companies.filter(c => {
-            const nc = normAr(c);
-            return nc && (q.includes(nc) || nc.includes(q));
-          });
-          if (hit.length > 0 && q.length > 5 && !q.includes('شركات التامين')) {
-            return `<div>✅ نعم، <strong>${esc(hit[0])}</strong> ضمن الجهات المتعاقد معها في المركز.</div>
-                    <div class="text-[11px] text-slate-600">قيمة التحمل/هامش المساهمة بتتحدد وفق لائحة التعاقد وبيبلغك بيها فريق الاستقبال عند التأكيد.</div>`;
-          }
-          const previewList = companies.slice(0, 8).map(c => esc(c)).join(' • ');
-          return `<div>نتعاقد مع <strong>${companies.length || 41} جهة وشركة تأمين</strong>، منها: ${previewList}${companies.length > 8 ? ' ...وغيرها' : ''}.</div>
-                  <div>اكتب لي اسم شركتك بالظبط وهتأكدلك فوراً، أو ابعت لنا على واتساب المركز.</div>`;
-        }
-
-        // 5) Check if user directly typed an insurance company name
-        if (companies.length && q.length >= 3) {
-          const directIns = companies.find(c => {
-            const nc = normAr(c);
-            return nc && (nc.includes(q) || q.includes(nc));
-          });
-          if (directIns) {
-            return `<div>✅ نعم، <strong>${esc(directIns)}</strong> ضمن الشركات والجهات المتعاقد معها في مركز الماسة للأشعة.</div>
-                    <div class="text-[11px] text-slate-600">أحضر الكارنيه والروشتة/التحويل، وفريق الاستقبال هيأكد معاك هامش المساهمة إن وجد.</div>`;
-          }
-        }
-
-        // 6) v262: Conversational, Anti-Scraping Smart Assistant (NO bulk price list dump!)
-        // Guides the patient step-by-step: (a) contrast vs non-contrast -> (b) right vs left -> (c) single exam confirmation + soft range/WhatsApp handoff
+        // 9) Live Exam Database Lookup (all 400+ exams from state.services synced with Google Sheets — 100% FREE & Anti-Scraping!)
         const services = getServices();
-        const stopWords = new Set(['طيب', 'انا', 'عندي', 'عايز', 'اعرف', 'سعر', 'فحص', 'كام', 'بكام', 'في', 'علي', 'على', 'من', 'الي', 'إلى', 'لو', 'سمحت', 'ممكن', 'هل', 'عندكم', 'اعمل', 'اشعه', 'أشعة', 'ايه', 'انهي', 'اي', 'تكلفه', 'تكلفة', 'بالصبغه', 'بدون', 'صبغه', 'صبغة', 'يمين', 'اليمني', 'اليمين', 'شمال', 'اليسري', 'الشمال', 'الم', 'وجع', 'تعب']);
+        const stopWords = new Set(['طيب', 'انا', 'عندي', 'عايز', 'اعرف', 'سعر', 'فحص', 'فحوصات', 'كام', 'بكام', 'في', 'علي', 'من', 'الي', 'لو', 'سمحت', 'ممكن', 'هل', 'عندكم', 'بتعملوا', 'موجود', 'اعمل', 'اشعه', 'ايه', 'انهي', 'اي', 'تكلفه', 'بالصبغه', 'بدون', 'صبغه', 'يمين', 'يمني', 'شمال', 'يسري', 'الم', 'وجع', 'تعب', 'يا', 'لذيذ']);
         const wantsContrast = q.includes('بالصبغه') || (q.includes('صبغ') && !q.includes('بدون') && !q.includes('غير'));
         const wantsNoContrast = q.includes('بدون صبغ') || q.includes('من غير صبغ') || q.includes('بغير صبغ');
         const wantsRight = q.includes('يمين') || q.includes('يمني');
         const wantsLeft = q.includes('شمال') || q.includes('يسري') || q.includes('يسار');
 
-        // Also combine context from previous user message if they just replied "بالصبغة" / "يمين" etc.
+        const synonymExpand = (tok) => {
+          const map = {
+            'ضهر': 'فقرات', 'ظهر': 'فقرات', 'مخ': 'مخ', 'دماغ': 'مخ',
+            'رقبه': 'عنقيه', 'ركبه': 'ركبه', 'مقطعيه': 'مقطعيه', 'مقطعي': 'مقطعيه',
+            'عادي': 'عاديه', 'اكس': 'عاديه', 'قلب': 'ايكو', 'اعصاب': 'عصب',
+            'حامل': 'حمل', 'جنين': 'حمل', 'سنان': 'اسنان', 'كلي': 'كلي', 'مسالك': 'مسالك'
+          };
+          return map[tok] || tok;
+        };
+
         let searchText = q;
         if ((wantsContrast || wantsNoContrast || wantsRight || wantsLeft) && userHistory.length > 1) {
           const prevQ = normAr(userHistory.slice(0, -1).reverse().find(x => {
             const nx = normAr(x);
-            return !nx.includes('سعر') && nx.split(' ').some(w => w.length >= 3 && !stopWords.has(w));
+            return !nx.includes('سعر') && nx.split(' ').some(w => w.length >= 3 && !stopWords.has(stripArPrefix(w)));
           }) || '');
           if (prevQ) searchText = prevQ + ' ' + q;
         }
-        const tokens = normAr(searchText).split(' ').filter(w => w.length >= 2 && !stopWords.has(w));
+        const tokens = normAr(searchText)
+          .split(' ')
+          .map(stripArPrefix)
+          .map(synonymExpand)
+          .filter(w => w.length >= 2 && !stopWords.has(w));
 
-        // Anti-scraping guard: track distinct exam inquiries per chat session
         if (!window.__saExamLookupCount) window.__saExamLookupCount = 0;
 
         if (tokens.length > 0 && services.length > 0) {
           let matches = services.map(s => {
-            const ns = normAr(s.name) + ' ' + normAr(s.category || '');
+            const nsRaw = normAr(s.name) + ' ' + normAr(s.category || '');
+            const nsWords = nsRaw.split(' ').map(stripArPrefix);
             let score = 0;
-            tokens.forEach(tok => { if (ns.includes(tok)) score += tok.length; });
-            return { s, score };
-          }).filter(x => x.score > 0).sort((a, b) => b.score - a.score);
+            let hits = 0;
+            tokens.forEach(tok => {
+              if (nsWords.some(w => w === tok)) { score += tok.length * 3; hits++; }
+              else if (nsRaw.includes(tok)) { score += tok.length * 2; hits++; }
+            });
+            return { s, score, hits };
+          }).filter(x => x.score > 0).sort((a, b) => (b.hits - a.hits) || (b.score - a.score));
 
-          // Keep strictly top-scoring modality/region family
           if (matches.length > 0) {
+            const topHits = matches[0].hits;
             const topScore = matches[0].score;
-            let pool = matches.filter(x => x.score >= Math.max(2, topScore - 2)).map(x => x.s);
+            let pool = matches.filter(x => x.hits === topHits && x.score >= Math.max(2, topScore - 3)).map(x => x.s);
 
-            // Narrow by contrast choice if stated
             const isContrastItem = (x) => normAr(x.name).includes('بالصبغ');
             if (wantsContrast) pool = pool.filter(isContrastItem);
             else if (wantsNoContrast) pool = pool.filter(x => !isContrastItem(x));
 
-            // Narrow by side if stated
             const isRightItem = (x) => normAr(x.name).includes('ايمن') || normAr(x.name).includes('يمني');
             const isLeftItem = (x) => normAr(x.name).includes('ايسر') || normAr(x.name).includes('يسري');
             if (wantsRight) pool = pool.filter(isRightItem);
             else if (wantsLeft) pool = pool.filter(isLeftItem);
 
-            // Step A: Ask contrast vs non-contrast first if both exist (NO prices yet!)
             const hasC = pool.some(isContrastItem);
             const hasNC = pool.some(x => !isContrastItem(x));
             if (hasC && hasNC && !wantsContrast && !wantsNoContrast) {
@@ -16217,7 +16422,6 @@
                       </div>`;
             }
 
-            // Step B: Ask Right vs Left side if both exist (NO prices yet!)
             const hasR = pool.some(isRightItem);
             const hasL = pool.some(isLeftItem);
             if (hasR && hasL && !wantsRight && !wantsLeft) {
@@ -16230,13 +16434,11 @@
                       </div>`;
             }
 
-            // Step C: Anti-scraping guard (max 3 finalized price inquiries per session)
             window.__saExamLookupCount++;
             if (window.__saExamLookupCount > 3) {
               return `<div>علشان نقدر نخدمك بأدق تفاصيل وأحدث عروض للباقات والفحوصات المتعددة، تقدر تضغط على <strong>«تحويل استفساري مباشرة لواتساب المركز»</strong> تحت وفريق الاستقبال هيرد عليك فوراً.</div>`;
             }
 
-            // Step D: Narrowed down! Give ONLY the single matched scan name + approximate bracket (NOT exact public dump)
             const picked = pool[0] || matches[0].s;
             const cleanName = esc(String(picked.name || '').replace(/^M\.\s*/i, '').trim());
             const pNum = Number(picked.price) || 0;
@@ -16244,7 +16446,7 @@
             if (pNum > 0) {
               const low = Math.floor((pNum * 0.9) / 50) * 50;
               const high = Math.ceil((pNum * 1.1) / 50) * 50;
-              approxLine = `التكلفة النقدية التقريبية تبدأ من حدود <strong>${low} – ${high} ج.م</strong> (السعر النهائي يتأكد من الاستقبال حسب التحضير والصبغة أو جهة التعاقد).`;
+              approxLine = `التكلفة النقدية التقريبية في حدود <strong>${low} – ${high} ج.م</strong> (السعر النهائي يتأكد من الاستقبال حسب التحضير والصبغة أو جهة التعاقد).`;
             }
             return `<div>✅ الفحص متاح في <strong>مركز الماسة للأشعة</strong>:</div>
                     <div class="bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-2 mt-1 font-extrabold text-slate-900">${cleanName}</div>
@@ -16253,15 +16455,15 @@
           }
         }
 
-        // 7) Price prompt fallback
+        // Price prompt fallback
         if (q.includes('سعر') || q.includes('بكام') || q.includes('تكلف')) {
           return `<div>اتفضل اكتب اسم الفحص المطلوب (مثلاً: <strong>رنين على الركبة</strong>، <strong>سونار بطن</strong>، <strong>مقطعية مخ</strong>) وهسألك كام سؤال سريع عشان أوصلك لأدق معلومة بدون ما تتلخبط.</div>`;
         }
 
-        // 8) Default helpful handoff
+        // Default helpful handoff
         return `<div>وصلني استفسارك: «<strong>${esc(rawText)}</strong>»</div>
-                <div>أقدر أساعدك فوراً في: <strong>أسعار الفحوصات</strong>، <strong>مواعيد العمل والعنوان</strong>، <strong>شركات التأمين</strong>، و<strong>تحضيرات الأشعة</strong>.</div>
-                <div>ولو تحب تتكلم مع موظف الاستقبال مباشرة، اضغط <strong>«تحويل استفساري مباشرة لواتساب المركز»</strong> تحت وهيبعت لهم رسالتك جاهزة.</div>`;
+                <div>أقدر أساعدك فوراً في: <strong>الفحوصات والأسعار التقريبية</strong>، <strong>شركات التأمين والتعاقدات (${companies.length || 41} جهة)</strong>، <strong>مواعيد العمل والعنوان</strong>، و<strong>تحضيرات الأشعة</strong>.</div>
+                <div>ولو تحب تتكلم مع موظف الاستقبال مباشرة، اضغط <strong>«تحويل استفساري مباشرة لواتساب المركز»</strong> تحت.</div>`;
       };
 
       const handleQuestion = (text) => {
@@ -16358,8 +16560,11 @@
             ? userHistory.slice(-4).map((q, i) => `${i + 1}. ${q}`).join('\n')
             : 'أرغب في الاستفسار قبل الحجز (لا يوجد معي روشتة حالياً).';
           const msg = `مرحباً مركز الماسة للأشعة،\nتواصلت مع «لذيذ» (المساعد الذكي) على تطبيق موعدي وأحتاج مساعدة:\n${summary}`;
-          const waUrl = `https://wa.me/${getCenterWaDigits()}?text=${encodeURIComponent(msg)}`;
-          window.open(waUrl, '_blank', 'noopener');
+          const waUrl = (typeof window.buildWhatsappLink === 'function')
+            ? window.buildWhatsappLink(getCenterWaDigits(), msg)
+            : `https://wa.me/${getCenterWaDigits()}?text=${encodeURIComponent(msg)}`;
+          if (typeof window.openWhatsappUrl === 'function') window.openWhatsappUrl(waUrl);
+          else window.open(waUrl, '_blank', 'noopener');
         });
       }
     })();

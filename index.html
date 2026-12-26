@@ -1155,7 +1155,7 @@
                 <p id="rxMandatoryHintText" class="text-[10px] font-bold text-rose-600 mt-1 truncate">صورة الروشتة إجبارية للمتابعة وحجز الموعد *</p>
                 <button type="button" id="openNoRxAssistantBtn" class="mt-2 w-full py-2 px-3 rounded-xl border border-sky-200 bg-sky-50 hover:bg-sky-100 text-sky-900 text-[11px] sm:text-xs font-extrabold flex items-center justify-center gap-1.5 transition shadow-xs">
                   <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse shrink-0"></span>
-                  <span>معندكش روشتة أو عندك استفسار؟ تحدث مع المساعد الذكي</span>
+                  <span>معندكش روشتة أو عندك استفسار؟ اسأل «لزيز» مساعدك الذكي</span>
                 </button>
               </div>
 
@@ -4051,15 +4051,60 @@
         hiddenInput.value = activeList.join(',');
         selectedTime = activeList.join(',');
 
+        // v272: Strict per-device slot isolation (MRI only sees MRI bookings, Sonar only sees Sonar, etc.)
+        const __slotDevGroup = (txt) => {
+          const s = String(txt || '').toLowerCase();
+          if (s.includes('رنين مغلق') || s.includes('closed mri')) return 'mri_closed';
+          if (s.includes('رنين') || s.includes('mri')) return 'mri_open';
+          if (s.includes('مقطعية') || s.includes('مقطعيه') || s.includes('ct')) return 'ct';
+          if (s.includes('سونار') || s.includes('دوبلر') || s.includes('موجات') || s.includes('ultrasound') || s.includes('doppler')) return 'sonar';
+          if (s.includes('إيكو') || s.includes('ايكو') || s.includes('echo')) return 'echo';
+          if (s.includes('رسم عصب') || s.includes('emg') || s.includes('ncs')) return 'emg';
+          if (s.includes('رسم مخ') || s.includes('eeg')) return 'eeg';
+          if (s.includes('عادية') || s.includes('عاديه') || s.includes('سينية') || s.includes('x-ray') || s.includes('xray')) return 'xray';
+          return 'other';
+        };
+        window.__almasaSlotDeviceGroup = __slotDevGroup;
+
+        const __activeDevGroups = new Set();
+        const __curExForDev = (typeof getCurrentBookingExams === 'function') ? getCurrentBookingExams() : [];
+        if (__curExForDev.length > 0) {
+          __curExForDev.forEach(ex => {
+            const g = __slotDevGroup(`${ex.name || ''} ${ex.category || ''}`);
+            if (g !== 'other') __activeDevGroups.add(g);
+          });
+        }
+        if (__activeDevGroups.size === 0) {
+          const __modsForDev = (Array.isArray(window.__almasaSelectedModalities) && window.__almasaSelectedModalities.length)
+            ? window.__almasaSelectedModalities
+            : (selectedModality ? [selectedModality] : []);
+          __modsForDev.forEach(m => {
+            const g = __slotDevGroup(m);
+            if (g !== 'other') __activeDevGroups.add(g);
+          });
+        }
+        window.__almasaActiveSlotDevGroups = __activeDevGroups;
+
         const pendingTimes = new Set();
         const confirmedTimes = new Set();
         if (dateVal && Array.isArray(state.bookings)) {
           state.bookings.forEach(b => {
             const __bst = String((b && b.status) || '').trim().toLowerCase();
-            if (!b || b.date !== dateVal || __bst === 'cancelled' || __bst === 'ملغي' || __bst === 'ملغى') return;
-            String(b.time || '').split(',').map(t => t.trim()).filter(Boolean).forEach(t => {
-              if (b.status === 'confirmed' || b.status === 'مؤكد') confirmedTimes.add(t);
-              else pendingTimes.add(t);
+            if (!b || __bst === 'cancelled' || __bst === 'ملغي' || __bst === 'ملغى') return;
+            const __isConf = (__bst === 'confirmed' || __bst === 'مؤكد');
+            const __bScheds = (typeof getBookingExamSchedules === 'function')
+              ? getBookingExamSchedules(b)
+              : [{ name: b.serviceName || '', date: b.date, time: b.time }];
+            __bScheds.forEach(sc => {
+              const scDate = String((sc && sc.date) || b.date || '').trim();
+              if (scDate !== dateVal) return;
+              const scDev = __slotDevGroup(`${(sc && sc.name) || ''} ${(sc && sc.device) || ''} ${__bScheds.length <= 1 ? (b.serviceName || '') : ''}`);
+              if (__activeDevGroups.size > 0 && scDev !== 'other' && !__activeDevGroups.has(scDev)) return;
+              const rawT = String((sc && sc.time) || '').trim();
+              const normT = (typeof window.__almasaNormTime24 === 'function' ? window.__almasaNormTime24(rawT) : '') || rawT.split(',')[0].trim();
+              if (!normT) return;
+              if (__isConf) confirmedTimes.add(normT);
+              else pendingTimes.add(normT);
             });
           });
         }
@@ -4082,7 +4127,8 @@
         }
 
         const __mriE = window.__almasaMriEngine;
-        const __isStaffSug = (typeof isStaffAuthorized === 'function' && isStaffAuthorized()) || (typeof isStaffMode !== 'undefined' && !!isStaffMode);
+        const __isStaffUrlSug = (typeof isStaffMergedWizardMode === 'function' && isStaffMergedWizardMode());
+        const __isStaffSug = __isStaffUrlSug && ((typeof isStaffAuthorized === 'function' && isStaffAuthorized()) || (typeof isStaffMode !== 'undefined' && !!isStaffMode));
         const __curExSug = (typeof getCurrentBookingExams === 'function') ? getCurrentBookingExams() : [];
         const __mriExSug = __mriE ? __curExSug.filter(x => __mriE.getDurationMinutes(x.name, x.code) > 0) : [];
         const __hasMriSug = __mriE && (__mriExSug.length > 0 || (Array.isArray(window.__almasaSelectedModalities) && window.__almasaSelectedModalities.some(m => __mriE.isMriExam(m))));
@@ -4152,7 +4198,7 @@
                 ? 'bg-amber-50 border-amber-300/90 text-amber-800 cursor-not-allowed'
                 : 'bg-emerald-50/80 border-emerald-300/80 text-emerald-900 hover:bg-emerald-100 hover:border-emerald-400';
           // v252: visually dim ONLY slots genuinely blocked by an existing MRI booking duration (external overlap) so users aren't misled by bright green; intra-booking conflicts stay clean green and auto-shift on click
-          const __isExtBlocked = !active && !isConfirmed && !isPending && mriConf === 'external';
+          const __isExtBlocked = !active && !isConfirmed && !isPending && (mriConf === 'external' || (!__isStaffSug && mriConf === 'intra'));
           const __mriBtnCls = __isExtBlocked
             ? (__isStaffSug
                 ? 'bg-amber-50/70 border-amber-300 border-dashed text-amber-800 hover:bg-amber-100'
@@ -5054,7 +5100,7 @@
             .map(b => b.time)
         );
         const __mriEng = window.__almasaMriEngine;
-        const __isStaffSlotView = (typeof isStaffAuthorized === 'function' && isStaffAuthorized()) || (typeof isStaffMode !== 'undefined' && !!isStaffMode);
+        const __isStaffSlotView = (typeof isStaffMergedWizardMode === 'function' && isStaffMergedWizardMode()) && ((typeof isStaffAuthorized === 'function' && isStaffAuthorized()) || (typeof isStaffMode !== 'undefined' && !!isStaffMode));
         const __activeExamsForSlot = (typeof getCurrentBookingExams === 'function') ? getCurrentBookingExams() : [];
         const __mriExamsForSlot = __mriEng ? __activeExamsForSlot.filter(x => __mriEng.getDurationMinutes(x.name, x.code) > 0) : [];
         const __isMriSlotMode = __mriEng && (__mriExamsForSlot.length > 0 || (typeof selectedModality === 'string' && __mriEng.isMriExam(selectedModality)));
@@ -8697,7 +8743,7 @@
         const hasRx = Boolean(uploadedPrescriptionDataUrl);
         const secFlagEl = document.getElementById('isSecretaryBookingFlag');
         const secNameEl = document.getElementById('secretaryBookedByInput');
-        const isSecBooking = (secFlagEl && secFlagEl.value === '1') || (typeof isStaffAuthorized === 'function' && isStaffAuthorized());
+        const isSecBooking = (typeof isStaffMergedWizardMode === 'function' && isStaffMergedWizardMode()) && ((secFlagEl && secFlagEl.value === '1') || (typeof isStaffAuthorized === 'function' && isStaffAuthorized()));
         const secActor = isSecBooking
           ? ((secNameEl && secNameEl.value.trim()) || (typeof getActiveStaffName === 'function' && getActiveStaffName() !== 'غير محدد' ? getActiveStaffName() : 'السكرتارية'))
           : '';
@@ -15567,21 +15613,32 @@
         const eng = window.__almasaMriEngine;
         const targetMins = eng ? eng.parseTimeToMins(slotVal) : 9999;
 
+        const __devFn = window.__almasaSlotDeviceGroup;
+        const __actDevs = window.__almasaActiveSlotDevGroups;
         return all.filter(b => {
           if (!b) return false;
           const st = String(b.status || '').trim().toLowerCase();
           if (st === 'cancelled' || st === 'ملغي' || st === 'ملغى') return false;
-          if (String(b.date || '').trim() !== dateVal) return false;
+          const scheds = (br && typeof br.getExamSchedules === 'function')
+            ? br.getExamSchedules(b)
+            : [{ name: b.serviceName || '', date: b.date, time: b.time }];
+          const matchingScheds = scheds.filter(sc => {
+            const scDate = String((sc && sc.date) || b.date || '').trim();
+            if (scDate !== dateVal) return false;
+            if (__devFn && __actDevs && __actDevs.size > 0) {
+              const g = __devFn(`${(sc && sc.name) || ''} ${(sc && sc.device) || ''} ${scheds.length <= 1 ? (b.serviceName || '') : ''}`);
+              if (g !== 'other' && !__actDevs.has(g)) return false;
+            }
+            return true;
+          });
+          if (!matchingScheds.length) return false;
 
-          // Match exact comma-separated times
-          const tParts = String(b.time || '').split(',').map(x => normTimeToHHMM(x)).filter(Boolean);
-          if (tParts.includes(target)) return true;
-
-          // Also match if inside an MRI duration interval on the same day
-          if (eng && targetMins < 9999) {
-            const dur = eng.getDurationMinutes(b.serviceName || '', '');
-            if (dur > 0) {
-              for (const tp of tParts) {
+          for (const sc of matchingScheds) {
+            const tp = normTimeToHHMM(sc.time || '');
+            if (tp && tp === target) return true;
+            if (eng && targetMins < 9999 && tp) {
+              const dur = eng.getDurationMinutes(sc.name || b.serviceName || '', '');
+              if (dur > 0) {
                 const sm = eng.parseTimeToMins(tp);
                 if (sm < 9999 && targetMins >= sm && targetMins < sm + dur) return true;
               }
@@ -15726,33 +15783,33 @@
   </script>
 
   <!-- v258: Smart Assistant Chat Modal for Patients Without Prescription -->
-  <div id="smartAssistantModal" class="fixed inset-0 z-[9996] hidden items-center justify-center bg-slate-900/65 backdrop-blur-[2px] p-3" dir="rtl">
-    <div class="bg-white rounded-3xl shadow-2xl border border-slate-200 w-full max-w-md max-h-[86vh] flex flex-col overflow-hidden">
-      <!-- Header -->
-      <div class="px-4 py-3 bg-gradient-to-l from-brand-800 to-slate-900 text-white flex items-center justify-between gap-2 shrink-0">
-        <div class="flex items-center gap-2.5 min-w-0">
-          <span class="w-9 h-9 rounded-2xl bg-sky-500/25 border border-sky-300/30 flex items-center justify-center text-lg shrink-0">🤖</span>
+  <div id="smartAssistantModal" class="fixed inset-0 z-[9996] hidden items-center justify-center bg-slate-900/65 backdrop-blur-[2px] p-2.5 sm:p-4" dir="rtl">
+    <div class="bg-white rounded-3xl shadow-2xl border-2 border-brand-200/80 w-full max-w-lg max-h-[88vh] flex flex-col overflow-hidden">
+      <!-- Header: لزيز — مساعدك الذكي -->
+      <div class="px-4 py-3.5 bg-gradient-to-l from-[#1B4D3E] via-brand-800 to-slate-900 text-white flex items-center justify-between gap-2 shrink-0">
+        <div class="flex items-center gap-3 min-w-0">
+          <span class="w-10 h-10 rounded-2xl bg-emerald-400/20 border border-emerald-300/40 flex items-center justify-center text-xl shrink-0 shadow-inner">🤖</span>
           <div class="min-w-0">
-            <h3 class="text-sm font-extrabold text-white truncate">المساعد الذكي — مركز الماسة</h3>
-            <p class="text-[10.5px] font-bold text-emerald-300 flex items-center gap-1">
-              <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 inline-block"></span>
-              متاح الآن للرد على استفساراتك
+            <h3 class="text-[15px] font-black text-white truncate tracking-tight">لزيز — مساعدك الذكي</h3>
+            <p class="text-[11px] font-bold text-emerald-300 flex items-center gap-1.5">
+              <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse inline-block"></span>
+              متاح الآن لخدمتك • مركز الماسة للأشعة
             </p>
           </div>
         </div>
-        <button type="button" id="smartAssistantCloseBtn" aria-label="إغلاق" class="w-8 h-8 rounded-xl bg-white/15 hover:bg-white/25 text-white font-extrabold text-base flex items-center justify-center transition">×</button>
+        <button type="button" id="smartAssistantCloseBtn" aria-label="إغلاق" class="w-8 h-8 rounded-xl bg-white/15 hover:bg-white/25 text-white font-extrabold text-base flex items-center justify-center transition shrink-0">×</button>
       </div>
 
       <!-- Messages -->
-      <div id="smartAssistantMessages" class="flex-1 overflow-y-auto p-3.5 space-y-2.5 bg-slate-50/80 text-xs leading-relaxed"></div>
+      <div id="smartAssistantMessages" class="flex-1 overflow-y-auto p-3.5 sm:p-4 space-y-2.5 bg-slate-50/80 text-xs leading-relaxed"></div>
 
-      <!-- Quick Chips -->
-      <div class="px-3 py-2 bg-white border-t border-slate-100 flex items-center gap-1.5 overflow-x-auto shrink-0 no-scrollbar">
-        <button type="button" data-sa-q="عايز أعرف سعر فحص" class="sa-chip shrink-0 px-2.5 py-1 rounded-full bg-sky-50 hover:bg-sky-100 border border-sky-200 text-sky-900 text-[11px] font-extrabold transition">سعر فحص</button>
-        <button type="button" data-sa-q="مواعيد العمل والعنوان" class="sa-chip shrink-0 px-2.5 py-1 rounded-full bg-slate-100 hover:bg-slate-200 border border-slate-200 text-slate-800 text-[11px] font-extrabold transition">المواعيد والعنوان</button>
-        <button type="button" data-sa-q="شركات التأمين المتعاقد معاها" class="sa-chip shrink-0 px-2.5 py-1 rounded-full bg-amber-50 hover:bg-amber-100 border border-amber-200 text-amber-900 text-[11px] font-extrabold transition">شركات التأمين</button>
-        <button type="button" data-sa-q="تحضيرات الفحوصات" class="sa-chip shrink-0 px-2.5 py-1 rounded-full bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 text-indigo-900 text-[11px] font-extrabold transition">التحضيرات</button>
-        <button type="button" data-sa-q="معنديش روشتة أعمل إيه" class="sa-chip shrink-0 px-2.5 py-1 rounded-full bg-rose-50 hover:bg-rose-100 border border-rose-200 text-rose-800 text-[11px] font-extrabold transition">بدون روشتة؟</button>
+      <!-- Quick Chips (Wrapped cleanly inside frame — zero clipping, zero horizontal scrollbar) -->
+      <div class="px-3.5 py-2.5 bg-white border-t border-slate-100 flex flex-wrap items-center justify-center gap-1.5 shrink-0">
+        <button type="button" data-sa-q="عايز أعرف سعر فحص" class="sa-chip px-3 py-1.5 rounded-full bg-sky-50 hover:bg-sky-100 border border-sky-200 text-sky-900 text-[11px] font-extrabold transition">سعر فحص</button>
+        <button type="button" data-sa-q="مواعيد العمل والعنوان" class="sa-chip px-3 py-1.5 rounded-full bg-slate-100 hover:bg-slate-200 border border-slate-200 text-slate-800 text-[11px] font-extrabold transition">المواعيد والعنوان</button>
+        <button type="button" data-sa-q="شركات التأمين المتعاقد معاها" class="sa-chip px-3 py-1.5 rounded-full bg-amber-50 hover:bg-amber-100 border border-amber-200 text-amber-900 text-[11px] font-extrabold transition">شركات التأمين</button>
+        <button type="button" data-sa-q="تحضيرات الفحوصات" class="sa-chip px-3 py-1.5 rounded-full bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 text-indigo-900 text-[11px] font-extrabold transition">التحضيرات</button>
+        <button type="button" data-sa-q="معنديش روشتة أعمل إيه" class="sa-chip px-3 py-1.5 rounded-full bg-rose-50 hover:bg-rose-100 border border-rose-200 text-rose-800 text-[11px] font-extrabold transition">بدون روشتة؟</button>
       </div>
 
       <!-- Input & WhatsApp Handoff -->
@@ -16058,7 +16115,7 @@
         if (!greeted) {
           greeted = true;
           appendBubble('bot', `<div>أهلاً بحضرتك في <strong>مركز الماسة للأشعة</strong> 👋</div>
-                              <div>أنا المساعد الذكي — اتفضل أقدر أساعدك بإيه؟ اكتب لي الفحص أو استفسارك وهسألك التفاصيل المطلوبة خطوة بخطوة.</div>`);
+                              <div>أنا <strong>«لزيز»</strong> مساعدك الذكي — اتفضل أقدر أساعدك بإيه؟ اكتب لي الفحص أو استفسارك وهتابع معاك خطوة بخطوة.</div>`);
         }
         setTimeout(() => { try { inp.focus(); } catch (_) {} }, 120);
       };
@@ -16100,7 +16157,7 @@
           const summary = userHistory.length
             ? userHistory.slice(-4).map((q, i) => `${i + 1}. ${q}`).join('\n')
             : 'أرغب في الاستفسار قبل الحجز (لا يوجد معي روشتة حالياً).';
-          const msg = `مرحباً مركز الماسة للأشعة،\nتواصلت مع المساعد الذكي على تطبيق موعدي وأحتاج مساعدة:\n${summary}`;
+          const msg = `مرحباً مركز الماسة للأشعة،\nتواصلت مع «لزيز» (المساعد الذكي) على تطبيق موعدي وأحتاج مساعدة:\n${summary}`;
           const waUrl = `https://wa.me/${getCenterWaDigits()}?text=${encodeURIComponent(msg)}`;
           window.open(waUrl, '_blank', 'noopener');
         });

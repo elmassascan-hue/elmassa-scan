@@ -1570,7 +1570,7 @@
 
           <div class="grid grid-cols-1 sm:grid-cols-12 gap-2">
             <div class="sm:col-span-5 flex items-center gap-1.5 min-w-0">
-              <input type="text" id="clientsSearchInput" placeholder="الاسم أو الموبايل أو كود الحجز أو رقم الإيصال (BNS-...)..." class="flex-1 min-w-0 px-3 py-2 rounded-xl border border-slate-300 text-xs focus:ring-2 focus:ring-brand-500 focus:border-brand-500 outline-none bg-slate-50/70" dir="auto" />
+              <input type="search" id="clientsSearchInput" name="almasa_nofill_clients_q" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-lpignore="true" data-1p-ignore="true" data-bwignore="true" data-form-type="other" readonly onfocus="this.removeAttribute('readonly')" onpointerdown="this.removeAttribute('readonly')" placeholder="الاسم أو الموبايل أو كود الحجز أو رقم الإيصال (BNS-...)..." class="flex-1 min-w-0 px-3 py-2 rounded-xl border border-slate-300 text-xs focus:ring-2 focus:ring-brand-500 focus:border-brand-500 outline-none bg-slate-50/70" dir="auto" />
               <button type="button" id="clientsSearchBtn" class="px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-extrabold whitespace-nowrap transition flex items-center gap-1 shrink-0">
                 <i data-lucide="search" class="w-3.5 h-3.5"></i>
                 بحث
@@ -1806,7 +1806,7 @@
             <div class="flex items-center gap-1 flex-1 sm:flex-none sm:w-[235px] min-w-0">
               <div class="relative flex-1 min-w-0">
                 <i data-lucide="search" class="w-3.5 h-3.5 text-slate-400 absolute right-2 top-1/2 -translate-y-1/2 pointer-events-none"></i>
-                <input type="text" id="searchBookings" placeholder="اسم / موبايل / كود..." class="w-full pr-7 pl-2 py-1 h-[30px] border border-slate-200 rounded-lg text-[11.5px] bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-500">
+                <input type="search" id="searchBookings" name="almasa_nofill_bookings_q" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-lpignore="true" data-1p-ignore="true" data-bwignore="true" data-form-type="other" readonly onfocus="this.removeAttribute('readonly')" onpointerdown="this.removeAttribute('readonly')" placeholder="اسم / موبايل / كود..." class="w-full pr-7 pl-2 py-1 h-[30px] border border-slate-200 rounded-lg text-[11.5px] bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-500">
               </div>
               <button id="searchBookingsBtn" type="button" class="h-[30px] px-2.5 rounded-lg bg-brand-700 hover:bg-brand-800 text-white text-[11px] font-extrabold whitespace-nowrap transition shrink-0 flex items-center justify-center">بحث</button>
             </div>
@@ -2063,7 +2063,7 @@
               </div>
               <div class="relative w-full sm:w-64">
                 <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
-                <input type="text" id="adminExamSearch" placeholder="بحث في الفحوصات..." class="w-full pr-9 pl-3 py-1.5 border border-slate-200 rounded-xl text-xs bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-500">
+                <input type="search" id="adminExamSearch" name="almasa_nofill_exam_q" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-lpignore="true" data-1p-ignore="true" data-bwignore="true" data-form-type="other" readonly onfocus="this.removeAttribute('readonly')" onpointerdown="this.removeAttribute('readonly')" placeholder="بحث في الفحوصات..." class="w-full pr-9 pl-3 py-1.5 border border-slate-200 rounded-xl text-xs bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-500">
               </div>
             </div>
 
@@ -3125,28 +3125,119 @@
         return `[مواعيد الفحوصات] ${lines.join(' | ')}`;
       }
 
+      // v266: Unified parser for BOTH [مواعيد الفحوصات] formats in notes
+      function __almasaNormDateIso(raw) {
+        const s = String(raw || '').trim();
+        if (!s) return '';
+        let m = s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/);
+        if (m) return `${m[1]}-${String(m[2]).padStart(2, '0')}-${String(m[3]).padStart(2, '0')}`;
+        m = s.match(/^(\d{1,2})[-/](\d{1,2})[-/](\d{4})$/);
+        if (m) return `${m[3]}-${String(m[2]).padStart(2, '0')}-${String(m[1]).padStart(2, '0')}`;
+        return s;
+      }
+
+      function __almasaNormTime24(raw) {
+        const s = String(raw || '').split(',')[0].trim();
+        if (!s) return '';
+        const m = s.match(/(\d{1,2}):(\d{2})\s*(ص|م|AM|PM|am|pm)?/i);
+        if (!m) return '';
+        let h = parseInt(m[1], 10);
+        const min = parseInt(m[2], 10);
+        const ap = (m[3] || '').toLowerCase();
+        if ((ap === 'م' || ap === 'pm') && h < 12) h += 12;
+        if ((ap === 'ص' || ap === 'am') && h === 12) h = 0;
+        if (h < 0 || h > 23 || min < 0 || min > 59) return '';
+        return `${String(h).padStart(2, '0')}:${String(min).padStart(2, '0')}`;
+      }
+
+      function __almasaNormExamKey(s) {
+        return String(s || '').trim().toLowerCase()
+          .replace(/^\d+\s*[.\-)]\s*/, '')
+          .replace(/^m\.\s*/i, '')
+          .replace(/[أإآ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي')
+          .replace(/[:\s]+$/g, '')
+          .replace(/\s+/g, ' ');
+      }
+
+      function __almasaParseNoteSchedules(notes) {
+        const txt = String(notes || '');
+        if (!txt) return [];
+        let inner = '';
+        // Format A: [مواعيد الفحوصات: name 26-12-2026 5:30 م | ...]
+        const mColon = txt.match(/\[مواعيد الفحوصات\s*:\s*([^\]]+)\]/);
+        if (mColon && mColon[1]) {
+          inner = mColon[1].trim();
+        } else {
+          // Format B (buildScheduleNotesSummary): [مواعيد الفحوصات] 1. name: 2026-12-2026 (5:30 م) | 2. ...
+          const mBracket = txt.match(/\[مواعيد الفحوصات\]\s*([^\n\r\[]+)/);
+          if (mBracket && mBracket[1]) {
+            inner = mBracket[1].split(/\s+—\s+\[/)[0].trim();
+          }
+        }
+        if (!inner) return [];
+        return inner.split('|').map(part => {
+          const p = part.trim().replace(/^\d+\s*[.\-)]\s*/, '');
+          if (!p) return null;
+          // Matches both: "name: 2026-12-26 (5:30 م)" and "name 26-12-2026 5:30 م"
+          const m = p.match(/^(.+?)\s*:?\s+(\d{4}-\d{1,2}-\d{1,2}|\d{1,2}[-/]\d{1,2}[-/]\d{4})\s*\(?\s*(\d{1,2}:\d{2}\s*(?:ص|م|AM|PM|am|pm)?)\s*\)?/i);
+          if (!m) return null;
+          const eName = m[1].replace(/[:\s]+$/g, '').trim();
+          const eDate = __almasaNormDateIso(m[2]);
+          const eTime = __almasaNormTime24(m[3]) || m[3].trim();
+          if (!eDate || !eTime) return null;
+          return { name: eName, date: eDate, time: eTime };
+        }).filter(Boolean);
+      }
+      window.__almasaParseNoteSchedules = __almasaParseNoteSchedules;
+      window.__almasaNormTime24 = __almasaNormTime24;
+
       function getBookingExamSchedules(booking) {
         const parts = splitExamNames(booking.serviceName);
-        const existing = Array.isArray(booking.examSchedules) ? booking.examSchedules : [];
+        const realExisting = Array.isArray(booking.examSchedules) && booking.examSchedules.length > 0
+          ? booking.examSchedules
+          : [];
+        const fromNotes = realExisting.length === 0 ? __almasaParseNoteSchedules(booking.notes) : [];
+        const source = realExisting.length > 0 ? realExisting : fromNotes;
+        const commaTimes = String(booking.time || '').split(',').map(x => __almasaNormTime24(x)).filter(Boolean);
+        const usedIdx = new Set();
+
         return parts.map((name, idx) => {
-          const match = existing.find(e => e.name === name) || existing[idx];
+          const nk = __almasaNormExamKey(name);
+          let match = null;
+          let mIdx = source.findIndex((e, i) => !usedIdx.has(i) && __almasaNormExamKey(e.name) === nk);
+          if (mIdx === -1 && source.length === parts.length && source[idx] && !usedIdx.has(idx)) {
+            mIdx = idx;
+          }
+          if (mIdx === -1) {
+            mIdx = source.findIndex((e, i) => !usedIdx.has(i) && (
+              __almasaNormExamKey(e.name).includes(nk) || nk.includes(__almasaNormExamKey(e.name))
+            ));
+          }
+          if (mIdx !== -1) {
+            match = source[mIdx];
+            usedIdx.add(mIdx);
+          }
+          const rawTime = (match && match.time) ? match.time : (commaTimes[idx] || commaTimes[0] || booking.time || '10:00');
+          const cleanTime = __almasaNormTime24(rawTime) || rawTime;
+          const cleanDate = (match && match.date) ? __almasaNormDateIso(match.date) : (__almasaNormDateIso(booking.date) || getTodayISO());
           return {
             name,
             device: detectDeviceFromText(name),
-            date: (match && match.date) ? match.date : (booking.date || getTodayISO()),
-            time: (match && match.time) ? match.time : (booking.time || '10:00')
+            date: cleanDate,
+            time: cleanTime
           };
         });
       }
 
       function buildRescheduleTimeOptions(selectedTime) {
+        const cleanSelected = __almasaNormTime24(selectedTime) || String(selectedTime || '').split(',')[0].trim();
         const slots = generateSlots();
         const opts = [...slots];
-        if (selectedTime && !opts.includes(selectedTime)) {
-          opts.unshift(selectedTime);
+        if (cleanSelected && !opts.includes(cleanSelected)) {
+          opts.unshift(cleanSelected);
         }
         return opts.map(slot => `
-          <option value="${escapeHtml(slot)}" ${slot === selectedTime ? 'selected' : ''}>${formatTime12Ar(slot)}</option>
+          <option value="${escapeHtml(slot)}" ${slot === cleanSelected ? 'selected' : ''}>${formatTime12Ar(slot)}</option>
         `).join('');
       }
 
@@ -3272,7 +3363,7 @@
         const modal = document.getElementById('rescheduleModal');
         modal.classList.remove('hidden');
         modal.classList.add('flex');
-        refreshIcons();
+        refreshIcons(modal);
       }
 
       function closeRescheduleModal() {
@@ -3403,26 +3494,9 @@
         const pendingMarker = '[مقترح تعديل موعد — بانتظار موافقة المريض]';
         item.notes = updateAuditInNotes([cleanNotes, _copayTag, schedSummary, pendingMarker].filter(Boolean).join(' — '), 'تعديل الموعد', actorName, actorTs);
 
-        saveState();
-        renderAll();
-        pushBookingActionToSheet({
-          action: 'reschedule',
-          code: item.code,
-          phone: item.customerPhone,
-          serviceName: item.serviceName,
-          price: item.price,
-          date: item.date,
-          time: item.time,
-          status: item.status,
-          notes: item.notes
-        }).then(r => {
-          if (r && !r.ok && !r.skipped) {
-            showToast('⚠️ تم التعديل محلياً لكن تعذر الحفظ في الشيت: ' + (r.message || 'تأكد من وجود الكود'));
-          }
-        });
-
-        const patientPhone = item.customerPhone.startsWith('0') ? `2${item.customerPhone}` : item.customerPhone;
-        let waLines = [];
+        // v265: Build WhatsApp link & respond INSTANTLY (close modal + open WhatsApp inside the click gesture!)
+        const patientPhone = String(item.customerPhone || '').startsWith('0') ? `2${item.customerPhone}` : String(item.customerPhone || '');
+        const waLines = [];
         waLines.push(`مرحباً ${item.customerName}،`);
         waLines.push(`بخصوص حجزك في ${state.settings.centerName} (كود: ${item.code})`);
         if (updatedSchedules.length > 1) {
@@ -3447,14 +3521,35 @@
         const waMsg = waLines.join('\n');
 
         closeRescheduleModal();
-
         if (sendWhatsapp) {
           const waUrl = buildWhatsappLink(patientPhone, waMsg);
           openWhatsappUrl(waUrl);
-          showToast(`تم حفظ مواعيد ${item.customerName} وفتح واتساب`);
+          showToast(`تم حفظ مواعيد ${item.customerName} وفتح واتساب ✓`);
         } else {
-          showToast(`تم حفظ مواعيد ${item.customerName}`);
+          showToast(`تم حفظ مواعيد ${item.customerName} ✓`);
         }
+
+        // Defer heavy localStorage JSON serialization + full DOM re-render so the click feels instantaneous
+        const _payload = {
+          action: 'reschedule',
+          code: item.code,
+          phone: item.customerPhone,
+          serviceName: item.serviceName,
+          price: item.price,
+          date: item.date,
+          time: item.time,
+          status: item.status,
+          notes: item.notes
+        };
+        setTimeout(() => {
+          saveState();
+          renderAll();
+          pushBookingActionToSheet(_payload).then(r => {
+            if (r && !r.ok && !r.skipped) {
+              showToast('⚠️ تم التعديل محلياً لكن تعذر الحفظ في الشيت: ' + (r.message || 'تأكد من وجود الكود'));
+            }
+          });
+        }, 0);
       }
 
       function closeConfirm() {
@@ -3600,6 +3695,10 @@
               prescriptionImages: localRxListMap.get(b.code) || []
             };
           });
+          if (data.secretaryDailyGids && typeof data.secretaryDailyGids === 'object') {
+            window.__almasaSecretaryDailyGids = data.secretaryDailyGids;
+            try { localStorage.setItem('almasa_secretary_daily_gids_v1', JSON.stringify(data.secretaryDailyGids)); } catch (_) {}
+          }
           if (Array.isArray(data.staffAccounts) && data.staffAccounts.length > 0) {
             state.settings.staffAccounts = data.staffAccounts
               .map(a => ({
@@ -3693,9 +3792,13 @@
         return res;
       }
 
-      function refreshIcons() {
+      function refreshIcons(rootEl) {
         if (window.lucide && typeof window.lucide.createIcons === 'function') {
-          window.lucide.createIcons();
+          if (rootEl && rootEl.querySelectorAll) {
+            window.lucide.createIcons({ nodes: Array.from(rootEl.querySelectorAll('[data-lucide]')) });
+          } else {
+            window.lucide.createIcons();
+          }
         }
       }
 
@@ -5478,13 +5581,26 @@
 
         const container = document.getElementById('bookingsListContainer');
         if (filtered.length === 0) {
+          const _qVal = (document.getElementById('searchBookings')?.value || '').trim();
+          const _dVal = (document.getElementById('filterBookingDate')?.value || '').trim();
+          const _sVal = (document.getElementById('filterStatus')?.value || 'all');
+          const _devVal = (document.getElementById('filterDevice')?.value || 'all');
+          const _statusAr = { pending: 'انتظار', confirmed: 'مؤكد', cancelled: 'ملغي' };
+          const _activeHints = [];
+          if (_qVal) _activeHints.push(`بحث: "${escapeHtml(_qVal)}"`);
+          if (_dVal) _activeHints.push(`تاريخ: ${escapeHtml(_dVal)}`);
+          if (_sVal !== 'all') _activeHints.push(`حالة: ${_statusAr[_sVal] || _sVal}`);
+          if (_devVal !== 'all') _activeHints.push(`جهاز: ${escapeHtml(_devVal)}`);
+          const _hasTotal = total > 0 && _activeHints.length > 0;
           container.innerHTML = `
-            <div class="bg-white rounded-2xl p-8 text-center border border-slate-200/80 shadow-sm text-slate-500">
-              <i data-lucide="calendar-x" class="w-8 h-8 mx-auto mb-2 text-slate-300"></i>
-              <p class="text-sm font-semibold">لا توجد حجوزات مطابقة</p>
+            <div class="bg-white rounded-2xl p-8 text-center border border-slate-200/80 shadow-sm text-slate-500 space-y-2.5">
+              <i data-lucide="calendar-x" class="w-8 h-8 mx-auto text-slate-300"></i>
+              <p class="text-sm font-semibold text-slate-700">${_hasTotal ? `لا توجد حجوزات مطابقة للفلاتر الحالية (إجمالي الحجوزات المحمّلة: ${total})` : 'لا توجد حجوزات مطابقة'}</p>
+              ${_hasTotal ? `<p class="text-[11.5px] text-slate-500">${_activeHints.join(' • ')}</p>` : ''}
+              ${_hasTotal ? `<button type="button" onclick="window.__almasaResetBookingFilters && window.__almasaResetBookingFilters()" class="mt-1 inline-flex items-center gap-1.5 px-4 py-1.5 rounded-xl bg-[#1B4D3E] hover:bg-[#143a2f] text-white text-xs font-extrabold transition shadow-sm">عرض كل الحجوزات (إزالة الفلاتر)</button>` : ''}
             </div>
           `;
-          refreshIcons();
+          refreshIcons(container);
           return;
         }
 
@@ -13485,12 +13601,114 @@
         });
       }
 
+      function getCachedDailyGids() {
+        if (window.__almasaSecretaryDailyGids && typeof window.__almasaSecretaryDailyGids === 'object') {
+          return window.__almasaSecretaryDailyGids;
+        }
+        try {
+          const raw = localStorage.getItem('almasa_secretary_daily_gids_v1');
+          if (raw) return JSON.parse(raw) || {};
+        } catch (_) {}
+        return {};
+      }
+
+      function getSelectedDateForSheet() {
+        const dpModal = document.getElementById('dayPreviewModal');
+        const dpDateEl = document.getElementById('dayPreviewDateInput');
+        const filterDateEl = document.getElementById('filterBookingDate');
+        if (dpModal && !dpModal.classList.contains('hidden') && dpDateEl && dpDateEl.value) {
+          return String(dpDateEl.value).trim();
+        }
+        if (filterDateEl && filterDateEl.value) {
+          return String(filterDateEl.value).trim();
+        }
+        return '';
+      }
+
+      function buildCleanSheetTabUrl(baseUrl, gid) {
+        // Strip ?usp=sharing and any existing query/hash so Google Sheets never redirects to default tab
+        const cleanBase = String(baseUrl || DEFAULT_STAFF_SHEET_URL).replace(/[?#].*$/, '');
+        if (gid !== null && gid !== undefined && String(gid) !== '') {
+          return `${cleanBase}?gid=${gid}#gid=${gid}`;
+        }
+        return cleanBase;
+      }
+
+      function syncOpenStaffBtnLabel() {
+        if (!openStaffBtn) return;
+        const span = openStaffBtn.querySelector('span');
+        if (!span) return;
+        const sel = getSelectedDateForSheet();
+        if (sel && /^\d{4}-\d{2}-\d{2}$/.test(sel)) {
+          const parts = sel.split('-');
+          span.textContent = `فتح شيت يوم ${parts[2]}/${parts[1]} ↗`;
+        } else {
+          span.textContent = 'فتح شيت الحجوزات ↗';
+        }
+      }
+
+      async function fetchFreshDailyGids() {
+        try {
+          const br = window.__almasaAppBridge;
+          const st = br && br.getState ? br.getState() : null;
+          const gasUrl = (st && st.settings && st.settings.googleSheetUrl) ? String(st.settings.googleSheetUrl).trim() : '';
+          if (!gasUrl || !gasUrl.includes('/exec')) return {};
+          const res = await fetch(gasUrl + (gasUrl.includes('?') ? '&' : '?') + '_t=' + Date.now(), { method: 'GET', cache: 'no-store' });
+          const data = await res.json();
+          if (data && data.secretaryDailyGids && typeof data.secretaryDailyGids === 'object') {
+            window.__almasaSecretaryDailyGids = data.secretaryDailyGids;
+            try { localStorage.setItem('almasa_secretary_daily_gids_v1', JSON.stringify(data.secretaryDailyGids)); } catch (_) {}
+            return data.secretaryDailyGids;
+          }
+        } catch (_) {}
+        return {};
+      }
+
       if (openStaffBtn) {
-        openStaffBtn.addEventListener('click', () => {
-          const url = getStaffSheetUrl();
-          window.open(url, '_blank', 'noopener,noreferrer');
+        openStaffBtn.addEventListener('click', async () => {
+          const baseUrl = getStaffSheetUrl();
+          const selectedDate = getSelectedDateForSheet();
+          const gids = getCachedDailyGids();
+
+          // 1) Fast path: selected day's GID is already cached -> open immediately!
+          if (selectedDate && gids[selectedDate] !== undefined) {
+            window.open(buildCleanSheetTabUrl(baseUrl, gids[selectedDate]), '_blank', 'noopener,noreferrer');
+            return;
+          }
+
+          // 2) If a specific date is selected but GID not cached yet -> open tab synchronously & resolve live
+          if (selectedDate) {
+            const win = window.open('about:blank', '_blank');
+            const fresh = await fetchFreshDailyGids();
+            const targetGid = (fresh[selectedDate] !== undefined)
+              ? fresh[selectedDate]
+              : (fresh['الحجوزات'] !== undefined ? fresh['الحجوزات'] : (gids['الحجوزات'] !== undefined ? gids['الحجوزات'] : null));
+            const finalUrl = buildCleanSheetTabUrl(baseUrl, targetGid);
+            if (win && !win.closed) {
+              win.location.href = finalUrl;
+            } else {
+              window.open(finalUrl, '_blank', 'noopener,noreferrer');
+            }
+            return;
+          }
+
+          // 3) "الكل" selected -> open main الحجوزات tab
+          const mainGid = gids['الحجوزات'] !== undefined ? gids['الحجوزات'] : null;
+          window.open(buildCleanSheetTabUrl(baseUrl, mainGid), '_blank', 'noopener,noreferrer');
         });
       }
+
+      const _fDateEl = document.getElementById('filterBookingDate');
+      if (_fDateEl) {
+        _fDateEl.addEventListener('change', syncOpenStaffBtnLabel);
+        _fDateEl.addEventListener('input', syncOpenStaffBtnLabel);
+      }
+      document.addEventListener('click', (ev) => {
+        if (ev.target && ev.target.closest && ev.target.closest('#btnFilterDateToday, #btnFilterDateAll, #btnFilterDatePrev, #btnFilterDateNext')) {
+          setTimeout(syncOpenStaffBtnLabel, 50);
+        }
+      });
+      setTimeout(syncOpenStaffBtnLabel, 400);
 
       loadSavedStaffUrl();
       setTimeout(loadSavedStaffUrl, 500);
@@ -13697,28 +13915,39 @@
         return null;
       }
 
-      // Parse bracketed note format: [مواعيد الفحوصات: رنين مفتوح 26-12-2026 7:00 م | سونار 26-12-2026 4:30 م]
+      // v266: Unified parser for BOTH [مواعيد الفحوصات: ...] and [مواعيد الفحوصات] 1. ...: YYYY-MM-DD (H:MM م)
       function parseFlexibleNoteSchedules(notes) {
+        if (typeof window.__almasaParseNoteSchedules === 'function') {
+          return window.__almasaParseNoteSchedules(notes);
+        }
         const txt = String(notes || '');
+        let inner = '';
         const mColon = txt.match(/\[مواعيد الفحوصات\s*:\s*([^\]]+)\]/);
         if (mColon && mColon[1]) {
-          return mColon[1].split('|').map(part => {
-            const p = part.trim();
-            const m = p.match(/^(.+?)\s+(\d{1,2}-\d{1,2}-\d{4}|\d{4}-\d{2}-\d{2})\s+(\d{1,2}:\d{2}\s*(?:ص|م|AM|PM|am|pm)?)/i);
-            if (!m) return null;
-            return { name: m[1].trim(), date: normIsoDate(m[2]), time: m[3].trim() };
-          }).filter(Boolean);
+          inner = mColon[1].trim();
+        } else {
+          const mBracket = txt.match(/\[مواعيد الفحوصات\]\s*([^\n\r\[]+)/);
+          if (mBracket && mBracket[1]) inner = mBracket[1].split(/\s+—\s+\[/)[0].trim();
         }
-        return [];
+        if (!inner) return [];
+        return inner.split('|').map(part => {
+          const p = part.trim().replace(/^\d+\s*[.\-)]\s*/, '');
+          const m = p.match(/^(.+?)\s*:?\s+(\d{4}-\d{1,2}-\d{1,2}|\d{1,2}[-/]\d{1,2}[-/]\d{4})\s*\(?\s*(\d{1,2}:\d{2}\s*(?:ص|م|AM|PM|am|pm)?)\s*\)?/i);
+          if (!m) return null;
+          return { name: m[1].replace(/[:\s]+$/g, '').trim(), date: normIsoDate(m[2]), time: m[3].trim() };
+        }).filter(Boolean);
       }
 
       function expandBookingToRows(b, servicesList, br) {
         const baseService = String(b.serviceName || 'فحص أشعة').trim();
         const examParts = baseService.split(/\s*\+\s*/).map(x => x.trim()).filter(Boolean);
         const timeParts = String(b.time || '').split(',').map(x => x.trim()).filter(Boolean);
-        const scheds = (br && br.getExamSchedules) ? br.getExamSchedules(b) : [];
+        const hasRealExamScheds = Array.isArray(b.examSchedules) && b.examSchedules.length > 0;
         const flexScheds = parseFlexibleNoteSchedules(b.notes);
-        const allSchedsRaw = (Array.isArray(scheds) && scheds.length) ? scheds : flexScheds;
+        const bridgeScheds = (br && br.getExamSchedules) ? br.getExamSchedules(b) : [];
+        const allSchedsRaw = hasRealExamScheds
+          ? b.examSchedules
+          : (flexScheds.length > 0 ? flexScheds : bridgeScheds);
         const allScheds = allSchedsRaw.map(s => ({ ...s, __used: false }));
 
         const ageLabel = extractAgeFromBooking(b);
@@ -13761,7 +13990,7 @@
             sc = allScheds[idx];
             sc.__used = true;
           } else {
-            const normEq = (s) => String(s || '').trim().toLowerCase().replace(/[أإآ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي');
+            const normEq = (s) => String(s || '').trim().toLowerCase().replace(/^\d+\s*[.\-)]\s*/, '').replace(/^m\.\s*/i, '').replace(/[أإآ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي').replace(/[:\s]+$/g, '');
             const nameMatch = allScheds.find(s => !s.__used && normEq(s.name || '') === normEq(examName));
             const devMatch = allScheds.find(s => !s.__used && detectExamDevice(s.name || s.device || '', '') === eDev);
             sc = nameMatch || devMatch || (allScheds[idx] && !allScheds[idx].__used ? allScheds[idx] : null);
@@ -15592,12 +15821,53 @@
         const q = normAr(rawText);
         if (!q) return 'اتفضل اكتب استفسارك وأنا هساعدك فوراً.';
 
-        // 1) Hours / Address / Phone
-        if (q.includes('عنوان') || q.includes('مكان') || q.includes('فين') || q.includes('مواعيد') || q.includes('ساعات') || q.includes('شغالين') || q.includes('رقم') || q.includes('تليفون')) {
-          return `<div><strong>مركز الماسة للأشعة — الإسماعيلية</strong></div>
-                  <div>📍 <strong>العنوان:</strong> الإسماعيلية، حي أول، شارع التحرير</div>
+        // 1) Hours / Days (incl. Friday/weekend) / Address / Phone — Egyptian Arabic phrasing
+        if (/(عنوان|مكان|فين|مواعيد|ميعاد العمل|ساعات|شغالين|بتشتغل|تشتغل|فاتحين|بتفتح|بتقفل|اجاز|الجمعه|جمعه|السبت|الاحد|الاتنين|الاثنين|الثلاثاء|التلات|الاربعاء|الاربع|الخميس|رقم|تليفون|موبايل|واتس)/.test(q)) {
+          const isFri = q.includes('جمعه');
+          const lead = isFri
+            ? `<div>✅ <strong>نعم، مركز الماسة للأشعة يعمل يوم الجمعة</strong> أيضاً ضمن مواعيده اليومية.</div>`
+            : `<div><strong>مركز الماسة للأشعة — الإسماعيلية</strong></div>`;
+          return `${lead}
                   <div>🕐 <strong>مواعيد العمل:</strong> يومياً من 10:00 ص حتى 11:00 م</div>
+                  <div>⚡ <strong>رسم العصب والعضلات:</strong> الأربعاء 9:00 ص • <strong>الإيكو:</strong> الخميس 10:00 ص (بتنسيق المركز)</div>
+                  <div>📍 <strong>العنوان:</strong> الإسماعيلية، حي أول، شارع التحرير</div>
                   <div>📞 <strong>للتواصل والواتساب:</strong> <span dir="ltr" class="font-extrabold">01002915573</span></div>`;
+        }
+
+        // 1b) Symptoms / "أعمل أشعة إيه؟" — MUST trigger BEFORE exam lookup so we never ask "طيب أنا عندي بالصبغة؟"
+        const hasModalityWord = /(رنين|mri|مقطع|ct|سونار|دوبلر|عاديه|اكس راي|x-?ray|ايكو|رسم عصب|رسم عضلات|مامو|ثدي)/.test(q);
+        const isSymptomOrUnsure = /(الم|وجع|تعب|تورم|ورم|كسر|التهاب|صداع|دوخ|تنميل|حرقان|نزيف|انتفاخ|امساك|مغص|اعمل اشعه ايه|ايه الاشعه|انهي اشعه|اي اشعه|تنصحني|ممكن اعمل|مش عارف اعمل)/.test(q);
+        if (isSymptomOrUnsure && !hasModalityWord) {
+          return `<div>سلامتك وألف سلامة عليك 🙏</div>
+                  <div>عشان أساعدك صح: <strong>هل معاك وصفة طبية (روشتة) أو دكتور محدد لك نوع الأشعة؟</strong></div>
+                  <div class="text-[11px] text-slate-700 mt-1">اختيار الفحص الأنسب (<strong>أشعة عادية</strong>، <strong>أشعة مقطعية</strong>، <strong>رنين مغناطيسي</strong>، أو <strong>سونار</strong>) بيعتمد على تقييم الطبيب المعالج للحالة — ومش بنقدر نحدد نوع الفحص بدون كشف أو توجيه طبي.</div>
+                  <div class="flex flex-wrap gap-1.5 mt-2">
+                    <button type="button" data-sa-inline-q="رنين مغناطيسي" class="sa-inline-chip px-2.5 py-1 rounded-xl bg-sky-50 hover:bg-sky-100 border border-sky-200 text-sky-900 text-[11px] font-extrabold transition">رنين مغناطيسي</button>
+                    <button type="button" data-sa-inline-q="أشعة مقطعية" class="sa-inline-chip px-2.5 py-1 rounded-xl bg-slate-100 hover:bg-slate-200 border border-slate-200 text-slate-800 text-[11px] font-extrabold transition">أشعة مقطعية</button>
+                    <button type="button" data-sa-inline-q="أشعة عادية" class="sa-inline-chip px-2.5 py-1 rounded-xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-900 text-[11px] font-extrabold transition">أشعة عادية</button>
+                    <button type="button" data-sa-inline-q="سونار" class="sa-inline-chip px-2.5 py-1 rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-200 text-amber-900 text-[11px] font-extrabold transition">سونار ودوبلر</button>
+                  </div>`;
+        }
+
+        // 1c) Results / Reports / Turnaround
+        if (/(نتيج|تقرير|استلام|تستلم|هستلم|تطلع امتي|بتطلع|بعد قد ايه|فيلم|اسطوان|cd|pdf)/.test(q)) {
+          return `<div><strong>استلام التقارير والنتائج:</strong></div>
+                  <div>• يتم تسليم الصور والتقرير بعد مراجعة استشاري الأشعة (توقيت الاستلام يختلف حسب نوع الفحص — الأشعة العادية والسونار غالباً نفس اليوم، والرنين والمقطعية حسب الأولوية وتأكيد الاستقبال).</div>
+                  <div>• لمتابعة حالة تقريرك مباشرة، اضغط <strong>«تحويل استفساري مباشرة لواتساب المركز»</strong> تحت.</div>`;
+        }
+
+        // 1d) Open vs Closed MRI / Claustrophobia / Weight
+        if (/(رنين مفتوح|رنين مغلق|خوف|فوبيا|ضيق|وزن)/.test(q)) {
+          return `<div><strong>جهاز الرنين المغناطيسي في مركز الماسة:</strong></div>
+                  <div>• يتوفر حالياً جهاز <strong>الرنين المفتوح (Open MRI)</strong> — مريح جداً لمن يعانون من رهبة الأماكن المغلقة أو كبار السن والأطفال.</div>
+                  <div>• جهاز الرنين المغلق <strong>قريباً (Coming Soon)</strong>.</div>`;
+        }
+
+        // 1e) Payment methods FAQ
+        if (/(طرق الدفع|الدفع|فيزا|بطاقه|انستا|فودافون كاش|تحويل بنكي|تقسيط|نقدي|كاش)/.test(q)) {
+          return `<div><strong>خيارات الدفع والتعاقد:</strong></div>
+                  <div>• متاح الحجز <strong>نقدي</strong> أو <strong>تعاقد (شركة تأمين)</strong>.</div>
+                  <div>• لأي استفسار عن وسائل الدفع الإلكتروني المتاحة حالياً بالفرع أو قيمة هامش المساهمة للتعاقدات، تواصل مع فريق الاستقبال على واتساب المركز.</div>`;
         }
 
         // 2) No prescription guidance
@@ -15648,7 +15918,7 @@
         // 6) v262: Conversational, Anti-Scraping Smart Assistant (NO bulk price list dump!)
         // Guides the patient step-by-step: (a) contrast vs non-contrast -> (b) right vs left -> (c) single exam confirmation + soft range/WhatsApp handoff
         const services = getServices();
-        const stopWords = new Set(['عايز', 'اعرف', 'سعر', 'فحص', 'كام', 'بكام', 'في', 'علي', 'على', 'من', 'الي', 'إلى', 'لو', 'سمحت', 'ممكن', 'هل', 'عندكم', 'اعمل', 'اشعه', 'أشعة', 'تكلفه', 'تكلفة', 'بالصبغه', 'بدون', 'صبغه', 'صبغة', 'يمين', 'اليمني', 'اليمين', 'شمال', 'اليسري', 'الشمال']);
+        const stopWords = new Set(['طيب', 'انا', 'عندي', 'عايز', 'اعرف', 'سعر', 'فحص', 'كام', 'بكام', 'في', 'علي', 'على', 'من', 'الي', 'إلى', 'لو', 'سمحت', 'ممكن', 'هل', 'عندكم', 'اعمل', 'اشعه', 'أشعة', 'ايه', 'انهي', 'اي', 'تكلفه', 'تكلفة', 'بالصبغه', 'بدون', 'صبغه', 'صبغة', 'يمين', 'اليمني', 'اليمين', 'شمال', 'اليسري', 'الشمال', 'الم', 'وجع', 'تعب']);
         const wantsContrast = q.includes('بالصبغه') || (q.includes('صبغ') && !q.includes('بدون') && !q.includes('غير'));
         const wantsNoContrast = q.includes('بدون صبغ') || q.includes('من غير صبغ') || q.includes('بغير صبغ');
         const wantsRight = q.includes('يمين') || q.includes('يمني');
@@ -15819,5 +16089,65 @@
     })();
   </script>
 
+
+  <script>
+    // v267: Anti-autofill shield + 1-click booking filter reset
+    (function() {
+      window.__almasaResetBookingFilters = function() {
+        const s = document.getElementById('searchBookings');
+        const d = document.getElementById('filterBookingDate');
+        const st = document.getElementById('filterStatus');
+        const dv = document.getElementById('filterDevice');
+        if (s) s.value = '';
+        if (d) { d.value = ''; d.dispatchEvent(new Event('change', { bubbles: true })); }
+        if (st) { st.value = 'all'; st.dispatchEvent(new Event('change', { bubbles: true })); }
+        if (dv) { dv.value = 'all'; dv.dispatchEvent(new Event('change', { bubbles: true })); }
+        // Visually sync pill buttons if present
+        document.querySelectorAll('[data-status-pill]').forEach(btn => {
+          const isAll = btn.getAttribute('data-status-pill') === 'all';
+          btn.classList.toggle('ring-2', isAll);
+        });
+        const allDateBtn = document.getElementById('btnFilterDateAll');
+        const todayDateBtn = document.getElementById('btnFilterDateToday');
+        if (allDateBtn) { allDateBtn.classList.add('bg-[#1B4D3E]', 'text-white'); allDateBtn.classList.remove('bg-slate-100', 'text-slate-700'); }
+        if (todayDateBtn) { todayDateBtn.classList.remove('bg-[#1B4D3E]', 'text-white'); }
+        if (s) s.dispatchEvent(new Event('input', { bubbles: true }));
+      };
+
+      const scrubAutofill = () => {
+        ['searchBookings', 'clientsSearchInput', 'adminExamSearch'].forEach(id => {
+          const el = document.getElementById(id);
+          if (!el || el.dataset.userTyped === '1') return;
+          const v = String(el.value || '').trim().toLowerCase();
+          if (v === 'admin' || v === 'administrator' || v === 'staff' || v === 'هبه مصطفى' || v === 'هبة مصطفى') {
+            el.value = '';
+            el.dispatchEvent(new Event('input', { bubbles: true }));
+          }
+        });
+      };
+
+      const bindGuards = () => {
+        ['searchBookings', 'clientsSearchInput', 'adminExamSearch'].forEach(id => {
+          const el = document.getElementById(id);
+          if (!el || el.dataset.guardBound === '1') return;
+          el.dataset.guardBound = '1';
+          el.addEventListener('keydown', () => { el.dataset.userTyped = '1'; }, { passive: true });
+          el.addEventListener('paste', () => { el.dataset.userTyped = '1'; }, { passive: true });
+        });
+        // Run brief autofill sweeps after load (Chrome injects autofill asynchronously)
+        scrubAutofill();
+        setTimeout(scrubAutofill, 350);
+        setTimeout(scrubAutofill, 1200);
+        setTimeout(scrubAutofill, 2500);
+      };
+
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', bindGuards);
+      } else {
+        bindGuards();
+      }
+      window.addEventListener('pageshow', () => setTimeout(scrubAutofill, 200));
+    })();
+  </script>
 </body>
 </html>

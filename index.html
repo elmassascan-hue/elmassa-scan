@@ -108,7 +108,11 @@
       body.almasa-print-label-mode { background: #fff !important; margin: 0 !important; padding: 0 !important; }
       body.almasa-print-label-mode #almasaPrintLabelSheet { display: flex !important; }
     }
-  </style>
+    /* v258: Keep staff/admin wizard clean (Rx is already optional for staff) */
+  body.staff-merged-wizard #openNoRxAssistantBtn { display: none !important; }
+  body.sa-modal-open { overflow: hidden !important; }
+  #smartAssistantMessages { overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
+</style>
 
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Codystar:wght@400&family=Share+Tech+Mono&display=swap">
   <style>
@@ -1075,6 +1079,7 @@
               <span>استعلم عن فحصك</span><span id="trackBookingNotifBadge" class="hidden absolute -top-2 -left-1.5 min-w-[18px] h-[18px] px-1 rounded-full bg-rose-600 text-white text-[10px] font-extrabold flex items-center justify-center border-2 border-white shadow-sm animate-pulse leading-none">0</span>
             </button>
           </form>
+          <button type="button" id="trackBookingLiveStatus" class="hidden w-full mt-1.5 px-2.5 py-1.5 rounded-xl border text-[11px] font-extrabold text-right flex items-center justify-between gap-2 transition hover:opacity-95"></button>
           <div id="trackBookingResultWrap" class="hidden mt-1.5 overflow-hidden">
             <div class="flex items-start justify-between gap-2 bg-slate-50 border border-slate-200 rounded-xl p-2">
               <div id="trackBookingResult" class="hidden text-xs flex-1 min-w-0"></div>
@@ -1135,6 +1140,10 @@
                   <div id="manualExamSuggestions" class="hidden absolute inset-x-0 top-full mt-1.5 z-40 bg-white border border-slate-200 rounded-2xl shadow-xl max-h-60 overflow-y-auto results-scroll divide-y divide-slate-100"></div>
                 </div>
                 <p id="rxMandatoryHintText" class="text-[10px] font-bold text-rose-600 mt-1 truncate">صورة الروشتة إجبارية للمتابعة وحجز الموعد *</p>
+                <button type="button" id="openNoRxAssistantBtn" class="mt-2 w-full py-2 px-3 rounded-xl border border-sky-200 bg-sky-50 hover:bg-sky-100 text-sky-900 text-[11px] sm:text-xs font-extrabold flex items-center justify-center gap-1.5 transition shadow-xs">
+                  <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse shrink-0"></span>
+                  <span>معندكش روشتة أو عندك استفسار؟ تحدث مع المساعد الذكي</span>
+                </button>
               </div>
 
               <div>
@@ -2348,7 +2357,7 @@
         </button>
         <a id="modalWhatsappBtn" href="#" target="_blank" rel="noopener noreferrer" class="w-full py-2.5 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs sm:text-sm flex items-center justify-center gap-1.5 whitespace-nowrap transition shadow-md">
           <i data-lucide="message-circle" class="w-4 h-4"></i>
-          إرسال تفاصيل الحجز على واتساب المركز
+          <span id="modalWhatsappBtnText">إرسال الروشتة وتفاصيل الحجز على واتساب</span>
         </a>
         <div id="modalReminderBox" class="hidden rounded-xl bg-amber-50 border border-amber-200 p-2 space-y-1.5">
           <div class="flex items-center justify-between gap-2">
@@ -2367,9 +2376,9 @@
           إرسال رسالة SMS
         </a>
         <div class="grid grid-cols-2 gap-1.5 pt-0.5">
-          <button type="button" id="modalCopyBtn" class="py-2 px-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs flex items-center justify-center gap-1 transition">
+          <button type="button" id="modalCopyBtn" class="py-2 px-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs flex items-center justify-center gap-1 transition whitespace-nowrap">
             <i data-lucide="copy" class="w-3.5 h-3.5"></i>
-            نسخ
+            نسخ كود الحجز
           </button>
           <button type="button" id="modalCloseBtn" class="py-2 px-2 rounded-xl bg-brand-700 hover:bg-brand-800 text-white font-bold text-xs transition">
             حسناً
@@ -2424,6 +2433,21 @@
             <button type="button" data-reschedule-reason="تم تعديل الفحص حسب الروشتة المرفقة" class="reschedule-reason-chip px-2.5 py-1 rounded-xl bg-slate-100 hover:bg-sky-50 hover:text-sky-700 hover:border-sky-200 border border-slate-200 text-[11px] font-bold text-slate-700 transition">تعديل الفحص حسب الروشتة</button>
           </div>
           <input type="text" id="rescheduleReason" placeholder="اختر سبباً أو أكثر بالأعلى أو اكتب ملاحظة مخصصة..." value="" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-sky-500 bg-slate-50/60">
+        </div>
+
+        <!-- v256: Optional Copay ("هامش المساهمة") toggle & inline panel for insurance/contract patients -->
+        <div class="rounded-xl border border-amber-200/90 bg-amber-50/50 p-2.5 space-y-2">
+          <div class="flex items-center justify-between gap-2 flex-wrap">
+            <button type="button" id="rescheduleCopayToggleBtn" class="px-3 py-1.5 rounded-lg border border-amber-300 bg-white hover:bg-amber-100 text-amber-900 text-xs font-extrabold transition flex items-center gap-1.5">
+              <span>+ تحديد هامش المساهمة (إن وجد)</span>
+            </button>
+            <div id="rescheduleCopayWrap" class="hidden flex-1 min-w-[200px] flex items-center gap-1.5">
+              <input type="number" id="rescheduleCopayAmount" min="0" step="1" inputmode="decimal" placeholder="المبلغ (مثلاً 150)" class="flex-1 min-w-0 px-3 py-1.5 rounded-lg border border-amber-300 bg-white text-xs font-extrabold text-slate-900 focus:ring-2 focus:ring-amber-400 outline-none" />
+              <span class="text-[11px] font-extrabold text-amber-900 whitespace-nowrap">ج.م</span>
+              <button type="button" id="rescheduleCopayClearBtn" title="إزالة هامش المساهمة" class="px-2 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 border border-rose-200 text-rose-700 text-[11px] font-bold">إزالة</button>
+            </div>
+          </div>
+          <p id="rescheduleCopayHint" class="hidden text-[10.5px] font-bold text-amber-800">سيتم حفظ المبلغ في الحجز وإضافته في رسالة الواتساب للمريض عند الإرسال.</p>
         </div>
 
         <label class="flex items-center gap-2 text-xs font-semibold text-slate-700 cursor-pointer select-none">
@@ -3220,6 +3244,26 @@
           window.__almasaResetRescheduleChips();
         }
         document.getElementById('rescheduleAutoConfirm').checked = true;
+        // v256: Pre-fill copay ("هامش المساهمة") if already stored on booking
+        const _copayMatch = String(booking.notes || '').match(/\[هامش المساهمة:\s*([\d.]+)/);
+        const _existingCopay = booking.copayAmount > 0 ? booking.copayAmount : (_copayMatch ? Number(_copayMatch[1]) : 0);
+        const _cpWrap = document.getElementById('rescheduleCopayWrap');
+        const _cpInp = document.getElementById('rescheduleCopayAmount');
+        const _cpHint = document.getElementById('rescheduleCopayHint');
+        const _cpBtn = document.getElementById('rescheduleCopayToggleBtn');
+        if (_cpWrap && _cpInp && _cpHint && _cpBtn) {
+          if (_existingCopay > 0) {
+            _cpInp.value = String(_existingCopay);
+            _cpWrap.classList.remove('hidden');
+            _cpHint.classList.remove('hidden');
+            _cpBtn.innerHTML = '<span>✓ هامش المساهمة</span>';
+          } else {
+            _cpInp.value = '';
+            _cpWrap.classList.add('hidden');
+            _cpHint.classList.add('hidden');
+            _cpBtn.innerHTML = '<span>+ تحديد هامش المساهمة (إن وجد)</span>';
+          }
+        }
         const modal = document.getElementById('rescheduleModal');
         modal.classList.remove('hidden');
         modal.classList.add('flex');
@@ -3338,13 +3382,21 @@
         }
         if (autoConfirm) item.status = 'confirmed';
 
+        const _cpWrapSave = document.getElementById('rescheduleCopayWrap');
+        const _cpInpSave = document.getElementById('rescheduleCopayAmount');
+        const _copayActive = _cpWrapSave && !_cpWrapSave.classList.contains('hidden');
+        const _copayVal = (_copayActive && _cpInpSave) ? Math.max(0, Number(_cpInpSave.value) || 0) : 0;
+        item.copayAmount = _copayVal;
+        const _copayTag = _copayVal > 0 ? `[هامش المساهمة: ${_copayVal} ج.م]` : '';
+
         const cleanNotes = stripScheduleFromNotes(item.notes)
           .replace(/\s*—?\s*\[مقترح تعديل موعد[^\]]*\]/g, '')
           .replace(/\s*—?\s*\[رد المريض:[^\]]*\]/g, '')
+          .replace(/\s*—?\s*\[هامش المساهمة:[^\]]*\]/g, '')
           .trim();
         const schedSummary = buildScheduleNotesSummary(updatedSchedules);
         const pendingMarker = '[مقترح تعديل موعد — بانتظار موافقة المريض]';
-        item.notes = updateAuditInNotes([cleanNotes, schedSummary, pendingMarker].filter(Boolean).join(' — '), 'تعديل الموعد', actorName, actorTs);
+        item.notes = updateAuditInNotes([cleanNotes, _copayTag, schedSummary, pendingMarker].filter(Boolean).join(' — '), 'تعديل الموعد', actorName, actorTs);
 
         saveState();
         renderAll();
@@ -3379,6 +3431,7 @@
           waLines.push(`الفحص: ${s.name}`);
           waLines.push(`الموعد المحدد: ${s.date} الساعة ${formatTime12Ar(s.time)}`);
         }
+        if (_copayVal > 0) waLines.push(`هامش المساهمة المطلوب سداده عند الحضور: ${_copayVal} ج.م`);
         if (reason) waLines.push(`ملاحظة / سبب التعديل: ${reason}`);
         waLines.push(``);
         waLines.push(`العنوان: الإسماعيلية، حي أول، شارع التحرير`);
@@ -7763,6 +7816,7 @@
       }
 
       function switchTab(tabName) {
+        setTimeout(() => { if (typeof window.__almasaSyncWelcomeBar === 'function') window.__almasaSyncWelcomeBar(); }, 10);
         if ((tabName === 'bookings' || tabName === 'settings' || tabName === 'clients') && !isStaffMode) {
           setStaffMode(true);
         }
@@ -8769,7 +8823,13 @@
           lastCreatedBookingText = msgText;
           lastCreatedRxDataUrl = newBooking.prescriptionImage || '';
           lastCreatedRxName = newBooking.prescriptionName || `prescription_${newBooking.code}.jpg`;
-          document.getElementById('modalShareRxBtn').classList.toggle('hidden', !hasRx);
+          const _oldShareBtn = document.getElementById('modalShareRxBtn');
+          if (_oldShareBtn) _oldShareBtn.classList.add('hidden');
+          const _waTxtEl = document.getElementById('modalWhatsappBtnText');
+          if (_waTxtEl) _waTxtEl.textContent = hasRx ? 'إرسال الروشتة وتفاصيل الحجز على واتساب' : 'إرسال تفاصيل الحجز على واتساب المركز';
+          const _smsBtnEl = document.getElementById('modalSmsBtn');
+          const _isMobileDev = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent || '') || (window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
+          if (_smsBtnEl) _smsBtnEl.classList.toggle('hidden', !_isMobileDev);
 
           document.getElementById('modalBookingCode').textContent = newBooking.code;
           document.getElementById('modalBookingSummary').innerHTML = `
@@ -8816,16 +8876,53 @@
       });
       const __mWaBtn = document.getElementById('modalWhatsappBtn');
       if (__mWaBtn) {
-        __mWaBtn.addEventListener('click', () => {
-          setTimeout(() => {
-            const modal = document.getElementById('successModal');
-            if (modal) { modal.classList.add('hidden'); modal.classList.remove('flex'); }
-            resetBookingFormState(false);
-          }, 400);
+        __mWaBtn.addEventListener('click', async (ev) => {
+          const finishAndReset = () => {
+            setTimeout(() => {
+              const modal = document.getElementById('successModal');
+              if (modal) { modal.classList.add('hidden'); modal.classList.remove('flex'); }
+              resetBookingFormState(false);
+            }, 350);
+          };
+          // v259: If prescription image exists & mobile browser supports sharing files, share Rx + booking details together
+          if (lastCreatedRxDataUrl && navigator.canShare && typeof navigator.share === 'function') {
+            try {
+              const r = await fetch(lastCreatedRxDataUrl);
+              const blob = await r.blob();
+              const file = new File([blob], lastCreatedRxName || 'prescription.jpg', { type: blob.type || 'image/jpeg' });
+              if (navigator.canShare({ files: [file] })) {
+                ev.preventDefault();
+                await navigator.share({
+                  title: 'طلب حجز - مركز الماسة للأشعة',
+                  text: lastCreatedBookingText,
+                  files: [file]
+                });
+                showToast('تمت مشاركة الروشتة وتفاصيل الحجز بنجاح');
+                finishAndReset();
+                return;
+              }
+            } catch (err) {
+              if (err && err.name === 'AbortError') { ev.preventDefault(); return; }
+            }
+          }
+          // Desktop / fallback: let the standard WhatsApp link open with full booking details
+          finishAndReset();
         });
       }
       document.getElementById('modalCopyBtn').addEventListener('click', () => {
-        copyText(lastCreatedBookingText);
+        const codeOnly = (document.getElementById('modalBookingCode')?.textContent || '').trim();
+        if (codeOnly) {
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(codeOnly)
+              .then(() => showToast(`تم نسخ كود الحجز: ${codeOnly} ✓`))
+              .catch(() => { copyText(codeOnly); showToast(`تم نسخ كود الحجز: ${codeOnly} ✓`); });
+          } else {
+            copyText(codeOnly);
+            showToast(`تم نسخ كود الحجز: ${codeOnly} ✓`);
+          }
+        } else {
+          copyText(lastCreatedBookingText);
+        }
       });
 
       document.getElementById('modalShareRxBtn').addEventListener('click', async () => {
@@ -8876,6 +8973,29 @@
       document.getElementById('rescheduleSaveOnlyBtn').addEventListener('click', () => {
         applyReschedule(false);
       });
+      // v256: Toggle & clear buttons for optional Copay ("هامش المساهمة") inside #rescheduleModal
+      const _reschCpBtn = document.getElementById('rescheduleCopayToggleBtn');
+      const _reschCpWrap = document.getElementById('rescheduleCopayWrap');
+      const _reschCpInp = document.getElementById('rescheduleCopayAmount');
+      const _reschCpHint = document.getElementById('rescheduleCopayHint');
+      const _reschCpClr = document.getElementById('rescheduleCopayClearBtn');
+      if (_reschCpBtn && _reschCpWrap) {
+        _reschCpBtn.addEventListener('click', () => {
+          const opening = _reschCpWrap.classList.contains('hidden');
+          _reschCpWrap.classList.toggle('hidden', !opening);
+          if (_reschCpHint) _reschCpHint.classList.toggle('hidden', !opening);
+          _reschCpBtn.innerHTML = opening ? '<span>✓ هامش المساهمة</span>' : '<span>+ تحديد هامش المساهمة (إن وجد)</span>';
+          if (opening && _reschCpInp) setTimeout(() => _reschCpInp.focus(), 60);
+        });
+      }
+      if (_reschCpClr && _reschCpWrap) {
+        _reschCpClr.addEventListener('click', () => {
+          if (_reschCpInp) _reschCpInp.value = '';
+          _reschCpWrap.classList.add('hidden');
+          if (_reschCpHint) _reschCpHint.classList.add('hidden');
+          if (_reschCpBtn) _reschCpBtn.innerHTML = '<span>+ تحديد هامش المساهمة (إن وجد)</span>';
+        });
+      }
 
       // Confirm modal events
       document.getElementById('confirmCancelBtn').addEventListener('click', closeConfirm);
@@ -8928,6 +9048,7 @@
 
       // Track Booking Status by Code or Phone (pulls latest status from Sheet first)
       document.getElementById('trackBookingForm').addEventListener('submit', async (e) => {
+        if (typeof window.__almasaAckConfirmedBadge === 'function') window.__almasaAckConfirmedBadge();
         e.preventDefault();
         const rawQuery = document.getElementById('trackBookingInput').value.trim();
         const resBox = document.getElementById('trackBookingResult');
@@ -10704,8 +10825,23 @@
       window.__almasaIsAdminLoggedIn = () => (typeof adminLoggedIn !== 'undefined' && Boolean(adminLoggedIn));
       window.__almasaRenderBookings = renderBookings;
       window.__almasaRefreshSheetSilent = function() {
-        if ((state.settings.sheetUrl || '').trim()) syncBookingsFromSheet(true);
+        if ((state.settings.sheetUrl || '').trim()) return syncBookingsFromSheet(true);
+        return Promise.resolve();
       };
+      // v256: Polite real-time sync every 15s + on tab focus so new online bookings appear without browser reload
+      let __almasaAutoSyncBusy = false;
+      const runStaffAutoSync = async () => {
+        if (__almasaAutoSyncBusy) return;
+        if (document.hidden) return;
+        if (!(state.settings.sheetUrl || '').trim()) return;
+        const staffActive = (typeof isStaffAuthorized === 'function' && isStaffAuthorized());
+        if (!staffActive) return;
+        __almasaAutoSyncBusy = true;
+        try { await syncBookingsFromSheet(true); } catch (_) {}
+        __almasaAutoSyncBusy = false;
+      };
+      setInterval(runStaffAutoSync, 15000);
+      document.addEventListener('visibilitychange', () => { if (!document.hidden) runStaffAutoSync(); });
       renderAll();
       if (typeof window.__almasaUpdatePatientGate === 'function') window.__almasaUpdatePatientGate();
       if ((state.settings.sheetUrl || '').trim()) {
@@ -11570,10 +11706,83 @@
 
       let lastShownItems = [];
 
+      const CONF_SEEN_KEY = 'almasa_seen_confirmed_v1';
+      const loadSeenConf = () => {
+        try { return new Set(JSON.parse(localStorage.getItem(CONF_SEEN_KEY) || '[]')); }
+        catch { return new Set(); }
+      };
+      const saveSeenConf = (s) => {
+        try { localStorage.setItem(CONF_SEEN_KEY, JSON.stringify(Array.from(s).slice(-200))); } catch {}
+      };
+      const getMyPatientBookings = () => {
+        try {
+          if (typeof window.__almasaIsStaffAuthorized === 'function' && window.__almasaIsStaffAuthorized()) return [];
+          const rawAuth = localStorage.getItem('almasa_active_patient_v1');
+          const authObj = rawAuth ? JSON.parse(rawAuth) : null;
+          const myPhone = String((authObj && authObj.phone) || '').replace(/\D/g, '');
+          if (!myPhone) return [];
+          const allBookings = (typeof window.__almasaGetBookings === 'function')
+            ? window.__almasaGetBookings()
+            : ((typeof state !== 'undefined' && Array.isArray(state.bookings)) ? state.bookings : []);
+          return allBookings.filter(b => {
+            if (!b) return false;
+            const bp = String(b.customerPhone || '').replace(/\D/g, '');
+            return bp && (bp === myPhone || bp.endsWith(myPhone.slice(-10)) || myPhone.endsWith(bp.slice(-10)));
+          });
+        } catch { return []; }
+      };
+      const syncAppIconBadge = (count) => {
+        try {
+          const n = Math.max(0, Number(count) || 0);
+          if ('setAppBadge' in navigator && typeof navigator.setAppBadge === 'function') {
+            if (n > 0) navigator.setAppBadge(n).catch(() => {});
+            else if (typeof navigator.clearAppBadge === 'function') navigator.clearAppBadge().catch(() => {});
+          }
+        } catch (_) {}
+      };
+      window.__almasaAckConfirmedBadge = () => {
+        try {
+          const myBks = getMyPatientBookings();
+          const seen = loadSeenConf();
+          let changed = false;
+          myBks.forEach(b => {
+            const st = String(b.status || '').trim().toLowerCase();
+            if (st === 'confirmed' || st === 'مؤكد') {
+              const k = String(b.code || b.id || '').trim().toUpperCase();
+              if (k && !seen.has(k)) { seen.add(k); changed = true; }
+            }
+          });
+          if (changed) saveSeenConf(seen);
+        } catch (_) {}
+      };
+
       window.__almasaRenderPatientCancelInbox = function() {
         const unreadCancels = getUnreadCancels();
         const unreadReschedules = (typeof window.__almasaGetPatientInbox === 'function') ? window.__almasaGetPatientInbox() : [];
-        const totalBadge = unreadCancels.length + unreadReschedules.length;
+        const myBookings = getMyPatientBookings();
+        const seenConf = loadSeenConf();
+
+        const myConfirmed = myBookings.filter(b => {
+          const st = String(b.status || '').trim().toLowerCase();
+          return st === 'confirmed' || st === 'مؤكد';
+        });
+        const myPending = myBookings.filter(b => {
+          const st = String(b.status || '').trim().toLowerCase();
+          return st === 'pending' || st === 'قيد الانتظار' || st === 'انتظار' || st === '';
+        });
+        const unreadConfirmed = myConfirmed.filter(b => {
+          const k = String(b.code || b.id || '').trim().toUpperCase();
+          return k && !seenConf.has(k);
+        });
+
+        const hasCancel = unreadCancels.length > 0;
+        const hasResch = !hasCancel && unreadReschedules.length > 0;
+        const hasPending = !hasCancel && !hasResch && myPending.length > 0;
+        const hasConfirmed = !hasCancel && !hasResch && !hasPending && myConfirmed.length > 0;
+
+        // Total unread badge count for both the in-app button & the installed app icon badge (WhatsApp-style)
+        const totalBadge = unreadCancels.length + unreadReschedules.length + unreadConfirmed.length;
+        syncAppIconBadge(totalBadge);
 
         const trackBtnEl = document.getElementById('trackBookingBtn');
         let badgeEl = document.getElementById('trackBookingNotifBadge');
@@ -11585,35 +11794,83 @@
           trackBtnEl.appendChild(badgeEl);
         }
         if (badgeEl) {
-          if (totalBadge > 0) {
-            badgeEl.textContent = String(totalBadge);
+          const displayCount = totalBadge > 0 ? totalBadge : (hasPending ? myPending.length : 0);
+          if (displayCount > 0) {
+            badgeEl.textContent = String(displayCount);
             badgeEl.classList.remove('hidden');
             badgeEl.style.display = 'flex';
-            badgeEl.style.backgroundColor = unreadCancels.length > 0 ? '#dc2626' : '#d97706';
+            badgeEl.style.backgroundColor = hasCancel
+              ? '#dc2626'
+              : (hasResch || hasPending)
+                ? '#d97706'
+                : '#059669';
           } else {
             badgeEl.classList.add('hidden');
             badgeEl.style.display = 'none';
           }
         }
         if (trackBtnEl) {
-          const hasCancel = unreadCancels.length > 0;
-          const hasResch = !hasCancel && unreadReschedules.length > 0;
-          trackBtnEl.classList.toggle('animate-pulse', hasCancel);
+          trackBtnEl.classList.toggle('animate-pulse', hasCancel || unreadConfirmed.length > 0);
           if (hasCancel) {
+            // 🔴 Cancelled / Rejected
             trackBtnEl.style.backgroundColor = '#e11d48';
             trackBtnEl.style.borderColor = '#be123c';
             trackBtnEl.style.boxShadow = '0 0 0 3px rgba(244,63,94,0.35)';
             trackBtnEl.style.color = '#ffffff';
-          } else if (hasResch) {
+          } else if (hasResch || hasPending) {
+            // 🟡 Pending / Rescheduled
             trackBtnEl.style.backgroundColor = '#d97706';
             trackBtnEl.style.borderColor = '#b45309';
             trackBtnEl.style.boxShadow = '0 0 0 3px rgba(251,191,36,0.35)';
+            trackBtnEl.style.color = '#ffffff';
+          } else if (hasConfirmed) {
+            // 🟢 Confirmed
+            trackBtnEl.style.backgroundColor = '#059669';
+            trackBtnEl.style.borderColor = '#047857';
+            trackBtnEl.style.boxShadow = '0 0 0 3px rgba(16,185,129,0.35)';
             trackBtnEl.style.color = '#ffffff';
           } else {
             trackBtnEl.style.backgroundColor = '';
             trackBtnEl.style.borderColor = '';
             trackBtnEl.style.boxShadow = '';
             trackBtnEl.style.color = '';
+          }
+        }
+
+        // Update compact live status message strip right below "استعلم عن فحصك"
+        const liveStrip = document.getElementById('trackBookingLiveStatus');
+        if (liveStrip) {
+          const openCodeInTrack = (codeStr) => {
+            if (typeof window.__almasaAckConfirmedBadge === 'function') window.__almasaAckConfirmedBadge();
+            const inp = document.getElementById('trackBookingInput');
+            const frm = document.getElementById('trackBookingForm');
+            if (inp && codeStr) inp.value = codeStr;
+            if (frm) {
+              if (typeof frm.requestSubmit === 'function') frm.requestSubmit();
+              else frm.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+            }
+            setTimeout(() => { if (typeof window.__almasaRenderPatientCancelInbox === 'function') window.__almasaRenderPatientCancelInbox(); }, 200);
+          };
+          if (hasCancel) {
+            const first = unreadCancels[0];
+            liveStrip.className = 'w-full mt-1.5 px-2.5 py-1.5 rounded-xl border border-rose-300 bg-rose-50 text-rose-800 text-[11px] font-extrabold text-right flex items-center justify-between gap-2 transition hover:bg-rose-100';
+            liveStrip.innerHTML = `<span class="truncate">✖ تم إلغاء/رفض الحجز (${esc(first.code || '')}) — اضغط للتفاصيل</span><span class="shrink-0 px-1.5 py-0.5 rounded-md bg-rose-600 text-white text-[9.5px]">عرض</span>`;
+            liveStrip.onclick = () => { if (openBtn) openBtn.click(); else openCodeInTrack(first.code); };
+          } else if (hasPending) {
+            const latestP = myPending[myPending.length - 1];
+            liveStrip.className = 'w-full mt-1.5 px-2.5 py-1.5 rounded-xl border border-amber-300 bg-amber-50 text-amber-900 text-[11px] font-extrabold text-right flex items-center justify-between gap-2 transition hover:bg-amber-100';
+            liveStrip.innerHTML = `<span class="truncate">⏳ طلبك قيد الانتظار والمراجعة (${esc(latestP.code || '')})</span><span class="shrink-0 px-1.5 py-0.5 rounded-md bg-amber-600 text-white text-[9.5px]">استعلام</span>`;
+            liveStrip.onclick = () => openCodeInTrack(latestP.code);
+          } else if (hasConfirmed) {
+            const latestC = (unreadConfirmed.length ? unreadConfirmed : myConfirmed).slice(-1)[0];
+            const timeShort = latestC.time ? ` • ${String(latestC.time).split(',')[0].trim()}` : '';
+            liveStrip.className = 'w-full mt-1.5 px-2.5 py-1.5 rounded-xl border border-emerald-300 bg-emerald-50 text-emerald-900 text-[11px] font-extrabold text-right flex items-center justify-between gap-2 transition hover:bg-emerald-100';
+            liveStrip.innerHTML = `<span class="truncate">✓ تم تأكيد حجزك (${esc(latestC.code || '')})${esc(latestC.date ? ' • ' + latestC.date : '')}${esc(timeShort)}</span><span class="shrink-0 px-1.5 py-0.5 rounded-md bg-emerald-600 text-white text-[9.5px]">التفاصيل</span>`;
+            liveStrip.onclick = () => openCodeInTrack(latestC.code);
+          } else {
+            liveStrip.classList.add('hidden');
+            liveStrip.innerHTML = '';
+            liveStrip.onclick = null;
           }
         }
 
@@ -12384,7 +12641,12 @@
           } else {
             txt.textContent = 'الأدمن';
           }
-          sub.textContent = 'مركز الماسة للأشعة • لوحة المتابعة';
+          const _onBookTab = !!(document.getElementById('tab-book') && !document.getElementById('tab-book').classList.contains('hidden'));
+          const _onBookingsTabNow = !!(document.getElementById('tab-bookings') && !document.getElementById('tab-bookings').classList.contains('hidden'));
+          const _onAdminTab = !!(document.getElementById('tab-settings') && !document.getElementById('tab-settings').classList.contains('hidden'))
+            || !!(document.getElementById('tab-clients') && !document.getElementById('tab-clients').classList.contains('hidden'));
+          const _panelLabel = _onAdminTab ? 'لوحة الأدمن' : (_onBookingsTabNow ? 'لوحة متابعة العملاء' : (_onBookTab ? 'لوحة الحجز' : 'لوحة الحجز'));
+          sub.textContent = `مركز الماسة للأشعة • ${_panelLabel}`;
           const _sb = document.getElementById('openStaffSheetBtn');
           if (_sb) {
             const _isAdm = (typeof window.__almasaIsAdminLoggedIn === 'function' && window.__almasaIsAdminLoggedIn())
@@ -15139,5 +15401,273 @@
       });
     })();
   </script>
+
+  <!-- v258: Smart Assistant Chat Modal for Patients Without Prescription -->
+  <div id="smartAssistantModal" class="fixed inset-0 z-[9996] hidden items-center justify-center bg-slate-900/65 backdrop-blur-[2px] p-3" dir="rtl">
+    <div class="bg-white rounded-3xl shadow-2xl border border-slate-200 w-full max-w-md max-h-[86vh] flex flex-col overflow-hidden">
+      <!-- Header -->
+      <div class="px-4 py-3 bg-gradient-to-l from-brand-800 to-slate-900 text-white flex items-center justify-between gap-2 shrink-0">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <span class="w-9 h-9 rounded-2xl bg-sky-500/25 border border-sky-300/30 flex items-center justify-center text-lg shrink-0">🤖</span>
+          <div class="min-w-0">
+            <h3 class="text-sm font-extrabold text-white truncate">المساعد الذكي — مركز الماسة</h3>
+            <p class="text-[10.5px] font-bold text-emerald-300 flex items-center gap-1">
+              <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 inline-block"></span>
+              متاح الآن للرد على استفساراتك
+            </p>
+          </div>
+        </div>
+        <button type="button" id="smartAssistantCloseBtn" aria-label="إغلاق" class="w-8 h-8 rounded-xl bg-white/15 hover:bg-white/25 text-white font-extrabold text-base flex items-center justify-center transition">×</button>
+      </div>
+
+      <!-- Messages -->
+      <div id="smartAssistantMessages" class="flex-1 overflow-y-auto p-3.5 space-y-2.5 bg-slate-50/80 text-xs leading-relaxed"></div>
+
+      <!-- Quick Chips -->
+      <div class="px-3 py-2 bg-white border-t border-slate-100 flex items-center gap-1.5 overflow-x-auto shrink-0 no-scrollbar">
+        <button type="button" data-sa-q="عايز أعرف سعر فحص" class="sa-chip shrink-0 px-2.5 py-1 rounded-full bg-sky-50 hover:bg-sky-100 border border-sky-200 text-sky-900 text-[11px] font-extrabold transition">سعر فحص</button>
+        <button type="button" data-sa-q="مواعيد العمل والعنوان" class="sa-chip shrink-0 px-2.5 py-1 rounded-full bg-slate-100 hover:bg-slate-200 border border-slate-200 text-slate-800 text-[11px] font-extrabold transition">المواعيد والعنوان</button>
+        <button type="button" data-sa-q="شركات التأمين المتعاقد معاها" class="sa-chip shrink-0 px-2.5 py-1 rounded-full bg-amber-50 hover:bg-amber-100 border border-amber-200 text-amber-900 text-[11px] font-extrabold transition">شركات التأمين</button>
+        <button type="button" data-sa-q="تحضيرات الفحوصات" class="sa-chip shrink-0 px-2.5 py-1 rounded-full bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 text-indigo-900 text-[11px] font-extrabold transition">التحضيرات</button>
+        <button type="button" data-sa-q="معنديش روشتة أعمل إيه" class="sa-chip shrink-0 px-2.5 py-1 rounded-full bg-rose-50 hover:bg-rose-100 border border-rose-200 text-rose-800 text-[11px] font-extrabold transition">بدون روشتة؟</button>
+      </div>
+
+      <!-- Input & WhatsApp Handoff -->
+      <form id="smartAssistantForm" class="p-3 bg-white border-t border-slate-200 space-y-2 shrink-0">
+        <div class="flex items-center gap-1.5">
+          <input type="text" id="smartAssistantInput" placeholder="اكتب سؤالك هنا (مثلاً: سعر رنين الركبة، شركة تأمين...)" autocomplete="off" class="flex-1 min-w-0 px-3 py-2 rounded-xl border border-slate-300 bg-slate-50 text-xs font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-sky-500">
+          <button type="submit" class="px-3.5 py-2 rounded-xl bg-brand-700 hover:bg-brand-800 text-white text-xs font-extrabold shrink-0 transition">إرسال</button>
+        </div>
+        <button type="button" id="smartAssistantWaBtn" class="w-full py-2 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold flex items-center justify-center gap-1.5 transition shadow-xs">
+          <span>تحويل استفساري مباشرة لواتساب المركز</span>
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    (function initSmartAssistant() {
+      const modal = document.getElementById('smartAssistantModal');
+      const openBtn = document.getElementById('openNoRxAssistantBtn');
+      const closeBtn = document.getElementById('smartAssistantCloseBtn');
+      const msgBox = document.getElementById('smartAssistantMessages');
+      const form = document.getElementById('smartAssistantForm');
+      const inp = document.getElementById('smartAssistantInput');
+      const waBtn = document.getElementById('smartAssistantWaBtn');
+      if (!modal || !openBtn || !msgBox || !form || !inp) return;
+
+      const userHistory = [];
+      let greeted = false;
+
+      const esc = (v) => String(v == null ? '' : v)
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+      const normAr = (s) => String(s || '')
+        .trim().toLowerCase()
+        .replace(/^m\.\s*/i, '')
+        .replace(/[أإآ]/g, 'ا')
+        .replace(/ى/g, 'ي')
+        .replace(/ة/g, 'ه')
+        .replace(/معناطيسي/g, 'مغناطيسي')
+        .replace(/\s+/g, ' ');
+
+      const getServices = () => {
+        try {
+          const br = window.__almasaAppBridge;
+          const st = br && typeof br.getState === 'function' ? br.getState() : null;
+          return (st && Array.isArray(st.services)) ? st.services : [];
+        } catch (_) { return []; }
+      };
+
+      const getInsuranceCompanies = () => {
+        try {
+          const saved = localStorage.getItem('almasa_insurance_companies_v1');
+          if (saved) {
+            const arr = JSON.parse(saved);
+            if (Array.isArray(arr) && arr.length) return arr.map(x => String(typeof x === 'string' ? x : (x && x.name) || '').trim()).filter(Boolean);
+          }
+        } catch (_) {}
+        const dl = document.getElementById('staffInsuranceDatalist');
+        if (!dl) return [];
+        return Array.from(dl.querySelectorAll('option')).map(o => String(o.value || '').trim()).filter(Boolean);
+      };
+
+      const getCenterWaDigits = () => {
+        try {
+          const br = window.__almasaAppBridge;
+          const st = br && typeof br.getState === 'function' ? br.getState() : null;
+          const raw = String((st && st.settings && st.settings.whatsapp) || '01002915573').replace(/\D/g, '');
+          return raw.startsWith('0') ? '2' + raw : (raw || '201002915573');
+        } catch (_) { return '201002915573'; }
+      };
+
+      const appendBubble = (who, htmlContent) => {
+        const row = document.createElement('div');
+        row.className = who === 'user' ? 'flex justify-start' : 'flex justify-end';
+        const bub = document.createElement('div');
+        bub.className = who === 'user'
+          ? 'max-w-[85%] rounded-2xl rounded-tr-sm px-3 py-2 bg-brand-700 text-white font-bold shadow-xs'
+          : 'max-w-[90%] rounded-2xl rounded-tl-sm px-3 py-2.5 bg-white border border-slate-200 text-slate-800 font-semibold shadow-xs space-y-1.5';
+        bub.innerHTML = htmlContent;
+        row.appendChild(bub);
+        msgBox.appendChild(row);
+        msgBox.scrollTop = msgBox.scrollHeight;
+      };
+
+      const buildSmartReply = (rawText) => {
+        const q = normAr(rawText);
+        if (!q) return 'اتفضل اكتب استفسارك وأنا هساعدك فوراً.';
+
+        // 1) Hours / Address / Phone
+        if (q.includes('عنوان') || q.includes('مكان') || q.includes('فين') || q.includes('مواعيد') || q.includes('ساعات') || q.includes('شغالين') || q.includes('رقم') || q.includes('تليفون')) {
+          return `<div><strong>مركز الماسة للأشعة — الإسماعيلية</strong></div>
+                  <div>📍 <strong>العنوان:</strong> الإسماعيلية، حي أول، شارع التحرير</div>
+                  <div>🕐 <strong>مواعيد العمل:</strong> يومياً من 10:00 ص حتى 11:00 م</div>
+                  <div>📞 <strong>للتواصل والواتساب:</strong> <span dir="ltr" class="font-extrabold">01002915573</span></div>`;
+        }
+
+        // 2) No prescription guidance
+        if (q.includes('روشت') || q.includes('بدون') || q.includes('معنديش') || q.includes('معيش') || q.includes('مش عارف')) {
+          return `<div>ولا يهمك خالص 😊 لو لسه معندكش روشتة، تقدر:</div>
+                  <div>1️⃣ تكتب لي <strong>اسم الفحص أو الجزء اللي عايز تطمّن عليه</strong> (مثلاً: رنين ركبة، سونار بطن، أشعة صدر) وهعرض لك الفحوصات المتاحة والأسعار النقدية فوراً.</div>
+                  <div>2️⃣ أو تضغط زر <strong>«تحويل استفساري مباشرة لواتساب المركز»</strong> تحت عشان فريق الاستقبال يتابع معاك ويساعدك تحدد الموعد الصح.</div>
+                  <div class="text-[11px] text-amber-800 bg-amber-50 border border-amber-200 rounded-lg px-2 py-1 mt-1">تنويه: اختيار نوع الأشعة الأنسب للحالة يكون بناءً على تقييم الطبيب المعالج أو مراجعة فريق المركز.</div>`;
+        }
+
+        // 3) Preparation advice
+        if (q.includes('تحضير') || q.includes('صيام') || q.includes('صائم') || q.includes('صبغ') || q.includes('اكل') || q.includes('شرب') || q.includes('معادن')) {
+          return `<div><strong>أهم التحضيرات العامة:</strong></div>
+                  <div>• <strong>الرنين المغناطيسي:</strong> إزالة أي معادن أو ساعات أو مجوهرات، وإبلاغ الفريق بأي شرائح أو منظم ضربات قلب قبل الفحص.</div>
+                  <div>• <strong>فحوصات بالصبغة:</strong> غالباً يُطلب تحليل وظائف كلى (كرياتينين) حديث وصيام من 4 إلى 6 ساعات حسب تعليمات المركز.</div>
+                  <div>• <strong>سونار البطن:</strong> يُفضل الصيام من 6 إلى 8 ساعات (شرب مياه مسموح).</div>
+                  <div class="text-[11px] text-slate-600">التحضير الدقيق لحالتك بيأكد عليه فريق المركز عند تأكيد الموعد.</div>`;
+        }
+
+        // 4) Insurance companies lookup
+        const companies = getInsuranceCompanies();
+        if (q.includes('تامين') || q.includes('تعاقد') || q.includes('شركه') || q.includes('شركات') || q.includes('نقابه')) {
+          const hit = companies.filter(c => {
+            const nc = normAr(c);
+            return nc && (q.includes(nc) || nc.includes(q));
+          });
+          if (hit.length > 0 && q.length > 5 && !q.includes('شركات التامين')) {
+            return `<div>✅ نعم، <strong>${esc(hit[0])}</strong> ضمن الجهات المتعاقد معها في المركز.</div>
+                    <div class="text-[11px] text-slate-600">قيمة التحمل/هامش المساهمة بتتحدد وفق لائحة التعاقد وبيبلغك بيها فريق الاستقبال عند التأكيد.</div>`;
+          }
+          const previewList = companies.slice(0, 8).map(c => esc(c)).join(' • ');
+          return `<div>نتعاقد مع <strong>${companies.length || 41} جهة وشركة تأمين</strong>، منها: ${previewList}${companies.length > 8 ? ' ...وغيرها' : ''}.</div>
+                  <div>اكتب لي اسم شركتك بالظبط وهتأكدلك فوراً، أو ابعت لنا على واتساب المركز.</div>`;
+        }
+
+        // 5) Check if user directly typed an insurance company name
+        if (companies.length && q.length >= 3) {
+          const directIns = companies.find(c => {
+            const nc = normAr(c);
+            return nc && (nc.includes(q) || q.includes(nc));
+          });
+          if (directIns) {
+            return `<div>✅ نعم، <strong>${esc(directIns)}</strong> ضمن الشركات والجهات المتعاقد معها في مركز الماسة للأشعة.</div>
+                    <div class="text-[11px] text-slate-600">أحضر الكارنيه والروشتة/التحويل، وفريق الاستقبال هيأكد معاك هامش المساهمة إن وجد.</div>`;
+          }
+        }
+
+        // 6) Search real services & prices!
+        const services = getServices();
+        const stopWords = new Set(['عايز', 'اعرف', 'سعر', 'فحص', 'كام', 'بكام', 'في', 'علي', 'على', 'من', 'الي', 'إلى', 'لو', 'سمحت', 'ممكن', 'هل', 'عندكم', 'اعمل', 'اشعه', 'أشعة', 'تكلفه', 'تكلفة']);
+        const tokens = q.split(' ').filter(w => w.length >= 2 && !stopWords.has(w));
+        if (tokens.length > 0 && services.length > 0) {
+          const scored = services.map(s => {
+            const ns = normAr(s.name) + ' ' + normAr(s.category || '');
+            let score = 0;
+            tokens.forEach(tok => { if (ns.includes(tok)) score += tok.length; });
+            return { s, score };
+          }).filter(x => x.score > 0).sort((a, b) => b.score - a.score).slice(0, 5);
+
+          if (scored.length > 0) {
+            const rows = scored.map(({ s }) => {
+              const nm = esc(String(s.name || '').replace(/^M\.\s*/i, '').trim());
+              const pr = Number(s.price) > 0 ? `<span class="text-emerald-700 font-extrabold whitespace-nowrap">${Number(s.price)} ج.م</span>` : '';
+              return `<div class="flex items-center justify-between gap-2 py-1 border-b border-slate-100 last:border-b-0">
+                        <span class="min-w-0 truncate text-slate-800">${nm}</span>
+                        ${pr}
+                      </div>`;
+            }).join('');
+            return `<div>دي أقرب الفحوصات المطابقة لاستفسارك (الأسعار النقدية):</div>
+                    <div class="bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-1.5 mt-1">${rows}</div>
+                    <div class="text-[10.5px] text-slate-500 mt-1">لو حجزك تعاقد/تأمين، السعر وهامش المساهمة بيتحددا وفق لائحة الشركة.</div>`;
+          }
+        }
+
+        // 7) Price prompt fallback
+        if (q.includes('سعر') || q.includes('بكام') || q.includes('تكلف')) {
+          return `<div>اتفضل اكتب اسم الفحص أو الجزء المطلوب (مثلاً: <strong>رنين على الركبة</strong>، <strong>سونار بطن وحوض</strong>، <strong>مقطعية مخ</strong>) وهعرض لك السعر النقدي مباشرة.</div>`;
+        }
+
+        // 8) Default helpful handoff
+        return `<div>وصلني استفسارك: «<strong>${esc(rawText)}</strong>»</div>
+                <div>أقدر أساعدك فوراً في: <strong>أسعار الفحوصات</strong>، <strong>مواعيد العمل والعنوان</strong>، <strong>شركات التأمين</strong>، و<strong>تحضيرات الأشعة</strong>.</div>
+                <div>ولو تحب تتكلم مع موظف الاستقبال مباشرة، اضغط <strong>«تحويل استفساري مباشرة لواتساب المركز»</strong> تحت وهيبعت لهم رسالتك جاهزة.</div>`;
+      };
+
+      const handleQuestion = (text) => {
+        const clean = String(text || '').trim();
+        if (!clean) return;
+        userHistory.push(clean);
+        appendBubble('user', esc(clean));
+        setTimeout(() => {
+          appendBubble('bot', buildSmartReply(clean));
+        }, 180);
+      };
+
+      const openModal = () => {
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+        document.body.classList.add('sa-modal-open');
+        if (!greeted) {
+          greeted = true;
+          appendBubble('bot', `<div>أهلاً بحضرتك في <strong>مركز الماسة للأشعة</strong> 👋</div>
+                              <div>أنا المساعد الذكي — اتفضل أقدر أساعدك بإيه؟ لو معندكش روشتة، اكتب لي الفحص أو استفسارك أو اختار من الأزرار تحت.</div>`);
+        }
+        setTimeout(() => { try { inp.focus(); } catch (_) {} }, 120);
+      };
+
+      const closeModal = () => {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+        document.body.classList.remove('sa-modal-open');
+      };
+
+      openBtn.addEventListener('click', openModal);
+      if (closeBtn) closeBtn.addEventListener('click', closeModal);
+      modal.addEventListener('click', (e) => {
+        if (e.target === modal) closeModal();
+      });
+
+      form.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const val = inp.value.trim();
+        if (!val) return;
+        inp.value = '';
+        handleQuestion(val);
+      });
+
+      modal.querySelectorAll('.sa-chip').forEach(btn => {
+        btn.addEventListener('click', () => {
+          handleQuestion(btn.getAttribute('data-sa-q') || btn.textContent);
+        });
+      });
+
+      if (waBtn) {
+        waBtn.addEventListener('click', () => {
+          const summary = userHistory.length
+            ? userHistory.slice(-4).map((q, i) => `${i + 1}. ${q}`).join('\n')
+            : 'أرغب في الاستفسار قبل الحجز (لا يوجد معي روشتة حالياً).';
+          const msg = `مرحباً مركز الماسة للأشعة،\nتواصلت مع المساعد الذكي على تطبيق موعدي وأحتاج مساعدة:\n${summary}`;
+          const waUrl = `https://wa.me/${getCenterWaDigits()}?text=${encodeURIComponent(msg)}`;
+          window.open(waUrl, '_blank', 'noopener');
+        });
+      }
+    })();
+  </script>
+
 </body>
 </html>

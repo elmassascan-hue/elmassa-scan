@@ -380,6 +380,10 @@
     body.staff-merged-wizard #bookingStep2 {
       margin-top: 0.5rem !important;
     }
+    /* v322: Inline green optional badge next to Rx upload title in Staff/Admin only */
+    body.staff-merged-wizard .staff-rx-optional-badge {
+      display: inline !important;
+    }
     /* v316: Full-width desktop layout for Staff & Admin portals only (Patient Site & mobile untouched) */
     @media (min-width: 1024px) {
       body.staff-mode .app-shell,
@@ -4783,7 +4787,7 @@
                 <i data-lucide="camera" class="w-5 h-5"></i>
               </button>
               <button type="button" data-upload-rx-slot="0" class="flex-1 min-w-0 text-right">
-                <p class="text-xs sm:text-sm font-extrabold text-slate-800 leading-tight truncate">ارفع صورة الروشتة</p>
+                <p class="text-xs sm:text-sm font-extrabold text-slate-800 leading-tight truncate">ارفع صورة الروشتة <span class="hidden staff-rx-optional-badge text-emerald-700 font-bold text-[10.5px] sm:text-xs">(اختياري للسكرتارية والأدمن)</span></p>
                 <p class="text-[10.5px] font-semibold text-slate-500 leading-tight mt-0.5 truncate">صوّر بالكاميرا أو اختر صورة</p>
               </button>
               <button type="button" data-upload-rx-slot="0" class="px-3 py-1.5 rounded-xl bg-brand-50 hover:bg-brand-100 text-brand-800 border border-brand-200 text-[11px] font-extrabold shrink-0 transition whitespace-nowrap">اختيار</button>
@@ -8706,7 +8710,7 @@
           }
           if (window.caches && typeof window.caches.keys === 'function') {
             window.caches.keys().then(keys => {
-              keys.forEach(k => { if (k.startsWith('almasa-cache-') && k !== 'almasa-cache-v321') caches.delete(k).catch(() => {}); });
+              keys.forEach(k => { if (k.startsWith('almasa-cache-') && k !== 'almasa-cache-v322') caches.delete(k).catch(() => {}); });
             }).catch(() => {});
           }
         } catch (_) {}
@@ -16199,7 +16203,7 @@
           if (typeof window.__almasaClearPerExamSchedule === 'function') window.__almasaClearPerExamSchedule();
           if (window.caches && typeof window.caches.keys === 'function') {
             const keys = await window.caches.keys();
-            await Promise.all(keys.map(k => (k.startsWith('almasa-cache-') && k !== 'almasa-cache-v321') ? caches.delete(k) : Promise.resolve()));
+            await Promise.all(keys.map(k => (k.startsWith('almasa-cache-') && k !== 'almasa-cache-v322') ? caches.delete(k) : Promise.resolve()));
           }
           if (navigator.serviceWorker && navigator.serviceWorker.controller) {
             navigator.serviceWorker.controller.postMessage({ type: 'CLEAR_OLD_CACHES' });

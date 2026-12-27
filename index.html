@@ -8518,7 +8518,7 @@
           }
           if (window.caches && typeof window.caches.keys === 'function') {
             window.caches.keys().then(keys => {
-              keys.forEach(k => { if (k.startsWith('almasa-cache-') && k !== 'almasa-cache-v287') caches.delete(k).catch(() => {}); });
+              keys.forEach(k => { if (k.startsWith('almasa-cache-') && k !== 'almasa-cache-v288') caches.delete(k).catch(() => {}); });
             }).catch(() => {});
           }
         } catch (_) {}
@@ -16435,6 +16435,12 @@
         const q = normAr(rawText);
         if (!q) return 'أيوة يا فندم، لذيذ تحت أمرك! اكتبلي سؤالك أو اضغط الميكروفون وكلمني وسيبلي الطلعة دي.';
 
+        // 0) Warm Egyptian greetings (أهلاً، ازيك، سلام عليكم، يا لذيذ)
+        const isGreetingOnly = /^(اهلا|اهلين|مرحبا|هلا|ازيك|ازاي|عامل ايه|اخبارك|السلام عليكم|سلام عليكم|صباح الخير|مساء الخير|يا لذيذ|يا لزيز|لذيذ|لزيز|هاي|الو)(\s+(اهلا|يا|لذيذ|لزيز|بك|بيك|فندم|عامل|ايه|اخبارك|الحمد لله|تمام))*$/.test(q);
+        if (isGreetingOnly) {
+          return `<div>أهلاً بيك يا فندم، لذيذ منوّر بيك! 😊 قولي أقدر أساعدك في إيه النهارده؟ تسأل عن فحص، شركة تأمين، مواعيد، ولا تحضيرات أشعة؟</div>`;
+        }
+
         const companies = getInsuranceCompanies();
         const isInsuranceIntent = /(تامين|تعاقد|متعاقد|شركه|شركات|نقابه|كارنيه|بتقبلوا|بتقبل|تحويل|تبع)/.test(q);
 
@@ -16678,18 +16684,29 @@
           .slice(0, 420);
       };
 
+      // Pre-warm voices list on Chrome/Android/Safari
+      try {
+        if ('speechSynthesis' in window) {
+          window.speechSynthesis.getVoices();
+          window.speechSynthesis.onvoiceschanged = () => { try { window.speechSynthesis.getVoices(); } catch (_) {} };
+        }
+      } catch (_) {}
+
       const speakReply = (htmlStr) => {
         if (!ttsEnabled || !('speechSynthesis' in window)) return;
-        // STRICT ARABIC-ONLY GUARD: If the device has no Arabic TTS voice installed (e.g. Windows without Arabic pack), stay silent instead of speaking broken English!
-        const arVoice = pickArabicVoice();
-        if (!arVoice) return;
         const spoken = htmlToSpokenArabic(htmlStr);
         if (!spoken) return;
+        const voices = (typeof window.speechSynthesis.getVoices === 'function') ? (window.speechSynthesis.getVoices() || []) : [];
+        const arVoice = pickArabicVoice();
+        const isMobileDev = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent || '');
+        // On Desktop with loaded voices and ZERO Arabic voice installed, stay silent instead of speaking English!
+        // On Mobile (Android/iOS) or when voices[] hasn't populated yet, native OS TTS speaks ar-EG cleanly via utter.lang.
+        if (!arVoice && !isMobileDev && voices.length > 0) return;
         try {
           window.speechSynthesis.cancel();
           const utter = new SpeechSynthesisUtterance(spoken);
-          utter.voice = arVoice;
-          utter.lang = arVoice.lang || 'ar-EG';
+          if (arVoice) utter.voice = arVoice;
+          utter.lang = (arVoice && arVoice.lang) ? arVoice.lang : 'ar-EG';
           utter.rate = 1.0;
           utter.pitch = 1.0;
           window.speechSynthesis.speak(utter);
@@ -16821,7 +16838,8 @@
           // v287: Speak welcome greeting aloud immediately on open (Arabic voice only, respects mute toggle)
           speakReply(welcomeHtml);
         }
-        setTimeout(() => { try { inp.focus(); } catch (_) {} }, 120);
+        const __isMob = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent || '');
+        if (!__isMob) setTimeout(() => { try { inp.focus(); } catch (_) {} }, 120);
       };
 
       const closeModal = () => {

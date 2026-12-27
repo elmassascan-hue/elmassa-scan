@@ -8539,7 +8539,7 @@
           }
           if (window.caches && typeof window.caches.keys === 'function') {
             window.caches.keys().then(keys => {
-              keys.forEach(k => { if (k.startsWith('almasa-cache-') && k !== 'almasa-cache-v300') caches.delete(k).catch(() => {}); });
+              keys.forEach(k => { if (k.startsWith('almasa-cache-') && k !== 'almasa-cache-v301') caches.delete(k).catch(() => {}); });
             }).catch(() => {});
           }
         } catch (_) {}
@@ -17126,7 +17126,11 @@
             applyFabPos(parseFloat(floatingFab.style.left) || 12, parseFloat(floatingFab.style.top) || (window.innerHeight - 100));
           }
         });
+        let fabDownPick = null;
         floatingFab.addEventListener('pointerdown', (e) => {
+          // v301: Capture exact clicked persona button BEFORE any pointer capture so Laziz & Zomba NEVER mix!
+          const hitBtn = e.target && e.target.closest ? e.target.closest('[data-fab-open]') : null;
+          fabDownPick = hitBtn ? hitBtn.getAttribute('data-fab-open') : null;
           fabDrag = true;
           fabMoved = false;
           const rect = floatingFab.getBoundingClientRect();
@@ -17134,7 +17138,6 @@
           fabStartY = e.clientY;
           fabOrigL = rect.left;
           fabOrigT = rect.top;
-          try { floatingFab.setPointerCapture(e.pointerId); } catch (_) {}
         });
         floatingFab.addEventListener('pointermove', (e) => {
           if (!fabDrag) return;
@@ -17143,6 +17146,7 @@
           if (!fabMoved && Math.hypot(dxF, dyF) >= 6) {
             fabMoved = true;
             floatingFab.classList.add('is-dragging');
+            try { floatingFab.setPointerCapture(e.pointerId); } catch (_) {}
           }
           if (fabMoved) {
             applyFabPos(fabOrigL + dxF, fabOrigT + dyF);
@@ -17163,13 +17167,15 @@
         };
         floatingFab.addEventListener('pointerup', endFabDrag);
         floatingFab.addEventListener('pointercancel', endFabDrag);
-        // v298: Open directly with Laziz (right avatar) or Zomba (left avatar) inside trusted native 'click' gesture!
+        // v301: Open strictly Laziz (right) or Zomba (left) using native click target with pointerdown fallback
         floatingFab.addEventListener('click', (ev) => {
           if (fabSuppressClick) { fabSuppressClick = false; return; }
           const targetEl = ev.target && ev.target.closest ? ev.target.closest('[data-fab-open]') : null;
-          const pick = targetEl ? targetEl.getAttribute('data-fab-open') : 'auto';
+          let pick = targetEl ? targetEl.getAttribute('data-fab-open') : fabDownPick;
+          fabDownPick = null;
+          if (pick !== 'laziz' && pick !== 'zomba') return;
           resetCardPos();
-          openModal(pick === 'laziz' || pick === 'zomba' ? pick : null);
+          openModal(pick);
         });
       }
       if (closeBtn) closeBtn.addEventListener('click', closeModal);

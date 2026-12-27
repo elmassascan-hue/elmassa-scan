@@ -120,7 +120,7 @@
     body.staff-mode #lazizInlineSlot,
     body.admin-mode #lazizInlineSlot { display: none !important; }
     body.staff-mode #trackBookingForm,
-    body.admin-mode #trackBookingForm { grid-column: 1 / -1 !important; flex-direction: row !important; }
+    body.admin-mode #trackBookingForm { grid-column: 1 / -1 !important; flex-direction: row !important; max-width: 100% !important; width: 100% !important; }
     #lazizFloatingFab {
       user-select: none;
     }
@@ -1089,10 +1089,10 @@
         <i data-lucide="chevron-down" id="toggleTodayTrackIcon" class="hidden"></i>
         <div id="todayTrackBody">
           <!-- v303: Symmetrical 2-Column Mobile-First Bar — [لذيذ | اسأل | زومبا] Right | [استعلم عن فحصك + رقم الموبايل] Left -->
-          <div class="grid grid-cols-12 gap-1.5 sm:gap-2.5 items-stretch">
-            <div id="lazizInlineSlot" class="col-span-7 sm:col-span-6 min-w-0 flex">
+          <div class="grid grid-cols-12 gap-1.5 sm:flex sm:items-center sm:justify-between sm:gap-3">
+            <div id="lazizInlineSlot" class="col-span-7 sm:w-auto sm:shrink-0 min-w-0 flex">
               <div id="lazizFloatingFab" dir="rtl" role="group" aria-label="اسأل لذيذ أو زومبا — مساعدك الشخصي للحجز والاستفسار" title="اضغط على لذيذ (يمين) أو زومبا (شمال)"
-              class="w-full h-full flex flex-col items-center justify-center gap-1 px-2 py-2 rounded-2xl bg-gradient-to-l from-[#1B4D3E] via-emerald-700 to-teal-700 text-white shadow-sm border border-emerald-200/80">
+              class="w-full sm:w-auto sm:min-w-[260px] sm:max-w-[310px] h-full flex flex-col items-center justify-center gap-1 px-2 sm:px-4 py-1.5 sm:py-2 rounded-2xl sm:rounded-full bg-gradient-to-l from-[#1B4D3E] via-emerald-700 to-teal-700 text-white shadow-sm border border-emerald-200/80">
               <div class="flex items-center justify-center gap-1.5 sm:gap-2.5 w-full">
                 <button type="button" data-fab-open="laziz" aria-label="اسأل لذيذ" title="اضغط للتحدث مع لذيذ مباشرة"
                   class="inline-flex items-center gap-1 sm:gap-1.5 rounded-full focus:outline-none hover:scale-105 active:scale-95 transition-transform shrink-0">
@@ -1115,8 +1115,8 @@
               <span class="text-[8.5px] sm:text-[10px] font-bold text-emerald-100/95 border-t border-white/20 pt-0.5 w-[92%] text-center whitespace-nowrap select-none leading-tight">مساعدك الشخصي للحجز والاستفسار</span>
             </div>
             </div>
-            <form id="trackBookingForm" class="col-span-5 sm:col-span-6 min-w-0 flex flex-col justify-between gap-1.5">
-              <button type="submit" id="trackBookingBtn" class="relative w-full px-2 py-1.5 rounded-xl bg-brand-700 hover:bg-brand-800 text-white text-[10.5px] sm:text-xs font-extrabold transition flex items-center justify-center gap-1 whitespace-nowrap shadow-xs">
+            <form id="trackBookingForm" class="col-span-5 sm:flex-1 sm:max-w-[440px] min-w-0 flex flex-col sm:flex-row sm:items-center justify-between gap-1.5 sm:gap-2">
+              <button type="submit" id="trackBookingBtn" class="relative w-full sm:w-auto sm:px-4 sm:py-2 px-2 py-1.5 rounded-xl bg-brand-700 hover:bg-brand-800 text-white text-[10.5px] sm:text-xs font-extrabold transition flex items-center justify-center gap-1 shrink-0 whitespace-nowrap shadow-xs">
                 <i data-lucide="search" class="w-3.5 h-3.5 shrink-0"></i>
                 <span id="trackBookingBtnLabel">استعلم عن فحصك</span><span id="trackBookingNotifBadge" class="hidden absolute -top-2 -left-1.5 min-w-[18px] h-[18px] px-1 rounded-full bg-rose-600 text-white text-[10px] font-extrabold flex items-center justify-center border-2 border-white shadow-sm animate-pulse leading-none">0</span>
               </button>
@@ -8558,7 +8558,7 @@
           }
           if (window.caches && typeof window.caches.keys === 'function') {
             window.caches.keys().then(keys => {
-              keys.forEach(k => { if (k.startsWith('almasa-cache-') && k !== 'almasa-cache-v306') caches.delete(k).catch(() => {}); });
+              keys.forEach(k => { if (k.startsWith('almasa-cache-') && k !== 'almasa-cache-v307') caches.delete(k).catch(() => {}); });
             }).catch(() => {});
           }
         } catch (_) {}

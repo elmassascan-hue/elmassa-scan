@@ -3811,14 +3811,31 @@
             state.clients = Array.from(byPhone.values());
           }
           if (Array.isArray(data.inquiries)) {
-            // Make Google Sheets the single source of truth so deleting rows in the Sheet clears them in the app immediately (v194)
-            state.priceInquiries = data.inquiries.map(inq => ({
+            const remoteInqs = data.inquiries.map(inq => ({
               ...inq,
               phone: normalizeEgyptMobile(inq.phone) || String(inq.phone || '').trim(),
               total: Number(inq.total) || 0,
               exams: Array.isArray(inq.exams) ? inq.exams : []
-            })).sort((a, b) => String(b.timestamp || '').localeCompare(String(a.timestamp || '')));
+            }));
+            // v287: Keep freshly logged local inquiries (< 90s) that haven't finished writing to Google Sheets yet
+            const nowMs = Date.now();
+            const remoteIds = new Set(remoteInqs.map(x => String(x.id || '')).filter(Boolean));
+            const recentLocal = (Array.isArray(state.priceInquiries) ? state.priceInquiries : []).filter(loc => {
+              if (!loc || !loc.timestamp) return false;
+              const ts = Date.parse(loc.timestamp);
+              if (!Number.isFinite(ts) || (nowMs - ts) > 90000) return false;
+              if (loc.id && remoteIds.has(String(loc.id))) return false;
+              const dupInRemote = remoteInqs.some(r =>
+                normalizeEgyptMobile(r.phone) === normalizeEgyptMobile(loc.phone) &&
+                r.eventType === loc.eventType &&
+                Math.abs((Date.parse(r.timestamp) || 0) - ts) < 15000
+              );
+              return !dupInRemote;
+            });
+            state.priceInquiries = [...recentLocal, ...remoteInqs]
+              .sort((a, b) => String(b.timestamp || '').localeCompare(String(a.timestamp || '')));
           }
+          if (typeof updateCheckPriceGuardBtn === 'function') updateCheckPriceGuardBtn();
           const _clientsTabEl = document.getElementById('tab-clients');
           if (_clientsTabEl && !_clientsTabEl.classList.contains('hidden') && typeof renderInquiriesDashboard === 'function') {
             renderInquiriesDashboard();
@@ -3957,74 +3974,114 @@
       }
 
       let __almasaLastModalitySig = '';
+      // v287: Build modality cards ONCE (never re-decode 8 base64 images on click) -> instant 0ms selection!
+      function syncModalityGridSelectionUI() {
+        const grid = document.getElementById('modalityGrid');
+        if (!grid) return;
+        const selList = Array.isArray(window.__almasaSelectedModalities)
+          ? window.__almasaSelectedModalities
+          : (selectedModality ? [selectedModality] : []);
+        __almasaLastModalitySig = selList.join('|');
+        grid.querySelectorAll('button[data-modality]').forEach(btn => {
+          const val = btn.getAttribute('data-modality');
+          const isSel = selList.includes(val);
+          const isEcho = val === 'إيكو';
+          const isSplit = val === 'رسم عصب' || isEcho;
+          const checkEl = btn.querySelector('[data-mod-check]');
+          const imgBox = btn.querySelector('[data-mod-imgbox]');
+          const subEl = btn.querySelector('[data-mod-sub]');
+
+          if (isSplit) {
+            btn.className = `relative px-1 py-1.5 sm:p-2 rounded-xl sm:rounded-2xl border-2 text-center flex flex-col items-center justify-center gap-0.5 sm:gap-1.5 transition-colors active:scale-[0.97] ${
+              isSel
+                ? (isEcho ? 'border-teal-700 bg-gradient-to-br from-teal-700 to-teal-600 text-white shadow-md' : 'border-brand-700 bg-gradient-to-br from-brand-700 to-brand-600 text-white shadow-md')
+                : (isEcho ? 'border-slate-200 bg-white text-slate-800 hover:border-teal-400 hover:shadow-sm' : 'border-slate-200 bg-white text-slate-800 hover:border-brand-400 hover:shadow-sm')
+            }`;
+            if (imgBox) {
+              imgBox.className = isEcho
+                ? `w-full h-8 sm:h-16 rounded-lg ${isSel ? 'bg-white/95 shadow-sm' : 'bg-teal-50 border border-teal-100'} p-0.5 flex items-center justify-center overflow-hidden`
+                : `w-full h-8 sm:h-16 rounded-lg bg-white p-0.5 flex items-center justify-center overflow-hidden ${isSel ? 'shadow-sm' : 'border border-slate-100'}`;
+            }
+            if (subEl) {
+              subEl.className = `text-[8px] sm:text-[9.5px] font-semibold leading-none ${isSel ? (isEcho ? 'text-teal-100' : 'text-sky-100') : 'text-slate-400'}`;
+            }
+          } else {
+            btn.className = `relative px-1.5 py-1 sm:p-3 rounded-xl sm:rounded-2xl border-2 text-center flex flex-col items-center gap-0.5 sm:gap-1.5 transition-colors active:scale-[0.97] ${
+              isSel
+                ? 'border-brand-700 bg-gradient-to-br from-brand-700 to-brand-600 text-white shadow-md'
+                : 'border-slate-200 bg-white text-slate-800 hover:border-brand-400 hover:shadow-sm'
+            }`;
+            if (imgBox) {
+              imgBox.className = `w-full h-9 sm:h-24 rounded-lg sm:rounded-xl bg-white p-0.5 sm:p-1 flex items-center justify-center overflow-hidden ${isSel ? 'shadow-sm' : 'border border-slate-100'}`;
+            }
+            if (subEl) {
+              subEl.className = `text-[8.5px] sm:text-[10px] font-semibold leading-none pb-0.5 ${isSel ? 'text-sky-100' : 'text-slate-400'}`;
+            }
+          }
+          if (checkEl) {
+            checkEl.classList.toggle('hidden', !isSel);
+            checkEl.classList.toggle('flex', isSel);
+          }
+        });
+      }
+
       function renderModalityGrid(force) {
         const grid = document.getElementById('modalityGrid');
         if (!grid) return;
         const _curSel = Array.isArray(window.__almasaSelectedModalities) ? window.__almasaSelectedModalities : (selectedModality ? [selectedModality] : []);
         const _modSig = _curSel.join('|');
-        if (!force && grid.childElementCount > 0 && _modSig === __almasaLastModalitySig) return;
-        __almasaLastModalitySig = _modSig;
+        if (!force && grid.dataset.built === '1') {
+          if (_modSig !== __almasaLastModalitySig) syncModalityGridSelectionUI();
+          return;
+        }
+        grid.dataset.built = '1';
         grid.innerHTML = MODALITIES.map(m => {
           const isDisabled = Boolean(m.disabled);
-          const _selList = Array.isArray(window.__almasaSelectedModalities) ? window.__almasaSelectedModalities : (selectedModality ? [selectedModality] : []);
-          const isSelected = !isDisabled && _selList.includes(m.label);
           if (m.label === 'رسم عصب') {
-            const emgSel = _selList.includes('رسم عصب');
-            const echoSel = _selList.includes('إيكو');
             return `
             <div class="grid grid-cols-2 gap-1.5 h-full min-h-[76px] sm:min-h-[146px]">
               <button type="button" data-modality="رسم عصب"
-                class="relative px-1 py-1.5 sm:p-2 rounded-xl sm:rounded-2xl border-2 text-center flex flex-col items-center justify-center gap-0.5 sm:gap-1.5 transition-all active:scale-[0.97] ${
-                  emgSel
-                    ? 'border-brand-700 bg-gradient-to-br from-brand-700 to-brand-600 text-white shadow-md'
-                    : 'border-slate-200 bg-white text-slate-800 hover:border-brand-400 hover:shadow-sm'
-                }">
-                ${emgSel ? `<span class="absolute top-1 left-1 z-10 w-3.5 h-3.5 sm:w-4 sm:h-4 rounded-full bg-white text-brand-700 flex items-center justify-center shadow-xs"><i data-lucide="check" class="w-3 h-3"></i></span>` : ''}
-                <div class="w-full h-8 sm:h-16 rounded-lg bg-white p-0.5 flex items-center justify-center overflow-hidden ${emgSel ? 'shadow-sm' : 'border border-slate-100'}">
-                  ${m.img ? `<img src="${m.img}" alt="رسم عصب" class="w-full h-full object-contain">` : `<i data-lucide="zap" class="w-5 h-5 text-brand-700"></i>`}
+                class="relative px-1 py-1.5 sm:p-2 rounded-xl sm:rounded-2xl border-2 text-center flex flex-col items-center justify-center gap-0.5 sm:gap-1.5 transition-colors active:scale-[0.97] border-slate-200 bg-white text-slate-800 hover:border-brand-400 hover:shadow-sm">
+                <span data-mod-check class="hidden absolute top-1 left-1 z-10 w-3.5 h-3.5 sm:w-4 sm:h-4 rounded-full bg-white text-brand-700 items-center justify-center shadow-xs"><i data-lucide="check" class="w-3 h-3"></i></span>
+                <div data-mod-imgbox class="w-full h-8 sm:h-16 rounded-lg bg-white p-0.5 flex items-center justify-center overflow-hidden border border-slate-100">
+                  ${m.img ? `<img src="${m.img}" alt="رسم عصب" decoding="async" class="w-full h-full object-contain">` : `<i data-lucide="zap" class="w-5 h-5 text-brand-700"></i>`}
                 </div>
                 <span class="font-extrabold text-[10px] sm:text-xs leading-tight whitespace-nowrap">رسم عصب</span>
-                <span class="text-[8px] sm:text-[9.5px] font-semibold leading-none ${emgSel ? 'text-sky-100' : 'text-slate-400'}">NCS</span>
+                <span data-mod-sub class="text-[8px] sm:text-[9.5px] font-semibold leading-none text-slate-400">NCS</span>
               </button>
               <button type="button" data-modality="إيكو"
-                class="relative px-1 py-1.5 sm:p-2 rounded-xl sm:rounded-2xl border-2 text-center flex flex-col items-center justify-center gap-0.5 sm:gap-1.5 transition-all active:scale-[0.97] ${
-                  echoSel
-                    ? 'border-teal-700 bg-gradient-to-br from-teal-700 to-teal-600 text-white shadow-md'
-                    : 'border-slate-200 bg-white text-slate-800 hover:border-teal-400 hover:shadow-sm'
-                }">
-                ${echoSel ? `<span class="absolute top-1 left-1 z-10 w-3.5 h-3.5 sm:w-4 sm:h-4 rounded-full bg-white text-teal-700 flex items-center justify-center shadow-xs"><i data-lucide="check" class="w-3 h-3"></i></span>` : ''}
-                <div class="w-full h-8 sm:h-16 rounded-lg ${echoSel ? 'bg-white/95 shadow-sm' : 'bg-teal-50 border border-teal-100'} p-0.5 flex items-center justify-center overflow-hidden">
+                class="relative px-1 py-1.5 sm:p-2 rounded-xl sm:rounded-2xl border-2 text-center flex flex-col items-center justify-center gap-0.5 sm:gap-1.5 transition-colors active:scale-[0.97] border-slate-200 bg-white text-slate-800 hover:border-teal-400 hover:shadow-sm">
+                <span data-mod-check class="hidden absolute top-1 left-1 z-10 w-3.5 h-3.5 sm:w-4 sm:h-4 rounded-full bg-white text-teal-700 items-center justify-center shadow-xs"><i data-lucide="check" class="w-3 h-3"></i></span>
+                <div data-mod-imgbox class="w-full h-8 sm:h-16 rounded-lg bg-teal-50 border border-teal-100 p-0.5 flex items-center justify-center overflow-hidden">
                   <i data-lucide="heart-pulse" class="w-6 h-6 sm:w-8 sm:h-8 text-teal-600"></i>
                 </div>
                 <span class="font-extrabold text-[10px] sm:text-xs leading-tight whitespace-nowrap">إيكو</span>
-                <span class="text-[8px] sm:text-[9.5px] font-semibold leading-none ${echoSel ? 'text-teal-100' : 'text-slate-400'}">Echo</span>
+                <span data-mod-sub class="text-[8px] sm:text-[9.5px] font-semibold leading-none text-slate-400">Echo</span>
               </button>
             </div>`;
           }
           return `
             <button type="button" ${isDisabled ? 'disabled aria-disabled="true"' : `data-modality="${escapeHtml(m.label)}"`}
-              class="relative px-1.5 py-1 sm:p-3 rounded-xl sm:rounded-2xl border-2 text-center flex flex-col items-center gap-0.5 sm:gap-1.5 transition-all ${
+              class="relative px-1.5 py-1 sm:p-3 rounded-xl sm:rounded-2xl border-2 text-center flex flex-col items-center gap-0.5 sm:gap-1.5 transition-colors ${
                 isDisabled
                   ? 'border-slate-200 bg-slate-50 text-slate-400 cursor-not-allowed opacity-80'
-                  : isSelected
-                    ? 'border-brand-700 bg-gradient-to-br from-brand-700 to-brand-600 text-white shadow-md active:scale-[0.97]'
-                    : 'border-slate-200 bg-white text-slate-800 hover:border-brand-400 hover:shadow-sm active:scale-[0.97]'
+                  : 'border-slate-200 bg-white text-slate-800 hover:border-brand-400 hover:shadow-sm active:scale-[0.97]'
               }">
               ${isDisabled && m.badge ? `
                 <span class="absolute top-1 left-1 sm:top-2 sm:left-2 z-10 px-1.5 sm:px-2 py-0.5 rounded-full bg-amber-500 text-white text-[8px] sm:text-[9px] font-extrabold tracking-wider shadow-xs uppercase">${escapeHtml(m.badge)}</span>
               ` : ''}
-              ${isSelected ? `
-                <span class="absolute top-1 left-1 sm:top-2 sm:left-2 z-10 w-4 h-4 sm:w-5 sm:h-5 rounded-full bg-white text-brand-700 flex items-center justify-center shadow-xs">
+              ${!isDisabled ? `
+                <span data-mod-check class="hidden absolute top-1 left-1 sm:top-2 sm:left-2 z-10 w-4 h-4 sm:w-5 sm:h-5 rounded-full bg-white text-brand-700 items-center justify-center shadow-xs">
                   <i data-lucide="check" class="w-3.5 h-3.5"></i>
                 </span>
               ` : ''}
-              <div class="w-full h-9 sm:h-24 rounded-lg sm:rounded-xl bg-white p-0.5 sm:p-1 flex items-center justify-center overflow-hidden ${isSelected ? 'shadow-sm' : 'border border-slate-100'} ${isDisabled ? 'grayscale opacity-70' : ''}">
+              <div data-mod-imgbox class="w-full h-9 sm:h-24 rounded-lg sm:rounded-xl bg-white p-0.5 sm:p-1 flex items-center justify-center overflow-hidden border border-slate-100 ${isDisabled ? 'grayscale opacity-70' : ''}">
                 ${m.img
-                  ? `<img src="${m.img}" alt="${escapeHtml(m.label)}" class="w-full h-full object-contain">`
+                  ? `<img src="${m.img}" alt="${escapeHtml(m.label)}" decoding="async" class="w-full h-full object-contain">`
                   : `<i data-lucide="${m.icon}" class="w-7 h-7 text-brand-700"></i>`}
               </div>
               <span class="font-extrabold text-[10.5px] sm:text-sm leading-tight">${escapeHtml(m.label)}</span>
-              <span class="text-[8.5px] sm:text-[10px] font-semibold leading-none pb-0.5 ${isSelected ? 'text-sky-100' : 'text-slate-400'}">${escapeHtml(m.sub)}</span>
+              <span data-mod-sub class="text-[8.5px] sm:text-[10px] font-semibold leading-none pb-0.5 text-slate-400">${escapeHtml(m.sub)}</span>
             </button>
           `;
         }).join('');
@@ -4032,29 +4089,37 @@
         if (!Array.isArray(window.__almasaSelectedModalities)) {
           window.__almasaSelectedModalities = [];
         }
-        grid.querySelectorAll('[data-modality]').forEach(btn => {
-          btn.addEventListener('click', () => {
+        if (grid.dataset.clickWired !== '1') {
+          grid.dataset.clickWired = '1';
+          grid.addEventListener('click', (ev) => {
+            const btn = ev.target && ev.target.closest ? ev.target.closest('button[data-modality]') : null;
+            if (!btn || btn.disabled) return;
             const val = btn.getAttribute('data-modality');
             if (!Array.isArray(window.__almasaSelectedModalities)) window.__almasaSelectedModalities = [];
             const arr = window.__almasaSelectedModalities;
             const i = arr.indexOf(val);
-            if (i >= 0) {
-              arr.splice(i, 1);
-            } else {
-              arr.push(val);
-            }
+            if (i >= 0) arr.splice(i, 1);
+            else arr.push(val);
             selectedModality = arr[0] || '';
-            renderModalityGrid();
-            renderSuggestedTimeSlots();
-            updateBookingSummary();
-            if (typeof window.__almasaRefreshPerExamTabs === 'function') window.__almasaRefreshPerExamTabs();
-            const manualInput = document.getElementById('manualExamName');
-            const sugBox = document.getElementById('manualExamSuggestions');
-            if (manualInput && sugBox && (manualInput.value.trim() || !sugBox.classList.contains('hidden'))) {
-              renderManualExamSuggestions();
-            }
+            // Instant 0ms visual toggle — zero DOM rebuild, zero image re-decode!
+            syncModalityGridSelectionUI();
+            // Defer secondary updates to next frame so tap response feels instantaneous
+            requestAnimationFrame(() => {
+              const step2El = document.getElementById('bookingStep2');
+              if (step2El && !step2El.classList.contains('hidden')) {
+                renderSuggestedTimeSlots();
+              }
+              updateBookingSummary();
+              if (typeof window.__almasaRefreshPerExamTabs === 'function') window.__almasaRefreshPerExamTabs();
+              const manualInput = document.getElementById('manualExamName');
+              const sugBox = document.getElementById('manualExamSuggestions');
+              if (manualInput && sugBox && (manualInput.value.trim() || !sugBox.classList.contains('hidden'))) {
+                renderManualExamSuggestions();
+              }
+            });
           });
-        });
+        }
+        syncModalityGridSelectionUI();
         refreshIcons();
       }
 
@@ -5419,8 +5484,9 @@
           renderWeekdayChips();
           renderSuggestedTimeSlots();
         }
-        if (currentBookingStep === 3 && typeof autoFillBookingFromActivePatient === 'function') {
-          autoFillBookingFromActivePatient();
+        if (currentBookingStep === 3) {
+          if (typeof autoFillBookingFromActivePatient === 'function') autoFillBookingFromActivePatient();
+          if (typeof updateCheckPriceGuardBtn === 'function') updateCheckPriceGuardBtn();
         }
         updateWizardFooter();
         if (doScroll !== false) {
@@ -6503,6 +6569,7 @@
         }
 
         if (typeof renderInquiriesDashboard === 'function') renderInquiriesDashboard();
+        if (typeof updateCheckPriceGuardBtn === 'function') updateCheckPriceGuardBtn();
       }
 
       let activeClientsSubTab = 'loyalty';
@@ -8451,7 +8518,7 @@
           }
           if (window.caches && typeof window.caches.keys === 'function') {
             window.caches.keys().then(keys => {
-              keys.forEach(k => { if (k.startsWith('almasa-cache-') && k !== 'almasa-cache-v286') caches.delete(k).catch(() => {}); });
+              keys.forEach(k => { if (k.startsWith('almasa-cache-') && k !== 'almasa-cache-v287') caches.delete(k).catch(() => {}); });
             }).catch(() => {});
           }
         } catch (_) {}
@@ -8483,15 +8550,35 @@
         `;
       }
 
+      // v287: Live current-month 3-strike price/cancel guard (Patients only; never blocks Staff/Admin)
+      function isPatientPriceBlockedThisMonth(rawPhone) {
+        const isStaffOrAdmin = (typeof isStaffAuthorized === 'function' && isStaffAuthorized()) || !!isStaffMode;
+        if (isStaffOrAdmin) return false;
+        const phoneNorm = normalizeEgyptMobile(rawPhone || '');
+        if (!phoneNorm) return false;
+        const curMonth = getTodayISO().slice(0, 7); // YYYY-MM
+        const hasConfirmedThisMonth = (state.bookings || []).some(b => {
+          if (!b || b.status !== 'confirmed') return false;
+          if (normalizeEgyptMobile(b.customerPhone) !== phoneNorm) return false;
+          const bMonth = String(b.date || b.createdAt || '').slice(0, 7);
+          return bMonth === curMonth;
+        });
+        if (hasConfirmedThisMonth) return false;
+        const monthInqs = (state.priceInquiries || []).filter(i => {
+          if (!i || normalizeEgyptMobile(i.phone) !== phoneNorm) return false;
+          const iMonth = String(i.timestamp || '').slice(0, 7);
+          return !iMonth || iMonth === curMonth;
+        });
+        const priceChecks = monthInqs.filter(i => i.eventType !== 'cancelled').length;
+        const cancelStrikes = monthInqs.filter(i => i.eventType === 'cancelled').length;
+        return priceChecks >= 3 || cancelStrikes >= 3;
+      }
+
       function updateCheckPriceGuardBtn() {
         const btn = document.getElementById('checkPriceBtn');
         if (!btn) return;
         const phoneNorm = normalizeEgyptMobile(document.getElementById('customerPhone')?.value || (getSavedActivePatient()?.phone || ''));
-        const bookedPhones = new Set((state.bookings || []).filter(b => b.status !== 'cancelled' && b.status !== 'ملغي').map(b => normalizeEgyptMobile(b.customerPhone)));
-        const checks = phoneNorm
-          ? (state.priceInquiries || []).filter(i => i.eventType !== 'cancelled' && normalizeEgyptMobile(i.phone) === phoneNorm).length
-          : 0;
-        const blocked = !!(phoneNorm && checks >= 3 && !bookedPhones.has(phoneNorm));
+        const blocked = isPatientPriceBlockedThisMonth(phoneNorm);
         btn.setAttribute('data-wa-guard', blocked ? '1' : '0');
         if (blocked) {
           btn.className = 'px-2 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:scale-[0.98] text-white font-extrabold text-xs sm:text-sm shadow-sm flex items-center justify-center gap-1.5 transition whitespace-nowrap overflow-hidden';
@@ -8502,13 +8589,27 @@
         }
         refreshIcons();
       }
+      window.__almasaUpdateCheckPriceGuardBtn = updateCheckPriceGuardBtn;
+      window.__almasaLogDraftCancel = (reasonText) => {
+        const isStaffOrAdmin = (typeof isStaffAuthorized === 'function' && isStaffAuthorized()) || !!isStaffMode;
+        if (isStaffOrAdmin) return;
+        const items = typeof getCurrentBookingExams === 'function' ? getCurrentBookingExams() : [];
+        const nameVal = String(document.getElementById('customerName')?.value || (getSavedActivePatient()?.name || '')).trim();
+        const phoneVal = normalizeEgyptMobile(document.getElementById('customerPhone')?.value || (getSavedActivePatient()?.phone || ''));
+        const ageVal = String(document.getElementById('customerAge')?.value || (getSavedActivePatient()?.age || '')).trim();
+        if (items.length > 0 && (isValidEgyptMobile(phoneVal) || nameVal.length >= 2)) {
+          logPriceInquiry('cancelled', items, { name: nameVal, phone: phoneVal, age: ageVal, reason: reasonText || 'إلغاء قبل إتمام الحجز' });
+        }
+      };
 
       function openPriceModal() {
-        const guardBtn = document.getElementById('checkPriceBtn');
-        if (guardBtn && guardBtn.getAttribute('data-wa-guard') === '1') {
+        updateCheckPriceGuardBtn();
+        const livePhone = normalizeEgyptMobile(document.getElementById('customerPhone')?.value || (getSavedActivePatient()?.phone || ''));
+        if (isPatientPriceBlockedThisMonth(livePhone)) {
           const items = getCurrentBookingExams();
           const names = items.map(x => x.name).join('، ') || selectedModality;
           const waMsg = `مرحباً ${state.settings.centerName}، أريد معرفة سعر وحجز: ${names}`;
+          showToast('تجاوزت الحد الشهري للاستعلام بدون حجز (3 مرات) — جاري التحويل لواتساب المركز');
           openWhatsappUrl(buildWhatsappLink(state.settings.whatsapp, waMsg));
           return;
         }
@@ -8604,6 +8705,9 @@
       }
 
       document.getElementById('checkPriceBtn').addEventListener('click', openPriceModal);
+      document.getElementById('customerPhone')?.addEventListener('input', () => {
+        if (typeof updateCheckPriceGuardBtn === 'function') updateCheckPriceGuardBtn();
+      });
       document.getElementById('priceModalCloseBtn').addEventListener('click', closePriceModal);
       document.getElementById('priceModal').addEventListener('click', (e) => {
         if (e.target.id === 'priceModal') closePriceModal();
@@ -16165,7 +16269,7 @@
 
       <!-- Quick Chips (Wrapped cleanly inside frame — zero clipping, zero horizontal scrollbar) -->
       <div class="px-3.5 py-2.5 bg-white border-t border-slate-100 flex flex-wrap items-center justify-center gap-1.5 shrink-0">
-        <button type="button" data-sa-q="عايز أعرف سعر فحص" class="sa-chip px-3 py-1.5 rounded-full bg-sky-50 hover:bg-sky-100 border border-sky-200 text-sky-900 text-[11px] font-extrabold transition">سعر فحص</button>
+        <button type="button" data-sa-q="إيه الفحوصات المتاحة عندكم" class="sa-chip px-3 py-1.5 rounded-full bg-sky-50 hover:bg-sky-100 border border-sky-200 text-sky-900 text-[11px] font-extrabold transition">الفحوصات المتاحة</button>
         <button type="button" data-sa-q="مواعيد العمل والعنوان" class="sa-chip px-3 py-1.5 rounded-full bg-slate-100 hover:bg-slate-200 border border-slate-200 text-slate-800 text-[11px] font-extrabold transition">المواعيد والعنوان</button>
         <button type="button" data-sa-q="شركات التأمين المتعاقد معاها" class="sa-chip px-3 py-1.5 rounded-full bg-amber-50 hover:bg-amber-100 border border-amber-200 text-amber-900 text-[11px] font-extrabold transition">شركات التأمين</button>
         <button type="button" data-sa-q="تحضيرات الفحوصات" class="sa-chip px-3 py-1.5 rounded-full bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 text-indigo-900 text-[11px] font-extrabold transition">التحضيرات</button>
@@ -16329,7 +16433,7 @@
 
       const buildSmartReply = (rawText) => {
         const q = normAr(rawText);
-        if (!q) return 'اتفضل اكتب استفسارك وأنا هساعدك فوراً.';
+        if (!q) return 'أيوة يا فندم، لذيذ تحت أمرك! اكتبلي سؤالك أو اضغط الميكروفون وكلمني وسيبلي الطلعة دي.';
 
         const companies = getInsuranceCompanies();
         const isInsuranceIntent = /(تامين|تعاقد|متعاقد|شركه|شركات|نقابه|كارنيه|بتقبلوا|بتقبل|تحويل|تبع)/.test(q);
@@ -16338,42 +16442,52 @@
         const insMatches = findMatchingInsuranceCompanies(q, companies);
         if (insMatches.length > 0 && !q.includes('شركات التامين')) {
           const listHtml = insMatches.slice(0, 6).map(c => `<div class="bg-emerald-50 border border-emerald-200 rounded-lg px-2.5 py-1 text-emerald-950 font-extrabold text-[11.5px]">✅ ${esc(c)}</div>`).join('');
-          return `<div>نعم، متعاقدين معاها في <strong>مركز الماسة للأشعة</strong> 🎉</div>
+          return `<div>عيوني ليك! دورتلك في السيستم بتاعنا ولقيناها متعاقدة معانا فعلاً في <strong>مركز الماسة للأشعة</strong> 🎉</div>
                   <div class="space-y-1 mt-1">${listHtml}</div>
-                  <div class="text-[11px] text-slate-600 mt-1">أحضر الكارنيه والروشتة/التحويل، وفريق الاستقبال هيأكد معاك قيمة هامش المساهمة (إن وجد) عند تأكيد الموعد.</div>`;
+                  <div class="text-[11px] text-slate-600 mt-1">هات معاك بس الكارنيه والروشتة أو جواب التحويل، وهنا في الاستقبال هنظبطلك الدنيا ونقولك لو فيه أي نسبة تحمل.</div>`;
         }
         if (isInsuranceIntent) {
           const isGeneralListAsk = /(ايه الشركات|شركات التامين|قائمه الشركات|كل الشركات|الشركات المتعاقده|متعاقدين مع مين|مين الشركات)/.test(q) || q.split(' ').length <= 2;
           if (isGeneralListAsk) {
-            const previewList = companies.slice(0, 10).map(c => esc(c)).join(' • ');
-            return `<div>نتعاقد مع <strong>${companies.length || 41} جهة وشركة تأمين</strong>، منها: ${previewList}${companies.length > 10 ? ' ...وغيرها' : ''}.</div>
-                    <div>اكتب لي اسم شركتك أو نقابتك بالظبط وهتأكدلك من قاعدة البيانات فوراً!</div>`;
+            const previewList = companies.slice(0, 10).map(c => esc(c)).join('، ');
+            return `<div>إحنا متعاقدين مع <strong>${companies.length || 41} شركة تأمين ونقابة</strong>، زي ${previewList}${companies.length > 10 ? ' وغيرهم كتير' : ''}.</div>
+                    <div>قولي بس اسم شركتك أو نقابتك إيه وأنا أفتّشلك في السيستم دلوقتي حالاً!</div>`;
           }
-          return `<div>بحثت في قائمة الجهات المتعاقدة المسجلة حالياً (<strong>${companies.length || 41} شركة وجهة</strong>) وملاقيتش اسم مطابق لـ «<strong>${esc(rawText.trim())}</strong>».</div>
-                  <div class="text-[11px] text-slate-700 mt-1">ممكن تكون مسجلة باسم مختلف شوية أو اتضافت حديثاً — اضغط <strong>«تحويل استفساري مباشرة لواتساب المركز»</strong> تحت وفريق الاستقبال يأكدلك في ثواني.</div>`;
+          return `<div>قلّبتلك السيستم بتاع التعاقدات يمين وشمال ومش لاقي اسم «<strong>${esc(rawText.trim())}</strong>» بالظبط — ممكن تكون متسجلة باسم تاني شوية أو لسه مضافة جديد.</div>
+                  <div class="text-[11px] text-slate-700 mt-1">ابعتلنا على واتساب المركز من الزرار اللي تحت وهنأكدلك في ثواني ومفيش أي تعب.</div>`;
         }
 
-        // 2) Hours / Days (incl. Friday/weekend) / Address / Phone
+        // 2) STRICT NO-PRICES RULE: Playful, respectful Laziz redirect
+        const isPriceAsk = /(سعر|اسعار|الاسعار|بكام|بكم|كام|تكلف|تمن|ثمن|فلوس|حسابه|حسابها)/.test(q);
+        if (isPriceAsk) {
+          return `<div>بالنسبة للأسعار، السيستم عندي مانعني أفتي فيها 😅 عشان السعر بيفرق حسب نوع الفحص ولو فيه صبغة أو تعاقد!</div>
+                  <div class="text-[11px] text-slate-700 mt-1">عشان تاخد السعر الصح بالظبط، ابعتلنا على واتساب المركز من الزرار اللي تحت وهنرد عليك فوراً، أو اضغط على زرار <strong>«معرفة السعر»</strong> وإنت بتحجز.</div>`;
+        }
+
+        // 3) Available modalities overview
+        if (/(الفحوصات المتاحه|ايه الفحوصات|بتعملوا ايه|عندكم اشعه ايه|انواع الاشعه)/.test(q)) {
+          return `<div>عندنا في <strong>مركز الماسة للأشعة</strong> كل حاجة تطمّن بيها على صحتك: الرنين المغناطيسي المفتوح، والأشعة المقطعية، والأشعة العادية، والسونار والدوبلر، والإيكو على القلب، ورسم العصب والعضلات، والماموجرام.</div>
+                  <div class="text-[11px] text-slate-600 mt-1">قولي بس عايز تطمّن على إيه وسيب الباقي على لذيذ!</div>`;
+        }
+
+        // 4) Hours / Days / Address / Phone
         if (/(عنوان|مكان|فين|مواعيد|ميعاد العمل|ساعات|شغالين|بتشتغل|تشتغل|فاتحين|بتفتح|بتقفل|اجاز|جمعه|السبت|الاحد|الاتنين|الاثنين|الثلاثاء|التلات|الاربعاء|الاربع|الخميس|رقم|تليفون|موبايل|واتس)/.test(q)) {
           const isFri = q.includes('جمعه');
           const lead = isFri
-            ? `<div>✅ <strong>نعم، مركز الماسة للأشعة يعمل يوم الجمعة</strong> أيضاً ضمن مواعيده اليومية.</div>`
-            : `<div><strong>مركز الماسة للأشعة — الإسماعيلية</strong></div>`;
+            ? `<div>أيوة طبعاً يا فندم، إحنا <strong>شغالين يوم الجمعة عادي</strong>، الدنيا عندنا شغالة على طول لخدمتك!</div>`
+            : `<div>تنوّرنا في أي وقت في <strong>مركز الماسة للأشعة</strong>!</div>`;
           return `${lead}
-                  <div>🕐 <strong>مواعيد العمل:</strong> يومياً من 10:00 ص حتى 11:00 م</div>
-                  <div>⚡ <strong>رسم العصب والعضلات:</strong> الأربعاء 9:00 ص • <strong>الإيكو:</strong> الخميس 10:00 ص (بتنسيق المركز)</div>
-                  <div>📍 <strong>العنوان:</strong> الإسماعيلية، حي أول، شارع التحرير</div>
-                  <div>📞 <strong>للتواصل والواتساب:</strong> <span dir="ltr" class="font-extrabold">01002915573</span></div>`;
+                  <div>مواعيدنا كل يوم من <strong>10 الصبح لحد 11 بالليل</strong>، ومكاننا في <strong>الإسماعيلية، حي أول، شارع التحرير</strong>.</div>
+                  <div class="text-[11px] text-slate-700">بس خلي في بالك إن رسم العصب والعضلات بيكون الأربعاء 9 الصبح، والإيكو الخميس 10 الصبح بحجز مسبق. وده رقمنا للتليفون والواتساب: <span dir="ltr" class="font-extrabold">01002915573</span></div>`;
         }
 
-        // 3) Symptoms / "أعمل أشعة إيه؟" — WHOLE-WORD match only (never hijack words starting with "الم..." like المواني/المهندسين!)
-        const hasModalityWord = /(رنين|mri|مقطع|ct|سونار|دوبلر|عاديه|اكس راي|x ray|ايكو|رسم عصب|رسم عضلات|مامو|ثدي)/.test(q);
+        // 5) Symptoms / "أعمل أشعة إيه؟" — respectful & caring
+        const hasModalityWord = /(رنين|رنه|مقطع|سونار|دوبلر|عاديه|ايكو|رسم عصب|رسم عضلات|مامو|ثدي)/.test(q);
         const symptomWords = ['الم', 'الام', 'وجع', 'تعب', 'تعبان', 'تورم', 'ورم', 'كسر', 'مكسور', 'التهاب', 'صداع', 'دوخه', 'تنميل', 'حرقان', 'نزيف', 'انتفاخ', 'امساك', 'مغص'];
         const isSymptomOrUnsure = hasWholeWord(q, symptomWords) || /(اعمل اشعه ايه|ايه الاشعه|انهي اشعه|اي اشعه|تنصحني|ممكن اعمل|مش عارف اعمل)/.test(q);
         if (isSymptomOrUnsure && !hasModalityWord) {
-          return `<div>سلامتك وألف سلامة عليك 🙏</div>
-                  <div>عشان أساعدك صح: <strong>هل معاك وصفة طبية (روشتة) أو دكتور محدد لك نوع الأشعة؟</strong></div>
-                  <div class="text-[11px] text-slate-700 mt-1">اختيار الفحص الأنسب (<strong>أشعة عادية</strong>، <strong>أشعة مقطعية</strong>، <strong>رنين مغناطيسي</strong>، أو <strong>سونار</strong>) بيعتمد على تقييم الطبيب المعالج للحالة — ومش بنقدر نحدد نوع الفحص بدون كشف أو توجيه طبي.</div>
+          return `<div>ألف سلامة عليك يا فندم، إن شاء الله تبقى زي الفل 🙏</div>
+                  <div>بص أنا شاطر آه، بس في الطب الدكتور هو اللي بيحدد الأشعة الصح بعد الكشف! لو معاك روشتة أو الدكتور قالك على نوع معين اختاره من تحت أو اكتبهولي وأنا معاك:</div>
                   <div class="flex flex-wrap gap-1.5 mt-2">
                     <button type="button" data-sa-inline-q="رنين مغناطيسي" class="sa-inline-chip px-2.5 py-1 rounded-xl bg-sky-50 hover:bg-sky-100 border border-sky-200 text-sky-900 text-[11px] font-extrabold transition">رنين مغناطيسي</button>
                     <button type="button" data-sa-inline-q="أشعة مقطعية" class="sa-inline-chip px-2.5 py-1 rounded-xl bg-slate-100 hover:bg-slate-200 border border-slate-200 text-slate-800 text-[11px] font-extrabold transition">أشعة مقطعية</button>
@@ -16382,59 +16496,51 @@
                   </div>`;
         }
 
-        // 4) Results / Reports / Turnaround
-        if (/(نتيج|تقرير|استلام|تستلم|هستلم|تطلع امتي|بتطلع|بعد قد ايه|فيلم|اسطوان|cd|pdf)/.test(q)) {
-          return `<div><strong>استلام التقارير والنتائج:</strong></div>
-                  <div>• يتم تسليم الصور والتقرير بعد مراجعة استشاري الأشعة (توقيت الاستلام يختلف حسب نوع الفحص — الأشعة العادية والسونار غالباً نفس اليوم، والرنين والمقطعية حسب الأولوية وتأكيد الاستقبال).</div>
-                  <div>• لمتابعة حالة تقريرك مباشرة، اضغط <strong>«تحويل استفساري مباشرة لواتساب المركز»</strong> تحت.</div>`;
+        // 6) Results / Reports / Turnaround
+        if (/(نتيج|تقرير|استلام|تستلم|هستلم|تطلع امتي|بتطلع|بعد قد ايه|فيلم|اسطوان)/.test(q)) {
+          return `<div>بخصوص النتيجة والتقرير، الأشعة العادية والسونار غالباً بتستلمهم في نفس اليوم، أما الرنين والمقطعية فالاستقبال بيقولك على ميعاد الاستلام بالظبط بعد ما استشاري الأشعة يراجعهم.</div>
+                  <div class="text-[11px] text-slate-700 mt-1">ولو عايز تطمّن على تقريرك دلوقتي، ابعتلنا على واتساب المركز من تحت وهنرد عليك على طول.</div>`;
         }
 
-        // 5) Open vs Closed MRI / Claustrophobia / Weight
+        // 7) Open vs Closed MRI / Claustrophobia / Weight
         if (/(رنين مفتوح|رنين مغلق|خوف|فوبيا|ضيق|وزن)/.test(q)) {
-          return `<div><strong>جهاز الرنين المغناطيسي في مركز الماسة:</strong></div>
-                  <div>• يتوفر حالياً جهاز <strong>الرنين المفتوح (Open MRI)</strong> — مريح جداً لمن يعانون من رهبة الأماكن المغلقة أو كبار السن والأطفال.</div>
-                  <div>• جهاز الرنين المغلق <strong>قريباً (Coming Soon)</strong>.</div>`;
+          return `<div>مفيش أي قلق خالص، الدنيا لذيذة وبسيطة! عندنا جهاز <strong>الرنين المغناطيسي المفتوح</strong>، مريح جداً ومناسب لأي حد بيقلق من الأماكن المغلقة وكمان لكبار السن والأطفال، وقريب بإذن الله هيكون عندنا الرنين المغلق كمان.</div>`;
         }
 
-        // 6) Payment methods FAQ
+        // 8) Payment methods FAQ
         if (/(طرق الدفع|الدفع|فيزا|بطاقه|انستا|فودافون كاش|تحويل بنكي|تقسيط|نقدي|كاش)/.test(q)) {
-          return `<div><strong>خيارات الدفع والتعاقد:</strong></div>
-                  <div>• متاح الحجز <strong>نقدي</strong> أو <strong>تعاقد (شركة تأمين)</strong>.</div>
-                  <div>• لأي استفسار عن وسائل الدفع الإلكتروني المتاحة حالياً بالفرع أو قيمة هامش المساهمة للتعاقدات، تواصل مع فريق الاستقبال على واتساب المركز.</div>`;
+          return `<div>عندك الاختيارين: تقدر تحجز <strong>نقدي</strong> أو <strong>بالتعاقد مع شركات التأمين والنقابات</strong>. ولو حابب تسأل عن الدفع الإلكتروني أو نسبة التحمل، ابعتلنا على واتساب المركز من تحت وهنظبطلك كل حاجة.</div>`;
         }
 
-        // 7) No prescription guidance
+        // 9) No prescription guidance
         if (q.includes('روشت') || q.includes('معنديش') || q.includes('معيش') || q.includes('مش عارف') || (q.includes('بدون') && !hasModalityWord && !q.includes('صبغ'))) {
-          return `<div>ولا يهمك خالص 😊 لو لسه معندكش روشتة، تقدر:</div>
-                  <div>1️⃣ تكتب لي <strong>اسم الفحص أو الجزء اللي عايز تطمّن عليه</strong> (مثلاً: رنين ركبة، سونار بطن، أشعة صدر) وهعرض لك الفحوصات المتاحة والأسعار التقريبية فوراً.</div>
-                  <div>2️⃣ أو تضغط زر <strong>«تحويل استفساري مباشرة لواتساب المركز»</strong> تحت عشان فريق الاستقبال يتابع معاك ويساعدك تحدد الموعد الصح.</div>
-                  <div class="text-[11px] text-amber-800 bg-amber-50 border border-amber-200 rounded-lg px-2 py-1 mt-1">تنويه: اختيار نوع الأشعة الأنسب للحالة يكون بناءً على تقييم الطبيب المعالج أو مراجعة فريق المركز.</div>`;
+          return `<div>ولا تشيل هم خالص 😊 لو الروشتة مش معاك دلوقتي، قولي بس اسم الفحص أو المكان اللي عايز تعمل عليه الأشعة وأنا أأكدلك إنه موجود عندنا وأقولك لو ليه تحضير معين.</div>
+                  <div class="text-[11px] text-slate-700 mt-1">وكمان تقدر تبعتلنا على واتساب المركز تحت والاستقبال هيساعدك تحجز الميعاد اللي يناسبك.</div>`;
         }
 
-        // 8) Preparation advice
+        // 10) Preparation advice
         if (q.includes('تحضير') || q.includes('صيام') || q.includes('صائم') || q.includes('اكل') || q.includes('شرب') || q.includes('معادن') || (q.includes('صبغ') && !hasModalityWord && userHistory.length <= 1)) {
-          return `<div><strong>أهم التحضيرات العامة:</strong></div>
-                  <div>• <strong>الرنين المغناطيسي:</strong> إزالة أي معادن أو ساعات أو مجوهرات، وإبلاغ الفريق بأي شرائح أو منظم ضربات قلب قبل الفحص.</div>
-                  <div>• <strong>فحوصات بالصبغة:</strong> غالباً يُطلب تحليل وظائف كلى (كرياتينين) حديث وصيام من 4 إلى 6 ساعات حسب تعليمات المركز.</div>
-                  <div>• <strong>سونار البطن:</strong> يُفضل الصيام من 6 إلى 8 ساعات (شرب مياه مسموح).</div>
-                  <div class="text-[11px] text-slate-600">التحضير الدقيق لحالتك بيأكد عليه فريق المركز عند تأكيد الموعد.</div>`;
+          return `<div>خد عندك أهم التحضيرات السريعة: في <strong>الرنين المغناطيسي</strong> بنشيل أي معادن أو ساعات أو مجوهرات وتبلغنا لو فيه شرائح أو منظم ضربات قلب، و<strong>فحوصات الصبغة</strong> غالباً بتحتاج تحليل وظائف كلى حديث وصيام من 4 لـ 6 ساعات، و<strong>سونار البطن</strong> بيكون بصيام من 6 لـ 8 ساعات ومسموح تشرب ميه عادي.</div>
+                  <div class="text-[11px] text-slate-600 mt-1">وطبعاً الاستقبال هيأكد معاك التحضير بالظبط وقت تأكيد الحجز.</div>`;
         }
 
-        // 9) Live Exam Database Lookup (all 400+ exams from state.services synced with Google Sheets — 100% FREE & Anti-Scraping!)
+        // 11) Live Exam Database Lookup (Playful, warm Egyptian Laziz — ZERO prices!)
         const services = getServices();
-        const stopWords = new Set(['طيب', 'انا', 'عندي', 'عايز', 'اعرف', 'سعر', 'فحص', 'فحوصات', 'كام', 'بكام', 'في', 'علي', 'من', 'الي', 'لو', 'سمحت', 'ممكن', 'هل', 'عندكم', 'بتعملوا', 'موجود', 'اعمل', 'اشعه', 'ايه', 'انهي', 'اي', 'تكلفه', 'بالصبغه', 'بدون', 'صبغه', 'يمين', 'يمني', 'شمال', 'يسري', 'الم', 'وجع', 'تعب', 'يا', 'لذيذ']);
+        const stopWords = new Set(['طيب', 'انا', 'عندي', 'عايز', 'عاوز', 'اعرف', 'فحص', 'فحوصات', 'في', 'علي', 'من', 'الي', 'لو', 'سمحت', 'ممكن', 'هل', 'عندكم', 'بتعملوا', 'موجود', 'اعمل', 'اشعه', 'ايه', 'انهي', 'اي', 'بالصبغه', 'بدون', 'صبغه', 'غير', 'يمين', 'يمني', 'شمال', 'يسري', 'الم', 'وجع', 'تعب', 'يا', 'لذيذ', 'لزيز', 'بس', 'يعني', 'ده', 'دي']);
         const wantsContrast = q.includes('بالصبغه') || (q.includes('صبغ') && !q.includes('بدون') && !q.includes('غير'));
         const wantsNoContrast = q.includes('بدون صبغ') || q.includes('من غير صبغ') || q.includes('بغير صبغ');
         const wantsRight = q.includes('يمين') || q.includes('يمني');
         const wantsLeft = q.includes('شمال') || q.includes('يسري') || q.includes('يسار');
+        const explicitNonXray = /(رنين|رنه|مقطع|سونار|دوبلر|ايكو|مامو|رسم عصب|رسم عضلات)/.test(q);
 
         const synonymExpand = (tok) => {
           const map = {
             'ضهر': 'فقرات', 'ظهر': 'فقرات', 'مخ': 'مخ', 'دماغ': 'مخ',
             'رقبه': 'عنقيه', 'ركبه': 'ركبه', 'مقطعيه': 'مقطعيه', 'مقطعي': 'مقطعيه',
-            'عادي': 'عاديه', 'اكس': 'عاديه', 'قلب': 'ايكو', 'اعصاب': 'عصب',
-            'حامل': 'حمل', 'جنين': 'حمل', 'سنان': 'اسنان', 'كلي': 'كلي', 'مسالك': 'مسالك'
+            'رنه': 'رنين', 'قلب': 'ايكو', 'اعصاب': 'عصب',
+            'حامل': 'حمل', 'جنين': 'حمل', 'سنان': 'اسنان', 'كلي': 'كلى', 'مسالك': 'مسالك'
           };
+          if (tok === 'عادي') return explicitNonXray ? '' : 'عاديه';
           return map[tok] || tok;
         };
 
@@ -16442,17 +16548,17 @@
         if ((wantsContrast || wantsNoContrast || wantsRight || wantsLeft) && userHistory.length > 1) {
           const prevQ = normAr(userHistory.slice(0, -1).reverse().find(x => {
             const nx = normAr(x);
-            return !nx.includes('سعر') && nx.split(' ').some(w => w.length >= 3 && !stopWords.has(stripArPrefix(w)));
+            return nx.split(' ').some(w => w.length >= 3 && !stopWords.has(stripArPrefix(w)));
           }) || '');
           if (prevQ) searchText = prevQ + ' ' + q;
         }
-        const tokens = normAr(searchText)
-          .split(' ')
-          .map(stripArPrefix)
-          .map(synonymExpand)
-          .filter(w => w.length >= 2 && !stopWords.has(w));
-
-        if (!window.__saExamLookupCount) window.__saExamLookupCount = 0;
+        const tokens = Array.from(new Set(
+          normAr(searchText)
+            .split(' ')
+            .map(stripArPrefix)
+            .map(synonymExpand)
+            .filter(w => w && w.length >= 2 && !stopWords.has(w))
+        ));
 
         if (tokens.length > 0 && services.length > 0) {
           let matches = services.map(s => {
@@ -16485,11 +16591,10 @@
             const hasNC = pool.some(x => !isContrastItem(x));
             if (hasC && hasNC && !wantsContrast && !wantsNoContrast) {
               const baseTopic = esc(tokens.slice(0, 3).join(' '));
-              return `<div>موجود عندنا الفحص ده بالخيارين — عشان أساعدك صح:</div>
-                      <div class="font-extrabold text-slate-900 mt-0.5">هل المطلوب <strong>${baseTopic}</strong> بالصبغة ولا بدون صبغة؟</div>
+              return `<div>موجود عندنا بالنوعين يا فندم — قولي بس الدكتور طالبه <strong>بالصبغة</strong> ولا <strong>من غير صبغة</strong>؟</div>
                       <div class="flex flex-wrap gap-1.5 mt-2">
                         <button type="button" data-sa-inline-q="${baseTopic} بالصبغة" class="sa-inline-chip px-3 py-1.5 rounded-xl bg-sky-50 hover:bg-sky-100 border border-sky-300 text-sky-900 text-[11px] font-extrabold transition">بالصبغة</button>
-                        <button type="button" data-sa-inline-q="${baseTopic} بدون صبغة" class="sa-inline-chip px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 border border-slate-300 text-slate-800 text-[11px] font-extrabold transition">بدون صبغة</button>
+                        <button type="button" data-sa-inline-q="${baseTopic} بدون صبغة" class="sa-inline-chip px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 border border-slate-300 text-slate-800 text-[11px] font-extrabold transition">من غير صبغة</button>
                       </div>`;
             }
 
@@ -16497,47 +16602,31 @@
             const hasL = pool.some(isLeftItem);
             if (hasR && hasL && !wantsRight && !wantsLeft) {
               const baseTopic = esc([tokens.slice(0, 3).join(' '), wantsContrast ? 'بالصبغة' : (wantsNoContrast ? 'بدون صبغة' : '')].filter(Boolean).join(' '));
-              return `<div>تمام، الفحص متاح للجهتين —</div>
-                      <div class="font-extrabold text-slate-900 mt-0.5">هل الجهة المطلوبة <strong>اليمين (اليمنى)</strong> ولا <strong>الشمال (اليسرى)</strong>؟</div>
+              return `<div>تمام التمام، الفحص ده موجود للناحيتين — الدكتور طالبه للناحية <strong>اليمين</strong> ولا <strong>الشمال</strong>؟</div>
                       <div class="flex flex-wrap gap-1.5 mt-2">
-                        <button type="button" data-sa-inline-q="${baseTopic} يمين" class="sa-inline-chip px-3 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-300 text-emerald-900 text-[11px] font-extrabold transition">اليمين (اليمنى)</button>
-                        <button type="button" data-sa-inline-q="${baseTopic} شمال" class="sa-inline-chip px-3 py-1.5 rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-300 text-amber-900 text-[11px] font-extrabold transition">الشمال (اليسرى)</button>
+                        <button type="button" data-sa-inline-q="${baseTopic} يمين" class="sa-inline-chip px-3 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-300 text-emerald-900 text-[11px] font-extrabold transition">الناحية اليمين</button>
+                        <button type="button" data-sa-inline-q="${baseTopic} شمال" class="sa-inline-chip px-3 py-1.5 rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-300 text-amber-900 text-[11px] font-extrabold transition">الناحية الشمال</button>
                       </div>`;
-            }
-
-            window.__saExamLookupCount++;
-            if (window.__saExamLookupCount > 3) {
-              return `<div>علشان نقدر نخدمك بأدق تفاصيل وأحدث عروض للباقات والفحوصات المتعددة، تقدر تضغط على <strong>«تحويل استفساري مباشرة لواتساب المركز»</strong> تحت وفريق الاستقبال هيرد عليك فوراً.</div>`;
             }
 
             const picked = pool[0] || matches[0].s;
             const cleanName = esc(String(picked.name || '').replace(/^M\.\s*/i, '').trim());
-            const pNum = Number(picked.price) || 0;
-            let approxLine = 'يُحدد السعر النهائي عند التواصل مع فريق الاستقبال.';
-            if (pNum > 0) {
-              const low = Math.floor((pNum * 0.9) / 50) * 50;
-              const high = Math.ceil((pNum * 1.1) / 50) * 50;
-              approxLine = `التكلفة النقدية التقريبية في حدود <strong>${low} – ${high} ج.م</strong> (السعر النهائي يتأكد من الاستقبال حسب التحضير والصبغة أو جهة التعاقد).`;
-            }
-            return `<div>✅ الفحص متاح في <strong>مركز الماسة للأشعة</strong>:</div>
-                    <div class="bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-2 mt-1 font-extrabold text-slate-900">${cleanName}</div>
-                    <div class="text-[11px] text-slate-700 mt-1.5">${approxLine}</div>
-                    <div class="text-[10.5px] text-slate-500 mt-1">لو عندك تحويل أو تأمين، أو عايز تحجز الميعاد الآن، اضغط <strong>«تحويل استفساري مباشرة لواتساب المركز»</strong> تحت.</div>`;
+            const prepHint = normAr(picked.name).includes('بالصبغ')
+              ? 'وخلي بالك إن فحوصات الصبغة غالباً بتحتاج تحليل وظائف كلى حديث وصيام من 4 لـ 6 ساعات.'
+              : '';
+            return `<div>أيوة يا فندم، الفحص ده موجود عندنا وجاهز في <strong>مركز الماسة للأشعة</strong>:</div>
+                    <div class="bg-sky-50 border border-sky-200 rounded-xl px-2.5 py-1.5 font-extrabold text-sky-950 text-[12px]">✅ ${cleanName}</div>
+                    ${prepHint ? `<div class="text-[11px] text-amber-900 bg-amber-50 border border-amber-200 rounded-lg px-2 py-1">${prepHint}</div>` : ''}
+                    <div class="text-[11px] text-slate-700">وعشان تعرف السعر الصح بالظبط أو تحجز ميعادك، ابعتلنا على واتساب المركز من تحت أو استخدم زرار «معرفة السعر» وإنت بتحجز.</div>`;
           }
         }
 
-        // Price prompt fallback
-        if (q.includes('سعر') || q.includes('بكام') || q.includes('تكلف')) {
-          return `<div>اتفضل اكتب اسم الفحص المطلوب (مثلاً: <strong>رنين على الركبة</strong>، <strong>سونار بطن</strong>، <strong>مقطعية مخ</strong>) وهسألك كام سؤال سريع عشان أوصلك لأدق معلومة بدون ما تتلخبط.</div>`;
-        }
-
-        // Default helpful handoff
-        return `<div>وصلني استفسارك: «<strong>${esc(rawText)}</strong>»</div>
-                <div>أقدر أساعدك فوراً في: <strong>الفحوصات والأسعار التقريبية</strong>، <strong>شركات التأمين والتعاقدات (${companies.length || 41} جهة)</strong>، <strong>مواعيد العمل والعنوان</strong>، و<strong>تحضيرات الأشعة</strong>.</div>
-                <div>ولو تحب تتكلم مع موظف الاستقبال مباشرة، اضغط <strong>«تحويل استفساري مباشرة لواتساب المركز»</strong> تحت.</div>`;
+        // Default playful, helpful Egyptian Laziz handoff
+        return `<div>وصلني كلامك يا فندم، وتحت أمرك في أي وقت! تقدر تسألني عن أي فحص موجود عندنا، أو شركات التأمين المتعاقدة معانا (${companies.length || 41} جهة)، أو المواعيد والعنوان والتحضيرات.</div>
+                <div class="text-[11px] text-slate-700 mt-1">ولو محتاج تعرف سعر أو تكلم الاستقبال مباشرة، اضغط على واتساب المركز تحت وهنرد عليك في ثواني.</div>`;
       };
 
-      // v286: Free In-Browser Voice Mode (Web Speech API ar-EG + SpeechSynthesis TTS)
+      // v287: Arabic-Only Voice Mode (Web Speech API ar-EG + Arabic-ONLY TTS — NEVER English!)
       const micBtn = document.getElementById('smartAssistantMicBtn');
       const ttsBtn = document.getElementById('smartAssistantTtsBtn');
       const ttsIcon = document.getElementById('smartAssistantTtsIcon');
@@ -16551,6 +16640,17 @@
         const savedTts = localStorage.getItem(TTS_PREF_KEY);
         if (savedTts === '0') ttsEnabled = false;
       } catch (_) {}
+
+      const pickArabicVoice = () => {
+        if (!('speechSynthesis' in window) || typeof window.speechSynthesis.getVoices !== 'function') return null;
+        const voices = window.speechSynthesis.getVoices() || [];
+        return (
+          voices.find(v => /ar[-_]eg/i.test(v.lang)) ||
+          voices.find(v => /egypt|مصر|salma|shakir/i.test(v.name || '')) ||
+          voices.find(v => /^ar/i.test(v.lang)) ||
+          null
+        );
+      };
 
       const syncTtsUi = () => {
         if (!ttsBtn) return;
@@ -16569,10 +16669,10 @@
       const htmlToSpokenArabic = (htmlStr) => {
         const tmp = document.createElement('div');
         tmp.innerHTML = String(htmlStr || '');
-        // Remove inline action buttons from spoken text so Laziz reads only natural sentences
         tmp.querySelectorAll('button').forEach(b => b.remove());
         return String(tmp.textContent || '')
-          .replace(/[👋🎙️🔊🔇✓✔•·✅❌📋🏥📞💬⏰💡✨🔹🔸📌⬇️⬆️➡️⬅️]/g, ' ')
+          .replace(/[A-Za-z]+/g, ' ') // Never let TTS pronounce stray English letters
+          .replace(/[👋🎙️🔊🔇✓✔•·✅❌📋🏥📞💬⏰💡✨🔹🔸📌⬇️⬆️➡️⬅️🎉🙏🕐⚡📍1️⃣2️⃣]/g, ' ')
           .replace(/\s+/g, ' ')
           .trim()
           .slice(0, 420);
@@ -16580,17 +16680,18 @@
 
       const speakReply = (htmlStr) => {
         if (!ttsEnabled || !('speechSynthesis' in window)) return;
+        // STRICT ARABIC-ONLY GUARD: If the device has no Arabic TTS voice installed (e.g. Windows without Arabic pack), stay silent instead of speaking broken English!
+        const arVoice = pickArabicVoice();
+        if (!arVoice) return;
         const spoken = htmlToSpokenArabic(htmlStr);
         if (!spoken) return;
         try {
           window.speechSynthesis.cancel();
           const utter = new SpeechSynthesisUtterance(spoken);
-          utter.lang = 'ar-EG';
-          utter.rate = 1.02;
+          utter.voice = arVoice;
+          utter.lang = arVoice.lang || 'ar-EG';
+          utter.rate = 1.0;
           utter.pitch = 1.0;
-          const voices = window.speechSynthesis.getVoices ? window.speechSynthesis.getVoices() : [];
-          const arVoice = voices.find(v => /ar[-_]eg/i.test(v.lang)) || voices.find(v => /^ar/i.test(v.lang));
-          if (arVoice) utter.voice = arVoice;
           window.speechSynthesis.speak(utter);
         } catch (_) {}
       };
@@ -16601,6 +16702,9 @@
           ttsEnabled = !ttsEnabled;
           try { localStorage.setItem(TTS_PREF_KEY, ttsEnabled ? '1' : '0'); } catch (_) {}
           if (!ttsEnabled) stopSpeaking();
+          else if (!pickArabicVoice() && typeof window.showToast === 'function') {
+            window.showToast('صوت القراءة العربي غير مثبّت على هذا الجهاز — الميكروفون شغال عربي طبيعي 🎙️');
+          }
           syncTtsUi();
         });
       }
@@ -16711,8 +16815,11 @@
         document.body.classList.add('sa-modal-open');
         if (!greeted) {
           greeted = true;
-          appendBubble('bot', `<div>أهلاً بحضرتك في <strong>مركز الماسة للأشعة</strong> 👋</div>
-                              <div>أنا <strong>«لذيذ»</strong> مساعدك الذكي — تقدر تكتب لي أو تضغط زرار الميكروفون <strong>🎙️</strong> وتكلمني بصوتك عن أي فحص أو شركة تأمين!</div>`);
+          const welcomeHtml = `<div>أهلاً بيك في <strong>مركز الماسة للأشعة</strong> 👋</div>
+                              <div>أنا <strong>«لذيذ»</strong> وتحت أمرك في أي وقت! اكتبلي أو اضغط على الميكروفون <strong>🎙️</strong> واسألني عن أي فحص أو شركة تأمين أو تحضير أشعة، وسيبلي الطلعة دي.</div>`;
+          appendBubble('bot', welcomeHtml);
+          // v287: Speak welcome greeting aloud immediately on open (Arabic voice only, respects mute toggle)
+          speakReply(welcomeHtml);
         }
         setTimeout(() => { try { inp.focus(); } catch (_) {} }, 120);
       };
@@ -16916,6 +17023,11 @@
 
       function executeClearDraft() {
         closeModal();
+        try {
+          if (typeof window.__almasaLogDraftCancel === 'function') {
+            window.__almasaLogDraftCancel('إلغاء والرجوع للرئيسية');
+          }
+        } catch (_) {}
         try {
           if (typeof window.__almasaResetBookingFormState === 'function') {
             window.__almasaResetBookingFormState(false);

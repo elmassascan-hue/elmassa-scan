@@ -292,7 +292,7 @@
     /* Staff/Admin ONLY: unwrap stacked NCS/Echo wrapper using display:contents so ALL 9 cards fill 100% width equally in 1 short crisp row (v210) */
     body.staff-merged-wizard #modalityGrid {
       display: grid !important;
-      grid-template-columns: repeat(9, minmax(0, 1fr)) !important;
+      grid-template-columns: repeat(8, minmax(0, 1fr)) !important;
       gap: 6px !important;
       width: 100% !important;
       align-items: stretch !important;
@@ -512,11 +512,11 @@
       }
     }
 
-    /* Patient Site Desktop (>=640px): Top row 4 equal cards (span 5/20), Bottom row 5 equal cards (span 4/20) — v230 */
+    /* Patient Site Desktop (>=640px): Symmetrical 4x2 grid (8 equal cards) — v330 */
     @media (min-width: 640px) {
       body:not(.staff-merged-wizard) #modalityGrid {
         display: grid !important;
-        grid-template-columns: repeat(20, minmax(0, 1fr)) !important;
+        grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
         gap: 10px !important;
         align-items: stretch !important;
       }
@@ -524,21 +524,15 @@
         display: contents !important;
       }
       body:not(.staff-merged-wizard) #modalityGrid button {
-        grid-column: span 4 / span 4 !important;
+        grid-column: span 1 / span 1 !important;
         min-width: 0 !important;
         width: 100% !important;
         height: 100% !important;
-        min-height: 158px !important;
+        min-height: 146px !important;
         display: flex !important;
         flex-direction: column !important;
         align-items: center !important;
         justify-content: center !important;
-      }
-      body:not(.staff-merged-wizard) #modalityGrid > button:nth-child(1),
-      body:not(.staff-merged-wizard) #modalityGrid > button:nth-child(2),
-      body:not(.staff-merged-wizard) #modalityGrid > button:nth-child(3),
-      body:not(.staff-merged-wizard) #modalityGrid > button:nth-child(4) {
-        grid-column: span 5 / span 5 !important;
       }
     }
 
@@ -567,29 +561,32 @@
       mix-blend-mode: normal !important;
       filter: drop-shadow(0 2px 4px rgba(0,0,0,0.22));
     }
-    /* Patient Mobile (< 640px) — much bigger, cleaner machines */
+    /* Patient Mobile (< 640px) — balanced compact 4x2 cards — v330 */
     @media (max-width: 639px) {
-      body:not(.staff-merged-wizard) #modalityGrid button {
-        min-height: 112px !important;
-        padding: 8px 6px 8px !important;
+      body:not(.staff-merged-wizard) #modalityGrid {
         gap: 6px !important;
       }
+      body:not(.staff-merged-wizard) #modalityGrid button {
+        min-height: 82px !important;
+        padding: 6px 4px 5px !important;
+        gap: 3px !important;
+      }
       body:not(.staff-merged-wizard) #modalityGrid button > div:first-of-type {
-        height: 62px !important;
-        min-height: 62px !important;
+        height: 44px !important;
+        min-height: 44px !important;
         display: flex !important;
         align-items: center !important;
         justify-content: center !important;
-        margin-bottom: 2px !important;
+        margin-bottom: 0 !important;
       }
       body:not(.staff-merged-wizard) #modalityGrid button img {
-        height: 60px !important;
-        max-height: 60px !important;
-        transform: scale(1.22) !important;
+        height: 42px !important;
+        max-height: 42px !important;
+        transform: scale(1.12) !important;
       }
       body:not(.staff-merged-wizard) #modalityGrid button svg {
-        width: 48px !important;
-        height: 48px !important;
+        width: 34px !important;
+        height: 34px !important;
       }
       body:not(.staff-merged-wizard) #modalityGrid button [class*="w-3"] {
         width: 12px !important;
@@ -9081,7 +9078,7 @@
           }
           if (window.caches && typeof window.caches.keys === 'function') {
             window.caches.keys().then(keys => {
-              keys.forEach(k => { if (k.startsWith('almasa-cache-') && k !== 'almasa-cache-v329') caches.delete(k).catch(() => {}); });
+              keys.forEach(k => { if (k.startsWith('almasa-cache-') && k !== 'almasa-cache-v330') caches.delete(k).catch(() => {}); });
             }).catch(() => {});
           }
         } catch (_) {}
@@ -10163,7 +10160,18 @@
       document.getElementById('trackBookingForm').addEventListener('submit', async (e) => {
         if (typeof window.__almasaAckConfirmedBadge === 'function') window.__almasaAckConfirmedBadge();
         e.preventDefault();
-        const rawQuery = document.getElementById('trackBookingInput').value.trim();
+        const _trackInpEl = document.getElementById('trackBookingInput');
+        let rawQuery = (_trackInpEl ? _trackInpEl.value : '').trim();
+        // v330: If patient is already logged in with phone, auto-use it on one tap without re-typing!
+        if (!rawQuery) {
+          const _ap = (typeof activePatient !== 'undefined' && activePatient && activePatient.phone)
+            ? activePatient
+            : (() => { try { return JSON.parse(localStorage.getItem('almasa_active_patient_v1') || 'null'); } catch (_) { return null; } })();
+          if (_ap && _ap.phone) {
+            rawQuery = String(_ap.phone).trim();
+            if (_trackInpEl) _trackInpEl.value = rawQuery;
+          }
+        }
         const resBox = document.getElementById('trackBookingResult');
         if (!rawQuery) {
           showToast('اكتب كود الحجز أو رقم الموبايل أولاً');
@@ -13962,6 +13970,29 @@
       };
 
       window.__almasaSyncWelcomeBar();
+
+      // v330: Hide phone input next to استعلام when patient is logged in (one-tap inquiry!)
+      window.__almasaSyncTrackInputForPatient = function() {
+        try {
+          const inp = document.getElementById('trackBookingInput');
+          const btn = document.getElementById('trackBookingBtn');
+          if (!inp) return;
+          const isStaffNow = (typeof window.__almasaIsStaffAuthorized === 'function' && window.__almasaIsStaffAuthorized());
+          const ap = (typeof activePatient !== 'undefined' && activePatient && activePatient.phone)
+            ? activePatient
+            : (() => { try { return JSON.parse(localStorage.getItem('almasa_active_patient_v1') || 'null'); } catch (_) { return null; } })();
+          const loggedPatient = !isStaffNow && Boolean(ap && ap.phone);
+          inp.classList.toggle('hidden', loggedPatient);
+          if (btn) {
+            btn.classList.toggle('h-full', loggedPatient);
+            btn.classList.toggle('py-2.5', loggedPatient);
+          }
+        } catch (_) {}
+      };
+      setTimeout(() => { window.__almasaSyncTrackInputForPatient && window.__almasaSyncTrackInputForPatient(); }, 250);
+      setTimeout(() => { window.__almasaSyncTrackInputForPatient && window.__almasaSyncTrackInputForPatient(); }, 900);
+      document.addEventListener('click', () => setTimeout(() => { window.__almasaSyncTrackInputForPatient && window.__almasaSyncTrackInputForPatient(); }, 250));
+
       document.addEventListener('click', (ev) => {
         if (ev.target && ev.target.closest && ev.target.closest('[data-tab]')) {
           setTimeout(window.__almasaSyncWelcomeBar, 60);
@@ -16664,7 +16695,7 @@
           if (typeof window.__almasaClearPerExamSchedule === 'function') window.__almasaClearPerExamSchedule();
           if (window.caches && typeof window.caches.keys === 'function') {
             const keys = await window.caches.keys();
-            await Promise.all(keys.map(k => (k.startsWith('almasa-cache-') && k !== 'almasa-cache-v329') ? caches.delete(k) : Promise.resolve()));
+            await Promise.all(keys.map(k => (k.startsWith('almasa-cache-') && k !== 'almasa-cache-v330') ? caches.delete(k) : Promise.resolve()));
           }
           if (navigator.serviceWorker && navigator.serviceWorker.controller) {
             navigator.serviceWorker.controller.postMessage({ type: 'CLEAR_OLD_CACHES' });

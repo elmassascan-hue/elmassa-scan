@@ -6179,7 +6179,7 @@
                       ? `<span class="flex items-center gap-1 font-semibold text-slate-800"><i data-lucide="clock" class="w-3.5 h-3.5 text-brand-600"></i> ${formatTime12Ar(b.time)}</span>`
                       : '';
                     const badgeHtml = (!isConfirmed || !hasTime)
-                      ? `<button type="button" data-action="toggle-day-schedule" data-id="${escapeHtml(b.id)}" class="text-[10.5px] font-bold text-amber-800 bg-amber-50 hover:bg-amber-100 border border-amber-300 hover:border-amber-400 px-2 py-0.5 rounded-md inline-flex items-center gap-1 cursor-pointer transition active:scale-[0.98]" title="اضغط لعرض كل مواعيد هذا اليوم (المؤكد وغير المؤكد)"><i data-lucide="calendar-days" class="w-3 h-3 text-amber-600"></i><span>يُحدد عند التأكيد من المركز</span><i data-lucide="chevron-down" class="w-3 h-3 text-amber-600 transition-transform day-sched-chevron"></i></button>`
+                      ? `<button type="button" data-action="toggle-day-schedule" data-id="${escapeHtml(b.id)}" class="text-[11px] font-extrabold text-amber-950 bg-gradient-to-b from-amber-100 to-amber-300 hover:from-amber-200 hover:to-amber-400 border border-amber-500 border-b-[3px] border-b-amber-700 px-2.5 py-1 rounded-lg inline-flex items-center gap-1.5 cursor-pointer transition-all shadow-[0_3px_8px_-1px_rgba(217,119,6,0.45),inset_0_1px_0_rgba(255,255,255,0.75)] hover:shadow-[0_4px_10px_-1px_rgba(180,83,9,0.5),inset_0_1px_0_rgba(255,255,255,0.85)] active:translate-y-[2px] active:border-b-[1px] active:shadow-inner" title="اضغط لعرض أوقات هذه الغرفة المتاحة والمقفولة لهذا اليوم"><i data-lucide="calendar-days" class="w-3.5 h-3.5 text-amber-800"></i><span>يُحدد عند التأكيد من المركز</span><i data-lucide="chevron-down" class="w-3.5 h-3.5 text-amber-800 transition-transform day-sched-chevron"></i></button>`
                       : '';
                     return `<span class="text-[11px] font-bold ${isConfirmed && hasTime ? 'text-emerald-700' : 'text-slate-500'}">${label}</span>
                       <span class="flex items-center gap-1 font-semibold text-slate-800"><i data-lucide="calendar" class="w-3.5 h-3.5 text-brand-600"></i> ${escapeHtml(b.date)}</span>
@@ -6361,59 +6361,193 @@
                 if (chev) chev.classList.remove('rotate-180');
                 return;
               }
+
               const targetDate = String(item.date || '').trim();
-              const parseMin = (t) => {
-                const s = String(t || '').trim();
-                const m = s.match(/^(\d{1,2}):(\d{2})/);
-                if (!m) return 9999;
-                return parseInt(m[1], 10) * 60 + parseInt(m[2], 10);
+              const _slotDevGroup = (typeof window.__almasaSlotDeviceGroup === 'function')
+                ? window.__almasaSlotDeviceGroup
+                : ((txt) => {
+                    const s = String(txt || '').toLowerCase();
+                    if (s.includes('رنين مغلق') || s.includes('closed mri')) return 'mri_closed';
+                    if (s.includes('رنين') || s.includes('mri')) return 'mri_open';
+                    if (s.includes('مقطعية') || s.includes('مقطعيه') || s.includes('ct')) return 'ct';
+                    if (s.includes('سونار') || s.includes('دوبلر') || s.includes('موجات') || s.includes('ultrasound') || s.includes('doppler')) return 'sonar';
+                    if (s.includes('إيكو') || s.includes('ايكو') || s.includes('echo')) return 'echo';
+                    if (s.includes('رسم عصب') || s.includes('emg') || s.includes('ncs')) return 'emg';
+                    if (s.includes('رسم مخ') || s.includes('eeg')) return 'eeg';
+                    if (s.includes('عادية') || s.includes('عاديه') || s.includes('سينية') || s.includes('x-ray') || s.includes('xray')) return 'xray';
+                    return 'other';
+                  });
+              const _devLabelMap = {
+                mri_closed: 'رنين مغلق',
+                mri_open: 'رنين مفتوح',
+                ct: 'أشعة مقطعية',
+                sonar: 'موجات صوتية (سونار)',
+                echo: 'إيكو',
+                emg: 'رسم عصب',
+                eeg: 'رسم مخ',
+                xray: 'أشعة عادية',
+                other: 'الفحص'
               };
-              const dayBookings = (state.bookings || [])
-                .filter(x => String(x.date || '').trim() === targetDate && x.status !== 'cancelled')
-                .sort((a, b) => {
-                  const diff = parseMin(a.time) - parseMin(b.time);
-                  if (diff !== 0) return diff;
-                  return String(a.code || '').localeCompare(String(b.code || ''));
+              const _normT24 = (raw) => {
+                const s = String(raw || '').trim();
+                if (!s) return '';
+                if (typeof window.__almasaNormTime24 === 'function') {
+                  const n = window.__almasaNormTime24(s);
+                  if (n) return n;
+                }
+                const first = s.split(',')[0].trim();
+                const m = first.match(/^(\d{1,2}):(\d{2})/);
+                return m ? `${String(parseInt(m[1], 10)).padStart(2, '0')}:${m[2]}` : '';
+              };
+
+              // Determine this booking's device group(s) strictly
+              const itemScheds = (typeof getBookingExamSchedules === 'function')
+                ? getBookingExamSchedules(item)
+                : [{ name: item.serviceName || '', date: item.date, time: item.time }];
+              const activeDevGroups = new Set();
+              itemScheds.forEach(sc => {
+                const g = _slotDevGroup(`${(sc && sc.name) || ''} ${(sc && sc.device) || ''} ${item.serviceName || ''}`);
+                if (g !== 'other') activeDevGroups.add(g);
+              });
+              if (activeDevGroups.size === 0) {
+                const gFallback = _slotDevGroup(item.serviceName || '');
+                if (gFallback !== 'other') activeDevGroups.add(gFallback);
+              }
+              const devTitle = activeDevGroups.size
+                ? Array.from(activeDevGroups).map(g => _devLabelMap[g] || g).join(' + ')
+                : 'هذا الفحص';
+
+              // Collect this booking's own selected time(s) on targetDate
+              const selfTimes = new Set();
+              itemScheds.forEach(sc => {
+                const scDate = String((sc && sc.date) || item.date || '').trim();
+                if (scDate !== targetDate) return;
+                const nt = _normT24((sc && sc.time) || '');
+                if (nt) selfTimes.add(nt);
+              });
+              if (selfTimes.size === 0) {
+                String(item.time || '').split(',').forEach(part => {
+                  const nt = _normT24(part);
+                  if (nt) selfTimes.add(nt);
                 });
-              const confCount = dayBookings.filter(x => x.status === 'confirmed').length;
-              const pendCount = dayBookings.length - confCount;
-              const rowsHtml = dayBookings.length
-                ? dayBookings.map(x => {
-                    const isSelf = x.id === item.id;
-                    const isConf = x.status === 'confirmed';
-                    const tLabel = (x.time && String(x.time).trim()) ? formatTime12Ar(x.time) : 'بدون وقت';
-                    const stBadge = isConf
-                      ? '<span class="px-1.5 py-0.5 rounded-md bg-emerald-100 text-emerald-800 border border-emerald-200 text-[10px] font-extrabold whitespace-nowrap">مؤكد</span>'
-                      : '<span class="px-1.5 py-0.5 rounded-md bg-amber-100 text-amber-800 border border-amber-200 text-[10px] font-extrabold whitespace-nowrap">غير مؤكد</span>';
-                    return `<div class="flex flex-wrap items-center justify-between gap-x-2 gap-y-1 px-2.5 py-1.5 rounded-lg border text-[11px] ${
-                      isSelf ? 'bg-sky-50 border-sky-300 ring-1 ring-sky-200' : (isConf ? 'bg-emerald-50/40 border-emerald-100' : 'bg-white border-slate-200/80')
-                    }">
-                      <div class="flex items-center gap-2 min-w-0 flex-1">
-                        <span class="inline-flex items-center gap-1 font-extrabold text-brand-800 bg-white border border-slate-200 px-1.5 py-0.5 rounded-md whitespace-nowrap shrink-0"><i data-lucide="clock" class="w-3 h-3 text-brand-600"></i>${escapeHtml(tLabel)}</span>
-                        <span class="font-bold text-slate-800 truncate">${escapeHtml(x.customerName || '—')}${isSelf ? ' <span class="text-[10px] font-extrabold text-sky-700">(هذا الحجز)</span>' : ''}</span>
-                        <span class="text-slate-500 truncate hidden sm:inline">• ${escapeHtml(String(x.serviceName || '').replace(/\n+/g, ' / '))}</span>
-                      </div>
-                      <div class="flex items-center gap-1.5 shrink-0">${stBadge}</div>
-                    </div>`;
-                  }).join('')
-                : `<div class="text-center text-[11px] font-semibold text-slate-500 py-2 bg-white rounded-lg border border-dashed border-slate-200">لا توجد حجوزات أخرى في يوم ${escapeHtml(targetDate)}</div>`;
+              }
+
+              // Collect OTHER bookings' confirmed / pending times for the SAME device group & date
+              const confirmedMap = {};
+              const pendingMap = {};
+              (state.bookings || []).forEach(b => {
+                if (!b || b.id === item.id) return;
+                const bst = String(b.status || '').trim().toLowerCase();
+                if (bst === 'cancelled' || bst === 'ملغي' || bst === 'ملغى') return;
+                const isConf = (bst === 'confirmed' || bst === 'مؤكد');
+                const bScheds = (typeof getBookingExamSchedules === 'function')
+                  ? getBookingExamSchedules(b)
+                  : [{ name: b.serviceName || '', date: b.date, time: b.time }];
+                bScheds.forEach(sc => {
+                  const scDate = String((sc && sc.date) || b.date || '').trim();
+                  if (scDate !== targetDate) return;
+                  const scDev = _slotDevGroup(`${(sc && sc.name) || ''} ${(sc && sc.device) || ''} ${bScheds.length <= 1 ? (b.serviceName || '') : ''}`);
+                  if (activeDevGroups.size > 0 && !activeDevGroups.has(scDev)) return;
+                  const nt = _normT24((sc && sc.time) || '');
+                  if (!nt) return;
+                  const bucket = isConf ? confirmedMap : pendingMap;
+                  if (!bucket[nt]) bucket[nt] = [];
+                  bucket[nt].push(b.customerName || b.code || 'حجز');
+                });
+              });
+
+              // Generate 30-min slots matching renderSuggestedTimeSlots()
+              const openH = Math.min(22, Math.max(0, parseInt(state.settings.openHour, 10) || 10));
+              const closeH = Math.min(24, Math.max(openH + 1, parseInt(state.settings.closeHour, 10) || 23));
+              const startMins = openH * 60;
+              const endMins = closeH * 60;
+              const slots = [];
+              for (let m = startMins; m <= Math.max(endMins, 23 * 60 + 30); m += 30) {
+                const hh = Math.floor(m / 60);
+                const mm = m % 60;
+                if (hh >= 24) continue;
+                const val = `${String(hh).padStart(2, '0')}:${String(mm).padStart(2, '0')}`;
+                const lbl = (typeof formatTime24To12Ar === 'function') ? formatTime24To12Ar(val) : formatTime12Ar(val);
+                slots.push({ val, label: lbl });
+              }
+
+              const confSlotCount = Object.keys(confirmedMap).length;
+              const pendSlotCount = Object.keys(pendingMap).filter(k => !confirmedMap[k]).length;
+
+              const slotsHtml = slots.map(s => {
+                const isSelf = selfTimes.has(s.val);
+                const confNames = confirmedMap[s.val] || [];
+                const pendNames = pendingMap[s.val] || [];
+                const isConf = confNames.length > 0;
+                const isPend = !isConf && pendNames.length > 0;
+                const hasOverlap = isSelf && (confNames.length > 0 || pendNames.length > 0);
+                let cls = '';
+                let tip = '';
+                if (isSelf) {
+                  cls = hasOverlap
+                    ? 'bg-brand-800 border-rose-500 ring-2 ring-rose-300 text-white shadow-xs'
+                    : 'bg-brand-800 border-brand-800 text-white shadow-xs';
+                  tip = hasOverlap
+                    ? `موعد هذا الحجز (تداخل مع: ${[...confNames, ...pendNames].join('، ')})`
+                    : 'موعد هذا الحجز الحالي (متاح)';
+                } else if (isConf) {
+                  cls = 'bg-rose-50 border-rose-300/90 text-rose-800 hover:bg-rose-100';
+                  tip = `مقفول (مؤكد): ${confNames.join('، ')}`;
+                } else if (isPend) {
+                  cls = 'bg-amber-50 border-amber-300/90 text-amber-800 hover:bg-amber-100';
+                  tip = `انتظار (غير مؤكد): ${pendNames.join('، ')}`;
+                } else {
+                  cls = 'bg-emerald-50/80 border-emerald-300/80 text-emerald-900 hover:bg-emerald-100 hover:border-emerald-400';
+                  tip = 'موعد متاح';
+                }
+                return `<button type="button" data-inline-slot-info="${escapeHtml(tip)}" title="${escapeHtml(tip)}"
+                  class="slot-btn w-full min-w-0 px-0.5 py-1.5 sm:py-2 rounded-lg sm:rounded-xl border text-[10.5px] sm:text-xs font-extrabold whitespace-nowrap transition text-center ${cls}">${escapeHtml(s.label)}</button>`;
+              }).join('');
+
+              const legendHtml = `
+                <div class="col-span-4 sm:col-span-6 flex items-center justify-center gap-3 pt-1 text-[10px] font-bold text-slate-600 flex-wrap">
+                  <span class="flex items-center gap-1"><i class="w-2.5 h-2.5 rounded-sm bg-emerald-100 border border-emerald-300 inline-block"></i>متاح</span>
+                  <span class="flex items-center gap-1"><i class="w-2.5 h-2.5 rounded-sm bg-amber-100 border border-amber-300 inline-block"></i>انتظار (${pendSlotCount})</span>
+                  <span class="flex items-center gap-1"><i class="w-2.5 h-2.5 rounded-sm bg-rose-100 border border-rose-300 inline-block"></i>مقفول (${confSlotCount})</span>
+                  <span class="flex items-center gap-1"><i class="w-2.5 h-2.5 rounded-sm bg-brand-800 inline-block"></i>مختار</span>
+                </div>`;
+
               panel.innerHTML = `
-                <div class="bg-white/95 rounded-xl border border-amber-200/90 p-2.5 space-y-2 shadow-xs">
+                <div class="bg-white rounded-xl border border-slate-200/90 p-2.5 sm:p-3 space-y-2 shadow-xs">
                   <div class="flex flex-wrap items-center justify-between gap-2">
-                    <div class="flex flex-wrap items-center gap-1.5 text-[11px] font-extrabold text-slate-700">
+                    <div class="flex flex-wrap items-center gap-1.5 text-[11px] font-extrabold text-slate-800">
                       <i data-lucide="calendar-days" class="w-3.5 h-3.5 text-brand-700"></i>
-                      <span>مواعيد يوم ${escapeHtml(targetDate)}</span>
-                      <span class="px-1.5 py-0.5 rounded-full bg-slate-100 text-slate-700 text-[10px]">الإجمالي: ${dayBookings.length}</span>
-                      <span class="px-1.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px]">مؤكد: ${confCount}</span>
-                      <span class="px-1.5 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[10px]">غير مؤكد: ${pendCount}</span>
+                      <span>الوقت المقترح — ${escapeHtml(devTitle)}</span>
+                      <span class="px-1.5 py-0.5 rounded-md bg-slate-100 text-slate-600 text-[10px] font-bold">${escapeHtml(targetDate)}</span>
                     </div>
-                    <button type="button" data-action="close-day-schedule" class="text-[10.5px] font-bold text-slate-500 hover:text-slate-800 px-2 py-0.5 rounded-md hover:bg-slate-100 transition">إخفاء ✕</button>
+                    <div class="flex items-center gap-1.5">
+                      <button type="button" data-action="inline-open-reschedule" class="text-[10.5px] font-bold text-sky-700 bg-sky-50 hover:bg-sky-100 border border-sky-200 px-2 py-0.5 rounded-md transition">تعديل الموعد</button>
+                      <button type="button" data-action="close-day-schedule" class="text-[10.5px] font-bold text-slate-500 hover:text-slate-800 px-2 py-0.5 rounded-md hover:bg-slate-100 transition">إخفاء ✕</button>
+                    </div>
                   </div>
-                  <div class="space-y-1 max-h-56 overflow-y-auto pl-0.5">${rowsHtml}</div>
+                  <div class="grid grid-cols-4 sm:grid-cols-6 gap-1.5 w-full min-w-0">
+                    ${slotsHtml}
+                    ${legendHtml}
+                  </div>
                 </div>
               `;
               panel.classList.remove('hidden');
               if (chev) chev.classList.add('rotate-180');
+
+              panel.querySelectorAll('[data-inline-slot-info]').forEach(sb => {
+                sb.addEventListener('click', (ev) => {
+                  ev.stopPropagation();
+                  const info = sb.getAttribute('data-inline-slot-info') || '';
+                  if (info && typeof showToast === 'function') showToast(`${sb.textContent.trim()} — ${info}`);
+                });
+              });
+              const reschBtn = panel.querySelector('[data-action="inline-open-reschedule"]');
+              if (reschBtn) {
+                reschBtn.addEventListener('click', (ev) => {
+                  ev.stopPropagation();
+                  openRescheduleModal(item);
+                });
+              }
               const closeBtn = panel.querySelector('[data-action="close-day-schedule"]');
               if (closeBtn) {
                 closeBtn.addEventListener('click', (ev) => {
@@ -8786,7 +8920,7 @@
           }
           if (window.caches && typeof window.caches.keys === 'function') {
             window.caches.keys().then(keys => {
-              keys.forEach(k => { if (k.startsWith('almasa-cache-') && k !== 'almasa-cache-v323') caches.delete(k).catch(() => {}); });
+              keys.forEach(k => { if (k.startsWith('almasa-cache-') && k !== 'almasa-cache-v325') caches.delete(k).catch(() => {}); });
             }).catch(() => {});
           }
         } catch (_) {}
@@ -16279,7 +16413,7 @@
           if (typeof window.__almasaClearPerExamSchedule === 'function') window.__almasaClearPerExamSchedule();
           if (window.caches && typeof window.caches.keys === 'function') {
             const keys = await window.caches.keys();
-            await Promise.all(keys.map(k => (k.startsWith('almasa-cache-') && k !== 'almasa-cache-v323') ? caches.delete(k) : Promise.resolve()));
+            await Promise.all(keys.map(k => (k.startsWith('almasa-cache-') && k !== 'almasa-cache-v325') ? caches.delete(k) : Promise.resolve()));
           }
           if (navigator.serviceWorker && navigator.serviceWorker.controller) {
             navigator.serviceWorker.controller.postMessage({ type: 'CLEAR_OLD_CACHES' });

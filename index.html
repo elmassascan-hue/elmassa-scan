@@ -372,7 +372,9 @@
     /* v313: Clean reception/admin booking screen — hide redundant cancel/back & "اختر نوع الفحص" bar */
     body.staff-merged-wizard #wizardProgressBar,
     body.staff-merged-wizard #bookingStep2 > div:first-child,
-    body.staff-merged-wizard .cancel-draft-inline-btn {
+    body.staff-merged-wizard .cancel-draft-inline-btn,
+    body.staff-merged-wizard label[for="manualExamName"] > span,
+    body.staff-merged-wizard #rxMandatoryHintText {
       display: none !important;
     }
     body.staff-merged-wizard #bookingStep2 {
@@ -396,6 +398,113 @@
       body.staff-mode #headerNavBar,
       body.admin-mode #headerNavBar {
         gap: 0.65rem;
+      }
+      /* v317: Slimmer desktop header for Staff & Admin so more content fits on screen */
+      body.staff-mode header.glass-header > .app-shell,
+      body.admin-mode header.glass-header > .app-shell,
+      body.staff-merged-wizard header.glass-header > .app-shell {
+        padding-top: 5px !important;
+        padding-bottom: 5px !important;
+      }
+      body.staff-mode #headerLogoTrigger img,
+      body.admin-mode #headerLogoTrigger img,
+      body.staff-merged-wizard #headerLogoTrigger img {
+        height: 30px !important;
+      }
+      body.staff-mode #headerLogoTrigger + div,
+      body.admin-mode #headerLogoTrigger + div,
+      body.staff-merged-wizard #headerLogoTrigger + div {
+        height: 24px !important;
+      }
+      body.staff-mode #headerCenterName,
+      body.admin-mode #headerCenterName,
+      body.staff-merged-wizard #headerCenterName {
+        font-size: 1.08rem !important;
+        line-height: 1.38 !important;
+        padding-bottom: 0.14em !important;
+      }
+      body.staff-mode #headerCenterSub,
+      body.admin-mode #headerCenterSub,
+      body.staff-merged-wizard #headerCenterSub {
+        font-size: 10px !important;
+        line-height: 1.15 !important;
+      }
+      body.staff-mode #headerLiveClock,
+      body.admin-mode #headerLiveClock,
+      body.staff-merged-wizard #headerLiveClock {
+        min-width: 140px !important;
+        padding: 3px 10px !important;
+        border-radius: 9px !important;
+      }
+      body.staff-mode #headerLiveClockText,
+      body.admin-mode #headerLiveClockText,
+      body.staff-merged-wizard #headerLiveClockText {
+        font-size: 1.05rem !important;
+      }
+      body.staff-mode header nav,
+      body.admin-mode header nav,
+      body.staff-merged-wizard header nav {
+        padding: 3px !important;
+        border-radius: 12px !important;
+      }
+      body.staff-mode header nav .nav-btn-desktop,
+      body.admin-mode header nav .nav-btn-desktop,
+      body.staff-merged-wizard header nav .nav-btn-desktop {
+        padding: 5px 12px !important;
+        font-size: 12.5px !important;
+        border-radius: 9px !important;
+      }
+      body.staff-mode main.app-shell,
+      body.admin-mode main.app-shell,
+      body.staff-merged-wizard main.app-shell {
+        padding-top: 8px !important;
+        padding-bottom: 12px !important;
+      }
+      /* v319: Hide redundant "(اختياري)" & Rx optional hint in Staff/Admin + compact one-screen desktop layout */
+      body.staff-merged-wizard label[for="manualExamName"] > span,
+      body.staff-merged-wizard #rxMandatoryHintText {
+        display: none !important;
+      }
+      body.staff-merged-wizard #bookingForm {
+        gap: 0.5rem !important;
+      }
+      body.staff-merged-wizard #bookingForm > * + * {
+        margin-top: 0.5rem !important;
+      }
+      body.staff-merged-wizard #modalityGrid {
+        gap: 6px !important;
+      }
+      body.staff-merged-wizard #modalityGrid button {
+        padding: 6px 6px !important;
+        min-height: 70px !important;
+      }
+      body.staff-merged-wizard #modalityGrid button img {
+        height: 36px !important;
+        width: auto !important;
+      }
+      body.staff-merged-wizard #bookingStep2 > div.bg-white {
+        padding: 10px 14px !important;
+        gap: 0.55rem !important;
+      }
+      body.staff-merged-wizard #bookingStep2 > div.bg-white > * + * {
+        margin-top: 0.55rem !important;
+      }
+      body.staff-merged-wizard #examAndRxColumn {
+        padding: 8px 10px !important;
+        gap: 0.4rem !important;
+      }
+      body.staff-merged-wizard #manualExamName,
+      body.staff-merged-wizard #addManualExamBtn {
+        height: 36px !important;
+      }
+      body.staff-merged-wizard #wizardFooterBar {
+        margin-top: 0.45rem !important;
+        padding-top: 0.4rem !important;
+        padding-bottom: 0.4rem !important;
+      }
+      body.staff-merged-wizard #wizardNextBtn {
+        padding-top: 0.55rem !important;
+        padding-bottom: 0.55rem !important;
       }
     }
 
@@ -8270,7 +8379,7 @@
             window.__almasaGoBook = () => switchTab('book');
       window.__almasaGoTab = (t) => switchTab(t);
 
-      let bookingsActiveSubTab = 'online';
+      let bookingsActiveSubTab = 'new';
       let tabBookHomeAnchor = null;
 
       function setBookingsSubTab(subTab) {
@@ -8297,6 +8406,7 @@
           el.classList.add(...(act ? activeCls : idleCls));
         });
 
+        if (typeof window.__almasaSyncWelcomeBar === 'function') window.__almasaSyncWelcomeBar();
         const showListView = (bookingsActiveSubTab === 'online' || bookingsActiveSubTab === 'daily');
         if (onlineView) onlineView.classList.toggle('hidden', !showListView);
         if (newMount) newMount.classList.toggle('hidden', bookingsActiveSubTab !== 'new');
@@ -8596,7 +8706,7 @@
           }
           if (window.caches && typeof window.caches.keys === 'function') {
             window.caches.keys().then(keys => {
-              keys.forEach(k => { if (k.startsWith('almasa-cache-') && k !== 'almasa-cache-v316') caches.delete(k).catch(() => {}); });
+              keys.forEach(k => { if (k.startsWith('almasa-cache-') && k !== 'almasa-cache-v321') caches.delete(k).catch(() => {}); });
             }).catch(() => {});
           }
         } catch (_) {}
@@ -10475,7 +10585,7 @@
             document.getElementById('staffLoginName').value = '';
             document.getElementById('staffLoginPass').value = '';
             renderAll();
-            switchTab('bookings');
+            switchTab('book');
             showToast(`أهلاً ${matchedStaff.name}`);
             return;
           }
@@ -10721,7 +10831,7 @@
             clearTimeout(gTimer);
             setStaffMode(true);
             showToast('تم تفعيل وضع الموظفين (الحجوزات والأدمن)');
-            switchTab('bookings');
+            switchTab('book');
           }
         });
       }
@@ -11440,7 +11550,7 @@
             setStaffMode(nextState);
             if (nextState) {
               showToast('تم تفعيل وضع الموظفين (الحجوزات والأدمن)');
-              switchTab('bookings');
+              switchTab('book');
             } else {
               showToast('تم العودة لواجهة المريض');
               switchTab('book');
@@ -11467,8 +11577,10 @@
                 hint.textContent = `جاري فتح الحجز رقم: ${code}`;
                 hint.classList.remove('hidden');
               }
+              switchTab('bookings');
+            } else {
+              switchTab('book');
             }
-            switchTab('bookings');
           } else if (mode === 'admin') {
             setStaffMode(true);
             switchTab('settings');
@@ -13407,7 +13519,8 @@
               || (typeof liveName === 'string' && liveName.startsWith('الأدمن'));
             const _bkTab = document.getElementById('tab-bookings');
             const _onBookingsTab = !!(_bkTab && !_bkTab.classList.contains('hidden'));
-            const _show = !_isAdm && _onBookingsTab;
+            const _isNewSub = (typeof bookingsActiveSubTab !== 'undefined' && bookingsActiveSubTab === 'new');
+            const _show = !_isAdm && _onBookingsTab && !_isNewSub;
             _sb.classList.toggle('hidden', !_show);
           }
           bar.classList.remove('hidden');
@@ -14916,7 +15029,7 @@
           'المدة (دقيقة)': (r.device && r.device.includes('رنين') && r._durMins > 0) ? r._durMins : '',
           'السعر (ج.م)': Number(r.price) || 0,
           'التاريخ': r.date || '',
-          'الوقت': r.time || '',
+          'الوقت': r.time ? formatTime12Ar(r.time) : '',
           'الحالة': statusAr(r.status),
           'تاريخ التسجيل': r.createdLabel || ''
         }));
@@ -16086,7 +16199,7 @@
           if (typeof window.__almasaClearPerExamSchedule === 'function') window.__almasaClearPerExamSchedule();
           if (window.caches && typeof window.caches.keys === 'function') {
             const keys = await window.caches.keys();
-            await Promise.all(keys.map(k => (k.startsWith('almasa-cache-') && k !== 'almasa-cache-v316') ? caches.delete(k) : Promise.resolve()));
+            await Promise.all(keys.map(k => (k.startsWith('almasa-cache-') && k !== 'almasa-cache-v321') ? caches.delete(k) : Promise.resolve()));
           }
           if (navigator.serviceWorker && navigator.serviceWorker.controller) {
             navigator.serviceWorker.controller.postMessage({ type: 'CLEAR_OLD_CACHES' });

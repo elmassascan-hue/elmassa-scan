@@ -369,6 +369,15 @@
     body.staff-merged-wizard #todayTrackCardWrapper {
       display: none !important;
     }
+    /* v313: Clean reception/admin booking screen — hide redundant cancel/back & "اختر نوع الفحص" bar */
+    body.staff-merged-wizard #wizardProgressBar,
+    body.staff-merged-wizard #bookingStep2 > div:first-child,
+    body.staff-merged-wizard .cancel-draft-inline-btn {
+      display: none !important;
+    }
+    body.staff-merged-wizard #bookingStep2 {
+      margin-top: 0.5rem !important;
+    }
 
     /* Patient Site Desktop (>=640px): Top row 4 equal cards (span 5/20), Bottom row 5 equal cards (span 4/20) — v230 */
     @media (min-width: 640px) {
@@ -1185,16 +1194,16 @@
               <div id="examAndRxColumn" class="sm:col-span-12 rounded-2xl border border-slate-200/90 bg-slate-50/50 p-3 sm:p-3.5 flex flex-col justify-between gap-2.5 min-w-0">
                 <div class="space-y-1">
                   <label for="manualExamName" class="block text-xs font-extrabold text-slate-800">اسم الفحص <span class="text-slate-400 font-bold">(اختياري)</span></label>
-                  <div class="flex items-stretch gap-1.5">
+                  <div class="relative flex items-stretch gap-1.5 w-full">
                     <div class="relative flex-1 min-w-0">
                       <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
                       <input type="text" id="manualExamName" autocomplete="off" placeholder="اكتب أي كلمة من الفحص (مثلاً: بطن، حوض، ركبة)..." class="w-full h-[40px] pr-9 pl-3 border border-slate-200 rounded-xl text-xs sm:text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-brand-500 bg-white transition">
-                      <div id="manualExamSuggestions" class="hidden absolute inset-x-0 top-full mt-1.5 z-40 bg-white border border-slate-200 rounded-2xl shadow-xl max-h-64 overflow-y-auto divide-y divide-slate-100"></div>
                     </div>
                     <button type="button" id="addManualExamBtn" class="h-[40px] px-3.5 rounded-xl bg-brand-700 hover:bg-brand-800 text-white text-xs font-extrabold flex items-center justify-center gap-1 transition shadow-xs shrink-0">
                       <i data-lucide="plus" class="w-3.5 h-3.5"></i>
                       <span>إضافة</span>
                     </button>
+                    <div id="manualExamSuggestions" class="hidden absolute left-0 right-0 top-full mt-1.5 z-50 w-full bg-white border border-slate-200 rounded-2xl shadow-2xl max-h-[55vh] overflow-y-auto divide-y divide-slate-100"></div>
                   </div>
                 </div>
 
@@ -5170,12 +5179,15 @@
               موجود في أقسام أخرى (تأكد من نوع الغرفة):
             </div>
             ${otherMatches.map(srv => `
-              <button type="button" data-suggest-srv="${escapeHtml(srv.id)}" class="w-full text-right px-3.5 py-2.5 hover:bg-amber-50 flex items-center justify-between gap-2 transition border-t border-slate-100/80">
-                <div class="min-w-0">
-                  <p class="font-bold text-xs sm:text-sm text-slate-800 truncate">${escapeHtml(srv.name)}</p>
-                  <p class="text-[10px] text-amber-700 font-semibold mt-0.5">${escapeHtml(detectServiceCategory(srv))} • ${escapeHtml(srv.duration)} دقيقة</p>
+              <button type="button" data-suggest-srv="${escapeHtml(srv.id)}" class="w-full text-right px-3.5 py-2.5 hover:bg-amber-50 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1.5 sm:gap-2 transition border-t border-slate-100/80">
+                <div class="w-full min-w-0">
+                  <p class="font-bold text-xs sm:text-sm text-slate-800 whitespace-normal break-words leading-snug text-right">${escapeHtml(srv.name)}</p>
+                  <div class="flex items-center justify-between gap-2 mt-1">
+                    <p class="text-[10.5px] text-amber-700 font-semibold whitespace-normal">${escapeHtml(detectServiceCategory(srv))} • ${escapeHtml(srv.duration)} دقيقة</p>
+                    <span class="sm:hidden shrink-0 text-[11px] font-bold text-amber-800 bg-amber-100 border border-amber-200 px-2.5 py-0.5 rounded-full">+ إضافة</span>
+                  </div>
                 </div>
-                <span class="shrink-0 text-[11px] font-bold text-amber-800 bg-amber-100 border border-amber-200 px-2 py-0.5 rounded-lg">+ إضافة</span>
+                <span class="hidden sm:inline-flex shrink-0 text-[11px] font-bold text-amber-800 bg-amber-100 border border-amber-200 px-2.5 py-1 rounded-lg">+ إضافة</span>
               </button>
             `).join('')}
           ` : '';
@@ -5210,12 +5222,18 @@
         }
 
         box.innerHTML = matches.map(srv => `
-          <button type="button" data-suggest-srv="${escapeHtml(srv.id)}" class="w-full text-right px-3.5 py-2.5 hover:bg-brand-50 flex items-center justify-between gap-2 transition">
-            <div class="min-w-0">
-              <p class="font-bold text-xs sm:text-sm text-slate-800 truncate">${escapeHtml(srv.name)}</p>
-              <p class="text-[10px] text-slate-500 mt-0.5">${escapeHtml(srv.category || 'فحوصات أخرى')} • ${escapeHtml(srv.duration)} دقيقة</p>
+          <button type="button" data-suggest-srv="${escapeHtml(srv.id)}" class="w-full text-right px-3.5 py-2.5 hover:bg-brand-50 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1.5 sm:gap-2 transition">
+            <div class="w-full min-w-0">
+              <p class="font-bold text-xs sm:text-sm text-slate-800 whitespace-normal break-words leading-snug text-right">${escapeHtml(srv.name)}</p>
+              <div class="flex items-center justify-between gap-2 mt-1">
+                <p class="text-[10.5px] text-slate-500 whitespace-normal">${escapeHtml(srv.category || 'فحوصات أخرى')} • ${escapeHtml(srv.duration)} دقيقة</p>
+                <span class="sm:hidden shrink-0 text-[11px] font-bold text-brand-700 bg-brand-50 border border-brand-200 px-2.5 py-0.5 rounded-full flex items-center gap-0.5">
+                  <i data-lucide="plus" class="w-3 h-3"></i>
+                  إضافة
+                </span>
+              </div>
             </div>
-            <span class="shrink-0 text-[11px] font-bold text-brand-700 bg-brand-50 border border-brand-200 px-2 py-0.5 rounded-lg flex items-center gap-0.5">
+            <span class="hidden sm:flex shrink-0 text-[11px] font-bold text-brand-700 bg-brand-50 border border-brand-200 px-2.5 py-1 rounded-lg items-center gap-0.5">
               <i data-lucide="plus" class="w-3 h-3"></i>
               إضافة
             </span>
@@ -8558,7 +8576,7 @@
           }
           if (window.caches && typeof window.caches.keys === 'function') {
             window.caches.keys().then(keys => {
-              keys.forEach(k => { if (k.startsWith('almasa-cache-') && k !== 'almasa-cache-v312') caches.delete(k).catch(() => {}); });
+              keys.forEach(k => { if (k.startsWith('almasa-cache-') && k !== 'almasa-cache-v313') caches.delete(k).catch(() => {}); });
             }).catch(() => {});
           }
         } catch (_) {}
@@ -16048,7 +16066,7 @@
           if (typeof window.__almasaClearPerExamSchedule === 'function') window.__almasaClearPerExamSchedule();
           if (window.caches && typeof window.caches.keys === 'function') {
             const keys = await window.caches.keys();
-            await Promise.all(keys.map(k => (k.startsWith('almasa-cache-') && k !== 'almasa-cache-v251') ? caches.delete(k) : Promise.resolve()));
+            await Promise.all(keys.map(k => (k.startsWith('almasa-cache-') && k !== 'almasa-cache-v313') ? caches.delete(k) : Promise.resolve()));
           }
           if (navigator.serviceWorker && navigator.serviceWorker.controller) {
             navigator.serviceWorker.controller.postMessage({ type: 'CLEAR_OLD_CACHES' });
@@ -16411,6 +16429,14 @@
 
       const findMatchingInsuranceCompanies = (qStr, companies) => {
         if (!qStr || !companies.length) return [];
+        const ignoredGeneralWords = [
+          'تنبيهات', 'تنبيه', 'عامه', 'تحضيرات', 'التحضيرات', 'تحضير', 'التحضير',
+          'استعداد', 'تجهيز', 'تجهيزات', 'ازاي', 'مواعيد', 'ميعاد', 'فحوصات', 'فحص',
+          'صيام', 'صائم', 'رسم', 'مخ', 'عصب', 'عضلات', 'سونار', 'دوبلر',
+          'مقطعيه', 'مقطعي', 'رنين', 'عاديه', 'سينيه', 'ايكو', 'تعليمات', 'استلام',
+          'نتيجه', 'تقرير', 'عنوان', 'مكان', 'اوراق', 'حمل', 'رضاع', 'نوع فحص اخر'
+        ];
+        if (ignoredGeneralWords.some(w => qStr.includes(w))) return [];
         const insStop = new Set([
           'شركه', 'شركات', 'تامين', 'تامينات', 'تعاقد', 'تعاقدات', 'متعاقد', 'متعاقده', 'متعاقدين',
           'معاكم', 'معكم', 'عندكم', 'بتقبلوا', 'بتقبل', 'تقبلوا', 'شغالين', 'شغاله', 'شغال',
@@ -16547,10 +16573,30 @@
                   <div class="text-[11px] text-slate-600 mt-1">وكمان تقدر تعرف السعر من زرار <strong>«معرفة السعر»</strong>، وتتابع حجوزاتك ونقاطك في أي وقت من <strong>«برنامج المكافآت»</strong>.</div>`);
         }
 
+        // 0.8) v313: General Preparation Alerts & Prep Menu FIRST (before ANY insurance lookup!)
+        const isGeneralPrepAlertQuery = (
+          q.includes('تنبيهات عامه') ||
+          q.includes('تنبيهات للتحضيرات') ||
+          q.includes('تنبيهات التحضيرات') ||
+          q === 'تنبيهات عامه للتحضيرات' ||
+          q.includes('تنبيهات مهمه')
+        );
+        if (isGeneralPrepAlertQuery) {
+          return __setReplyVoice('prep_general', `<div class="font-extrabold text-amber-900 text-[12px] mb-1">تنبيهات عامة مهمة لجميع المرضى</div>
+            <div class="space-y-1.5 text-[11px] text-slate-800 leading-relaxed">
+              <div class="bg-amber-50/90 border border-amber-200 rounded-xl px-2.5 py-1.5"><strong>1. الحمل والرضاعة:</strong> يجب على السيدات إبلاغ الطبيب أو الفني في حال وجود حمل أو احتمالية وجود حمل قبل التعرض لأي أشعة سينية أو مقطعية أو مسح ذري.</div>
+              <div class="bg-amber-50/90 border border-amber-200 rounded-xl px-2.5 py-1.5"><strong>2. الأبحاث السابقة:</strong> إحضار جميع الأشعات والتحاليل السابقة المتعلقة بالحالة للمقارنة.</div>
+              <div class="bg-amber-50/90 border border-amber-200 rounded-xl px-2.5 py-1.5"><strong>3. الأدوية المزمنة:</strong> الاستمرار في تناول أدوية الضغط والقلب في مواعيدها مع رشفة ماء صغيرة، ما لم يطلب الطبيب غير ذلك.</div>
+            </div>
+            <div class="flex flex-wrap gap-1.5 mt-2">
+              <button type="button" data-sa-inline-q="نوع فحص آخر" class="sa-inline-chip px-2.5 py-1 rounded-xl bg-slate-100 hover:bg-slate-200 border border-slate-300 text-slate-800 text-[10.5px] font-extrabold transition">↩️ العودة لاختيار نوع الفحص</button>
+            </div>`);
+        }
+
         const companies = getInsuranceCompanies();
         const isInsuranceIntent = /(تامين|تعاقد|متعاقد|شركه|شركات|نقابه|كارنيه|بتقبلوا|بتقبل|تحويل|تبع)/.test(q);
 
-        // 1) Insurance companies live database lookup FIRST
+        // 1) Insurance companies live database lookup
         const insMatches = findMatchingInsuranceCompanies(q, companies);
         if (insMatches.length > 0 && !q.includes('شركات التامين')) {
           const listHtml = insMatches.slice(0, 6).map(c => `<div class="bg-emerald-50 border border-emerald-200 rounded-lg px-2.5 py-1 text-emerald-950 font-extrabold text-[11.5px]">✅ ${esc(c)}</div>`).join('');
@@ -16596,7 +16642,7 @@
             : `<div>تنوّرنا في أي وقت في <strong>مركز الماسة للأشعة</strong>!</div>`;
           return __setReplyVoice('hours', `${lead}
                   <div>مواعيدنا من <strong>السبت للخميس من 10 الصبح لحد 11 بالليل</strong>، ويوم <strong>الجمعة بس من 1 الضهر لحد 11 بالليل</strong>، ومكاننا في <strong>الإسماعيلية، حي أول، شارع التحرير</strong>.</div>
-                  <div class="text-[11px] text-slate-700">بس خلي في بالك إن رسم العصب والعضلات بيكون الأربعاء 9 الصبح، والإيكو الخميس 10 الصبح بحجز مسبق. وده رقمنا للتليفون والواتساب: <span dir="ltr" class="font-extrabold">01002915573</span></div>`);
+                  <div class="text-[11px] text-slate-700">وده رقمنا للتليفون والواتساب: <span dir="ltr" class="font-extrabold">01002915573</span></div>`);
         }
 
         // 5) Symptoms / "أعمل أشعة إيه؟" — respectful & caring
@@ -16664,7 +16710,7 @@
         // 10) v308: Modular Per-Modality Preparation Guide (strictly from center's official تحضيرات.docx)
         const generalPrepWarningBtn = `<div class="flex flex-wrap gap-1.5 mt-2">
           <button type="button" data-sa-inline-q="تنبيهات عامة للتحضيرات" class="sa-inline-chip px-2.5 py-1 rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-300 text-amber-900 text-[10.5px] font-extrabold transition">⚠️ تنبيهات عامة مهمة</button>
-          <button type="button" data-sa-inline-q="تحضيرات الفحوصات" class="sa-inline-chip px-2.5 py-1 rounded-xl bg-slate-100 hover:bg-slate-200 border border-slate-300 text-slate-800 text-[10.5px] font-extrabold transition">↩️ نوع فحص آخر</button>
+          <button type="button" data-sa-inline-q="نوع فحص آخر" class="sa-inline-chip px-2.5 py-1 rounded-xl bg-slate-100 hover:bg-slate-200 border border-slate-300 text-slate-800 text-[10.5px] font-extrabold transition">↩️ نوع فحص آخر</button>
         </div>`;
 
         const PREP_CARDS = {
@@ -16737,7 +16783,7 @@
               <div class="bg-amber-50/90 border border-amber-200 rounded-xl px-2.5 py-1.5"><strong>3. الأدوية المزمنة:</strong> الاستمرار في تناول أدوية الضغط والقلب في مواعيدها مع رشفة ماء صغيرة، ما لم يطلب الطبيب غير ذلك.</div>
             </div>
             <div class="flex flex-wrap gap-1.5 mt-2">
-              <button type="button" data-sa-inline-q="تحضيرات الفحوصات" class="sa-inline-chip px-2.5 py-1 rounded-xl bg-slate-100 hover:bg-slate-200 border border-slate-300 text-slate-800 text-[10.5px] font-extrabold transition">↩️ العودة لاختيار نوع الفحص</button>
+              <button type="button" data-sa-inline-q="نوع فحص آخر" class="sa-inline-chip px-2.5 py-1 rounded-xl bg-slate-100 hover:bg-slate-200 border border-slate-300 text-slate-800 text-[10.5px] font-extrabold transition">↩️ العودة لاختيار نوع الفحص</button>
             </div>`
         };
 
@@ -16781,7 +16827,9 @@
           return '';
         };
 
-        const isPrepIntent = /(تحضير|تحضيرات|صيام|صائم|استعداد|تجهيز|تنبيهات عامه|رسم عصب|رسم عضلات|\bemg\b|رسم مخ|\beeg\b)/.test(q)
+        const isAnotherExamPrep = /(نوع فحص اخر|فحص اخر|العوده لاختيار نوع الفحص)/.test(q);
+        const isPrepIntent = isAnotherExamPrep
+          || /(تحضير|تحضيرات|صيام|صائم|استعداد|تجهيز|تنبيهات عامه|رسم عصب|رسم عضلات|تخطيط عصب|\bemg\b|\bncs\b|رسم مخ|تخطيط مخ|كهرباء مخ|\beeg\b)/.test(q)
           || ((q.includes('اكل') || q.includes('شرب') || q.includes('معادن')) && !isPriceAsk)
           || (q.includes('صبغ') && !hasModalityWord && getActiveChat().history.length <= 1);
         if (isPrepIntent) {
@@ -16797,17 +16845,19 @@
           if (/(رنين|رنه|mrcp|\bmri\b|معادن)/.test(q)) {
             return __setReplyVoice('prep_mri', PREP_CARDS.mri);
           }
-          if (/(رسم عصب|رسم عضلات|اعصاب|عضلات|\bemg\b|\bncs\b)/.test(q)) {
+          if (/(رسم عصب|رسم عضلات|تخطيط عصب|اعصاب|عضلات|\bemg\b|\bncs\b)/.test(q)) {
             return __setReplyVoice('prep_emg', PREP_CARDS.emg);
           }
-          if (/(رسم مخ|\beeg\b)/.test(q)) {
+          if (/(رسم مخ|تخطيط مخ|كهرباء مخ|\beeg\b)/.test(q)) {
             return __setReplyVoice('prep_eeg', PREP_CARDS.eeg);
           }
           if (/(عاديه|سينيه|ivu|باريوم|hsg|رحم|انابيب|\bxray\b|x-ray)/.test(q)) {
             return __setReplyVoice('prep_xray', PREP_CARDS.xray);
           }
-          // General "التحضيرات" ask -> show clean per-modality selector buttons
-          return __setReplyVoice('prep', `<div>اختار نوع الفحص اللي عايز تعرف تحضيراته بالظبط 👇</div>
+          // General "التحضيرات" ask -> show clean per-modality selector buttons (skip repeated intro/footer on "فحص آخر")
+          const prepHeading = isAnotherExamPrep ? 'اختار الفحص التاني 👇' : 'اختار نوع الفحص اللي عايز تعرف تحضيراته بالظبط 👇';
+          const prepFooter = isAnotherExamPrep ? '' : '<div class="text-[10.5px] text-slate-600 mt-1.5">وطبعاً الاستقبال هيأكد معاك التحضير بالظبط وقت تأكيد الحجز.</div>';
+          return __setReplyVoice(isAnotherExamPrep ? '' : 'prep', `<div>${prepHeading}</div>
             <div class="flex flex-wrap gap-1.5 mt-2">
               <button type="button" data-sa-inline-q="تحضيرات السونار" class="sa-inline-chip px-3 py-1.5 rounded-xl bg-teal-50 hover:bg-teal-100 border border-teal-300 text-teal-900 text-[11px] font-extrabold transition">تحضيرات السونار</button>
               <button type="button" data-sa-inline-q="تحضيرات الأشعة المقطعية" class="sa-inline-chip px-3 py-1.5 rounded-xl bg-sky-50 hover:bg-sky-100 border border-sky-300 text-sky-900 text-[11px] font-extrabold transition">تحضيرات الأشعة المقطعية</button>
@@ -16817,7 +16867,7 @@
               <button type="button" data-sa-inline-q="تحضيرات رسم المخ" class="sa-inline-chip px-3 py-1.5 rounded-xl bg-purple-50 hover:bg-purple-100 border border-purple-300 text-purple-900 text-[11px] font-extrabold transition">رسم المخ (EEG)</button>
               <button type="button" data-sa-inline-q="تنبيهات عامة للتحضيرات" class="sa-inline-chip px-3 py-1.5 rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-300 text-amber-900 text-[11px] font-extrabold transition">⚠️ تنبيهات عامة مهمة</button>
             </div>
-            <div class="text-[10.5px] text-slate-600 mt-1.5">وطبعاً الاستقبال هيأكد معاك التحضير بالظبط وقت تأكيد الحجز.</div>`);
+            ${prepFooter}`);
         }
 
         // 11) Live Exam Database Lookup (Playful, warm Egyptian Laziz — ZERO prices!)

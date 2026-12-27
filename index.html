@@ -6456,6 +6456,39 @@
                 });
               });
 
+              // Weekday schedule matching renderSuggestedTimeSlots() / SONAR_WEEKLY_WINDOWS
+              const _sonarWinMap = window.__almasaSonarWeeklyWindows || {
+                6: { label: 'السبت', text: '6:00 م – 11:00 م', ranges: [[18 * 60, 23 * 60]] },
+                0: { label: 'الأحد', text: '3:00 م – 11:00 م', ranges: [[15 * 60, 23 * 60]] },
+                1: { label: 'الاثنين', text: '6:00 م – 11:00 م', ranges: [[18 * 60, 23 * 60]] },
+                2: { label: 'الثلاثاء', text: '1:00 م – 5:00 م • 6:00 م – 11:00 م', ranges: [[13 * 60, 17 * 60], [18 * 60, 23 * 60]] },
+                3: { label: 'الأربعاء', text: '12:00 م – 5:00 م • 6:00 م – 11:00 م', ranges: [[12 * 60, 17 * 60], [18 * 60, 23 * 60]] },
+                4: { label: 'الخميس', text: '7:00 م – 11:00 م', ranges: [[19 * 60, 23 * 60]] },
+                5: { label: 'الجمعة', text: 'لا توجد مواعيد سونار يوم الجمعة', ranges: [] }
+              };
+              const _dObj = targetDate ? new Date(targetDate + 'T12:00:00') : null;
+              const _curWd = (_dObj && !isNaN(_dObj.getTime())) ? _dObj.getDay() : -1;
+              const _isSonarOnly = activeDevGroups.has('sonar') && activeDevGroups.size === 1;
+              const _hasSonar = activeDevGroups.has('sonar');
+              const _sonarDayCfg = (_curWd >= 0 && _sonarWinMap[_curWd]) ? _sonarWinMap[_curWd] : null;
+              const _inRanges = (mins, ranges) => Array.isArray(ranges) && ranges.length > 0 && ranges.some(([a, b]) => mins >= a && mins <= b);
+
+              let _schedNoticeHtml = '';
+              if (_hasSonar && _sonarDayCfg) {
+                const _toneCls = _sonarDayCfg.ranges.length
+                  ? 'bg-amber-50 border-amber-300 text-amber-900'
+                  : 'bg-violet-50 border-violet-200 text-violet-800';
+                _schedNoticeHtml = `<div class="rounded-lg px-2.5 py-1 text-[10.5px] font-extrabold border leading-snug ${_toneCls}">مواعيد السونار ليوم ${escapeHtml(_sonarDayCfg.label)}: ${escapeHtml(_sonarDayCfg.text)}</div>`;
+              } else if (activeDevGroups.has('emg')) {
+                const _emgTone = _curWd === 3 ? 'bg-violet-50 border-violet-200 text-violet-800' : 'bg-amber-50 border-amber-300 text-amber-900';
+                _schedNoticeHtml = `<div class="rounded-lg px-2.5 py-1 text-[10.5px] font-extrabold border leading-snug ${_emgTone}">رسم العصب: يوم الأربعاء (9:00 ص) فقط — التأكيد بمعرفة المركز.</div>`;
+              } else if (activeDevGroups.has('echo')) {
+                const _echoTone = _curWd === 4 ? 'bg-sky-50 border-sky-200 text-sky-900' : 'bg-amber-50 border-amber-300 text-amber-900';
+                _schedNoticeHtml = `<div class="rounded-lg px-2.5 py-1 text-[10.5px] font-extrabold border leading-snug ${_echoTone}">الإيكو (Echo): يوم الخميس (10:00 ص) فقط — التأكيد بمعرفة المركز.</div>`;
+              } else if (activeDevGroups.has('eeg')) {
+                _schedNoticeHtml = `<div class="rounded-lg px-2.5 py-1 text-[10.5px] font-extrabold border leading-snug bg-violet-50 border-violet-200 text-violet-800">رسم المخ: يُحدد موعده بواسطة المركز حسب جدول الأخصائي.</div>`;
+              }
+
               // Generate 30-min slots matching renderSuggestedTimeSlots()
               const openH = Math.min(22, Math.max(0, parseInt(state.settings.openHour, 10) || 10));
               const closeH = Math.min(24, Math.max(openH + 1, parseInt(state.settings.closeHour, 10) || 23));
@@ -6468,41 +6501,59 @@
                 if (hh >= 24) continue;
                 const val = `${String(hh).padStart(2, '0')}:${String(mm).padStart(2, '0')}`;
                 const lbl = (typeof formatTime24To12Ar === 'function') ? formatTime24To12Ar(val) : formatTime12Ar(val);
-                slots.push({ val, label: lbl });
+                const isSelf = selfTimes.has(val);
+                const hasOther = ((confirmedMap[val] && confirmedMap[val].length > 0) || (pendingMap[val] && pendingMap[val].length > 0));
+                let outOfSchedule = false;
+                if (_isSonarOnly && _sonarDayCfg) {
+                  if (!_inRanges(m, _sonarDayCfg.ranges)) {
+                    outOfSchedule = true;
+                    if (!isSelf && !hasOther) continue; // Hide slots outside today's Sonar window just like الوقت المقترح
+                  }
+                } else if (m === 23 * 60 + 30 && !isSelf && !hasOther) {
+                  continue; // Hide 11:30 PM on non-Sonar rooms just like الوقت المقترح
+                }
+                slots.push({ val, label: lbl, outOfSchedule });
               }
 
               const confSlotCount = Object.keys(confirmedMap).length;
               const pendSlotCount = Object.keys(pendingMap).filter(k => !confirmedMap[k]).length;
 
-              const slotsHtml = slots.map(s => {
-                const isSelf = selfTimes.has(s.val);
-                const confNames = confirmedMap[s.val] || [];
-                const pendNames = pendingMap[s.val] || [];
-                const isConf = confNames.length > 0;
-                const isPend = !isConf && pendNames.length > 0;
-                const hasOverlap = isSelf && (confNames.length > 0 || pendNames.length > 0);
-                let cls = '';
-                let tip = '';
-                if (isSelf) {
-                  cls = hasOverlap
-                    ? 'bg-brand-800 border-rose-500 ring-2 ring-rose-300 text-white shadow-xs'
-                    : 'bg-brand-800 border-brand-800 text-white shadow-xs';
-                  tip = hasOverlap
-                    ? `موعد هذا الحجز (تداخل مع: ${[...confNames, ...pendNames].join('، ')})`
-                    : 'موعد هذا الحجز الحالي (متاح)';
-                } else if (isConf) {
-                  cls = 'bg-rose-50 border-rose-300/90 text-rose-800 hover:bg-rose-100';
-                  tip = `مقفول (مؤكد): ${confNames.join('، ')}`;
-                } else if (isPend) {
-                  cls = 'bg-amber-50 border-amber-300/90 text-amber-800 hover:bg-amber-100';
-                  tip = `انتظار (غير مؤكد): ${pendNames.join('، ')}`;
-                } else {
-                  cls = 'bg-emerald-50/80 border-emerald-300/80 text-emerald-900 hover:bg-emerald-100 hover:border-emerald-400';
-                  tip = 'موعد متاح';
-                }
-                return `<button type="button" data-inline-slot-info="${escapeHtml(tip)}" title="${escapeHtml(tip)}"
-                  class="slot-btn w-full min-w-0 px-0.5 py-1.5 sm:py-2 rounded-lg sm:rounded-xl border text-[10.5px] sm:text-xs font-extrabold whitespace-nowrap transition text-center ${cls}">${escapeHtml(s.label)}</button>`;
-              }).join('');
+              const slotsHtml = slots.length
+                ? slots.map(s => {
+                    const isSelf = selfTimes.has(s.val);
+                    const confNames = confirmedMap[s.val] || [];
+                    const pendNames = pendingMap[s.val] || [];
+                    const isConf = confNames.length > 0;
+                    const isPend = !isConf && pendNames.length > 0;
+                    const hasOverlap = isSelf && (confNames.length > 0 || pendNames.length > 0);
+                    const outNote = s.outOfSchedule ? ' — خارج مواعيد السونار لهذا اليوم' : '';
+                    let cls = '';
+                    let tip = '';
+                    if (isSelf) {
+                      cls = (hasOverlap || s.outOfSchedule)
+                        ? 'bg-brand-800 border-rose-500 ring-2 ring-rose-300 text-white shadow-xs'
+                        : 'bg-brand-800 border-brand-800 text-white shadow-xs';
+                      tip = hasOverlap
+                        ? `موعد هذا الحجز (تداخل مع: ${[...confNames, ...pendNames].join('، ')})${outNote}`
+                        : `موعد هذا الحجز الحالي${s.outOfSchedule ? outNote : ' (متاح)'}`;
+                    } else if (isConf) {
+                      cls = s.outOfSchedule
+                        ? 'bg-rose-50 border-dashed border-rose-400 text-rose-800 hover:bg-rose-100'
+                        : 'bg-rose-50 border-rose-300/90 text-rose-800 hover:bg-rose-100';
+                      tip = `مقفول (مؤكد): ${confNames.join('، ')}${outNote}`;
+                    } else if (isPend) {
+                      cls = s.outOfSchedule
+                        ? 'bg-amber-50 border-dashed border-amber-400 text-amber-800 hover:bg-amber-100'
+                        : 'bg-amber-50 border-amber-300/90 text-amber-800 hover:bg-amber-100';
+                      tip = `انتظار (غير مؤكد): ${pendNames.join('، ')}${outNote}`;
+                    } else {
+                      cls = 'bg-emerald-50/80 border-emerald-300/80 text-emerald-900 hover:bg-emerald-100 hover:border-emerald-400';
+                      tip = 'موعد متاح';
+                    }
+                    return `<button type="button" data-inline-slot-info="${escapeHtml(tip)}" title="${escapeHtml(tip)}"
+                      class="slot-btn w-full min-w-0 px-0.5 py-1.5 sm:py-2 rounded-lg sm:rounded-xl border text-[10.5px] sm:text-xs font-extrabold whitespace-nowrap transition text-center ${cls}">${escapeHtml(s.label)}</button>`;
+                  }).join('')
+                : `<div class="col-span-4 sm:col-span-6 text-center py-3 text-[11px] font-bold text-violet-700 bg-violet-50/70 rounded-xl border border-violet-200/80">لا توجد مواعيد متاحة في هذا اليوم وفقاً لجدول التشغيل</div>`;
 
               const legendHtml = `
                 <div class="col-span-4 sm:col-span-6 flex items-center justify-center gap-3 pt-1 text-[10px] font-bold text-slate-600 flex-wrap">
@@ -6525,6 +6576,7 @@
                       <button type="button" data-action="close-day-schedule" class="text-[10.5px] font-bold text-slate-500 hover:text-slate-800 px-2 py-0.5 rounded-md hover:bg-slate-100 transition">إخفاء ✕</button>
                     </div>
                   </div>
+                  ${_schedNoticeHtml}
                   <div class="grid grid-cols-4 sm:grid-cols-6 gap-1.5 w-full min-w-0">
                     ${slotsHtml}
                     ${legendHtml}
@@ -8920,7 +8972,7 @@
           }
           if (window.caches && typeof window.caches.keys === 'function') {
             window.caches.keys().then(keys => {
-              keys.forEach(k => { if (k.startsWith('almasa-cache-') && k !== 'almasa-cache-v325') caches.delete(k).catch(() => {}); });
+              keys.forEach(k => { if (k.startsWith('almasa-cache-') && k !== 'almasa-cache-v326') caches.delete(k).catch(() => {}); });
             }).catch(() => {});
           }
         } catch (_) {}
@@ -13100,6 +13152,7 @@
         4: { label: 'الخميس', text: '7:00 م – 11:00 م', ranges: [[19 * 60, 23 * 60]] },
         5: { label: 'الجمعة', text: 'لا توجد مواعيد سونار يوم الجمعة', ranges: [] }
       };
+      window.__almasaSonarWeeklyWindows = SONAR_WEEKLY_WINDOWS;
 
       const getDateWeekday = (isoDate) => {
         if (!isoDate) return -1;
@@ -16413,7 +16466,7 @@
           if (typeof window.__almasaClearPerExamSchedule === 'function') window.__almasaClearPerExamSchedule();
           if (window.caches && typeof window.caches.keys === 'function') {
             const keys = await window.caches.keys();
-            await Promise.all(keys.map(k => (k.startsWith('almasa-cache-') && k !== 'almasa-cache-v325') ? caches.delete(k) : Promise.resolve()));
+            await Promise.all(keys.map(k => (k.startsWith('almasa-cache-') && k !== 'almasa-cache-v326') ? caches.delete(k) : Promise.resolve()));
           }
           if (navigator.serviceWorker && navigator.serviceWorker.controller) {
             navigator.serviceWorker.controller.postMessage({ type: 'CLEAR_OLD_CACHES' });

@@ -377,8 +377,38 @@
         window.speechSynthesis.speak(u);
       };
 
-      // Use speechSynthesis directly for reliable instant Arabic voice in all browsers
-      speakLocal();
+      // Play real Arabic MP3 TTS chunked so Windows/phones without Arabic voice packs never read English!
+      const cleanTxt = String(text || '').replace(/\s+/g, ' ').trim();
+      const chunks = [];
+      let rem = cleanTxt;
+      while (rem.length > 0) {
+        if (rem.length <= 160) { chunks.push(rem); break; }
+        let cut = rem.lastIndexOf(' ', 160);
+        if (cut < 60) cut = 160;
+        chunks.push(rem.slice(0, cut).trim());
+        rem = rem.slice(cut).trim();
+      }
+      let ci = 0;
+      const playNext = () => {
+        if (ci >= chunks.length) { finish(); return; }
+        const url = 'https://translate.googleapis.com/translate_tts?ie=UTF-8&client=tw-ob&tl=ar&q=' + encodeURIComponent(chunks[ci++]);
+        const a = new Audio(url);
+        activeAudio = a;
+        a.onended = playNext;
+        a.onerror = () => {
+          // Only fallback to speechSynthesis if the device actually has an Arabic voice installed
+          const voices = ('speechSynthesis' in window) ? (window.speechSynthesis.getVoices() || []) : [];
+          const hasAr = voices.some(v => /^ar/i.test(v.lang));
+          if (hasAr) speakLocal();
+          else finish();
+        };
+        a.play().catch(() => {
+          const voices = ('speechSynthesis' in window) ? (window.speechSynthesis.getVoices() || []) : [];
+          if (voices.some(v => /^ar/i.test(v.lang))) speakLocal();
+          else finish();
+        });
+      };
+      playNext();
     }
 
     function normalizeAr(s) {
@@ -388,13 +418,16 @@
 
     function findMatchingService(qNorm) {
       if (!liveServices.length) return null;
-      const keywords = qNorm.split(/\s+/).filter(w => w.length >= 3 && !['سعر','عايز','ممكن','اعرف','بكام','فحص','اشعه'].includes(w));
+      const stopWords = ['الو','اهلا','سلام','عليكم','مرحبا','ازيك','عامل','ايه','سعر','عايز','ممكن','اعرف','بكام','فحص','اشعه','علي','على','في','من','لو','سمحت','يا'];
+      const keywords = qNorm.split(/\s+/).filter(w => w.length >= 3 && !stopWords.includes(w));
       if (!keywords.length) return null;
       let best = null, bestScore = 0;
       liveServices.forEach(s => {
-        const sn = normalizeAr(s.name + ' ' + (s.category || ''));
+        const words = normalizeAr(s.name + ' ' + (s.category || '')).split(/\s+/);
         let sc = 0;
-        keywords.forEach(k => { if (sn.includes(k)) sc++; });
+        keywords.forEach(k => {
+          if (words.some(w => w === k || (k.length >= 4 && w.startsWith(k)))) sc++;
+        });
         if (sc > bestScore) { bestScore = sc; best = s; }
       });
       return bestScore > 0 ? best : null;
@@ -403,6 +436,12 @@
     function generateReply(userText) {
       const q = normalizeAr(userText);
       const who = activePersona === 'laziz' ? 'لذيذ' : 'زومبا';
+
+      if (/^(الو|اهلا|مرحبا|السلام عليكم|سلام عليكم|ازيك|صباح الخير|مساء الخير|ايوه|نعم)$/.test(q.trim())) {
+        return {
+          text: 'أهلاً بحضرتك يا فندم في مركز الماسة للأشعة! معاك ' + who + '، سامعك كويس، تحت أمرك تحب تسأل عن إيه النهارده؟'
+        };
+      }
 
       if (q.includes('سكرتار') || q.includes('موظف') || q.includes('حد تاني') || q.includes('تعاقد') || q.includes('تامين') || q.includes('شكوى')) {
         return {

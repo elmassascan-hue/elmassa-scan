@@ -991,11 +991,22 @@
         max-width: 100% !important;
       }
 
+      /* v346: Sticky Top Brand Bar on Home Screen */
+      .almasa-home-sticky-bar {
+        position: sticky;
+        top: 0;
+        z-index: 45;
+        background: linear-gradient(150deg, #0a1a33 0%, #16305a 100%);
+        padding: max(12px, env(safe-area-inset-top)) 18px 12px;
+        border-bottom: 1px solid rgba(125, 211, 252, 0.14);
+        box-shadow: 0 6px 18px rgba(10, 26, 51, 0.24);
+      }
+
       /* Curved/Geometric Brand Header (Almasa Navy -> Sky Blue) */
       .almasa-home-hero {
         position: relative;
-        background: linear-gradient(150deg, #0a1a33 0%, #16305a 52%, #1d4e89 100%);
-        padding: 16px 18px 92px;
+        background: linear-gradient(165deg, #12284d 0%, #16305a 45%, #1d4e89 100%);
+        padding: 12px 18px 88px;
         overflow: hidden;
         border-bottom-left-radius: 26px;
         border-bottom-right-radius: 26px;
@@ -1194,6 +1205,31 @@
       #suggestedTimeSlotsGrid button:not(:disabled):active,
       #timeSlotsContainer .slot-btn:not(:disabled):active {
         transform: scale(0.96);
+      }
+      #suggestedTimeSlotsGrid button:not(:disabled) {
+        background: #ffffff !important;
+        color: #0f172a !important;
+        border: 1.5px solid #e2e8f0 !important;
+        box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04) !important;
+      }
+      #suggestedTimeSlotsGrid button:not(:disabled):hover {
+        border-color: #16305a !important;
+        background: #f8fafc !important;
+      }
+      #suggestedTimeSlotsGrid button.bg-brand-600,
+      #suggestedTimeSlotsGrid button.bg-brand-700,
+      #suggestedTimeSlotsGrid button.bg-emerald-600,
+      #suggestedTimeSlotsGrid button.bg-emerald-700,
+      #suggestedTimeSlotsGrid button[aria-pressed="true"],
+      #suggestedTimeSlotsGrid button.ring-2 {
+        background: #16305a !important;
+        color: #ffffff !important;
+        border-color: #16305a !important;
+        box-shadow: 0 6px 14px rgba(22, 48, 90, 0.28) !important;
+      }
+      body.staff-mode #almasaWhenSuitsYouHeader,
+      body.staff-merged-wizard #almasaWhenSuitsYouHeader {
+        display: none !important;
       }
       #suggestedTimeSlotsGrid button:disabled,
       #timeSlotsContainer .slot-btn:disabled {
@@ -1605,33 +1641,35 @@
 
     <!-- TAB 0: PATIENT NATIVE HOME DASHBOARD (v343 — Chery-style with Almasa Brand Colors) -->
     <section id="tab-home" class="tab-pane hidden pb-24 sm:pb-10">
-      <!-- Curved Geometric Hero Header -->
-      <div class="almasa-home-hero text-white">
-        <div class="almasa-home-inner relative z-10">
-          <!-- Top Bar: Brand Logo + Notification Bell & Clock -->
-          <div class="flex items-center justify-between gap-2 mb-5">
-            <div id="homeHeroLogoTrigger" class="flex items-center gap-2.5 cursor-pointer select-none">
-              <img src="./assets/img_01_2290109cdf0b.png" alt="مركز الماسة للأشعة" class="h-9 sm:h-11 w-auto object-contain drop-shadow-[0_0_12px_rgba(56,189,248,0.45)]">
-              <div class="w-px h-7 rounded-full" style="background:linear-gradient(180deg,rgba(125,211,252,0) 0%,rgba(125,211,252,0.85) 50%,rgba(125,211,252,0) 100%);"></div>
-              <div class="flex flex-col leading-tight">
-                <span style="font-family:'Alexandria','Cairo',sans-serif;font-weight:800;font-size:1.35rem;line-height:1.3;padding-bottom:0.1em;background:linear-gradient(180deg,#ffffff 0%,#bae6fd 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;">موعدي</span>
-                <span class="text-[10px] font-bold text-sky-200">مركز الماسة للأشعة</span>
-              </div>
-            </div>
-            <div class="flex items-center gap-2">
-              <div dir="ltr" class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-white/12 backdrop-blur-sm border border-white/20 text-white text-[11px] font-extrabold tabular-nums">
-                <span class="w-1.5 h-1.5 rounded-full bg-emerald-300 animate-pulse"></span>
-                <span id="homeHeroClockText">--:--</span>
-              </div>
-              <button type="button" id="homeBellBtn" class="relative w-10 h-10 rounded-full bg-white/12 hover:bg-white/20 border border-white/20 flex items-center justify-center text-white transition" title="حجوزاتي وإشعاراتي">
-                <i data-lucide="bell" class="w-5 h-5"></i>
-                <span id="homeBellDot" class="hidden absolute top-2 right-2 w-2.5 h-2.5 rounded-full bg-sky-400 ring-2 ring-brand-800"></span>
-              </button>
+      <!-- v346: Fixed/Sticky Top Brand Header (never scrolls away) -->
+      <div id="almasaHomeStickyBar" class="almasa-home-sticky-bar text-white">
+        <div class="almasa-home-inner flex items-center justify-between gap-2">
+          <div id="homeHeroLogoTrigger" class="flex items-center gap-2.5 cursor-pointer select-none min-w-0">
+            <img src="./assets/img_01_2290109cdf0b.png" alt="مركز الماسة للأشعة" class="h-9 sm:h-10 w-auto object-contain drop-shadow-[0_0_12px_rgba(56,189,248,0.45)] shrink-0">
+            <div class="w-px h-7 rounded-full shrink-0" style="background:linear-gradient(180deg,rgba(125,211,252,0) 0%,rgba(125,211,252,0.85) 50%,rgba(125,211,252,0) 100%);"></div>
+            <div class="flex flex-col leading-tight min-w-0">
+              <span style="font-family:'Alexandria','Cairo',sans-serif;font-weight:800;font-size:1.3rem;line-height:1.25;padding-bottom:0.08em;background:linear-gradient(180deg,#ffffff 0%,#bae6fd 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;">موعدي</span>
+              <span class="text-[10px] font-bold text-sky-200 truncate">مركز الماسة للأشعة</span>
             </div>
           </div>
+          <div class="flex items-center gap-2 shrink-0">
+            <div dir="ltr" class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-white/12 backdrop-blur-sm border border-white/20 text-white text-[11px] sm:text-xs font-extrabold tabular-nums whitespace-nowrap">
+              <span class="w-1.5 h-1.5 rounded-full bg-emerald-300 animate-pulse shrink-0"></span>
+              <span id="homeHeroClockText">--:--:--</span>
+            </div>
+            <button type="button" id="homeBellBtn" class="relative w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-white/12 hover:bg-white/20 border border-white/20 flex items-center justify-center text-white transition shrink-0" title="حجوزاتي وإشعاراتي">
+              <i data-lucide="bell" class="w-5 h-5"></i>
+              <span id="homeBellDot" class="hidden absolute top-2 right-2 w-2.5 h-2.5 rounded-full bg-sky-400 ring-2 ring-brand-800"></span>
+            </button>
+          </div>
+        </div>
+      </div>
 
+      <!-- Curved Geometric Hero Header (scrolls smoothly underneath the sticky brand bar) -->
+      <div class="almasa-home-hero text-white">
+        <div class="almasa-home-inner relative z-10">
           <!-- Hero Greeting -->
-          <div class="px-1">
+          <div class="px-1 pt-1">
             <p class="text-sm sm:text-base font-semibold text-sky-200/95">مرحباً</p>
             <h2 id="homeHeroPatientName" class="text-2xl sm:text-3xl font-extrabold text-white tracking-tight mt-0.5 truncate">بك في مركز الماسة</h2>
           </div>
@@ -2063,6 +2101,11 @@
           <!-- Day/Date + 7-Day Weekday Chips + Flat Uniform Time Slots -->
           <div class="bg-white rounded-2xl p-3 sm:p-4 shadow-sm border border-slate-200/80 space-y-2.5 w-full min-w-0 overflow-hidden">
             <!-- Dynamic Per-Exam Scheduling Tabs + Single Inline Notice (v134) -->
+            <!-- v345: BookLnk-style "إمتى يناسبك؟" Big Header -->
+            <div id="almasaWhenSuitsYouHeader" class="pt-1 pb-1.5 space-y-0.5">
+              <h3 class="text-xl sm:text-2xl font-black text-slate-900 tracking-tight leading-snug">إمتى يناسبك؟</h3>
+              <p id="almasaWhenSuitsYouSub" class="text-xs sm:text-sm font-bold text-slate-500">اختر اليوم والوقت المناسب للفحص</p>
+            </div>
             <div id="perExamScheduleWrap" class="hidden space-y-1.5 pb-2 border-b border-slate-100">
               <div class="flex items-center justify-between gap-2 flex-wrap">
                 <span class="text-xs font-extrabold text-slate-800 whitespace-nowrap shrink-0">اختر ميعاد كل فحص:</span>
@@ -5174,11 +5217,11 @@
           d.setDate(d.getDate() + ((w - d.getDay() + 7) % 7));
           const iso = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
           const active = w === selectedWeekday;
-          return `<button type="button" data-chip-date="${iso}" class="flex-1 min-w-[21%] sm:min-w-0 py-1.5 px-1.5 rounded-lg border text-center transition ${
+          return `<button type="button" data-chip-date="${iso}" class="almasa-day-card flex-1 min-w-[19%] sm:min-w-0 py-2.5 px-1.5 rounded-2xl border text-center transition flex flex-col items-center justify-center gap-0.5 ${
             active
-              ? 'bg-brand-700 border-brand-700 text-white shadow-xs'
-              : 'bg-slate-50 border-slate-200 text-slate-700 hover:border-brand-400 hover:bg-brand-50'
-          }"><span class="block text-[11px] font-extrabold leading-none whitespace-nowrap">${dayNames[w]}</span></button>`;
+              ? 'bg-[#16305a] border-[#16305a] text-white shadow-md scale-[1.02]'
+              : 'bg-white border-slate-200 text-slate-700 hover:border-[#16305a]/50 hover:bg-slate-50'
+          }"><span class="block text-[10.5px] font-bold leading-tight whitespace-nowrap ${active ? 'text-sky-100' : 'text-slate-500'}">${dayNames[w]}</span><span class="block text-base sm:text-lg font-black leading-none tabular-nums">${d.getDate()}</span></button>`;
         });
         row.innerHTML = items.join('');
         row.querySelectorAll('[data-chip-date]').forEach(btn => {
@@ -19251,10 +19294,15 @@
 
       function syncHomeHeroData() {
         try {
-          const clkSrc = document.getElementById('headerLiveClockText');
           const clkDst = document.getElementById('homeHeroClockText');
-          if (clkSrc && clkDst && clkSrc.textContent) {
-            clkDst.textContent = clkSrc.textContent;
+          if (clkDst) {
+            const nowClk = new Date();
+            let h = nowClk.getHours();
+            const ampm = h >= 12 ? 'PM' : 'AM';
+            h = h % 12 || 12;
+            const mm = String(nowClk.getMinutes()).padStart(2, '0');
+            const ss = String(nowClk.getSeconds()).padStart(2, '0');
+            clkDst.textContent = `${String(h).padStart(2, '0')}:${mm}:${ss} ${ampm}`;
           }
           const raw = localStorage.getItem('almasa_active_patient_v1');
           const pat = raw ? JSON.parse(raw) : null;
@@ -19276,7 +19324,7 @@
       }
       window.__almasaSyncHomeHero = syncHomeHeroData;
       syncHomeHeroData();
-      setInterval(syncHomeHeroData, 1500);
+      setInterval(syncHomeHeroData, 1000);
 
       const track = document.getElementById('almasaHomeCarousel');
       const dotsWrap = document.getElementById('almasaCarouselDots');
@@ -19858,5 +19906,36 @@
     })();
   </script>
 
+
+<script id="almasa-v345-when-sync">
+(function () {
+  function syncWhenHeader() {
+    var sub = document.getElementById('almasaWhenSuitsYouSub');
+    if (!sub) return;
+    var activeTab = document.querySelector('#perExamTabsRow button.bg-brand-700, #perExamTabsRow button.bg-emerald-600, #perExamTabsRow button.bg-emerald-700, #perExamTabsRow button');
+    if (activeTab && activeTab.textContent) {
+      var clean = activeTab.textContent.replace(/\([^)]*\)/g, '').replace(/✓/g, '').trim();
+      if (clean) {
+        sub.textContent = clean.replace(/•\s*(\d+)\s*د\b/, '• $1 دقيقة');
+        return;
+      }
+    }
+    var badge = document.getElementById('wizardActiveModalityBadge');
+    if (badge && badge.textContent && badge.textContent.trim()) {
+      sub.textContent = badge.textContent.trim() + ' • اختر اليوم والوقت المناسب';
+      return;
+    }
+    sub.textContent = 'اختر اليوم والوقت المناسب للفحص';
+  }
+  document.addEventListener('DOMContentLoaded', function () {
+    syncWhenHeader();
+    var target = document.getElementById('perExamTabsRow');
+    if (target) new MutationObserver(syncWhenHeader).observe(target, { childList: true, subtree: true, attributes: true });
+    var badge = document.getElementById('wizardActiveModalityBadge');
+    if (badge) new MutationObserver(syncWhenHeader).observe(badge, { childList: true, characterData: true, subtree: true });
+    document.addEventListener('click', function () { setTimeout(syncWhenHeader, 60); }, true);
+  });
+})();
+</script>
 </body>
 </html>

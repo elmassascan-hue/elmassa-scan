@@ -1,0 +1,564 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>تجربة الرد الصوتي الذكي | لذيذ وزومبا — مركز الماسة للأشعة</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: 'Cairo', system-ui, sans-serif;
+      background: radial-gradient(circle at top, #0f2342 0%, #0a1a33 55%, #071224 100%);
+      color: #f8fafc;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 16px 12px 32px;
+    }
+    .shell {
+      width: 100%;
+      max-width: 480px;
+      background: #ffffff;
+      color: #0f172a;
+      border-radius: 28px;
+      overflow: hidden;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+    }
+    .hero {
+      background: linear-gradient(145deg, #0a1a33 0%, #16305a 60%, #1f9fd9 100%);
+      color: #fff;
+      padding: 18px 20px 20px;
+      text-align: center;
+    }
+    .badge {
+      display: inline-block;
+      background: rgba(255,255,255,0.16);
+      border: 1px solid rgba(255,255,255,0.28);
+      border-radius: 999px;
+      padding: 3px 12px;
+      font-size: 11px;
+      font-weight: 800;
+      color: #e0f2fe;
+      margin-bottom: 8px;
+    }
+    .hero h1 {
+      margin: 0;
+      font-size: 20px;
+      font-weight: 800;
+    }
+    .hero p {
+      margin: 4px 0 0;
+      font-size: 12px;
+      color: #bae6fd;
+      font-weight: 600;
+    }
+    .personas {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      padding: 14px 16px 0;
+    }
+    .persona-btn {
+      border: 2px solid #e2e8f0;
+      background: #f8fafc;
+      border-radius: 18px;
+      padding: 10px 8px;
+      cursor: pointer;
+      font-family: inherit;
+      transition: 0.18s ease;
+      text-align: center;
+    }
+    .persona-btn.active {
+      border-color: #16305a;
+      background: #eaf4fb;
+      box-shadow: 0 6px 16px rgba(22,48,90,0.12);
+    }
+    .persona-btn .icon { font-size: 26px; display: block; }
+    .persona-btn .name { font-size: 14px; font-weight: 800; color: #0f2342; }
+    .persona-btn .role { font-size: 10.5px; font-weight: 700; color: #64748b; }
+
+    .phone-stage {
+      margin: 14px 16px;
+      background: linear-gradient(180deg, #f8fafc 0%, #eaf4fb 100%);
+      border: 1px solid #dbeafe;
+      border-radius: 22px;
+      padding: 16px 14px;
+      text-align: center;
+    }
+    .avatar-ring {
+      width: 78px;
+      height: 78px;
+      margin: 0 auto 8px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, #16305a, #1f9fd9);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 36px;
+      color: #fff;
+      box-shadow: 0 10px 24px rgba(31,159,217,0.3);
+      transition: transform 0.2s ease;
+    }
+    .avatar-ring.speaking {
+      animation: pulseRing 1.1s ease-in-out infinite;
+    }
+    .avatar-ring.listening {
+      background: linear-gradient(135deg, #0f766e, #10b981);
+      animation: pulseRing 0.9s ease-in-out infinite;
+    }
+    @keyframes pulseRing {
+      0%, 100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(31,159,217,0.45); }
+      50% { transform: scale(1.06); box-shadow: 0 0 0 14px rgba(31,159,217,0); }
+    }
+    .status { font-size: 13px; font-weight: 800; color: #16305a; }
+    .timer { font-size: 11px; font-weight: 700; color: #64748b; margin-top: 2px; font-variant-numeric: tabular-nums; }
+    .call-controls {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      margin-top: 12px;
+    }
+    .btn {
+      border: 0;
+      border-radius: 14px;
+      padding: 10px 16px;
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: 0.16s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .btn:active { transform: scale(0.97); }
+    .btn-call { background: #059669; color: #fff; box-shadow: 0 8px 18px rgba(5,150,105,0.28); }
+    .btn-mic { background: #16305a; color: #fff; }
+    .btn-end { background: #e11d48; color: #fff; }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      padding: 0 16px 12px;
+    }
+    .chip {
+      background: #f1f5f9;
+      border: 1px solid #cbd5e1;
+      color: #0f2342;
+      border-radius: 999px;
+      padding: 5px 11px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .chip:hover { background: #e0f2fe; border-color: #7dd3fc; }
+
+    .transcript {
+      margin: 0 16px 14px;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 18px;
+      padding: 12px;
+      max-height: 220px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .msg {
+      padding: 8px 12px;
+      border-radius: 14px;
+      font-size: 12px;
+      font-weight: 600;
+      line-height: 1.55;
+      max-width: 90%;
+    }
+    .msg.bot { background: #eaf4fb; color: #0f2342; align-self: flex-start; border-bottom-right-radius: 4px; }
+    .msg.user { background: #16305a; color: #fff; align-self: flex-end; border-bottom-left-radius: 4px; }
+    .msg.sys { background: #fef3c7; color: #92400e; align-self: center; font-size: 11px; text-align: center; }
+
+    .input-row {
+      display: flex;
+      gap: 8px;
+      padding: 0 16px 14px;
+    }
+    .input-row input {
+      flex: 1;
+      border: 1px solid #cbd5e1;
+      border-radius: 14px;
+      padding: 9px 12px;
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 600;
+      outline: none;
+    }
+    .input-row input:focus { border-color: #1f9fd9; }
+
+    .prompt-box {
+      margin: 0 16px 16px;
+      border-top: 1px solid #e2e8f0;
+      padding-top: 12px;
+    }
+    .prompt-box summary {
+      cursor: pointer;
+      font-size: 12px;
+      font-weight: 800;
+      color: #16305a;
+      margin-bottom: 8px;
+    }
+    .prompt-box textarea {
+      width: 100%;
+      height: 170px;
+      border: 1px solid #cbd5e1;
+      border-radius: 14px;
+      padding: 10px;
+      font-family: inherit;
+      font-size: 11.5px;
+      line-height: 1.5;
+      background: #f8fafc;
+      color: #0f172a;
+      resize: vertical;
+    }
+    .sheet-status {
+      font-size: 11px;
+      font-weight: 700;
+      color: #0f766e;
+      text-align: center;
+      padding: 0 16px 12px;
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <div class="hero">
+      <span class="badge">محاكاة ربط سنترال Panasonic KX-TEA308 (تحويلة 108)</span>
+      <h1>تجربة الرد الصوتي الذكي — مركز الماسة</h1>
+      <p>اختبر «لذيذ» و«زومبا» بصوتك قبل شراء Grandstream HT813</p>
+    </div>
+
+    <div class="personas">
+      <button type="button" class="persona-btn active" id="pickLaziz">
+        <span class="icon">🧑‍⚕️</span>
+        <span class="name">لذيذ</span>
+        <span class="role">صوت رجالي ودود وسريع</span>
+      </button>
+      <button type="button" class="persona-btn" id="pickZomba">
+        <span class="icon">👩‍⚕️</span>
+        <span class="name">زومبا</span>
+        <span class="role">صوت نسائي لبق وهادئ</span>
+      </button>
+    </div>
+
+    <div class="phone-stage">
+      <div class="avatar-ring" id="avatarRing">🧑‍⚕️</div>
+      <div class="status" id="callStatus">اضغط «ابدأ المكالمة» لتجربة الرد التلقائي</div>
+      <div class="timer" id="callTimer">00:00</div>
+      <div class="call-controls">
+        <button type="button" class="btn btn-call" id="startCallBtn">📞 ابدأ المكالمة</button>
+        <button type="button" class="btn btn-mic" id="micBtn" disabled>🎤 اتكلم</button>
+        <button type="button" class="btn btn-end" id="endCallBtn" disabled>إنهاء</button>
+      </div>
+    </div>
+
+    <div class="sheet-status" id="sheetStatus">جاري تحميل قائمة الأسعار من ELMASSA SHEETS...</div>
+
+    <div class="chips" id="quickChips">
+      <button type="button" class="chip" data-q="عايز أعرف سعر الرنين المفتوح">سعر الرنين المفتوح</button>
+      <button type="button" class="chip" data-q="إيه تحضيرات الأشعة المقطعية بالصبغة؟">تحضيرات المقطعية</button>
+      <button type="button" class="chip" data-q="العنوان ومواعيد العمل إيه؟">العنوان والمواعيد</button>
+      <button type="button" class="chip" data-q="عايز أحجز سونار بطن وحوض">أحجز سونار</button>
+      <button type="button" class="chip" data-q="عايز أكلم موظف السكرتارية">تحويل للسكرتارية</button>
+    </div>
+
+    <div class="transcript" id="transcript">
+      <div class="msg sys">الخط محوّل إلى تحويلة 108 (لذيذ / زومبا) — تجربة محلية بدون تكلفة</div>
+    </div>
+
+    <form class="input-row" id="textForm">
+      <input type="text" id="textInput" placeholder="أو اكتب سؤالك هنا للتجربة السريعة..." />
+      <button type="submit" class="btn btn-mic">إرسال</button>
+    </form>
+
+    <details class="prompt-box">
+      <summary>📋 انسخ برومبت لذيذ/زومبا الجاهز لـ ElevenLabs أو Vapi أو Retell</summary>
+      <textarea id="sysPromptText" readonly>أنت موظف الاستقبال الصوتي الذكي في "مركز الماسة للأشعة" بالإسماعيلية.
+اسمك: [لذيذ / زومبا]. لهجتك: مصرية عامية محترمة، دافئة، ومختصرة (جملة أو جملتين فقط في كل رد عشان العميل ما يزهقش على التليفون).
+
+مهامك الأساسية:
+1. الترحيب: "أهلاً بحضرتك في مركز الماسة للأشعة، معاك [لذيذ/زومبا]، تحت أمرك في إيه النهارده؟"
+2. الإجابة على الأسعار من قائمة الأسعار المربوطة بشيت ELMASSA SHEETS (والتأكيد إن السعر للحالات النقدية، والتعاقدات بتتحسب حسب لائحة الشركة).
+3. الإجابة على تحضيرات الفحوصات الشائعة:
+   - الرنين المفتوح: بدون معادن، مريح للي بيقلقوا من الأماكن المغلقة، ويفضل إحضار أي أشعات أو تحاليل سابقة.
+   - المقطعية بالصبغة / السونار: صيام 4-6 ساعات أو شرب مياه حسب نوع الفحص وتأكيد التحضير النهائي مع المركز.
+4. تسجيل الحجز المبدئي: خد (الاسم + رقم الموبايل + نوع الفحص + اليوم والوقت المناسب) وابعتهم لشيت الحجوزات بحالة "قيد الانتظار"، وأكد للعميل إن السكرتارية هتأكد الميعاد النهائي على واتساب.
+5. قواعد أمان مهمة:
+   - ممنوع تشخّص مرض أو تقترح دواء أو تقرأ نتيجة أشعة.
+   - لو العميل طلب يكلم موظف، أو عنده شكوى، أو سؤال عن تعاقد شركات/تأمين، قل له: "حاضر ثواني وهحوّلك للسكرتارية حالاً" ونفّذ تحويل المكالمة إلى تحويلة الريسيبشن (101).</textarea>
+      <button type="button" class="btn btn-mic" id="copyPromptBtn" style="margin-top:8px;width:100%;justify-content:center;">نسخ البرومبت</button>
+    </details>
+  </div>
+
+  <script>
+    const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbySuyRHuWXapX7trIuI_u1FnmLSEK0MEdNqo9iPfkx-_mEtJk512xzpUxf3r-4BkO4T/exec';
+    let liveServices = [];
+    let activePersona = 'laziz';
+    let callActive = false;
+    let callStartMs = 0;
+    let timerIv = null;
+    let recognition = null;
+    let activeAudio = null;
+
+    const avatarRing = document.getElementById('avatarRing');
+    const callStatus = document.getElementById('callStatus');
+    const callTimer = document.getElementById('callTimer');
+    const transcript = document.getElementById('transcript');
+    const startBtn = document.getElementById('startCallBtn');
+    const micBtn = document.getElementById('micBtn');
+    const endBtn = document.getElementById('endCallBtn');
+    const sheetStatus = document.getElementById('sheetStatus');
+
+    // Load live prices from public ELMASSA SHEETS doGet() (services + busySlots only — safe!)
+    fetch(APPS_SCRIPT_URL)
+      .then(r => r.json())
+      .then(data => {
+        if (data && Array.isArray(data.services) && data.services.length > 0) {
+          liveServices = data.services;
+          sheetStatus.textContent = '✓ متصل لايف بشيت مركز الماسة (' + liveServices.length + ' فحص مسجّل)';
+        } else {
+          sheetStatus.textContent = 'وضع التجربة الأوفلاين (بيانات إرشادية)';
+        }
+      })
+      .catch(() => {
+        sheetStatus.textContent = 'وضع التجربة الأوفلاين (تعذّر الوصول للشيت حالياً)';
+      });
+
+    function addMsg(text, who) {
+      const div = document.createElement('div');
+      div.className = 'msg ' + who;
+      div.textContent = text;
+      transcript.appendChild(div);
+      transcript.scrollTop = transcript.scrollHeight;
+    }
+
+    function stopSpeaking() {
+      if (activeAudio) { try { activeAudio.pause(); } catch (_) {} activeAudio = null; }
+      if ('speechSynthesis' in window) { try { window.speechSynthesis.cancel(); } catch (_) {} }
+      avatarRing.classList.remove('speaking');
+    }
+
+    function speakArabic(text, onDone) {
+      stopSpeaking();
+      avatarRing.classList.add('speaking');
+      callStatus.textContent = (activePersona === 'laziz' ? 'لذيذ' : 'زومبا') + ' بيتكلم...';
+
+      const finish = () => {
+        avatarRing.classList.remove('speaking');
+        if (callActive) callStatus.textContent = 'دورك — اضغط «اتكلم» أو اكتب سؤالك';
+        if (typeof onDone === 'function') onDone();
+      };
+
+      const speakLocal = () => {
+        if (!('speechSynthesis' in window)) { finish(); return; }
+        const u = new SpeechSynthesisUtterance(text);
+        const voices = window.speechSynthesis.getVoices() || [];
+        const ar = voices.find(v => /ar[-_]eg/i.test(v.lang)) || voices.find(v => /^ar/i.test(v.lang));
+        if (ar) { u.voice = ar; u.lang = ar.lang; } else { u.lang = 'ar-EG'; }
+        u.rate = activePersona === 'laziz' ? 1.02 : 0.98;
+        u.pitch = activePersona === 'laziz' ? 0.94 : 1.12;
+        u.onend = finish;
+        u.onerror = finish;
+        window.speechSynthesis.speak(u);
+      };
+
+      // Use speechSynthesis directly for reliable instant Arabic voice in all browsers
+      speakLocal();
+    }
+
+    function normalizeAr(s) {
+      return String(s || '').trim().toLowerCase()
+        .replace(/[أإآءؤئ]/g, 'ا').replace(/[ةه]/g, 'ه').replace(/[ىي]/g, 'ي');
+    }
+
+    function findMatchingService(qNorm) {
+      if (!liveServices.length) return null;
+      const keywords = qNorm.split(/\s+/).filter(w => w.length >= 3 && !['سعر','عايز','ممكن','اعرف','بكام','فحص','اشعه'].includes(w));
+      if (!keywords.length) return null;
+      let best = null, bestScore = 0;
+      liveServices.forEach(s => {
+        const sn = normalizeAr(s.name + ' ' + (s.category || ''));
+        let sc = 0;
+        keywords.forEach(k => { if (sn.includes(k)) sc++; });
+        if (sc > bestScore) { bestScore = sc; best = s; }
+      });
+      return bestScore > 0 ? best : null;
+    }
+
+    function generateReply(userText) {
+      const q = normalizeAr(userText);
+      const who = activePersona === 'laziz' ? 'لذيذ' : 'زومبا';
+
+      if (q.includes('سكرتار') || q.includes('موظف') || q.includes('حد تاني') || q.includes('تعاقد') || q.includes('تامين') || q.includes('شكوى')) {
+        return {
+          text: 'حاضر يا فندم، ثواني وهحوّل مكالمتك فوراً لسكرتارية مركز الماسة للأشعة على تحويلة 101.',
+          transfer: true
+        };
+      }
+      if (q.includes('عنوان') || q.includes('فين') || q.includes('مكان') || q.includes('مواعيد') || q.includes('شغالين')) {
+        return {
+          text: 'مركز الماسة للأشعة موجود في الإسماعيلية، وبنستقبلك يومياً. تقدر تبعت لنا على واتساب المركز ونبعتلك اللوكيشن فوراً أو نأكد معادك.'
+        };
+      }
+      if (q.includes('تحضير') || q.includes('صبغه') || q.includes('صيام') || q.includes('صايم')) {
+        return {
+          text: 'للمقطعية بالصبغة بنحتاج تحليل وظائف كلى وصيام خفيف من 4 لـ 6 ساعات، وللسونار حسب الجزء المطلوب. لو حضرتك تحب، السكرتارية هتبعتلك التحضير الدقيق على واتساب قبل ميعادك.'
+        };
+      }
+      if (q.includes('احجز') || q.includes('حجز') || q.includes('ميعاد')) {
+        return {
+          text: 'تحت أمرك! قولي بس اسمك الكريم، رقم الموبايل، ونوع الفحص واليوم المناسب ليك، وهسجّلك حجز مبدئي فوراً في شيت المركز.'
+        };
+      }
+
+      const srv = findMatchingService(q);
+      if (srv) {
+        const priceTxt = Number(srv.price) > 0 ? ('وسعره النقدي ' + srv.price + ' جنيه') : 'وتقدر تعرف سعره من الريسيبشن';
+        return {
+          text: 'فحص ' + srv.name + ' متاح عندنا في مركز الماسة للأشعة، ' + priceTxt + '. تحب أسجّلك ميعاد مبدئي ولا أحوّلك للسكرتارية؟'
+        };
+      }
+
+      if (q.includes('رنين')) {
+        return {
+          text: 'عندنا الرنين المغناطيسي المفتوح، مريح جداً وبدون قلق من الأماكن المغلقة. قولي أنهي جزء في الجسم محتاج الرنين وهقولك السعر والتحضير فوراً.'
+        };
+      }
+
+      return {
+        text: 'أنا ' + who + ' من مركز الماسة للأشعة، أقدر أساعدك في أسعار الفحوصات، التحضيرات، العنوان، أو تسجيل حجز مبدئي. تحب تسأل عن إيه؟'
+      };
+    }
+
+    function handleUserInput(text) {
+      const clean = String(text || '').trim();
+      if (!clean) return;
+      if (!callActive) startCall(true);
+      addMsg(clean, 'user');
+      const reply = generateReply(clean);
+      setTimeout(() => {
+        addMsg(reply.text, 'bot');
+        speakArabic(reply.text, () => {
+          if (reply.transfer) {
+            addMsg('🔀 [محاكاة Panasonic KX-TEA308]: تم تنفيذ تحويل المكالمة إلى تحويلة السكرتارية (101)', 'sys');
+          }
+        });
+      }, 280);
+    }
+
+    function startCall(silentGreet) {
+      callActive = true;
+      callStartMs = Date.now();
+      startBtn.disabled = true;
+      micBtn.disabled = false;
+      endBtn.disabled = false;
+      if (timerIv) clearInterval(timerIv);
+      timerIv = setInterval(() => {
+        const sec = Math.floor((Date.now() - callStartMs) / 1000);
+        callTimer.textContent = String(Math.floor(sec / 60)).padStart(2, '0') + ':' + String(sec % 60).padStart(2, '0');
+      }, 1000);
+      if (!silentGreet) {
+        const who = activePersona === 'laziz' ? 'لذيذ' : 'زومبا';
+        const greet = 'أهلاً بحضرتك في مركز الماسة للأشعة، معاك ' + who + '، تحت أمرك في إيه النهارده؟';
+        addMsg(greet, 'bot');
+        speakArabic(greet);
+      }
+    }
+
+    function endCall() {
+      callActive = false;
+      stopSpeaking();
+      if (recognition) { try { recognition.stop(); } catch (_) {} }
+      avatarRing.classList.remove('listening');
+      if (timerIv) { clearInterval(timerIv); timerIv = null; }
+      startBtn.disabled = false;
+      micBtn.disabled = true;
+      endBtn.disabled = true;
+      callStatus.textContent = 'تم إنهاء المكالمة التجريبية';
+      addMsg('— انتهت المكالمة —', 'sys');
+    }
+
+    document.getElementById('pickLaziz').addEventListener('click', () => {
+      activePersona = 'laziz';
+      document.getElementById('pickLaziz').classList.add('active');
+      document.getElementById('pickZomba').classList.remove('active');
+      avatarRing.textContent = '🧑‍⚕️';
+    });
+    document.getElementById('pickZomba').addEventListener('click', () => {
+      activePersona = 'zomba';
+      document.getElementById('pickZomba').classList.add('active');
+      document.getElementById('pickLaziz').classList.remove('active');
+      avatarRing.textContent = '👩‍⚕️';
+    });
+
+    startBtn.addEventListener('click', () => startCall(false));
+    endBtn.addEventListener('click', endCall);
+
+    micBtn.addEventListener('click', () => {
+      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SR) {
+        addMsg('متصفحك لا يدعم التعرف على الصوت المباشر — جرّب الكتابة أو الأزرار السريعة بالأسفل.', 'sys');
+        return;
+      }
+      stopSpeaking();
+      if (!recognition) {
+        recognition = new SR();
+        recognition.lang = 'ar-EG';
+        recognition.interimResults = false;
+        recognition.onresult = (e) => {
+          const said = e.results[0][0].transcript;
+          avatarRing.classList.remove('listening');
+          handleUserInput(said);
+        };
+        recognition.onerror = () => {
+          avatarRing.classList.remove('listening');
+          callStatus.textContent = 'مسمعتش كويس — اضغط «اتكلم» وجرّب تاني';
+        };
+        recognition.onend = () => { avatarRing.classList.remove('listening'); };
+      }
+      avatarRing.classList.add('listening');
+      callStatus.textContent = 'بسمعك دلوقتي... اتكلم';
+      try { recognition.start(); } catch (_) {}
+    });
+
+    document.getElementById('quickChips').addEventListener('click', (e) => {
+      const c = e.target.closest('button[data-q]');
+      if (c) handleUserInput(c.getAttribute('data-q'));
+    });
+
+    document.getElementById('textForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const inp = document.getElementById('textInput');
+      if (!inp.value.trim()) return;
+      handleUserInput(inp.value);
+      inp.value = '';
+    });
+
+    document.getElementById('copyPromptBtn').addEventListener('click', () => {
+      const txt = document.getElementById('sysPromptText').value;
+      if (navigator.clipboard) {
+        navigator.clipboard.writeText(txt).then(() => {
+          const b = document.getElementById('copyPromptBtn');
+          b.textContent = '✓ تم النسخ بنجاح!';
+          setTimeout(() => { b.textContent = 'نسخ البرومبت'; }, 1800);
+        });
+      }
+    });
+  </script>
+</body>
+</html>

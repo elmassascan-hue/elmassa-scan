@@ -703,15 +703,20 @@
 </style>
 
 <style id="almasa-v240-7seg-clock">
-  #headerLiveClock {
+  #headerLiveClock,
+  #homeHeroClockBox,
+  .gate-led-clock-box {
     min-width: auto !important;
     padding: 5px 8px !important;
     border-radius: 11px !important;
-    background: rgba(5, 18, 38, 0.72) !important;
-    border: 1px solid rgba(125, 211, 252, 0.34) !important;
-    box-shadow: inset 0 1px 4px rgba(0, 0, 0, 0.45), 0 0 12px rgba(14, 165, 233, 0.18) !important;
+    background: rgba(5, 18, 38, 0.78) !important;
+    border: 1px solid rgba(125, 211, 252, 0.36) !important;
+    box-shadow: inset 0 1px 4px rgba(0, 0, 0, 0.48), 0 0 12px rgba(14, 165, 233, 0.22) !important;
   }
-  #headerLiveClockText.seg-clock-wrap {
+  #headerLiveClockText.seg-clock-wrap,
+  #homeHeroClockText.seg-clock-wrap,
+  #gateLiveClock.seg-clock-wrap,
+  #staffPortalClock.seg-clock-wrap {
     display: inline-flex !important;
     align-items: center !important;
     justify-content: center !important;
@@ -1066,30 +1071,48 @@
         cursor: pointer;
       }
 
-      /* Chery-style Services Horizontal Cards */
+      /* v348: Responsive 5-Card Services Grid (all 5 visible, zero clipping) */
       .almasa-services-row {
-        display: flex;
-        gap: 12px;
-        overflow-x: auto;
-        padding: 4px 16px 8px;
-        scrollbar-width: none;
-        -webkit-overflow-scrolling: touch;
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
+        padding: 2px 0 6px;
       }
-      .almasa-services-row::-webkit-scrollbar { display: none; }
+      @media (min-width: 640px) {
+        .almasa-services-row {
+          grid-template-columns: repeat(5, minmax(0, 1fr));
+          gap: 12px;
+        }
+      }
       .almasa-service-card {
-        flex: 0 0 146px;
+        width: 100%;
+        min-width: 0;
         background: #ffffff;
         border: 1px solid #e2e8f0;
         border-radius: 20px;
-        padding: 18px 12px 14px;
+        padding: 16px 10px 14px;
         display: flex;
         flex-direction: column;
         align-items: center;
         justify-content: space-between;
         text-align: center;
-        gap: 10px;
+        gap: 9px;
         box-shadow: 0 4px 16px rgba(15, 35, 66, 0.05);
         transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease;
+      }
+      @media (max-width: 639px) {
+        .almasa-service-card-wa {
+          grid-column: span 2;
+          flex-direction: row;
+          justify-content: space-between;
+          padding: 12px 16px;
+          text-align: right;
+        }
+        .almasa-service-card-wa > span {
+          flex: 1;
+          text-align: right;
+          padding-right: 4px;
+        }
       }
       .almasa-service-card:active { transform: scale(0.97); }
       .almasa-service-card:hover {
@@ -1097,29 +1120,38 @@
         box-shadow: 0 8px 22px rgba(22, 48, 90, 0.10);
       }
 
-      /* Category Tabs Underline */
+      /* v347: Sleek Pill Category Buttons */
       .almasa-cat-tab {
         position: relative;
-        padding: 8px 4px 10px;
-        font-size: 13.5px;
-        font-weight: 700;
-        color: #64748b;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        padding: 8px 14px;
+        border-radius: 999px;
+        font-size: 12.5px;
+        font-weight: 800;
+        color: #334155;
+        background: #ffffff;
+        border: 1.5px solid #e2e8f0;
+        box-shadow: 0 2px 6px rgba(15, 35, 66, 0.05);
         white-space: nowrap;
-        transition: color 0.18s ease;
+        cursor: pointer;
+        transition: all 0.18s ease;
+      }
+      .almasa-cat-tab:hover {
+        border-color: #1f9fd9;
+        color: #0a1a33;
+        background: #f0f9ff;
+        transform: translateY(-1px);
+      }
+      .almasa-cat-tab:active {
+        transform: scale(0.97);
       }
       .almasa-cat-tab.active {
-        color: #16305a;
-        font-weight: 800;
-      }
-      .almasa-cat-tab.active::after {
-        content: "";
-        position: absolute;
-        left: 0;
-        right: 0;
-        bottom: 0;
-        height: 3px;
-        border-radius: 999px;
-        background: linear-gradient(90deg, #16305a 0%, #1f9fd9 100%);
+        color: #ffffff;
+        background: linear-gradient(135deg, #0a1a33 0%, #16305a 58%, #1f9fd9 100%);
+        border-color: transparent;
+        box-shadow: 0 6px 16px rgba(22, 48, 90, 0.28);
       }
 
       /* Chery-style Modality Showcase Card */
@@ -1653,9 +1685,8 @@
             </div>
           </div>
           <div class="flex items-center gap-2 shrink-0">
-            <div dir="ltr" class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-white/12 backdrop-blur-sm border border-white/20 text-white text-[11px] sm:text-xs font-extrabold tabular-nums whitespace-nowrap">
-              <span class="w-1.5 h-1.5 rounded-full bg-emerald-300 animate-pulse shrink-0"></span>
-              <span id="homeHeroClockText">--:--:--</span>
+            <div id="homeHeroClockBox" dir="ltr" class="gate-led-clock-box inline-flex items-center text-white select-none shrink-0" title="توقيت القاهرة الحالي">
+              <span id="homeHeroClockText" class="seg-clock-wrap">--:--</span>
             </div>
             <button type="button" id="homeBellBtn" class="relative w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-white/12 hover:bg-white/20 border border-white/20 flex items-center justify-center text-white transition shrink-0" title="حجوزاتي وإشعاراتي">
               <i data-lucide="bell" class="w-5 h-5"></i>
@@ -1742,68 +1773,68 @@
 
       <!-- Main Body Sections -->
       <div class="almasa-home-inner space-y-6 mt-5">
-        <!-- SECTION 1: الخدمات -->
-        <div>
-          <div class="flex items-center justify-between px-4 mb-2.5">
+        <!-- SECTION 1: الخدمات (v348: All 5 cards visible, reordered, no المزيد) -->
+        <div class="px-4">
+          <div class="flex items-center justify-between mb-3">
             <h3 class="text-lg font-extrabold text-slate-900">الخدمات</h3>
-            <button type="button" data-home-action="book" class="text-xs font-bold text-brand-600 hover:text-brand-800 transition">المزيد</button>
           </div>
           <div class="almasa-services-row">
             <button type="button" data-home-action="book" class="almasa-service-card">
-              <div class="w-12 h-12 rounded-2xl bg-brand-50 text-brand-700 flex items-center justify-center">
+              <div class="w-11 h-11 rounded-2xl bg-brand-50 text-brand-700 flex items-center justify-center shrink-0">
                 <i data-lucide="calendar-plus" class="w-6 h-6"></i>
               </div>
-              <span class="text-sm font-extrabold text-slate-800 leading-snug">حجز فحص جديد</span>
-              <i data-lucide="arrow-left" class="w-4 h-4 text-brand-500"></i>
+              <span class="text-xs sm:text-sm font-extrabold text-slate-800 leading-snug">حجز فحص جديد</span>
+              <i data-lucide="arrow-left" class="w-4 h-4 text-brand-500 shrink-0"></i>
             </button>
 
             <button type="button" data-home-go-modality="غير متأكد / روشتة" class="almasa-service-card">
-              <div class="w-12 h-12 rounded-2xl bg-teal-50 text-teal-700 flex items-center justify-center">
+              <div class="w-11 h-11 rounded-2xl bg-teal-50 text-teal-700 flex items-center justify-center shrink-0">
                 <i data-lucide="file-image" class="w-6 h-6"></i>
               </div>
-              <span class="text-sm font-extrabold text-slate-800 leading-snug">حجز بالروشتة</span>
-              <i data-lucide="arrow-left" class="w-4 h-4 text-teal-600"></i>
-            </button>
-
-            <button type="button" data-home-action="rewards" class="almasa-service-card">
-              <div class="w-12 h-12 rounded-2xl bg-amber-50 text-amber-600 flex items-center justify-center">
-                <i data-lucide="gift" class="w-6 h-6"></i>
-              </div>
-              <span class="text-sm font-extrabold text-slate-800 leading-snug">حجوزاتي ومكافآتي</span>
-              <i data-lucide="arrow-left" class="w-4 h-4 text-brand-500"></i>
+              <span class="text-xs sm:text-sm font-extrabold text-slate-800 leading-snug">حجز بالروشتة</span>
+              <i data-lucide="arrow-left" class="w-4 h-4 text-teal-600 shrink-0"></i>
             </button>
 
             <button type="button" data-home-action="track" class="almasa-service-card">
-              <div class="w-12 h-12 rounded-2xl bg-sky-50 text-sky-700 flex items-center justify-center">
+              <div class="w-11 h-11 rounded-2xl bg-sky-50 text-sky-700 flex items-center justify-center shrink-0">
                 <i data-lucide="search" class="w-6 h-6"></i>
               </div>
-              <span class="text-sm font-extrabold text-slate-800 leading-snug">متابعة حجزك</span>
-              <i data-lucide="arrow-left" class="w-4 h-4 text-brand-500"></i>
+              <span class="text-xs sm:text-sm font-extrabold text-slate-800 leading-snug">متابعة حجزك</span>
+              <i data-lucide="arrow-left" class="w-4 h-4 text-sky-600 shrink-0"></i>
             </button>
 
-            <button type="button" data-home-action="whatsapp" class="almasa-service-card">
-              <div class="w-12 h-12 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
+            <button type="button" data-home-action="rewards" class="almasa-service-card">
+              <div class="w-11 h-11 rounded-2xl bg-amber-50 text-amber-600 flex items-center justify-center shrink-0">
+                <i data-lucide="gift" class="w-6 h-6"></i>
+              </div>
+              <span class="text-xs sm:text-sm font-extrabold text-slate-800 leading-snug">حجوزاتي ومكافآتي</span>
+              <i data-lucide="arrow-left" class="w-4 h-4 text-amber-600 shrink-0"></i>
+            </button>
+
+            <button type="button" data-home-action="whatsapp" class="almasa-service-card almasa-service-card-wa">
+              <div class="w-11 h-11 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0">
                 <i data-lucide="message-circle" class="w-6 h-6"></i>
               </div>
-              <span class="text-sm font-extrabold text-slate-800 leading-snug">واتساب المركز</span>
-              <i data-lucide="arrow-left" class="w-4 h-4 text-emerald-600"></i>
+              <span class="text-xs sm:text-sm font-extrabold text-slate-800 leading-snug">واتساب المركز</span>
+              <i data-lucide="arrow-left" class="w-4 h-4 text-emerald-600 shrink-0"></i>
             </button>
           </div>
         </div>
 
         <!-- SECTION 2: فحوصات مركز الماسة -->
         <div class="px-4">
-          <div class="flex items-center justify-between mb-2">
+          <div class="flex items-center justify-between mb-3">
             <h3 class="text-lg font-extrabold text-slate-900">فحوصات مركز الماسة</h3>
-            <button type="button" data-home-action="book" class="text-xs font-bold text-brand-600 hover:text-brand-800 transition">كل الفحوصات</button>
           </div>
 
-          <!-- Category Tabs -->
-          <div id="homeModalityCatTabs" class="flex items-center gap-5 border-b border-slate-200 mb-3.5 overflow-x-auto" style="scrollbar-width:none;">
+          <!-- v347: Sleek Pill Category Filter Buttons -->
+          <div id="homeModalityCatTabs" class="flex flex-wrap items-center gap-2 mb-4">
             <button type="button" data-home-cat="all" class="almasa-cat-tab active">الكل</button>
-            <button type="button" data-home-cat="mri_ct" class="almasa-cat-tab">الرنين والمقطعية</button>
-            <button type="button" data-home-cat="us_xray" class="almasa-cat-tab">السونار والعادية</button>
-            <button type="button" data-home-cat="neuro_echo" class="almasa-cat-tab">المخ والأعصاب والقلب</button>
+            <button type="button" data-home-cat="mri" class="almasa-cat-tab">الرنين المفتوح والمغلق</button>
+            <button type="button" data-home-cat="ct_xray" class="almasa-cat-tab">المقطعية والعادية</button>
+            <button type="button" data-home-cat="sonar_echo" class="almasa-cat-tab">السونار والدوبلر والإيكو</button>
+            <button type="button" data-home-cat="eeg" class="almasa-cat-tab">رسم المخ</button>
+            <button type="button" data-home-cat="emg" class="almasa-cat-tab">رسم الأعصاب والعضلات</button>
           </div>
 
           <!-- Showcase Cards Container -->
@@ -13355,6 +13386,7 @@
     (function startHeaderLiveClock() {
       const targetEls = [
         document.getElementById('headerLiveClockText'),
+        document.getElementById('homeHeroClockText'),
         document.getElementById('gateLiveClock'),
         document.getElementById('staffPortalClock')
       ].filter(Boolean);
@@ -19018,6 +19050,7 @@
         const __isMob = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent || '');
         if (!__isMob) setTimeout(() => { try { inp.focus(); } catch (_) {} }, 120);
       };
+      window.__almasaOpenSmartAssistant = openModal;
 
       const closeModal = () => {
         stopListening();
@@ -19294,16 +19327,7 @@
 
       function syncHomeHeroData() {
         try {
-          const clkDst = document.getElementById('homeHeroClockText');
-          if (clkDst) {
-            const nowClk = new Date();
-            let h = nowClk.getHours();
-            const ampm = h >= 12 ? 'PM' : 'AM';
-            h = h % 12 || 12;
-            const mm = String(nowClk.getMinutes()).padStart(2, '0');
-            const ss = String(nowClk.getSeconds()).padStart(2, '0');
-            clkDst.textContent = `${String(h).padStart(2, '0')}:${mm}:${ss} ${ampm}`;
-          }
+          /* v351: #homeHeroClockText is driven by unified 7-Segment LED startHeaderLiveClock() */
           const raw = localStorage.getItem('almasa_active_patient_v1');
           const pat = raw ? JSON.parse(raw) : null;
           const nameEl = document.getElementById('homeHeroPatientName');
@@ -19373,14 +19397,14 @@
       }
 
       const HOME_MODALITIES = [
-        { label: 'رنين مفتوح', sub: 'Open MRI', desc: 'مريح بدون قلق الأماكن المغلقة', cat: 'mri_ct', img: './assets/img_04_485539c547fe.webp' },
-        { label: 'رنين مغلق', sub: 'Closed MRI', desc: 'قريباً بأحدث تقنية تصوير', cat: 'mri_ct', img: './assets/img_05_9148cba249d4.webp', disabled: true, badge: 'COMING SOON' },
-        { label: 'أشعة مقطعية', sub: 'CT Scan', desc: 'تصوير مقطعي فائق الدقة', cat: 'mri_ct', img: './assets/img_06_4ede1231148d.webp' },
-        { label: 'أشعة عادية', sub: 'Digital X-Ray', desc: 'أشعة ديجيتال سريعة وفورية', cat: 'us_xray', img: './assets/img_07_a79f2cde0ffa.webp' },
-        { label: 'سونار ودوبلر', sub: 'Ultrasound & Doppler', desc: 'موجات صوتية ودوبلر ملون', cat: 'us_xray', img: './assets/img_08_95c95374a4ce.webp' },
-        { label: 'رسم مخ', sub: 'EEG', desc: 'تخطيط كهرباء المخ بدقة عالية', cat: 'neuro_echo', img: './assets/img_09_dfe935a1adf9.webp' },
-        { label: 'رسم عصب', sub: 'NCS / EMG', desc: 'فحص توصيل الأعصاب والعضلات', cat: 'neuro_echo', img: './assets/img_10_0aee54030d96.webp' },
-        { label: 'إيكو', sub: 'Echocardiography', desc: 'موجات صوتية على القلب', cat: 'neuro_echo', img: './assets/img_08_95c95374a4ce.webp' }
+        { label: 'رنين مفتوح', sub: 'Open MRI', desc: 'مريح بدون قلق الأماكن المغلقة', cat: 'mri', img: './assets/img_04_485539c547fe.webp' },
+        { label: 'رنين مغلق', sub: 'Closed MRI', desc: 'قريباً بأحدث تقنية تصوير', cat: 'mri', img: './assets/img_05_9148cba249d4.webp', disabled: true, badge: 'COMING SOON' },
+        { label: 'أشعة مقطعية', sub: 'CT Scan', desc: 'تصوير مقطعي فائق الدقة', cat: 'ct_xray', img: './assets/img_06_4ede1231148d.webp' },
+        { label: 'أشعة عادية', sub: 'Digital X-Ray', desc: 'أشعة ديجيتال سريعة وفورية', cat: 'ct_xray', img: './assets/img_07_a79f2cde0ffa.webp' },
+        { label: 'سونار ودوبلر', sub: 'Ultrasound & Doppler', desc: 'موجات صوتية ودوبلر ملون', cat: 'sonar_echo', img: './assets/img_08_95c95374a4ce.webp' },
+        { label: 'إيكو', sub: 'Echocardiography', desc: 'موجات صوتية على القلب', cat: 'sonar_echo', img: './assets/img_08_95c95374a4ce.webp' },
+        { label: 'رسم مخ', sub: 'EEG', desc: 'تخطيط كهرباء المخ بدقة عالية', cat: 'eeg', img: './assets/img_09_dfe935a1adf9.webp' },
+        { label: 'رسم عصب', sub: 'NCS / EMG', desc: 'فحص توصيل الأعصاب والعضلات', cat: 'emg', img: './assets/img_10_0aee54030d96.webp' }
       ];
 
       let activeHomeCat = 'all';
@@ -19461,13 +19485,21 @@
         } else if (act === 'whatsapp') {
           const wa = document.querySelector('a[href*="wa.me"]');
           if (wa && wa.href) window.open(wa.href, '_blank', 'noopener');
-          else window.open('https://wa.me/201020030808', '_blank', 'noopener');
+          else window.open('https://wa.me/201002915573', '_blank', 'noopener');
         } else if (act === 'laziz') {
-          const btn = document.getElementById('openLazizAssistantBtn') || document.getElementById('lazizFloatingFab');
-          if (btn) btn.click();
+          if (typeof window.__almasaOpenSmartAssistant === 'function') {
+            window.__almasaOpenSmartAssistant('laziz');
+          } else {
+            const btn = document.getElementById('openNoRxAssistantBtn');
+            if (btn) btn.click();
+          }
         } else if (act === 'zomba') {
-          const btn = document.getElementById('openZombaAssistantBtn') || document.getElementById('openLazizAssistantBtn');
-          if (btn) btn.click();
+          if (typeof window.__almasaOpenSmartAssistant === 'function') {
+            window.__almasaOpenSmartAssistant('zomba');
+          } else {
+            const btn = document.getElementById('openNoRxAssistantBtn');
+            if (btn) btn.click();
+          }
         } else if (act === 'logout') {
           const out = document.getElementById('patientLogoutBtn');
           if (out) out.click();

@@ -927,8 +927,316 @@
         text-align: right !important;
       }
     </style>
+
+    <style id="almasa-v343-native-home">
+      /* ===== v343: Native App Splash Screen (Chery-inspired, Almasa Brand) ===== */
+      #almasaAppSplash {
+        position: fixed;
+        inset: 0;
+        z-index: 9999;
+        background: linear-gradient(180deg, #ffffff 0%, #f1f7fc 100%);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 14px;
+        transition: opacity 0.45s cubic-bezier(.22,.8,.36,1), visibility 0.45s ease;
+      }
+      #almasaAppSplash.splash-hide {
+        opacity: 0;
+        visibility: hidden;
+        pointer-events: none;
+      }
+      .almasa-splash-brand {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 12px;
+        animation: almasaSplashIn 0.55s cubic-bezier(.22,.8,.36,1) both;
+      }
+      @keyframes almasaSplashIn {
+        from { opacity: 0; transform: scale(0.92) translateY(6px); }
+        to   { opacity: 1; transform: scale(1) translateY(0); }
+      }
+      .almasa-splash-bar {
+        width: 112px;
+        height: 3px;
+        border-radius: 999px;
+        background: #dbeafe;
+        overflow: hidden;
+        margin-top: 6px;
+      }
+      .almasa-splash-bar > span {
+        display: block;
+        height: 100%;
+        width: 45%;
+        border-radius: 999px;
+        background: linear-gradient(90deg, #16305a 0%, #1f9fd9 100%);
+        animation: almasaSplashSlide 1s ease-in-out infinite;
+      }
+      @keyframes almasaSplashSlide {
+        0%   { transform: translateX(130%); }
+        100% { transform: translateX(-160%); }
+      }
+
+      /* ===== Seamless Full-Bleed Home Hero Mode (Patient Home Tab Only) ===== */
+      body.home-hero-active:not(.staff-mode) > header.glass-header,
+      body.home-hero-active:not(.staff-mode) #patientWelcomeBar {
+        display: none !important;
+      }
+      body.home-hero-active:not(.staff-mode) > main.app-shell {
+        padding-top: 0 !important;
+        padding-left: 0 !important;
+        padding-right: 0 !important;
+        max-width: 100% !important;
+      }
+
+      /* Curved/Geometric Brand Header (Almasa Navy -> Sky Blue) */
+      .almasa-home-hero {
+        position: relative;
+        background: linear-gradient(150deg, #0a1a33 0%, #16305a 52%, #1d4e89 100%);
+        padding: 16px 18px 92px;
+        overflow: hidden;
+        border-bottom-left-radius: 26px;
+        border-bottom-right-radius: 26px;
+      }
+      .almasa-home-hero::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background-image:
+          linear-gradient(135deg, rgba(125,211,252,0.09) 1px, transparent 1px),
+          linear-gradient(45deg, rgba(125,211,252,0.06) 1px, transparent 1px);
+        background-size: 96px 96px;
+        pointer-events: none;
+      }
+      .almasa-home-hero::after {
+        content: "";
+        position: absolute;
+        width: 260px;
+        height: 260px;
+        top: -90px;
+        left: -60px;
+        border-radius: 999px;
+        background: radial-gradient(circle, rgba(31,159,217,0.28) 0%, rgba(31,159,217,0) 70%);
+        pointer-events: none;
+      }
+
+      /* Floating Promo Carousel overlapping Hero Header */
+      .almasa-carousel-wrap {
+        margin: -72px auto 0;
+        padding: 0 16px;
+        max-width: 760px;
+        position: relative;
+        z-index: 10;
+      }
+      .almasa-carousel-track {
+        display: flex;
+        overflow-x: auto;
+        scroll-snap-type: x mandatory;
+        scroll-behavior: smooth;
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: none;
+        border-radius: 20px;
+        box-shadow: 0 14px 32px rgba(10, 26, 51, 0.22);
+      }
+      .almasa-carousel-track::-webkit-scrollbar { display: none; }
+      .almasa-carousel-slide {
+        flex: 0 0 100%;
+        scroll-snap-align: center;
+        min-height: 168px;
+        position: relative;
+        overflow: hidden;
+        padding: 18px 18px 16px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        cursor: pointer;
+      }
+
+      /* Chery-style Services Horizontal Cards */
+      .almasa-services-row {
+        display: flex;
+        gap: 12px;
+        overflow-x: auto;
+        padding: 4px 16px 8px;
+        scrollbar-width: none;
+        -webkit-overflow-scrolling: touch;
+      }
+      .almasa-services-row::-webkit-scrollbar { display: none; }
+      .almasa-service-card {
+        flex: 0 0 146px;
+        background: #ffffff;
+        border: 1px solid #e2e8f0;
+        border-radius: 20px;
+        padding: 18px 12px 14px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: space-between;
+        text-align: center;
+        gap: 10px;
+        box-shadow: 0 4px 16px rgba(15, 35, 66, 0.05);
+        transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease;
+      }
+      .almasa-service-card:active { transform: scale(0.97); }
+      .almasa-service-card:hover {
+        border-color: #bae6fd;
+        box-shadow: 0 8px 22px rgba(22, 48, 90, 0.10);
+      }
+
+      /* Category Tabs Underline */
+      .almasa-cat-tab {
+        position: relative;
+        padding: 8px 4px 10px;
+        font-size: 13.5px;
+        font-weight: 700;
+        color: #64748b;
+        white-space: nowrap;
+        transition: color 0.18s ease;
+      }
+      .almasa-cat-tab.active {
+        color: #16305a;
+        font-weight: 800;
+      }
+      .almasa-cat-tab.active::after {
+        content: "";
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        height: 3px;
+        border-radius: 999px;
+        background: linear-gradient(90deg, #16305a 0%, #1f9fd9 100%);
+      }
+
+      /* Chery-style Modality Showcase Card */
+      .almasa-mod-card {
+        background: #ffffff;
+        border: 1px solid #e2e8f0;
+        border-radius: 20px;
+        padding: 12px 14px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        box-shadow: 0 4px 14px rgba(15, 35, 66, 0.045);
+        transition: transform 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+      }
+      .almasa-mod-card:active { transform: scale(0.985); }
+      .almasa-mod-card:hover:not([disabled]) {
+        border-color: #7dd3fc;
+        box-shadow: 0 8px 22px rgba(22, 48, 90, 0.09);
+      }
+
+      /* Chery-style Clean White Patient Bottom Navigation Bar */
+      body:not(.staff-mode) #mobileNavGrid {
+        gap: 2px !important;
+        padding: 6px 8px calc(6px + env(safe-area-inset-bottom, 0px)) !important;
+      }
+      body:not(.staff-mode) .nav-btn-mobile.patient-only-nav {
+        border-radius: 14px !important;
+        padding: 6px 4px !important;
+        background: transparent !important;
+        box-shadow: none !important;
+        color: #64748b !important;
+        font-weight: 700 !important;
+        position: relative;
+      }
+      body:not(.staff-mode) .nav-btn-mobile.patient-only-nav.is-active-tab {
+        color: #16305a !important;
+        font-weight: 800 !important;
+        background: #eaf4fb !important;
+      }
+      body:not(.staff-mode) .nav-btn-mobile.patient-only-nav.is-active-tab::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: 24%;
+        right: 24%;
+        height: 2.5px;
+        border-radius: 999px;
+        background: linear-gradient(90deg, #16305a 0%, #1f9fd9 100%);
+      }
+      @media (min-width: 768px) {
+        .almasa-home-inner {
+          max-width: 760px;
+          margin: 0 auto;
+        }
+        .almasa-home-hero {
+          border-bottom-left-radius: 32px;
+          border-bottom-right-radius: 32px;
+          padding: 20px 28px 98px;
+        }
+      }
+    </style>
+
+
+    <style id="almasa-v344-booklnk-upgrades">
+      /* BookLnk-style clean 3-column mobile / 6-column desktop strikethrough time slots */
+      #suggestedTimeSlotsGrid {
+        grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+        gap: 8px !important;
+      }
+      @media (min-width: 640px) {
+        #suggestedTimeSlotsGrid {
+          grid-template-columns: repeat(6, minmax(0, 1fr)) !important;
+        }
+      }
+      #suggestedTimeSlotsGrid button,
+      #timeSlotsContainer .slot-btn {
+        border-radius: 14px !important;
+        padding: 9px 6px !important;
+        font-weight: 800 !important;
+        transition: transform 0.14s ease, box-shadow 0.14s ease, background-color 0.14s ease !important;
+      }
+      #suggestedTimeSlotsGrid button:not(:disabled):active,
+      #timeSlotsContainer .slot-btn:not(:disabled):active {
+        transform: scale(0.96);
+      }
+      #suggestedTimeSlotsGrid button:disabled,
+      #timeSlotsContainer .slot-btn:disabled {
+        background: #f8fafc !important;
+        color: #94a3b8 !important;
+        border-color: #e2e8f0 !important;
+        text-decoration: line-through !important;
+        text-decoration-thickness: 1.5px !important;
+      }
+      /* Hide optional patient deposit card & waitlist prompt for staff/admin */
+      body.staff-mode #almasaDepositBox,
+      body.staff-merged-wizard #almasaDepositBox,
+      body.staff-mode #almasaWaitlistTriggerWrap,
+      body.staff-merged-wizard #almasaWaitlistTriggerWrap {
+        display: none !important;
+      }
+      /* BookLnk-style floating waitlist notification banner for staff */
+      #almasaWaitlistAlertBanner {
+        position: fixed;
+        bottom: 78px;
+        left: 16px;
+        right: 16px;
+        max-width: 440px;
+        margin: 0 auto;
+        z-index: 95;
+        animation: almasaSplashIn 0.25s ease-out;
+      }
+    </style>
+
 </head>
 <body class="font-cairo antialiased min-h-screen">
+  <!-- v343: Native App Fullscreen Splash Screen -->
+  <div id="almasaAppSplash" role="status" aria-label="جاري تشغيل موعدي | مركز الماسة للأشعة" onclick="this.classList.add('splash-hide')">
+    <div class="almasa-splash-brand">
+      <img src="./assets/img_01_2290109cdf0b.png" alt="مركز الماسة للأشعة" class="h-16 sm:h-20 w-auto object-contain drop-shadow-[0_6px_18px_rgba(22,48,90,0.18)]">
+      <div class="flex flex-col items-start">
+        <span style="font-family:'Alexandria','Cairo',sans-serif;font-weight:800;font-size:2rem;line-height:1.25;background:linear-gradient(135deg,#0f2342 0%,#1f9fd9 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;">موعدي</span>
+        <span class="text-xs sm:text-sm font-extrabold text-brand-700 tracking-wide">مركز الماسة للأشعة</span>
+      </div>
+    </div>
+    <div class="almasa-splash-bar"><span></span></div>
+  </div>
+
 
   <!-- Full-Screen Patient Auth Gate (v64) -->
   <div id="patientAuthGate" style="background: linear-gradient(160deg, #f8fafc 0%, #eef2f7 55%, #e2e8f0 100%);" class="hidden fixed inset-0 z-50 overflow-y-auto overflow-x-hidden px-3 py-4 flex flex-col items-center justify-center">
@@ -1249,7 +1557,11 @@
 
       <!-- Desktop Navigation -->
       <nav class="hidden md:flex items-center gap-1.5 bg-black/15 backdrop-blur-sm p-1.5 rounded-2xl shrink-0 border border-white/15">
-        <button data-tab="book" class="nav-btn-desktop patient-only-nav px-4 py-2 rounded-xl text-sm font-extrabold transition flex items-center gap-2 bg-white text-brand-800 shadow-md">
+        <button data-tab="home" class="nav-btn-desktop patient-only-nav px-4 py-2 rounded-xl text-sm font-extrabold transition flex items-center gap-2 bg-white text-brand-800 shadow-md">
+          <i data-lucide="home" class="w-4 h-4"></i>
+          الرئيسية
+        </button>
+        <button data-tab="book" class="nav-btn-desktop patient-only-nav px-4 py-2 rounded-xl text-sm font-bold transition flex items-center gap-2 text-white hover:bg-white/15">
           <i data-lucide="calendar-plus" class="w-4 h-4"></i>
           حجز جديد
         </button>
@@ -1288,6 +1600,242 @@
       </button>
       </div>
       <span id="patientWelcomeSub" class="text-[10.5px] font-bold text-sky-700 whitespace-nowrap shrink-0"></span>
+    </div>
+
+
+    <!-- TAB 0: PATIENT NATIVE HOME DASHBOARD (v343 — Chery-style with Almasa Brand Colors) -->
+    <section id="tab-home" class="tab-pane hidden pb-24 sm:pb-10">
+      <!-- Curved Geometric Hero Header -->
+      <div class="almasa-home-hero text-white">
+        <div class="almasa-home-inner relative z-10">
+          <!-- Top Bar: Brand Logo + Notification Bell & Clock -->
+          <div class="flex items-center justify-between gap-2 mb-5">
+            <div id="homeHeroLogoTrigger" class="flex items-center gap-2.5 cursor-pointer select-none">
+              <img src="./assets/img_01_2290109cdf0b.png" alt="مركز الماسة للأشعة" class="h-9 sm:h-11 w-auto object-contain drop-shadow-[0_0_12px_rgba(56,189,248,0.45)]">
+              <div class="w-px h-7 rounded-full" style="background:linear-gradient(180deg,rgba(125,211,252,0) 0%,rgba(125,211,252,0.85) 50%,rgba(125,211,252,0) 100%);"></div>
+              <div class="flex flex-col leading-tight">
+                <span style="font-family:'Alexandria','Cairo',sans-serif;font-weight:800;font-size:1.35rem;line-height:1.3;padding-bottom:0.1em;background:linear-gradient(180deg,#ffffff 0%,#bae6fd 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;">موعدي</span>
+                <span class="text-[10px] font-bold text-sky-200">مركز الماسة للأشعة</span>
+              </div>
+            </div>
+            <div class="flex items-center gap-2">
+              <div dir="ltr" class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-white/12 backdrop-blur-sm border border-white/20 text-white text-[11px] font-extrabold tabular-nums">
+                <span class="w-1.5 h-1.5 rounded-full bg-emerald-300 animate-pulse"></span>
+                <span id="homeHeroClockText">--:--</span>
+              </div>
+              <button type="button" id="homeBellBtn" class="relative w-10 h-10 rounded-full bg-white/12 hover:bg-white/20 border border-white/20 flex items-center justify-center text-white transition" title="حجوزاتي وإشعاراتي">
+                <i data-lucide="bell" class="w-5 h-5"></i>
+                <span id="homeBellDot" class="hidden absolute top-2 right-2 w-2.5 h-2.5 rounded-full bg-sky-400 ring-2 ring-brand-800"></span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Hero Greeting -->
+          <div class="px-1">
+            <p class="text-sm sm:text-base font-semibold text-sky-200/95">مرحباً</p>
+            <h2 id="homeHeroPatientName" class="text-2xl sm:text-3xl font-extrabold text-white tracking-tight mt-0.5 truncate">بك في مركز الماسة</h2>
+          </div>
+        </div>
+      </div>
+
+      <!-- Floating Auto-Sliding Promo Carousel -->
+      <div class="almasa-carousel-wrap">
+        <div id="almasaHomeCarousel" class="almasa-carousel-track" dir="ltr">
+          <!-- Slide 1: Open MRI -->
+          <div class="almasa-carousel-slide" dir="rtl" data-home-go-modality="رنين مفتوح" style="background:linear-gradient(135deg,#0f2342 0%,#1d4e89 60%,#1f9fd9 100%);">
+            <div class="flex-1 min-w-0 text-white space-y-1.5">
+              <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-white/15 border border-white/25 text-[10px] font-extrabold text-sky-100">أحدث التقنيات</span>
+              <h3 class="text-lg sm:text-xl font-extrabold leading-snug">الرنين المغناطيسي المفتوح</h3>
+              <p class="text-[11.5px] sm:text-xs text-sky-100/95 leading-relaxed">راحة تامة بدون قلق الأماكن المغلقة ودقة تشخيصية عالية.</p>
+              <span class="inline-flex items-center gap-1 text-[11px] font-extrabold text-white bg-white/20 px-3 py-1 rounded-full mt-1">احجز الآن <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i></span>
+            </div>
+            <div class="w-24 h-24 sm:w-28 sm:h-28 rounded-2xl bg-white/95 p-2 flex items-center justify-center shrink-0 shadow-lg">
+              <img src="./assets/img_04_485539c547fe.webp" alt="رنين مفتوح" class="w-full h-full object-contain">
+            </div>
+          </div>
+
+          <!-- Slide 2: Rx Upload -->
+          <div class="almasa-carousel-slide" dir="rtl" data-home-go-modality="غير متأكد / روشتة" style="background:linear-gradient(135deg,#0d4a47 0%,#0f766e 60%,#14b8a6 100%);">
+            <div class="flex-1 min-w-0 text-white space-y-1.5">
+              <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-white/15 border border-white/25 text-[10px] font-extrabold text-teal-100">خدمة سريعة</span>
+              <h3 class="text-lg sm:text-xl font-extrabold leading-snug">احجز بصورة الروشتة</h3>
+              <p class="text-[11.5px] sm:text-xs text-teal-50/95 leading-relaxed">مش متأكد من اسم الفحص؟ صوّر الروشتة وفريقنا هيحددلك كل التفاصيل.</p>
+              <span class="inline-flex items-center gap-1 text-[11px] font-extrabold text-white bg-white/20 px-3 py-1 rounded-full mt-1">ارفع الروشتة <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i></span>
+            </div>
+            <div class="w-24 h-24 sm:w-28 sm:h-28 rounded-2xl bg-white/95 p-2 flex items-center justify-center shrink-0 shadow-lg">
+              <img src="./assets/img_11_54efa8bba172.webp" alt="روشتة" class="w-full h-full object-contain">
+            </div>
+          </div>
+
+          <!-- Slide 3: CT & Doppler -->
+          <div class="almasa-carousel-slide" dir="rtl" data-home-go-modality="أشعة مقطعية" style="background:linear-gradient(135deg,#16305a 0%,#1e3a8a 60%,#2563eb 100%);">
+            <div class="flex-1 min-w-0 text-white space-y-1.5">
+              <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-white/15 border border-white/25 text-[10px] font-extrabold text-sky-100">تشخيص فوري</span>
+              <h3 class="text-lg sm:text-xl font-extrabold leading-snug">الأشعة المقطعية والدوبلر</h3>
+              <p class="text-[11.5px] sm:text-xs text-sky-100/95 leading-relaxed">أجهزة عالية الدقة وتقارير معتمدة من نخبة استشاريي الأشعة.</p>
+              <span class="inline-flex items-center gap-1 text-[11px] font-extrabold text-white bg-white/20 px-3 py-1 rounded-full mt-1">اختر الفحص <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i></span>
+            </div>
+            <div class="w-24 h-24 sm:w-28 sm:h-28 rounded-2xl bg-white/95 p-2 flex items-center justify-center shrink-0 shadow-lg">
+              <img src="./assets/img_06_4ede1231148d.webp" alt="أشعة مقطعية" class="w-full h-full object-contain">
+            </div>
+          </div>
+
+          <!-- Slide 4: Rewards -->
+          <div class="almasa-carousel-slide" dir="rtl" data-home-action="rewards" style="background:linear-gradient(135deg,#0a1a33 0%,#16305a 55%,#0284c7 100%);">
+            <div class="flex-1 min-w-0 text-white space-y-1.5">
+              <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-amber-400/20 border border-amber-300/40 text-[10px] font-extrabold text-amber-200">مكافآت الماسة</span>
+              <h3 class="text-lg sm:text-xl font-extrabold leading-snug">برنامج نقاط ومكافآت الماسة</h3>
+              <p class="text-[11.5px] sm:text-xs text-sky-100/95 leading-relaxed">اجمع نقاط مع كل فحص وتابع رصيدك وحجوزاتك من مكان واحد.</p>
+              <span class="inline-flex items-center gap-1 text-[11px] font-extrabold text-white bg-white/20 px-3 py-1 rounded-full mt-1">اعرف نقاطك <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i></span>
+            </div>
+            <div class="w-24 h-24 sm:w-28 sm:h-28 rounded-2xl bg-white/12 border border-white/25 flex items-center justify-center shrink-0 shadow-lg">
+              <i data-lucide="award" class="w-12 h-12 text-amber-300"></i>
+            </div>
+          </div>
+        </div>
+        <!-- Carousel Dots -->
+        <div id="almasaCarouselDots" class="flex items-center justify-center gap-1.5 mt-3">
+          <button type="button" data-slide-idx="0" class="w-6 h-1.5 rounded-full bg-brand-700 transition-all"></button>
+          <button type="button" data-slide-idx="1" class="w-2 h-1.5 rounded-full bg-slate-300 transition-all"></button>
+          <button type="button" data-slide-idx="2" class="w-2 h-1.5 rounded-full bg-slate-300 transition-all"></button>
+          <button type="button" data-slide-idx="3" class="w-2 h-1.5 rounded-full bg-slate-300 transition-all"></button>
+        </div>
+      </div>
+
+      <!-- Main Body Sections -->
+      <div class="almasa-home-inner space-y-6 mt-5">
+        <!-- SECTION 1: الخدمات -->
+        <div>
+          <div class="flex items-center justify-between px-4 mb-2.5">
+            <h3 class="text-lg font-extrabold text-slate-900">الخدمات</h3>
+            <button type="button" data-home-action="book" class="text-xs font-bold text-brand-600 hover:text-brand-800 transition">المزيد</button>
+          </div>
+          <div class="almasa-services-row">
+            <button type="button" data-home-action="book" class="almasa-service-card">
+              <div class="w-12 h-12 rounded-2xl bg-brand-50 text-brand-700 flex items-center justify-center">
+                <i data-lucide="calendar-plus" class="w-6 h-6"></i>
+              </div>
+              <span class="text-sm font-extrabold text-slate-800 leading-snug">حجز فحص جديد</span>
+              <i data-lucide="arrow-left" class="w-4 h-4 text-brand-500"></i>
+            </button>
+
+            <button type="button" data-home-go-modality="غير متأكد / روشتة" class="almasa-service-card">
+              <div class="w-12 h-12 rounded-2xl bg-teal-50 text-teal-700 flex items-center justify-center">
+                <i data-lucide="file-image" class="w-6 h-6"></i>
+              </div>
+              <span class="text-sm font-extrabold text-slate-800 leading-snug">حجز بالروشتة</span>
+              <i data-lucide="arrow-left" class="w-4 h-4 text-teal-600"></i>
+            </button>
+
+            <button type="button" data-home-action="rewards" class="almasa-service-card">
+              <div class="w-12 h-12 rounded-2xl bg-amber-50 text-amber-600 flex items-center justify-center">
+                <i data-lucide="gift" class="w-6 h-6"></i>
+              </div>
+              <span class="text-sm font-extrabold text-slate-800 leading-snug">حجوزاتي ومكافآتي</span>
+              <i data-lucide="arrow-left" class="w-4 h-4 text-brand-500"></i>
+            </button>
+
+            <button type="button" data-home-action="track" class="almasa-service-card">
+              <div class="w-12 h-12 rounded-2xl bg-sky-50 text-sky-700 flex items-center justify-center">
+                <i data-lucide="search" class="w-6 h-6"></i>
+              </div>
+              <span class="text-sm font-extrabold text-slate-800 leading-snug">متابعة حجزك</span>
+              <i data-lucide="arrow-left" class="w-4 h-4 text-brand-500"></i>
+            </button>
+
+            <button type="button" data-home-action="whatsapp" class="almasa-service-card">
+              <div class="w-12 h-12 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
+                <i data-lucide="message-circle" class="w-6 h-6"></i>
+              </div>
+              <span class="text-sm font-extrabold text-slate-800 leading-snug">واتساب المركز</span>
+              <i data-lucide="arrow-left" class="w-4 h-4 text-emerald-600"></i>
+            </button>
+          </div>
+        </div>
+
+        <!-- SECTION 2: فحوصات مركز الماسة -->
+        <div class="px-4">
+          <div class="flex items-center justify-between mb-2">
+            <h3 class="text-lg font-extrabold text-slate-900">فحوصات مركز الماسة</h3>
+            <button type="button" data-home-action="book" class="text-xs font-bold text-brand-600 hover:text-brand-800 transition">كل الفحوصات</button>
+          </div>
+
+          <!-- Category Tabs -->
+          <div id="homeModalityCatTabs" class="flex items-center gap-5 border-b border-slate-200 mb-3.5 overflow-x-auto" style="scrollbar-width:none;">
+            <button type="button" data-home-cat="all" class="almasa-cat-tab active">الكل</button>
+            <button type="button" data-home-cat="mri_ct" class="almasa-cat-tab">الرنين والمقطعية</button>
+            <button type="button" data-home-cat="us_xray" class="almasa-cat-tab">السونار والعادية</button>
+            <button type="button" data-home-cat="neuro_echo" class="almasa-cat-tab">المخ والأعصاب والقلب</button>
+          </div>
+
+          <!-- Showcase Cards Container -->
+          <div id="homeModalityCardsList" class="space-y-3"></div>
+        </div>
+
+        <!-- SECTION 3: المساعد الذكي -->
+        <div class="px-4">
+          <div class="flex items-center justify-between mb-2.5">
+            <h3 class="text-lg font-extrabold text-slate-900">مساعدك الذكي في الماسة</h3>
+          </div>
+          <div class="grid grid-cols-2 gap-3">
+            <button type="button" data-home-action="laziz" class="bg-white border border-slate-200 rounded-2xl p-3.5 text-right shadow-xs hover:border-brand-300 transition flex items-center gap-3">
+              <img src="./assets/img_02_2e09be06b0c8.jpg" alt="لذيذ" class="w-12 h-12 rounded-2xl object-cover border-2 border-brand-100 shrink-0">
+              <div class="min-w-0">
+                <p class="text-sm font-extrabold text-brand-900 truncate">اسأل لذيذ</p>
+                <p class="text-[11px] font-semibold text-slate-500 leading-tight mt-0.5">تحضيرات وأسعار الفحوصات</p>
+              </div>
+            </button>
+            <button type="button" data-home-action="zomba" class="bg-white border border-slate-200 rounded-2xl p-3.5 text-right shadow-xs hover:border-teal-300 transition flex items-center gap-3">
+              <img src="./assets/img_03_496d31d5163a.jpg" alt="زومبا" class="w-12 h-12 rounded-2xl object-cover border-2 border-teal-100 shrink-0">
+              <div class="min-w-0">
+                <p class="text-sm font-extrabold text-teal-900 truncate">اسأل زومبا</p>
+                <p class="text-[11px] font-semibold text-slate-500 leading-tight mt-0.5">مساعدك الصوتي السريع</p>
+              </div>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- v343: Bottom Sheet Menu -->
+    <div id="almasaMenuSheet" class="fixed inset-0 z-50 hidden items-end justify-center bg-slate-900/50 backdrop-blur-xs">
+      <div class="bg-white w-full max-w-md rounded-t-3xl p-5 pb-7 shadow-2xl space-y-3 animate-[almasaSplashIn_0.22s_ease-out]">
+        <div class="w-10 h-1 rounded-full bg-slate-300 mx-auto mb-1"></div>
+        <div class="flex items-center justify-between pb-2 border-b border-slate-100">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <img src="./assets/img_01_2290109cdf0b.png" alt="الماسة" class="h-8 w-auto object-contain">
+            <div class="min-w-0">
+              <p id="menuSheetUserName" class="text-sm font-extrabold text-brand-900 truncate">مركز الماسة للأشعة</p>
+              <p id="menuSheetUserPhone" class="text-[11px] font-semibold text-slate-500 truncate" dir="ltr"></p>
+            </div>
+          </div>
+          <button type="button" id="closeAlmasaMenuSheetBtn" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-slate-600">
+            <i data-lucide="x" class="w-4 h-4"></i>
+          </button>
+        </div>
+        <div class="grid grid-cols-1 gap-2">
+          <button type="button" data-menu-action="book" class="w-full flex items-center justify-between px-3.5 py-2.5 rounded-2xl bg-brand-50/70 hover:bg-brand-50 text-brand-900 font-bold text-sm transition">
+            <span class="flex items-center gap-2.5"><i data-lucide="calendar-plus" class="w-4 h-4 text-brand-700"></i> حجز فحص جديد</span>
+            <i data-lucide="chevron-left" class="w-4 h-4 text-slate-400"></i>
+          </button>
+          <button type="button" data-menu-action="rewards" class="w-full flex items-center justify-between px-3.5 py-2.5 rounded-2xl bg-slate-50 hover:bg-slate-100 text-slate-800 font-bold text-sm transition">
+            <span class="flex items-center gap-2.5"><i data-lucide="gift" class="w-4 h-4 text-amber-600"></i> حجوزاتي وبرنامج المكافآت</span>
+            <i data-lucide="chevron-left" class="w-4 h-4 text-slate-400"></i>
+          </button>
+          <button type="button" data-menu-action="track" class="w-full flex items-center justify-between px-3.5 py-2.5 rounded-2xl bg-slate-50 hover:bg-slate-100 text-slate-800 font-bold text-sm transition">
+            <span class="flex items-center gap-2.5"><i data-lucide="search" class="w-4 h-4 text-sky-600"></i> تتبع حالة حجز</span>
+            <i data-lucide="chevron-left" class="w-4 h-4 text-slate-400"></i>
+          </button>
+          <button type="button" data-menu-action="whatsapp" class="w-full flex items-center justify-between px-3.5 py-2.5 rounded-2xl bg-emerald-50/70 hover:bg-emerald-50 text-emerald-900 font-bold text-sm transition">
+            <span class="flex items-center gap-2.5"><i data-lucide="message-circle" class="w-4 h-4 text-emerald-600"></i> تواصل عبر واتساب المركز</span>
+            <i data-lucide="chevron-left" class="w-4 h-4 text-emerald-500"></i>
+          </button>
+          <button type="button" data-menu-action="logout" class="w-full flex items-center justify-between px-3.5 py-2.5 rounded-2xl bg-rose-50/80 hover:bg-rose-50 text-rose-700 font-extrabold text-sm transition">
+            <span class="flex items-center gap-2.5"><i data-lucide="log-out" class="w-4 h-4 text-rose-600"></i> تسجيل الخروج</span>
+            <i data-lucide="chevron-left" class="w-4 h-4 text-rose-400"></i>
+          </button>
+        </div>
+      </div>
     </div>
 
     <!-- TAB 1: BOOKING FORM (3-STEP WIZARD) -->
@@ -1563,6 +2111,18 @@
                 <!-- Populated dynamically by JS: flat 10:00 ص -> 11:00 م every 20 min -->
               </div>
               <p id="suggestedTimeHelpText" class="text-[10px] text-slate-400 truncate">وقت مقترح — المركز هيأكدلك الموعد النهائي</p>
+              <!-- v344: BookLnk-style Waitlist Trigger (Patients Only) -->
+              <div id="almasaWaitlistTriggerWrap" class="mt-2 flex items-center justify-between gap-2 px-3 py-2 rounded-2xl bg-amber-50/90 border border-amber-200/90">
+                <div class="flex items-center gap-2 min-w-0">
+                  <span class="w-7 h-7 rounded-xl bg-amber-400/25 text-amber-700 flex items-center justify-center shrink-0">
+                    <i data-lucide="bell-ring" class="w-4 h-4"></i>
+                  </span>
+                  <p class="text-[11px] sm:text-xs font-bold text-amber-950 leading-snug">ميعادك المفضل محجوز؟ انضم لقائمة الانتظار وهنكلمك أول ما يفضى.</p>
+                </div>
+                <button type="button" id="openWaitlistModalBtn" class="px-3 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-[11px] font-extrabold whitespace-nowrap shrink-0 shadow-xs transition">
+                  قائمة الانتظار
+                </button>
+              </div>
             </div>
           </div>
         </div>
@@ -1731,6 +2291,27 @@
                 <label for="customerNotes" class="block text-[11.5px] font-bold text-slate-700 mb-0.5 whitespace-nowrap">ملاحظات (اختياري)</label>
                 <textarea id="customerNotes" rows="1" placeholder="صبغة / بدون صبغة أو ملاحظات الطبيب..." class="w-full border border-slate-300 rounded-xl px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-brand-500 resize-none bg-slate-50/40"></textarea>
               </div>
+
+              <!-- v344: Free BookLnk-style Optional Deposit Card (InstaPay / Vodafone Cash) -->
+              <div id="almasaDepositBox" class="rounded-2xl border border-brand-200/80 bg-gradient-to-br from-brand-50/70 to-white p-3 space-y-2">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-[11.5px] font-extrabold text-brand-900 flex items-center gap-1.5">
+                    <i data-lucide="wallet" class="w-3.5 h-3.5 text-brand-600"></i>
+                    تأكيد الحجز بعربون (اختياري)
+                  </span>
+                  <span class="text-[10px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-full">إلغاء مجاني</span>
+                </div>
+                <div class="grid grid-cols-3 gap-1.5" id="depositMethodRadios">
+                  <button type="button" data-dep-method="center" class="dep-method-btn py-2 px-1.5 rounded-xl border border-brand-700 bg-brand-700 text-white text-[11px] font-extrabold transition text-center">الدفع بالمركز</button>
+                  <button type="button" data-dep-method="instapay" class="dep-method-btn py-2 px-1.5 rounded-xl border border-slate-200 bg-white text-slate-700 text-[11px] font-bold hover:border-brand-400 transition text-center">InstaPay</button>
+                  <button type="button" data-dep-method="vodafone" class="dep-method-btn py-2 px-1.5 rounded-xl border border-slate-200 bg-white text-slate-700 text-[11px] font-bold hover:border-brand-400 transition text-center">فودافون كاش</button>
+                </div>
+                <div id="depositDetailsWrap" class="hidden space-y-1.5 pt-1">
+                  <p id="depositHintText" class="text-[11px] font-bold text-brand-800 bg-white border border-brand-100 rounded-xl px-2.5 py-1.5 leading-relaxed"></p>
+                  <input type="text" id="depositRefInput" placeholder="رقم المحول منه أو مرجع التحويل (اختياري)" class="w-full border border-slate-300 rounded-xl px-3 py-1.5 text-xs font-bold bg-white focus:outline-none focus:ring-2 focus:ring-brand-500">
+                </div>
+                <input type="hidden" id="depositMethodValue" value="center">
+              </div>
             </div>
           </div>
 
@@ -1772,6 +2353,38 @@
       <!-- Top: Navy Loyalty Summary Card (auto-populated) -->
       <div id="myRewardsSummaryCard" class="hidden"></div>
 
+      <!-- v344: BookLnk-style Digital Membership, Progress Bar & Referral Card -->
+      <div id="almasaLoyaltyProCard" class="hidden bg-gradient-to-br from-[#0a1a33] via-[#16305a] to-[#1f9fd9] text-white rounded-3xl p-4 sm:p-5 shadow-lg space-y-3.5 relative overflow-hidden">
+        <div class="flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <span class="w-8 h-8 rounded-xl bg-white/15 border border-white/25 flex items-center justify-center">
+              <i data-lucide="sparkles" class="w-4 h-4 text-sky-200"></i>
+            </span>
+            <div>
+              <p class="text-[11px] font-bold text-sky-200">كارت عضوية الماسة الرقمي</p>
+              <h3 id="loyaltyProName" class="text-sm sm:text-base font-extrabold text-white leading-tight">عميل الماسة</h3>
+            </div>
+          </div>
+          <span id="loyaltyProPointsBig" class="text-2xl sm:text-3xl font-extrabold tracking-tight tabular-nums text-white">0 <span class="text-xs font-bold text-sky-200">نقطة</span></span>
+        </div>
+        <div class="space-y-1.5">
+          <div class="w-full h-2.5 rounded-full bg-white/20 overflow-hidden">
+            <div id="loyaltyProProgressBar" class="h-full rounded-full bg-gradient-to-l from-emerald-300 via-sky-200 to-white transition-all duration-500" style="width: 15%"></div>
+          </div>
+          <p id="loyaltyProProgressText" class="text-xs font-bold text-sky-100">احجز فحصك القادم لجمع نقاط المكافآت</p>
+        </div>
+        <div class="grid grid-cols-2 gap-2 pt-1">
+          <button type="button" id="loyaltyProShareRefBtn" class="py-2.5 px-3 rounded-2xl bg-white text-brand-900 hover:bg-sky-50 text-xs font-extrabold transition flex items-center justify-center gap-1.5 shadow-sm">
+            <i data-lucide="share-2" class="w-4 h-4 text-brand-700"></i>
+            <span id="loyaltyProRefLabel">كود الإحالة</span>
+          </button>
+          <button type="button" id="loyaltyProQrCardBtn" class="py-2.5 px-3 rounded-2xl bg-slate-950/60 hover:bg-slate-950/80 border border-white/20 text-white text-xs font-extrabold transition flex items-center justify-center gap-1.5">
+            <i data-lucide="qr-code" class="w-4 h-4 text-sky-300"></i>
+            <span>حفظ كارت QR</span>
+          </button>
+        </div>
+      </div>
+
       <!-- Below: Slim White Visits Lookup Box -->
       <div class="bg-white rounded-3xl p-3.5 sm:p-4 shadow-sm border border-slate-200/80 space-y-2.5">
         <form id="myBookingsSearchForm" class="flex flex-col sm:flex-row gap-2">
@@ -1810,6 +2423,41 @@
 
       <!-- Authenticated Dashboard -->
       <div id="clientsDashboardContent" class="hidden space-y-4">
+        <!-- v344: BookLnk-style Admin Reactivation Campaigns & Waitlist Panel -->
+        <div id="adminCampaignsCard" class="bg-white rounded-3xl p-4 shadow-sm border border-slate-200/80 space-y-3">
+          <div class="flex items-center justify-between gap-2 flex-wrap">
+            <div class="flex items-center gap-2">
+              <div class="w-8 h-8 rounded-xl bg-brand-50 text-brand-700 flex items-center justify-center shrink-0">
+                <i data-lucide="megaphone" class="w-4 h-4"></i>
+              </div>
+              <div>
+                <h3 class="text-sm font-extrabold text-brand-900 leading-tight">حملات واتساب لإعادة تنشيط العملاء + قائمة الانتظار</h3>
+                <p class="text-[11px] font-semibold text-slate-500">اختر شريحة العملاء وابعت رسالة متابعة آمنة عبر واتساب بضغطة واحدة</p>
+              </div>
+            </div>
+            <button type="button" id="toggleAdminCampaignsBtn" class="px-3 py-1.5 rounded-xl bg-brand-700 hover:bg-brand-800 text-white text-[11px] font-extrabold transition">
+              فتح لوحة الحملات ▾
+            </button>
+          </div>
+          <div id="adminCampaignsBody" class="hidden space-y-3 pt-2 border-t border-slate-100">
+            <div class="flex items-center gap-1.5 flex-wrap" id="campaignSegmentTabs">
+              <button type="button" data-camp-seg="60d" class="camp-seg-btn px-3 py-1.5 rounded-xl bg-brand-700 text-white text-xs font-extrabold transition">مجاش من 60 يوم</button>
+              <button type="button" data-camp-seg="90d" class="camp-seg-btn px-3 py-1.5 rounded-xl bg-slate-100 text-slate-700 text-xs font-bold hover:bg-slate-200 transition">مجاش من 90 يوم</button>
+              <button type="button" data-camp-seg="near_reward" class="camp-seg-btn px-3 py-1.5 rounded-xl bg-slate-100 text-slate-700 text-xs font-bold hover:bg-slate-200 transition">قرب على مكافأة</button>
+              <button type="button" data-camp-seg="waitlist" class="camp-seg-btn px-3 py-1.5 rounded-xl bg-amber-100 text-amber-900 text-xs font-extrabold hover:bg-amber-200 transition">قائمة الانتظار (<span id="adminWaitlistCount">0</span>)</button>
+            </div>
+            <div class="space-y-1.5">
+              <label class="block text-[11px] font-bold text-slate-600">نص رسالة الحملة (استخدم {الاسم} للتخصيص التلقائي):</label>
+              <textarea id="campaignMessageInput" rows="2" class="w-full rounded-2xl border border-slate-300 bg-emerald-50/40 px-3 py-2 text-xs font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-brand-500">أهلاً {الاسم}، نورتنا قبل كده في مركز الماسة للأشعة! حابين نطمن عليك، ولو محتاج أي فحص جديد تقدر تحجز أونلاين بسهولة من تطبيق موعدي.</textarea>
+            </div>
+            <div class="flex items-center justify-between text-xs font-extrabold text-brand-900 px-1">
+              <span id="campaignMatchSummary">جاري الحساب...</span>
+              <button type="button" id="copyCampaignTplBtn" class="text-[11px] font-bold text-brand-600 hover:underline">نسخ نص الرسالة</button>
+            </div>
+            <div id="campaignTargetsList" class="space-y-2 max-h-64 overflow-y-auto pl-1"></div>
+          </div>
+        </div>
+
         <!-- Sub-Tab Switcher: Loyalty vs Price Inquiries -->
         <div class="bg-white rounded-2xl p-1.5 shadow-sm border border-slate-200/80 grid grid-cols-2 gap-1.5">
           <button type="button" id="clientsSubTabLoyalty" class="py-2.5 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs sm:text-sm flex items-center justify-center gap-1.5 shadow-sm transition">
@@ -2620,18 +3268,26 @@
   </main>
 
   <!-- Mobile Bottom Navigation -->
-  <nav class="md:hidden fixed bottom-0 inset-x-0 bg-white/95 backdrop-blur-md border-t border-slate-200 shadow-[0_-4px_20px_rgba(15,23,42,0.08)] z-30">
-    <div id="mobileNavGrid" class="grid grid-cols-2 gap-1.5 px-2.5 py-2">
-      <button data-tab="book" class="nav-btn-mobile patient-only-nav py-2 px-1 rounded-2xl flex flex-col items-center justify-center gap-0.5 bg-brand-700 text-white font-extrabold text-xs shadow-md transition">
-        <i data-lucide="calendar-plus" class="w-5 h-5"></i>
-        <span>حجز جديد</span>
+  <nav class="md:hidden fixed bottom-0 inset-x-0 bg-white/98 backdrop-blur-md border-t border-slate-200 shadow-[0_-4px_20px_rgba(15,23,42,0.07)] z-30">
+    <div id="mobileNavGrid" class="grid grid-cols-4 gap-1 px-2 py-1.5">
+      <button data-tab="home" class="nav-btn-mobile patient-only-nav is-active-tab py-1.5 px-1 rounded-xl flex flex-col items-center justify-center gap-0.5 text-[11px] transition">
+        <i data-lucide="home" class="w-5 h-5"></i>
+        <span>الرئيسية</span>
       </button>
-      <button data-tab="mybookings" class="nav-btn-mobile patient-only-nav relative py-2 px-1 rounded-2xl flex flex-col items-center justify-center gap-0.5 text-slate-600 hover:bg-slate-100 font-bold text-xs transition">
+      <button data-tab="book" class="nav-btn-mobile patient-only-nav py-1.5 px-1 rounded-xl flex flex-col items-center justify-center gap-0.5 text-[11px] transition">
+        <i data-lucide="scan-line" class="w-5 h-5"></i>
+        <span>الفحوصات</span>
+      </button>
+      <button data-tab="mybookings" class="nav-btn-mobile patient-only-nav relative py-1.5 px-1 rounded-xl flex flex-col items-center justify-center gap-0.5 text-[11px] transition">
         <div class="relative">
           <i data-lucide="gift" class="w-5 h-5"></i>
           <span id="mobileMyBookingsBadge" class="hidden absolute -top-1.5 -left-2.5 bg-brand-600 text-white text-[10px] min-w-[18px] h-[18px] px-1 rounded-full font-extrabold flex items-center justify-center leading-none shadow-sm">0</span>
         </div>
-        <span>برنامج المكافآت</span>
+        <span>حجوزاتي</span>
+      </button>
+      <button type="button" id="mobileMenuSheetBtn" class="nav-btn-mobile patient-only-nav py-1.5 px-1 rounded-xl flex flex-col items-center justify-center gap-0.5 text-[11px] transition">
+        <i data-lucide="menu" class="w-5 h-5"></i>
+        <span>القائمة</span>
       </button>
       <button data-tab="bookings" class="nav-btn-mobile staff-only-nav hidden relative py-2 px-1 rounded-2xl flex flex-col items-center justify-center gap-0.5 text-slate-600 hover:bg-slate-100 font-bold text-xs transition">
         <div class="relative">
@@ -7122,7 +7778,7 @@
         const mobGrid = document.getElementById('mobileNavGrid');
         if (mobGrid) {
           mobGrid.classList.remove('grid-cols-1', 'grid-cols-2', 'grid-cols-3', 'grid-cols-4');
-          if (!isStaffMode) mobGrid.classList.add('grid-cols-2');
+          if (!isStaffMode) mobGrid.classList.add('grid-cols-4');
           else if (__isAdminRole) mobGrid.classList.add('grid-cols-3');
           else mobGrid.classList.add('grid-cols-1');
         }
@@ -9084,7 +9740,11 @@
         }
         setTimeout(() => { if (typeof window.__almasaSyncStaffPortalGate === 'function') window.__almasaSyncStaffPortalGate(); }, 0);
         setTimeout(() => { if (typeof window.__almasaSyncWelcomeBar === 'function') window.__almasaSyncWelcomeBar(); }, 20);
-        ['book', 'mybookings', 'clients', 'bookings', 'settings'].forEach(t => {
+        if (tabName === 'home' && isStaffMode) {
+          tabName = 'bookings';
+        }
+        document.body.classList.toggle('home-hero-active', tabName === 'home' && !isStaffMode);
+        ['home', 'book', 'mybookings', 'clients', 'bookings', 'settings'].forEach(t => {
           const el = document.getElementById(`tab-${t}`);
           if (el) el.classList.toggle('hidden', t !== tabName);
         });
@@ -9108,9 +9768,15 @@
           const isPatientBtn = btn.classList.contains('patient-only-nav');
           const markers = (isStaffBtn ? ' staff-only-nav' : '') + (isPatientBtn ? ' patient-only-nav' : '');
           const hiddenCls = ((isStaffBtn && !isStaffMode) || (isPatientBtn && isStaffMode)) ? ' hidden' : '';
-          btn.className = isActive
-            ? `nav-btn-mobile${markers}${hiddenCls} relative py-2 px-1 rounded-2xl flex flex-col items-center justify-center gap-0.5 bg-brand-700 text-white font-extrabold text-xs shadow-md transition`
-            : `nav-btn-mobile${markers}${hiddenCls} relative py-2 px-1 rounded-2xl flex flex-col items-center justify-center gap-0.5 text-slate-600 hover:bg-slate-100 font-bold text-xs transition`;
+          if (isPatientBtn && !isStaffMode) {
+            btn.className = isActive
+              ? `nav-btn-mobile${markers}${hiddenCls} is-active-tab relative py-1.5 px-1 rounded-xl flex flex-col items-center justify-center gap-0.5 text-[11px] transition`
+              : `nav-btn-mobile${markers}${hiddenCls} relative py-1.5 px-1 rounded-xl flex flex-col items-center justify-center gap-0.5 text-[11px] transition`;
+          } else {
+            btn.className = isActive
+              ? `nav-btn-mobile${markers}${hiddenCls} relative py-2 px-1 rounded-2xl flex flex-col items-center justify-center gap-0.5 bg-brand-700 text-white font-extrabold text-xs shadow-md transition`
+              : `nav-btn-mobile${markers}${hiddenCls} relative py-2 px-1 rounded-2xl flex flex-col items-center justify-center gap-0.5 text-slate-600 hover:bg-slate-100 font-bold text-xs transition`;
+          }
         });
 
         if (tabName === 'mybookings') {
@@ -9264,7 +9930,7 @@
           }
           if (window.caches && typeof window.caches.keys === 'function') {
             window.caches.keys().then(keys => {
-              keys.forEach(k => { if (k.startsWith('almasa-cache-') && k !== 'almasa-cache-v341') caches.delete(k).catch(() => {}); });
+              keys.forEach(k => { if (k.startsWith('almasa-cache-') && k !== 'almasa-cache-v344') caches.delete(k).catch(() => {}); });
             }).catch(() => {});
           }
         } catch (_) {}
@@ -9769,7 +10435,12 @@
         const rawAge = (document.getElementById('customerAge') ? document.getElementById('customerAge').value : '').trim();
         const ageNum = rawAge ? parseInt(rawAge, 10) : NaN;
         const customerAge = (!Number.isNaN(ageNum) && ageNum >= 0 && ageNum <= 120) ? String(ageNum) : '';
-        const rawNotes = document.getElementById('customerNotes').value.trim();
+        const __depM = (document.getElementById('depositMethodValue')?.value || 'center').trim();
+        const __depRef = (document.getElementById('depositRefInput')?.value || '').trim();
+        const __depNote = (__depM === 'instapay')
+          ? ('[عربون InstaPay' + (__depRef ? ': ' + __depRef : '') + ']')
+          : (__depM === 'vodafone' ? ('[عربون فودافون كاش' + (__depRef ? ': ' + __depRef : '') + ']') : '');
+        const rawNotes = [document.getElementById('customerNotes').value.trim(), __depNote].filter(Boolean).join(' — ');
         const staffBirthVal = (document.getElementById('staffBirthDate') ? document.getElementById('staffBirthDate').value : '').trim();
         const staffNidVal = (document.getElementById('staffNationalId') ? document.getElementById('staffNationalId').value : '').replace(/\D/g, '').trim();
         const staffMetaParts = [];
@@ -10716,6 +11387,8 @@
           return;
         }
 
+        if (typeof window.__almasaUnlockWelcomeAudio === 'function') window.__almasaUnlockWelcomeAudio();
+
         if (hasSheet) {
           if (btn) btn.disabled = true;
           let __admRes = null;
@@ -10734,7 +11407,10 @@
             renderAll();
             if (typeof syncRxMandatoryHint === 'function') syncRxMandatoryHint();
             if (typeof window.__almasaSyncWelcomeBar === 'function') window.__almasaSyncWelcomeBar();
-            showToast('تم تسجيل دخول الأدمن بنجاح');
+            showToast(`أهلاً يا ${user}! تم تسجيل دخول الأدمن بنجاح 😊`);
+            if (typeof window.__almasaPlayStaffWelcomeVoice === 'function') {
+              window.__almasaPlayStaffWelcomeVoice(user);
+            }
             syncBookingsFromSheet(true).then(() => renderAll());
           } else {
             errEl.textContent = (__admRes && __admRes.message) ? __admRes.message : 'اسم المستخدم أو كلمة المرور غير صحيحة';
@@ -11196,6 +11872,36 @@
         }
       });
 
+      // v342: Unlock browser audio playback synchronously inside submit/click gesture
+      window.__almasaWelcomeUnlockedAudio = null;
+      window.__almasaUnlockWelcomeAudio = function() {
+        try {
+          // Prime speechSynthesis voices & gesture
+          if ('speechSynthesis' in window) {
+            try { window.speechSynthesis.getVoices(); } catch (_) {}
+            try { if (typeof window.speechSynthesis.resume === 'function') window.speechSynthesis.resume(); } catch (_) {}
+          }
+          // Prime a reusable HTMLAudioElement with silent wav data URI so post-await .play() stays unlocked
+          const silentWav = 'data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEARKwAAIhYAQACABAAAABkYXRhAgAAAAEA';
+          if (!window.__almasaWelcomeUnlockedAudio) {
+            window.__almasaWelcomeUnlockedAudio = new Audio(silentWav);
+          } else {
+            window.__almasaWelcomeUnlockedAudio.src = silentWav;
+          }
+          const a = window.__almasaWelcomeUnlockedAudio;
+          a.muted = true;
+          a.volume = 0;
+          const p = a.play();
+          if (p && typeof p.then === 'function') {
+            p.then(() => {
+              try { a.pause(); a.currentTime = 0; a.muted = false; a.volume = 1.0; } catch (_) {}
+            }).catch(() => {
+              try { a.muted = false; a.volume = 1.0; } catch (_) {}
+            });
+          }
+        } catch (_) {}
+      };
+
       window.__almasaPlayStaffWelcomeVoice = function(staffName) {
         try {
           window.__almasaStopStaffWelcomeVoice();
@@ -11263,9 +11969,11 @@
             return;
           }
 
-          // Primary: Dynamic MP3 TTS (works on any device/browser without local Arabic voice packs, any account name)
+          // Primary: Dynamic MP3 TTS using pre-unlocked Audio element (works after async verifyLogin on Chrome/Edge/Safari)
           const ttsUrl = 'https://translate.googleapis.com/translate_tts?ie=UTF-8&client=tw-ob&tl=ar&q=' + encodeURIComponent(`أهلاً يا ${first}`);
-          const nameAudio = new Audio(ttsUrl);
+          const nameAudio = window.__almasaWelcomeUnlockedAudio || new Audio();
+          nameAudio.src = ttsUrl;
+          nameAudio.muted = false;
           window.__almasaActiveWelcomeAudio = nameAudio;
           nameAudio.volume = 1.0;
           let progressed = false;
@@ -11310,16 +12018,10 @@
             return list.find(a => norm(a.name) === nName && normPwd(a.password) === pass) || null;
           };
 
+          // Unlock audio synchronously inside submit gesture before async verifyLogin
+          if (typeof window.__almasaUnlockWelcomeAudio === 'function') window.__almasaUnlockWelcomeAudio();
+
           let matchedStaff = findStaff();
-          if (!matchedStaff && (state.settings.sheetUrl || '').trim()) {
-            const btn = staffLoginForm.querySelector('button[type="submit"]');
-            if (btn) btn.disabled = true;
-            try {
-              await syncBookingsFromSheet(true);
-            } catch (err) {}
-            if (btn) btn.disabled = false;
-            matchedStaff = findStaff();
-          }
           // Authenticate with Apps Script v163 verifyLogin first to obtain a secure CacheService token
           let __serverAuth = null;
           if ((state.settings.sheetUrl || '').trim()) {
@@ -12394,9 +13096,11 @@
             switchTab('settings');
           } else {
             setStaffMode(false);
+            switchTab('home');
           }
         } catch (e) {
           setStaffMode(false);
+          switchTab('home');
         }
       })();
 
@@ -12846,6 +13550,9 @@
         const actorName = (typeof getActiveStaffName === 'function') ? getActiveStaffName() : 'السكرتارية';
         const actorTs = (typeof formatAuditTimestamp === 'function') ? formatAuditTimestamp() : '';
         item.status = 'cancelled';
+        if (typeof window.__almasaCheckWaitlistOnCancel === 'function') {
+          setTimeout(() => window.__almasaCheckWaitlistOnCancel(item), 150);
+        }
         item.cancelledBy = actorName;
         item.cancelReason = reason;
         item.lastActionBy = actorName;
@@ -14324,7 +15031,7 @@
             }
           } catch (e) {}
           if (liveName && liveName !== 'غير محدد') {
-            txt.textContent = liveName.startsWith('الأدمن') ? liveName : `السكرتارية: ${liveName}`;
+            txt.textContent = liveName.startsWith('الأدمن') ? `أهلاً بك • ${liveName}` : `أهلاً يا ${liveName}`;
           } else {
             txt.textContent = 'الأدمن';
           }
@@ -17071,7 +17778,7 @@
           if (typeof window.__almasaClearPerExamSchedule === 'function') window.__almasaClearPerExamSchedule();
           if (window.caches && typeof window.caches.keys === 'function') {
             const keys = await window.caches.keys();
-            await Promise.all(keys.map(k => (k.startsWith('almasa-cache-') && k !== 'almasa-cache-v341') ? caches.delete(k) : Promise.resolve()));
+            await Promise.all(keys.map(k => (k.startsWith('almasa-cache-') && k !== 'almasa-cache-v344') ? caches.delete(k) : Promise.resolve()));
           }
           if (navigator.serviceWorker && navigator.serviceWorker.controller) {
             navigator.serviceWorker.controller.postMessage({ type: 'CLEAR_OLD_CACHES' });
@@ -18530,5 +19237,626 @@
       if (dismissBtn) dismissBtn.addEventListener('click', closeModal);
     })();
   </script>
+
+  <!-- v343: Native Splash, Auto-Sliding Carousel, Category Modalities & Menu Sheet Controller -->
+  <script>
+    (function() {
+      const hideSplash = () => {
+        const sp = document.getElementById('almasaAppSplash');
+        if (sp) sp.classList.add('splash-hide');
+      };
+      const params = new URLSearchParams(window.location.search);
+      const isStaffUrl = params.get('mode') === 'staff' || params.get('mode') === 'admin';
+      setTimeout(hideSplash, isStaffUrl ? 650 : 1250);
+
+      function syncHomeHeroData() {
+        try {
+          const clkSrc = document.getElementById('headerLiveClockText');
+          const clkDst = document.getElementById('homeHeroClockText');
+          if (clkSrc && clkDst && clkSrc.textContent) {
+            clkDst.textContent = clkSrc.textContent;
+          }
+          const raw = localStorage.getItem('almasa_active_patient_v1');
+          const pat = raw ? JSON.parse(raw) : null;
+          const nameEl = document.getElementById('homeHeroPatientName');
+          const mName = document.getElementById('menuSheetUserName');
+          const mPhone = document.getElementById('menuSheetUserPhone');
+          if (pat && pat.name && String(pat.name).trim().length >= 2) {
+            const parts = String(pat.name).trim().split(/\s+/);
+            const display = parts.slice(0, 2).join(' ');
+            if (nameEl) nameEl.textContent = display;
+            if (mName) mName.textContent = pat.name;
+            if (mPhone) mPhone.textContent = pat.phone || '';
+          } else {
+            if (nameEl) nameEl.textContent = 'بك في مركز الماسة';
+            if (mName) mName.textContent = 'مركز الماسة للأشعة';
+            if (mPhone) mPhone.textContent = 'الإسماعيلية';
+          }
+        } catch (_) {}
+      }
+      window.__almasaSyncHomeHero = syncHomeHeroData;
+      syncHomeHeroData();
+      setInterval(syncHomeHeroData, 1500);
+
+      const track = document.getElementById('almasaHomeCarousel');
+      const dotsWrap = document.getElementById('almasaCarouselDots');
+      let currentSlide = 0;
+      const totalSlides = 4;
+
+      function updateDots(idx) {
+        if (!dotsWrap) return;
+        dotsWrap.querySelectorAll('button[data-slide-idx]').forEach((b, i) => {
+          b.className = i === idx
+            ? 'w-6 h-1.5 rounded-full bg-brand-700 transition-all'
+            : 'w-2 h-1.5 rounded-full bg-slate-300 transition-all';
+        });
+      }
+      function goToSlide(idx) {
+        if (!track) return;
+        currentSlide = ((idx % totalSlides) + totalSlides) % totalSlides;
+        track.scrollTo({ left: currentSlide * track.clientWidth, behavior: 'smooth' });
+        updateDots(currentSlide);
+      }
+      if (dotsWrap) {
+        dotsWrap.addEventListener('click', (e) => {
+          const btn = e.target.closest('button[data-slide-idx]');
+          if (!btn) return;
+          goToSlide(parseInt(btn.getAttribute('data-slide-idx'), 10) || 0);
+        });
+      }
+      if (track) {
+        let scrollT = null;
+        track.addEventListener('scroll', () => {
+          clearTimeout(scrollT);
+          scrollT = setTimeout(() => {
+            if (!track.clientWidth) return;
+            const idx = Math.round(track.scrollLeft / track.clientWidth);
+            if (idx >= 0 && idx < totalSlides) {
+              currentSlide = idx;
+              updateDots(idx);
+            }
+          }, 90);
+        }, { passive: true });
+        setInterval(() => {
+          if (document.body.classList.contains('home-hero-active') && !document.hidden) {
+            goToSlide(currentSlide + 1);
+          }
+        }, 4500);
+      }
+
+      const HOME_MODALITIES = [
+        { label: 'رنين مفتوح', sub: 'Open MRI', desc: 'مريح بدون قلق الأماكن المغلقة', cat: 'mri_ct', img: './assets/img_04_485539c547fe.webp' },
+        { label: 'رنين مغلق', sub: 'Closed MRI', desc: 'قريباً بأحدث تقنية تصوير', cat: 'mri_ct', img: './assets/img_05_9148cba249d4.webp', disabled: true, badge: 'COMING SOON' },
+        { label: 'أشعة مقطعية', sub: 'CT Scan', desc: 'تصوير مقطعي فائق الدقة', cat: 'mri_ct', img: './assets/img_06_4ede1231148d.webp' },
+        { label: 'أشعة عادية', sub: 'Digital X-Ray', desc: 'أشعة ديجيتال سريعة وفورية', cat: 'us_xray', img: './assets/img_07_a79f2cde0ffa.webp' },
+        { label: 'سونار ودوبلر', sub: 'Ultrasound & Doppler', desc: 'موجات صوتية ودوبلر ملون', cat: 'us_xray', img: './assets/img_08_95c95374a4ce.webp' },
+        { label: 'رسم مخ', sub: 'EEG', desc: 'تخطيط كهرباء المخ بدقة عالية', cat: 'neuro_echo', img: './assets/img_09_dfe935a1adf9.webp' },
+        { label: 'رسم عصب', sub: 'NCS / EMG', desc: 'فحص توصيل الأعصاب والعضلات', cat: 'neuro_echo', img: './assets/img_10_0aee54030d96.webp' },
+        { label: 'إيكو', sub: 'Echocardiography', desc: 'موجات صوتية على القلب', cat: 'neuro_echo', img: './assets/img_08_95c95374a4ce.webp' }
+      ];
+
+      let activeHomeCat = 'all';
+      function renderHomeModalities(cat) {
+        activeHomeCat = cat || 'all';
+        const list = document.getElementById('homeModalityCardsList');
+        if (!list) return;
+        const items = activeHomeCat === 'all'
+          ? HOME_MODALITIES
+          : HOME_MODALITIES.filter(m => m.cat === activeHomeCat);
+
+        list.innerHTML = items.map(m => {
+          const btnAttr = m.disabled ? 'disabled' : ('data-home-go-modality="' + m.label + '"');
+          const disCls = m.disabled ? 'opacity-65 cursor-not-allowed' : '';
+          const badgeHtml = m.badge
+            ? '<span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[9.5px] font-extrabold">' + m.badge + '</span>'
+            : '<span class="px-2 py-0.5 rounded-full bg-sky-50 text-brand-700 text-[10px] font-bold">' + m.sub + '</span>';
+          const iconName = m.disabled ? 'clock' : 'arrow-left';
+          return '<button type="button" ' + btnAttr + ' class="almasa-mod-card w-full text-right ' + disCls + '">' +
+            '<div class="w-24 h-18 sm:w-28 sm:h-20 rounded-2xl bg-gradient-to-br from-brand-50 to-slate-50 border border-brand-100/80 p-2 flex items-center justify-center shrink-0">' +
+              '<img src="' + m.img + '" alt="' + m.label + '" class="max-h-14 sm:max-h-16 w-auto object-contain">' +
+            '</div>' +
+            '<div class="flex-1 min-w-0">' +
+              '<div class="flex items-center gap-2 flex-wrap">' +
+                '<h4 class="text-base font-extrabold text-brand-900">' + m.label + '</h4>' +
+                badgeHtml +
+              '</div>' +
+              '<p class="text-xs font-semibold text-slate-500 mt-1 truncate">' + m.desc + '</p>' +
+            '</div>' +
+            '<div class="w-8 h-8 rounded-full bg-brand-50 text-brand-700 flex items-center justify-center shrink-0">' +
+              '<i data-lucide="' + iconName + '" class="w-4 h-4"></i>' +
+            '</div>' +
+          '</button>';
+        }).join('');
+        if (window.lucide && typeof window.lucide.createIcons === 'function') {
+          window.lucide.createIcons();
+        }
+      }
+      renderHomeModalities('all');
+
+      const catTabs = document.getElementById('homeModalityCatTabs');
+      if (catTabs) {
+        catTabs.addEventListener('click', (e) => {
+          const btn = e.target.closest('button[data-home-cat]');
+          if (!btn) return;
+          catTabs.querySelectorAll('button[data-home-cat]').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          renderHomeModalities(btn.getAttribute('data-home-cat'));
+        });
+      }
+
+      function jumpToModality(modLabel) {
+        if (typeof window.__almasaGoTab === 'function') window.__almasaGoTab('book');
+        setTimeout(() => {
+          const grid = document.getElementById('modalityGrid');
+          if (!grid) return;
+          const btn = grid.querySelector('button[data-modality="' + modLabel + '"]');
+          if (btn && !btn.disabled) {
+            window.__almasaSelectedModalities = [];
+            btn.click();
+            const nextBtn = document.querySelector('[data-wizard-go="2"]');
+            if (nextBtn) setTimeout(() => nextBtn.click(), 120);
+          }
+        }, 90);
+      }
+
+      function handleHomeAction(act) {
+        if (act === 'book') {
+          if (typeof window.__almasaGoTab === 'function') window.__almasaGoTab('book');
+        } else if (act === 'rewards') {
+          if (typeof window.__almasaGoTab === 'function') window.__almasaGoTab('mybookings');
+        } else if (act === 'track') {
+          if (typeof window.__almasaGoTab === 'function') window.__almasaGoTab('book');
+          setTimeout(() => {
+            const inp = document.getElementById('trackBookingInput');
+            if (inp) { inp.scrollIntoView({ behavior: 'smooth', block: 'center' }); inp.focus(); }
+          }, 160);
+        } else if (act === 'whatsapp') {
+          const wa = document.querySelector('a[href*="wa.me"]');
+          if (wa && wa.href) window.open(wa.href, '_blank', 'noopener');
+          else window.open('https://wa.me/201020030808', '_blank', 'noopener');
+        } else if (act === 'laziz') {
+          const btn = document.getElementById('openLazizAssistantBtn') || document.getElementById('lazizFloatingFab');
+          if (btn) btn.click();
+        } else if (act === 'zomba') {
+          const btn = document.getElementById('openZombaAssistantBtn') || document.getElementById('openLazizAssistantBtn');
+          if (btn) btn.click();
+        } else if (act === 'logout') {
+          const out = document.getElementById('patientLogoutBtn');
+          if (out) out.click();
+        }
+      }
+
+      const tabHome = document.getElementById('tab-home');
+      if (tabHome) {
+        tabHome.addEventListener('click', (e) => {
+          const modBtn = e.target.closest('[data-home-go-modality]');
+          if (modBtn) {
+            jumpToModality(modBtn.getAttribute('data-home-go-modality'));
+            return;
+          }
+          const actBtn = e.target.closest('[data-home-action]');
+          if (actBtn) {
+            handleHomeAction(actBtn.getAttribute('data-home-action'));
+          }
+        });
+      }
+
+      const homeBellBtn = document.getElementById('homeBellBtn');
+      if (homeBellBtn) {
+        homeBellBtn.addEventListener('click', () => handleHomeAction('rewards'));
+      }
+
+      const homeLogo = document.getElementById('homeHeroLogoTrigger');
+      if (homeLogo) {
+        homeLogo.addEventListener('click', () => {
+          const origLogo = document.getElementById('headerLogoTrigger');
+          if (origLogo) origLogo.click();
+        });
+      }
+
+      const menuSheet = document.getElementById('almasaMenuSheet');
+      const openMenuBtn = document.getElementById('mobileMenuSheetBtn');
+      const closeMenuBtn = document.getElementById('closeAlmasaMenuSheetBtn');
+      const openMenu = () => {
+        syncHomeHeroData();
+        if (menuSheet) { menuSheet.classList.remove('hidden'); menuSheet.classList.add('flex'); }
+      };
+      const closeMenu = () => {
+        if (menuSheet) { menuSheet.classList.add('hidden'); menuSheet.classList.remove('flex'); }
+      };
+      if (openMenuBtn) openMenuBtn.addEventListener('click', openMenu);
+      if (closeMenuBtn) closeMenuBtn.addEventListener('click', closeMenu);
+      if (menuSheet) {
+        menuSheet.addEventListener('click', (e) => {
+          if (e.target === menuSheet) { closeMenu(); return; }
+          const item = e.target.closest('button[data-menu-action]');
+          if (item) {
+            closeMenu();
+            handleHomeAction(item.getAttribute('data-menu-action'));
+          }
+        });
+      }
+    })();
+  </script>
+
+
+  <!-- v344: Patient Waitlist Modal -->
+  <div id="almasaWaitlistModal" class="fixed inset-0 z-[70] hidden items-center justify-center bg-slate-900/55 backdrop-blur-xs p-4">
+    <div class="bg-white w-full max-w-sm rounded-3xl p-5 shadow-2xl space-y-3.5">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <span class="w-9 h-9 rounded-2xl bg-amber-100 text-amber-700 flex items-center justify-center">
+            <i data-lucide="bell-ring" class="w-5 h-5"></i>
+          </span>
+          <div>
+            <h3 class="text-base font-extrabold text-brand-900">الانضمام لقائمة الانتظار</h3>
+            <p class="text-[11px] font-semibold text-slate-500">هنكلمك فوراً أول ما ميعاد يفضى</p>
+          </div>
+        </div>
+        <button type="button" id="closeWaitlistModalBtn" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-slate-600">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <form id="almasaWaitlistForm" class="space-y-2.5">
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">الاسم *</label>
+          <input type="text" id="wlNameInput" required placeholder="اكتب اسمك" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm bg-slate-50/70 focus:outline-none focus:ring-2 focus:ring-brand-500">
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">رقم الموبايل (واتساب) *</label>
+          <input type="tel" id="wlPhoneInput" dir="ltr" required placeholder="01xxxxxxxxx" class="w-full text-right rounded-xl border border-slate-300 px-3 py-2 text-sm bg-slate-50/70 focus:outline-none focus:ring-2 focus:ring-brand-500">
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">الفحص المطلوب</label>
+            <input type="text" id="wlModalityInput" placeholder="رنين مفتوح..." class="w-full rounded-xl border border-slate-300 px-2.5 py-2 text-xs font-bold bg-slate-50/70">
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">اليوم المفضل</label>
+            <input type="date" id="wlDateInput" class="w-full rounded-xl border border-slate-300 px-2 py-2 text-xs font-bold bg-slate-50/70">
+          </div>
+        </div>
+        <button type="submit" class="w-full py-2.5 rounded-xl bg-brand-700 hover:bg-brand-800 text-white text-sm font-extrabold shadow-sm transition">
+          تسجيل في قائمة الانتظار ✓
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- v344: Staff Waitlist Alert Banner -->
+  <div id="almasaWaitlistAlertBanner" class="hidden bg-white border-2 border-amber-400 rounded-3xl p-3.5 shadow-2xl">
+    <div class="flex items-start gap-3">
+      <div class="w-10 h-10 rounded-2xl bg-amber-400 text-white flex items-center justify-center shrink-0 shadow-sm">
+        <i data-lucide="bell-ring" class="w-5 h-5"></i>
+      </div>
+      <div class="flex-1 min-w-0">
+        <p class="text-xs font-extrabold text-amber-900">ميعاد فضي دلوقتي — عميل في قائمة الانتظار!</p>
+        <p id="wlAlertText" class="text-[11.5px] font-bold text-slate-700 mt-0.5 leading-snug"></p>
+        <div class="flex items-center gap-2 mt-2">
+          <a id="wlAlertWaLink" href="#" target="_blank" rel="noopener" class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-extrabold transition inline-flex items-center gap-1">
+            تواصل واتساب الآن
+          </a>
+          <button type="button" id="wlAlertCloseBtn" class="px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-bold transition">إغلاق</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- v344: BookLnk Free Features Controller -->
+  <script>
+    (function() {
+      const WL_KEY = 'almasa_waitlist_v1';
+      function getWaitlist() {
+        try {
+          const arr = JSON.parse(localStorage.getItem(WL_KEY) || '[]');
+          return Array.isArray(arr) ? arr : [];
+        } catch (_) { return []; }
+      }
+      function saveWaitlist(arr) {
+        try { localStorage.setItem(WL_KEY, JSON.stringify(arr.slice(0, 100))); } catch (_) {}
+      }
+
+      // 1. Optional Deposit Card (InstaPay / Vodafone Cash)
+      const depBtns = document.querySelectorAll('.dep-method-btn');
+      const depVal = document.getElementById('depositMethodValue');
+      const depWrap = document.getElementById('depositDetailsWrap');
+      const depHint = document.getElementById('depositHintText');
+      if (depBtns.length) {
+        depBtns.forEach(btn => {
+          btn.addEventListener('click', () => {
+            const m = btn.getAttribute('data-dep-method') || 'center';
+            if (depVal) depVal.value = m;
+            depBtns.forEach(b => {
+              const active = b === btn;
+              b.className = active
+                ? 'dep-method-btn py-2 px-1.5 rounded-xl border border-brand-700 bg-brand-700 text-white text-[11px] font-extrabold transition text-center'
+                : 'dep-method-btn py-2 px-1.5 rounded-xl border border-slate-200 bg-white text-slate-700 text-[11px] font-bold hover:border-brand-400 transition text-center';
+            });
+            if (depWrap && depHint) {
+              if (m === 'center') {
+                depWrap.classList.add('hidden');
+              } else if (m === 'instapay') {
+                depWrap.classList.remove('hidden');
+                depHint.textContent = 'تقدر تحوّل عربون عبر InstaPay وتبعت الإيصال على واتساب المركز بعد تأكيد الحجز (أو اكتب رقم المرجع هنا).';
+              } else {
+                depWrap.classList.remove('hidden');
+                depHint.textContent = 'تقدر تحوّل عربون عبر فودافون كاش على رقم المركز وتبعت الإيصال على الواتساب (أو اكتب رقم المحفظة المحوّل منها).';
+              }
+            }
+          });
+        });
+      }
+
+      // 2. Patient Waitlist Modal
+      const wlModal = document.getElementById('almasaWaitlistModal');
+      const openWlBtn = document.getElementById('openWaitlistModalBtn');
+      const closeWlBtn = document.getElementById('closeWaitlistModalBtn');
+      const wlForm = document.getElementById('almasaWaitlistForm');
+
+      function openWlModal() {
+        if (!wlModal) return;
+        try {
+          const raw = localStorage.getItem('almasa_active_patient_v1');
+          const pat = raw ? JSON.parse(raw) : null;
+          const nInp = document.getElementById('wlNameInput');
+          const pInp = document.getElementById('wlPhoneInput');
+          const mInp = document.getElementById('wlModalityInput');
+          const dInp = document.getElementById('wlDateInput');
+          if (nInp && !nInp.value) nInp.value = (pat && pat.name) || (document.getElementById('customerName')?.value || '');
+          if (pInp && !pInp.value) pInp.value = (pat && pat.phone) || (document.getElementById('customerPhone')?.value || '');
+          if (mInp) {
+            const mods = Array.isArray(window.__almasaSelectedModalities) && window.__almasaSelectedModalities.length
+              ? window.__almasaSelectedModalities.join(' + ')
+              : (document.getElementById('wizardActiveModalityBadge')?.textContent || 'فحص أشعة');
+            mInp.value = mods;
+          }
+          if (dInp) dInp.value = document.getElementById('bookingDate')?.value || '';
+        } catch (_) {}
+        wlModal.classList.remove('hidden');
+        wlModal.classList.add('flex');
+      }
+      function closeWlModal() {
+        if (!wlModal) return;
+        wlModal.classList.add('hidden');
+        wlModal.classList.remove('flex');
+      }
+      if (openWlBtn) openWlBtn.addEventListener('click', openWlModal);
+      if (closeWlBtn) closeWlBtn.addEventListener('click', closeWlModal);
+      if (wlModal) wlModal.addEventListener('click', (e) => { if (e.target === wlModal) closeWlModal(); });
+
+      if (wlForm) {
+        wlForm.addEventListener('submit', async (e) => {
+          e.preventDefault();
+          const name = (document.getElementById('wlNameInput')?.value || '').trim();
+          const phone = (document.getElementById('wlPhoneInput')?.value || '').trim();
+          const modality = (document.getElementById('wlModalityInput')?.value || 'فحص أشعة').trim();
+          const date = (document.getElementById('wlDateInput')?.value || '').trim();
+          if (!name || !phone) return;
+
+          const entry = { id: 'wl-' + Date.now(), name, phone, modality, date, createdAt: new Date().toISOString() };
+          const list = getWaitlist();
+          list.unshift(entry);
+          saveWaitlist(list);
+
+          try {
+            if (typeof pushBookingActionToSheet === 'function') {
+              pushBookingActionToSheet({
+                action: 'logInquiry',
+                inquiry: {
+                  customerName: name,
+                  customerPhone: phone,
+                  serviceName: '[قائمة انتظار] ' + modality + (date ? ' (' + date + ')' : ''),
+                  price: 0,
+                  source: 'قائمة الانتظار'
+                }
+              });
+            }
+          } catch (_) {}
+
+          closeWlModal();
+          if (typeof showToast === 'function') {
+            showToast('تم تسجيلك في قائمة الانتظار بنجاح! هنكلمك فوراً لو ميعاد فضي ✓');
+          }
+        });
+      }
+
+      // 3. Staff Waitlist Alert on Booking Cancellation
+      const alertBanner = document.getElementById('almasaWaitlistAlertBanner');
+      const alertClose = document.getElementById('wlAlertCloseBtn');
+      if (alertClose && alertBanner) {
+        alertClose.addEventListener('click', () => alertBanner.classList.add('hidden'));
+      }
+      window.__almasaCheckWaitlistOnCancel = function(cancelledItem) {
+        if (!cancelledItem || !alertBanner) return;
+        const list = getWaitlist();
+        if (!list.length) return;
+        const match = list.find(w => w.date && w.date === cancelledItem.date) || list[0];
+        if (!match) return;
+        const txt = document.getElementById('wlAlertText');
+        const link = document.getElementById('wlAlertWaLink');
+        if (txt) {
+          txt.textContent = match.name + ' (' + match.phone + ') منتظر ميعاد لـ ' + match.modality + (cancelledItem.date ? ' — فضي ميعاد ' + cancelledItem.date : '');
+        }
+        if (link) {
+          const digits = String(match.phone || '').replace(/\D/g, '');
+          const intl = digits.startsWith('0') ? '2' + digits : digits;
+          const msg = 'أهلاً يا ' + match.name + '، فضي دلوقتي ميعاد في مركز الماسة للأشعة (' + (cancelledItem.date || '') + ') لـ ' + match.modality + '. لو يناسبك رد علينا نأكدهولك فوراً!';
+          link.href = 'https://wa.me/' + intl + '?text=' + encodeURIComponent(msg);
+        }
+        alertBanner.classList.remove('hidden');
+      };
+
+      // 4. BookLnk-style Digital Membership, Progress Bar & Referral Card
+      function syncLoyaltyProCard() {
+        const card = document.getElementById('almasaLoyaltyProCard');
+        if (!card) return;
+        try {
+          const raw = localStorage.getItem('almasa_active_patient_v1');
+          const pat = raw ? JSON.parse(raw) : null;
+          if (!pat || !pat.phone) {
+            card.classList.add('hidden');
+            return;
+          }
+          const cleanPhone = String(pat.phone).replace(/\D/g, '');
+          const refCode = 'MASA-' + (cleanPhone.slice(-4) || '1000');
+          const threshold = (typeof state !== 'undefined' && state.settings && Number(state.settings.rewardThreshold)) || 100;
+
+          let totalSpent = 0;
+          let visits = 0;
+          if (typeof state !== 'undefined' && Array.isArray(state.bookings)) {
+            state.bookings.forEach(b => {
+              const bp = String(b.customerPhone || '').replace(/\D/g, '');
+              if (bp && cleanPhone && bp.slice(-10) === cleanPhone.slice(-10) && b.status === 'confirmed') {
+                visits++;
+                totalSpent += Number(b.price) || 0;
+              }
+            });
+          }
+          const rate = visits > 5 ? 0.05 : 0.03;
+          const pts = Math.round(totalSpent * rate);
+          const rem = Math.max(0, threshold - pts);
+          const pct = Math.min(100, Math.max(8, Math.round((pts / Math.max(1, threshold)) * 100)));
+
+          const nameEl = document.getElementById('loyaltyProName');
+          const ptsEl = document.getElementById('loyaltyProPointsBig');
+          const barEl = document.getElementById('loyaltyProProgressBar');
+          const txtEl = document.getElementById('loyaltyProProgressText');
+          const refLbl = document.getElementById('loyaltyProRefLabel');
+
+          if (nameEl) nameEl.textContent = pat.name || 'عميل الماسة';
+          if (ptsEl) ptsEl.innerHTML = pts + ' <span class="text-xs font-bold text-sky-200">نقطة</span>';
+          if (barEl) barEl.style.width = pct + '%';
+          if (txtEl) {
+            txtEl.textContent = rem === 0
+              ? 'مبروك! رصيدك مؤهل لاستبدال مكافأة الماسة الآن 🎉'
+              : ('فاضل ' + rem + ' نقطة للوصول لمكافأتك القادمة (' + threshold + ' نقطة)');
+          }
+          if (refLbl) refLbl.textContent = 'إحالة: ' + refCode;
+
+          const shareBtn = document.getElementById('loyaltyProShareRefBtn');
+          if (shareBtn && shareBtn.dataset.wired !== '1') {
+            shareBtn.dataset.wired = '1';
+            shareBtn.addEventListener('click', () => {
+              const shareText = 'احجز أشعتك أونلاين بسهولة في مركز الماسة للأشعة عبر تطبيق موعدي واستخدم كود الإحالة: ' + refCode + '\nhttps://elmassascan-hue.github.io/elmassa-scan/';
+              window.open('https://wa.me/?text=' + encodeURIComponent(shareText), '_blank', 'noopener');
+            });
+          }
+          const qrBtn = document.getElementById('loyaltyProQrCardBtn');
+          if (qrBtn && qrBtn.dataset.wired !== '1') {
+            qrBtn.dataset.wired = '1';
+            qrBtn.addEventListener('click', () => {
+              if (typeof window.__almasaOpenPatientQr === 'function') window.__almasaOpenPatientQr();
+            });
+          }
+          card.classList.remove('hidden');
+        } catch (_) {}
+      }
+      setInterval(() => {
+        const tab = document.getElementById('tab-mybookings');
+        if (tab && !tab.classList.contains('hidden')) syncLoyaltyProCard();
+      }, 1200);
+
+      // 5. Admin Reactivation Campaigns + Waitlist Manager
+      const toggleCampBtn = document.getElementById('toggleAdminCampaignsBtn');
+      const campBody = document.getElementById('adminCampaignsBody');
+      let activeCampSeg = '60d';
+
+      function renderAdminCampaigns() {
+        const listEl = document.getElementById('campaignTargetsList');
+        const sumEl = document.getElementById('campaignMatchSummary');
+        const wlCountEl = document.getElementById('adminWaitlistCount');
+        const msgTpl = (document.getElementById('campaignMessageInput')?.value || '').trim();
+        const wl = getWaitlist();
+        if (wlCountEl) wlCountEl.textContent = String(wl.length);
+        if (!listEl || !sumEl) return;
+
+        let targets = [];
+        if (activeCampSeg === 'waitlist') {
+          targets = wl.map(w => ({
+            name: w.name,
+            phone: w.phone,
+            meta: (w.modality || 'فحص') + (w.date ? ' • ' + w.date : '')
+          }));
+          sumEl.textContent = 'قائمة الانتظار: ' + targets.length + ' عميل';
+        } else {
+          const profiles = (typeof computeClientProfiles === 'function') ? computeClientProfiles() : [];
+          const nowMs = Date.now();
+          const threshold = (typeof state !== 'undefined' && state.settings && Number(state.settings.rewardThreshold)) || 100;
+          profiles.forEach(p => {
+            if (!p || !p.phone) return;
+            const lastDateStr = p.lastDate || '';
+            const lastMs = lastDateStr ? Date.parse(lastDateStr) : 0;
+            const daysSince = lastMs ? Math.floor((nowMs - lastMs) / 86400000) : 999;
+            if (activeCampSeg === '60d' && daysSince >= 60) {
+              targets.push({ name: p.name, phone: p.phone, meta: 'آخر زيارة منذ ' + daysSince + ' يوم' });
+            } else if (activeCampSeg === '90d' && daysSince >= 90) {
+              targets.push({ name: p.name, phone: p.phone, meta: 'آخر زيارة منذ ' + daysSince + ' يوم' });
+            } else if (activeCampSeg === 'near_reward' && (Number(p.availablePoints) || 0) >= Math.round(threshold * 0.5)) {
+              targets.push({ name: p.name, phone: p.phone, meta: 'الرصيد: ' + Math.round(p.availablePoints) + ' نقطة' });
+            }
+          });
+          sumEl.textContent = 'العملاء المطابقون للشريحة: ' + targets.length + ' عميل';
+        }
+
+        if (!targets.length) {
+          listEl.innerHTML = '<div class="text-center py-4 text-xs font-bold text-slate-400 bg-slate-50 rounded-2xl">لا يوجد عملاء في هذه الشريحة حالياً</div>';
+          return;
+        }
+
+        listEl.innerHTML = targets.slice(0, 40).map(t => {
+          const first = String(t.name || 'عميلنا العزيز').trim().split(/\s+/)[0];
+          const text = msgTpl.replace(/\{الاسم\}/g, first);
+          const digits = String(t.phone || '').replace(/\D/g, '');
+          const intl = digits.startsWith('0') ? '2' + digits : digits;
+          const waHref = 'https://wa.me/' + intl + '?text=' + encodeURIComponent(text);
+          return '<div class="flex items-center justify-between gap-2 px-3 py-2 rounded-2xl bg-slate-50 border border-slate-200/80">' +
+            '<div class="min-w-0">' +
+              '<p class="text-xs font-extrabold text-brand-900 truncate">' + t.name + '</p>' +
+              '<p class="text-[10.5px] font-semibold text-slate-500 truncate">' + t.phone + ' • ' + t.meta + '</p>' +
+            '</div>' +
+            '<a href="' + waHref + '" target="_blank" rel="noopener" class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-extrabold whitespace-nowrap shrink-0 transition">واتساب ↗</a>' +
+          '</div>';
+        }).join('');
+      }
+
+      if (toggleCampBtn && campBody) {
+        toggleCampBtn.addEventListener('click', () => {
+          const isHidden = campBody.classList.contains('hidden');
+          campBody.classList.toggle('hidden', !isHidden);
+          toggleCampBtn.textContent = isHidden ? 'إخفاء الحملات ▴' : 'فتح لوحة الحملات ▾';
+          if (isHidden) renderAdminCampaigns();
+        });
+      }
+      const segWrap = document.getElementById('campaignSegmentTabs');
+      if (segWrap) {
+        segWrap.addEventListener('click', (e) => {
+          const btn = e.target.closest('button[data-camp-seg]');
+          if (!btn) return;
+          activeCampSeg = btn.getAttribute('data-camp-seg') || '60d';
+          segWrap.querySelectorAll('button[data-camp-seg]').forEach(b => {
+            const on = b === btn;
+            b.className = on
+              ? 'camp-seg-btn px-3 py-1.5 rounded-xl bg-brand-700 text-white text-xs font-extrabold transition'
+              : 'camp-seg-btn px-3 py-1.5 rounded-xl bg-slate-100 text-slate-700 text-xs font-bold hover:bg-slate-200 transition';
+          });
+          renderAdminCampaigns();
+        });
+      }
+      const msgInp = document.getElementById('campaignMessageInput');
+      if (msgInp) msgInp.addEventListener('input', renderAdminCampaigns);
+      const copyBtn = document.getElementById('copyCampaignTplBtn');
+      if (copyBtn) {
+        copyBtn.addEventListener('click', () => {
+          const v = (document.getElementById('campaignMessageInput')?.value || '').trim();
+          if (v && navigator.clipboard) {
+            navigator.clipboard.writeText(v).then(() => {
+              if (typeof showToast === 'function') showToast('تم نسخ نص رسالة الحملة ✓');
+            }).catch(() => {});
+          }
+        });
+      }
+    })();
+  </script>
+
 </body>
 </html>

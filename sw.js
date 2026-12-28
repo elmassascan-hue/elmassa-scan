@@ -1,4 +1,4 @@
-const CACHE_NAME = 'almasa-cache-v337';
+const CACHE_NAME = 'almasa-cache-v339';
 const ASSETS = [
   './',
   './index.html',
@@ -62,4 +62,25 @@ self.addEventListener('fetch', (event) => {
       return fetch(event.request).catch(() => caches.match('./index.html'));
     })
   );
+});
+
+
+self.addEventListener('fetch', (event) => {
+  try {
+    const reqUrl = new URL(event.request.url);
+    if (event.request.method === 'GET' && reqUrl.pathname.includes('/assets/')) {
+      event.respondWith(
+        caches.open(CACHE_NAME).then((cache) =>
+          cache.match(event.request).then((cached) => {
+            if (cached) return cached;
+            return fetch(event.request).then((res) => {
+              if (res && res.status === 200) cache.put(event.request, res.clone());
+              return res;
+            });
+          })
+        )
+      );
+      return;
+    }
+  } catch (_) {}
 });

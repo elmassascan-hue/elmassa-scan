@@ -963,6 +963,117 @@
         from { opacity: 0; transform: scale(0.92) translateY(6px); }
         to   { opacity: 1; transform: scale(1) translateY(0); }
       }
+      .almasa-splash-marquee-box {
+        width: min(92vw, 540px);
+        padding: 14px 0;
+        border-radius: 22px;
+        background: linear-gradient(180deg, rgba(255,255,255,0.88) 0%, rgba(232,244,254,0.75) 100%);
+        border: 1.5px solid rgba(31, 159, 217, 0.28);
+        box-shadow: 0 12px 32px rgba(10, 26, 51, 0.08), inset 0 1px 0 rgba(255,255,255,0.95);
+        overflow: hidden;
+        position: relative;
+        -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 9%, #000 91%, transparent 100%);
+        mask-image: linear-gradient(90deg, transparent 0%, #000 9%, #000 91%, transparent 100%);
+        margin-top: 6px;
+      }
+      .almasa-splash-marquee-track {
+        display: flex;
+        align-items: stretch;
+        gap: 12px;
+        width: max-content;
+        padding: 0 10px;
+        animation: almasaDevicesGlide 13s linear infinite;
+        will-change: transform;
+      }
+      @keyframes almasaDevicesGlide {
+        0%   { transform: translateX(0); }
+        100% { transform: translateX(-50%); }
+      }
+      .almasa-splash-dev-card {
+        width: 92px;
+        flex: 0 0 92px;
+        background: #ffffff;
+        border: 1px solid rgba(203, 224, 245, 0.9);
+        border-radius: 16px;
+        padding: 8px 6px 7px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: space-between;
+        gap: 5px;
+        box-shadow: 0 4px 12px rgba(15, 35, 66, 0.06);
+      }
+      .almasa-splash-dev-img {
+        width: 68px;
+        height: 54px;
+        border-radius: 11px;
+        background: #f4f8fc;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        overflow: hidden;
+        padding: 4px;
+      }
+      .almasa-splash-dev-img img {
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+      }
+      .almasa-splash-dev-card span {
+        font-family: 'Cairo', sans-serif;
+        font-size: 10.5px;
+        font-weight: 800;
+        color: #0f2342;
+        text-align: center;
+        white-space: nowrap;
+        line-height: 1.2;
+      }
+      .almasa-splash-progress {
+        width: min(76vw, 360px);
+        height: 4px;
+        border-radius: 999px;
+        background: #dbeafe;
+        overflow: hidden;
+        margin-top: 4px;
+      }
+      .almasa-splash-progress span {
+        display: block;
+        height: 100%;
+        width: 0%;
+        border-radius: 999px;
+        background: linear-gradient(90deg, #0a1a33 0%, #1f9fd9 70%, #7dd3fc 100%);
+        box-shadow: 0 0 10px rgba(31, 159, 217, 0.7);
+        animation: almasaSplashFill 10s linear forwards;
+      }
+      @keyframes almasaSplashFill {
+        from { width: 0%; }
+        to   { width: 100%; }
+      }
+      .almasa-splash-skip-btn {
+        margin-top: 14px;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 8px 22px;
+        border-radius: 999px;
+        background: #ffffff;
+        border: 1.5px solid #cbd5e1;
+        color: #0f2342;
+        font-family: 'Cairo', sans-serif;
+        font-size: 13px;
+        font-weight: 800;
+        box-shadow: 0 4px 14px rgba(15, 35, 66, 0.08);
+        cursor: pointer;
+        transition: all 0.16s ease;
+      }
+      .almasa-splash-skip-btn:hover {
+        background: #0a1a33;
+        color: #ffffff;
+        border-color: #0a1a33;
+      }
+      .almasa-splash-skip-btn:active {
+        transform: scale(0.96);
+      }
       .almasa-splash-bar {
         width: 112px;
         height: 3px;
@@ -1038,9 +1149,27 @@
         pointer-events: none;
       }
 
-      /* Floating Promo Carousel overlapping Hero Header */
+      /* v356: Sleek Compact Greeting Bar (same width as carousel & services) */
+      .almasa-home-greeting-wrap {
+        margin: 14px auto 0;
+        padding: 0 16px;
+        max-width: 760px;
+      }
+      .almasa-home-greeting-bar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        padding: 10px 14px;
+        border-radius: 18px;
+        background: linear-gradient(135deg, #0a1a33 0%, #16305a 65%, #1d4e89 100%);
+        border: 1px solid rgba(125, 211, 252, 0.22);
+        box-shadow: 0 8px 22px rgba(10, 26, 51, 0.14);
+      }
+
+      /* Promo Carousel sitting cleanly right below the compact greeting bar */
       .almasa-carousel-wrap {
-        margin: -72px auto 0;
+        margin: 12px auto 0;
         padding: 0 16px;
         max-width: 760px;
         position: relative;
@@ -1152,6 +1281,27 @@
         background: linear-gradient(135deg, #0a1a33 0%, #16305a 58%, #1f9fd9 100%);
         border-color: transparent;
         box-shadow: 0 6px 16px rgba(22, 48, 90, 0.28);
+      }
+      @media (max-width: 639px) {
+        #homeModalityCatTabs .almasa-cat-tab {
+          width: 100%;
+          padding: 9px 8px;
+          font-size: 11.5px;
+          border-radius: 14px;
+          text-align: center;
+          white-space: nowrap;
+          overflow: hidden;
+          text-overflow: ellipsis;
+        }
+        #almasaHomeStickyBar {
+          padding-left: 12px !important;
+          padding-right: 12px !important;
+        }
+        #almasaHomeStickyBar #homeHeroClockBox {
+          padding: 4px 6px !important;
+          transform: scale(0.92);
+          transform-origin: left center;
+        }
       }
 
       /* Chery-style Modality Showcase Card */
@@ -1293,16 +1443,94 @@
 
 </head>
 <body class="font-cairo antialiased min-h-screen">
-  <!-- v343: Native App Fullscreen Splash Screen -->
-  <div id="almasaAppSplash" role="status" aria-label="جاري تشغيل موعدي | مركز الماسة للأشعة" onclick="this.classList.add('splash-hide')">
+  <!-- v353: Native App Fullscreen Splash Screen with Scrolling Radiology Devices Showcase -->
+  <div id="almasaAppSplash" role="status" aria-label="جاري تشغيل موعدي | مركز الماسة للأشعة">
     <div class="almasa-splash-brand">
       <img src="./assets/img_01_2290109cdf0b.png" alt="مركز الماسة للأشعة" class="h-16 sm:h-20 w-auto object-contain drop-shadow-[0_6px_18px_rgba(22,48,90,0.18)]">
       <div class="flex flex-col items-start">
-        <span style="font-family:'Alexandria','Cairo',sans-serif;font-weight:800;font-size:2rem;line-height:1.25;background:linear-gradient(135deg,#0f2342 0%,#1f9fd9 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;">موعدي</span>
+        <span style="font-family:'Alexandria','Cairo',sans-serif;font-weight:800;font-size:2.1rem;line-height:1.25;background:linear-gradient(135deg,#0a1a33 0%,#1f9fd9 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;">موعدي</span>
         <span class="text-xs sm:text-sm font-extrabold text-brand-700 tracking-wide">مركز الماسة للأشعة</span>
       </div>
     </div>
-    <div class="almasa-splash-bar"><span></span></div>
+
+    <!-- Wide Frosted Conveyor Track of Real Center Devices -->
+    <div class="almasa-splash-marquee-box" dir="ltr" aria-hidden="true">
+      <div class="almasa-splash-marquee-track">
+          <div class="almasa-splash-dev-card">
+            <div class="almasa-splash-dev-img"><img src="./assets/img_04_485539c547fe.webp" alt="رنين مفتوح"></div>
+            <span>رنين مفتوح</span>
+          </div>
+          <div class="almasa-splash-dev-card">
+            <div class="almasa-splash-dev-img"><img src="./assets/img_05_9148cba249d4.webp" alt="رنين مغلق"></div>
+            <span>رنين مغلق</span>
+          </div>
+          <div class="almasa-splash-dev-card">
+            <div class="almasa-splash-dev-img"><img src="./assets/img_06_4ede1231148d.webp" alt="أشعة مقطعية"></div>
+            <span>أشعة مقطعية</span>
+          </div>
+          <div class="almasa-splash-dev-card">
+            <div class="almasa-splash-dev-img"><img src="./assets/img_07_a79f2cde0ffa.webp" alt="أشعة عادية"></div>
+            <span>أشعة عادية</span>
+          </div>
+          <div class="almasa-splash-dev-card">
+            <div class="almasa-splash-dev-img"><img src="./assets/img_08_95c95374a4ce.webp" alt="سونار ودوبلر"></div>
+            <span>سونار ودوبلر</span>
+          </div>
+          <div class="almasa-splash-dev-card">
+            <div class="almasa-splash-dev-img"><img src="./assets/img_08_95c95374a4ce.webp" alt="إيكو للقلب"></div>
+            <span>إيكو للقلب</span>
+          </div>
+          <div class="almasa-splash-dev-card">
+            <div class="almasa-splash-dev-img"><img src="./assets/img_09_dfe935a1adf9.webp" alt="رسم مخ"></div>
+            <span>رسم مخ</span>
+          </div>
+          <div class="almasa-splash-dev-card">
+            <div class="almasa-splash-dev-img"><img src="./assets/img_10_0aee54030d96.webp" alt="رسم عصب"></div>
+            <span>رسم عصب</span>
+          </div>
+          <div class="almasa-splash-dev-card">
+            <div class="almasa-splash-dev-img"><img src="./assets/img_04_485539c547fe.webp" alt="رنين مفتوح"></div>
+            <span>رنين مفتوح</span>
+          </div>
+          <div class="almasa-splash-dev-card">
+            <div class="almasa-splash-dev-img"><img src="./assets/img_05_9148cba249d4.webp" alt="رنين مغلق"></div>
+            <span>رنين مغلق</span>
+          </div>
+          <div class="almasa-splash-dev-card">
+            <div class="almasa-splash-dev-img"><img src="./assets/img_06_4ede1231148d.webp" alt="أشعة مقطعية"></div>
+            <span>أشعة مقطعية</span>
+          </div>
+          <div class="almasa-splash-dev-card">
+            <div class="almasa-splash-dev-img"><img src="./assets/img_07_a79f2cde0ffa.webp" alt="أشعة عادية"></div>
+            <span>أشعة عادية</span>
+          </div>
+          <div class="almasa-splash-dev-card">
+            <div class="almasa-splash-dev-img"><img src="./assets/img_08_95c95374a4ce.webp" alt="سونار ودوبلر"></div>
+            <span>سونار ودوبلر</span>
+          </div>
+          <div class="almasa-splash-dev-card">
+            <div class="almasa-splash-dev-img"><img src="./assets/img_08_95c95374a4ce.webp" alt="إيكو للقلب"></div>
+            <span>إيكو للقلب</span>
+          </div>
+          <div class="almasa-splash-dev-card">
+            <div class="almasa-splash-dev-img"><img src="./assets/img_09_dfe935a1adf9.webp" alt="رسم مخ"></div>
+            <span>رسم مخ</span>
+          </div>
+          <div class="almasa-splash-dev-card">
+            <div class="almasa-splash-dev-img"><img src="./assets/img_10_0aee54030d96.webp" alt="رسم عصب"></div>
+            <span>رسم عصب</span>
+          </div>
+      </div>
+    </div>
+
+    <!-- Glowing 10s Progress Line -->
+    <div class="almasa-splash-progress"><span></span></div>
+
+    <!-- Instant Skip Button -->
+    <button type="button" id="almasaSplashSkipBtn" class="almasa-splash-skip-btn" onclick="document.getElementById('almasaAppSplash').classList.add('splash-hide')">
+      <span>تخطي</span>
+      <span aria-hidden="true">←</span>
+    </button>
   </div>
 
 
@@ -1696,13 +1924,21 @@
         </div>
       </div>
 
-      <!-- Curved Geometric Hero Header (scrolls smoothly underneath the sticky brand bar) -->
-      <div class="almasa-home-hero text-white">
-        <div class="almasa-home-inner relative z-10">
-          <!-- Hero Greeting -->
-          <div class="px-1 pt-1">
-            <p class="text-sm sm:text-base font-semibold text-sky-200/95">مرحباً</p>
-            <h2 id="homeHeroPatientName" class="text-2xl sm:text-3xl font-extrabold text-white tracking-tight mt-0.5 truncate">بك في مركز الماسة</h2>
+      <!-- v356: Sleek Compact Rounded Greeting Strip (matches banner width, zero wasted space) -->
+      <div class="almasa-home-greeting-wrap">
+        <div class="almasa-home-greeting-bar text-white">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <div class="w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-white/15 border border-white/25 flex items-center justify-center shrink-0">
+              <i data-lucide="user-round" class="w-4 h-4 sm:w-5 sm:h-5 text-sky-200"></i>
+            </div>
+            <div class="flex items-baseline gap-1.5 min-w-0 truncate">
+              <span class="text-xs sm:text-sm font-bold text-sky-200/95 shrink-0">مرحباً،</span>
+              <h2 id="homeHeroPatientName" class="text-sm sm:text-lg font-extrabold text-white tracking-tight truncate">بك في مركز الماسة</h2>
+            </div>
+          </div>
+          <div id="homeHeroHoursBadge" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/10 border border-white/20 text-[10.5px] sm:text-xs font-bold text-sky-100 whitespace-nowrap shrink-0">
+            <span id="homeHeroHoursDot" class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse shrink-0"></span>
+            <span id="homeHeroHoursText">مفتوح الآن • 10 ص – 11 م</span>
           </div>
         </div>
       </div>
@@ -1827,14 +2063,13 @@
             <h3 class="text-lg font-extrabold text-slate-900">فحوصات مركز الماسة</h3>
           </div>
 
-          <!-- v347: Sleek Pill Category Filter Buttons -->
-          <div id="homeModalityCatTabs" class="flex flex-wrap items-center gap-2 mb-4">
-            <button type="button" data-home-cat="all" class="almasa-cat-tab active">الكل</button>
+          <!-- v355: Symmetrical 2-Column Mobile Grid (الكل + 2x2 aligned pairs) / Single-Row Desktop -->
+          <div id="homeModalityCatTabs" class="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2 mb-4">
+            <button type="button" data-home-cat="all" class="almasa-cat-tab active col-span-2 sm:col-span-1">الكل</button>
             <button type="button" data-home-cat="mri" class="almasa-cat-tab">الرنين المفتوح والمغلق</button>
             <button type="button" data-home-cat="ct_xray" class="almasa-cat-tab">المقطعية والعادية</button>
             <button type="button" data-home-cat="sonar_echo" class="almasa-cat-tab">السونار والدوبلر والإيكو</button>
-            <button type="button" data-home-cat="eeg" class="almasa-cat-tab">رسم المخ</button>
-            <button type="button" data-home-cat="emg" class="almasa-cat-tab">رسم الأعصاب والعضلات</button>
+            <button type="button" data-home-cat="neuro" class="almasa-cat-tab">رسم المخ والأعصاب والعضلات</button>
           </div>
 
           <!-- Showcase Cards Container -->
@@ -12452,7 +12687,8 @@
         setSavedActivePatient({ phone, name: client.name || '', age: client.age || '', authenticated: true });
         showGateStatus('', true);
         updatePatientGate();
-        switchTab('book');
+        switchTab('home');
+        if (typeof window.__almasaSyncHomeHero === 'function') window.__almasaSyncHomeHero();
         showToast(`أهلاً بيك يا ${client.name || 'ضيفنا'} 👋`);
       });
 
@@ -12499,7 +12735,8 @@
         setSavedActivePatient({ phone, name, age, authenticated: true });
         showGateStatus('', true);
         updatePatientGate();
-        switchTab('book');
+        switchTab('home');
+        if (typeof window.__almasaSyncHomeHero === 'function') window.__almasaSyncHomeHero();
         openPatientQrModal(phone, name, pass);
         showToast('تم إنشاء حسابك بنجاح! احفظ كارت الـ QR بتاعك 🎉');
       });
@@ -12580,7 +12817,8 @@
         }
         setSavedActivePatient({ phone, name: c.name || '', age: c.age || '', authenticated: true });
         updatePatientGate();
-        switchTab('book');
+        switchTab('home');
+        if (typeof window.__almasaSyncHomeHero === 'function') window.__almasaSyncHomeHero();
         showToast('تم الدخول بالباركود بنجاح 👋');
       });
 
@@ -13137,7 +13375,7 @@
               switchTab('book');
             } else {
               showToast('تم العودة لواجهة المريض');
-              switchTab('book');
+              switchTab('home');
             }
           }
         });
@@ -19323,11 +19561,21 @@
       };
       const params = new URLSearchParams(window.location.search);
       const isStaffUrl = params.get('mode') === 'staff' || params.get('mode') === 'admin';
-      setTimeout(hideSplash, isStaffUrl ? 650 : 1250);
+      setTimeout(hideSplash, isStaffUrl ? 650 : 10000);
 
       function syncHomeHeroData() {
         try {
           /* v351: #homeHeroClockText is driven by unified 7-Segment LED startHeaderLiveClock() */
+          const hrsTxt = document.getElementById('homeHeroHoursText');
+          const hrsDot = document.getElementById('homeHeroHoursDot');
+          if (hrsTxt && hrsDot) {
+            const hNow = new Date().getHours();
+            const isOpen = hNow >= 10 && hNow < 23;
+            hrsTxt.textContent = isOpen ? 'مفتوح الآن • 10 ص – 11 م' : 'مغلق الآن • نفتح 10 ص';
+            hrsDot.className = isOpen
+              ? 'w-2 h-2 rounded-full bg-emerald-400 animate-pulse shrink-0'
+              : 'w-2 h-2 rounded-full bg-amber-400 shrink-0';
+          }
           const raw = localStorage.getItem('almasa_active_patient_v1');
           const pat = raw ? JSON.parse(raw) : null;
           const nameEl = document.getElementById('homeHeroPatientName');
@@ -19403,8 +19651,8 @@
         { label: 'أشعة عادية', sub: 'Digital X-Ray', desc: 'أشعة ديجيتال سريعة وفورية', cat: 'ct_xray', img: './assets/img_07_a79f2cde0ffa.webp' },
         { label: 'سونار ودوبلر', sub: 'Ultrasound & Doppler', desc: 'موجات صوتية ودوبلر ملون', cat: 'sonar_echo', img: './assets/img_08_95c95374a4ce.webp' },
         { label: 'إيكو', sub: 'Echocardiography', desc: 'موجات صوتية على القلب', cat: 'sonar_echo', img: './assets/img_08_95c95374a4ce.webp' },
-        { label: 'رسم مخ', sub: 'EEG', desc: 'تخطيط كهرباء المخ بدقة عالية', cat: 'eeg', img: './assets/img_09_dfe935a1adf9.webp' },
-        { label: 'رسم عصب', sub: 'NCS / EMG', desc: 'فحص توصيل الأعصاب والعضلات', cat: 'emg', img: './assets/img_10_0aee54030d96.webp' }
+        { label: 'رسم مخ', sub: 'EEG', desc: 'تخطيط كهرباء المخ بدقة عالية', cat: 'neuro', img: './assets/img_09_dfe935a1adf9.webp' },
+        { label: 'رسم عصب', sub: 'NCS / EMG', desc: 'فحص توصيل الأعصاب والعضلات', cat: 'neuro', img: './assets/img_10_0aee54030d96.webp' }
       ];
 
       let activeHomeCat = 'all';

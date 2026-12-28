@@ -819,6 +819,70 @@
     body.staff-mode #lazizAssistantCol { display: none !important; }
     body.staff-mode #examAndRxColumn { grid-column: 1 / -1 !important; }
   </style>
+
+  <style id="almasa-v334-gate-polish">
+    /* v334: Zero clipping on laptop/zoomed desktop + matching 7-segment LED clock inside both auth gates */
+    #patientAuthGate,
+    #staffPortalAuthGate {
+      justify-content: flex-start !important;
+      padding: 16px 12px !important;
+    }
+    #patientAuthGate > div,
+    #staffPortalAuthGate > div {
+      margin-top: auto !important;
+      margin-bottom: auto !important;
+      max-width: 440px !important;
+      width: 100% !important;
+    }
+    @media (min-width: 1024px) {
+      #patientAuthGate > div,
+      #staffPortalAuthGate > div {
+        max-width: 492px !important;
+      }
+      #patientAuthGate > div > .glass-header,
+      #staffPortalAuthGate > div > .glass-header {
+        padding: 11px 16px !important;
+      }
+      #patientAuthGate > div > div:nth-child(2),
+      #staffPortalAuthGate > div > div:nth-child(2) {
+        padding: 14px 22px 12px !important;
+        gap: 10px !important;
+      }
+    }
+    /* Compact 7-segment LED clock matching main header inside both gates */
+    .gate-led-clock-box {
+      padding: 4px 8px !important;
+      border-radius: 10px !important;
+      background: rgba(5, 18, 38, 0.78) !important;
+      border: 1px solid rgba(125, 211, 252, 0.38) !important;
+      box-shadow: inset 0 1px 4px rgba(0, 0, 0, 0.45), 0 0 10px rgba(14, 165, 233, 0.2) !important;
+    }
+    .gate-led-clock-box .seg-clock-wrap {
+      display: inline-flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+      gap: 2px !important;
+      line-height: 1 !important;
+    }
+    .gate-led-clock-box .seg-digit {
+      width: 9px !important;
+      height: 15px !important;
+    }
+    .gate-led-clock-box .seg-colon {
+      width: 3px !important;
+      height: 15px !important;
+      gap: 3px !important;
+    }
+    .gate-led-clock-box .seg-dot {
+      width: 2px !important;
+      height: 2px !important;
+    }
+    .gate-led-clock-box .seg-ampm {
+      font-size: 8px !important;
+      padding: 1px 3px !important;
+      margin-left: 2.5px !important;
+    }
+  </style>
 </head>
 <body class="font-cairo antialiased min-h-screen">
 
@@ -839,9 +903,8 @@
 
         <!-- Bigger Live Clock + Exit Button -->
         <div class="flex items-center gap-1.5 shrink-0">
-          <div dir="ltr" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-white/15 backdrop-blur-sm border border-white/25 text-white shadow-sm select-none" title="توقيت القاهرة الحالي">
-            <span class="w-1.5 h-1.5 rounded-full bg-emerald-300 animate-pulse shrink-0"></span>
-            <span id="gateLiveClock" class="text-[12px] sm:text-[13px] font-extrabold tabular-nums tracking-tight whitespace-nowrap">--:--</span>
+          <div dir="ltr" class="gate-led-clock-box inline-flex items-center text-white select-none" title="توقيت القاهرة الحالي">
+            <span id="gateLiveClock" class="seg-clock-wrap">--:--</span>
           </div>
           <button type="button" id="gateExitBtn" title="خروج من التطبيق" aria-label="خروج من التطبيق"
             class="w-8 h-8 rounded-xl bg-white/12 hover:bg-rose-500/85 text-sky-100 hover:text-white border border-white/20 flex items-center justify-center transition shrink-0">
@@ -1020,9 +1083,8 @@
 
         <!-- Bigger Live Clock + Back/Exit Button -->
         <div class="flex items-center gap-1.5 shrink-0">
-          <div dir="ltr" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-white/15 backdrop-blur-sm border border-white/25 text-white shadow-sm select-none" title="توقيت القاهرة الحالي">
-            <span class="w-1.5 h-1.5 rounded-full bg-emerald-300 animate-pulse shrink-0"></span>
-            <span id="staffPortalClock" class="text-[12px] sm:text-[13px] font-extrabold tabular-nums tracking-tight whitespace-nowrap">--:--</span>
+          <div dir="ltr" class="gate-led-clock-box inline-flex items-center text-white select-none" title="توقيت القاهرة الحالي">
+            <span id="staffPortalClock" class="seg-clock-wrap">--:--</span>
           </div>
           <button type="button" id="staffPortalExitBtn" title="خروج من التطبيق" aria-label="خروج من التطبيق"
             class="w-8 h-8 rounded-xl bg-white/12 hover:bg-rose-500/85 text-sky-100 hover:text-white border border-white/20 flex items-center justify-center transition shrink-0">
@@ -9087,7 +9149,7 @@
           }
           if (window.caches && typeof window.caches.keys === 'function') {
             window.caches.keys().then(keys => {
-              keys.forEach(k => { if (k.startsWith('almasa-cache-') && k !== 'almasa-cache-v333') caches.delete(k).catch(() => {}); });
+              keys.forEach(k => { if (k.startsWith('almasa-cache-') && k !== 'almasa-cache-v334') caches.delete(k).catch(() => {}); });
             }).catch(() => {});
           }
         } catch (_) {}
@@ -12243,8 +12305,12 @@
 </script>
   <script>
     (function startHeaderLiveClock() {
-      const el = document.getElementById('headerLiveClockText');
-      if (!el) return;
+      const targetEls = [
+        document.getElementById('headerLiveClockText'),
+        document.getElementById('gateLiveClock'),
+        document.getElementById('staffPortalClock')
+      ].filter(Boolean);
+      if (targetEls.length === 0) return;
 
       // Real 7-Segment LED Digit Map: [a, b, c, d, e, f, g]
       const SEG_MAP = {
@@ -12280,8 +12346,7 @@
       const buildColon = () =>
         `<span class="seg-colon" aria-hidden="true"><i class="seg-dot"></i><i class="seg-dot"></i></span>`;
 
-      el.classList.add('seg-clock-wrap');
-      el.innerHTML = [
+      const markup = [
         buildDigitSvg('h0'),
         buildDigitSvg('h1'),
         buildColon(),
@@ -12290,12 +12355,17 @@
         buildColon(),
         buildDigitSvg('s0'),
         buildDigitSvg('s1'),
-        `<span class="seg-ampm" id="segClockAmpm">AM</span>`
+        `<span class="seg-ampm" data-seg-ampm="1">AM</span>`
       ].join('');
-
-      const digitEls = Array.from(el.querySelectorAll('.seg-digit'));
-      const digitBars = digitEls.map(svg => Array.from(svg.querySelectorAll('.seg-bar')));
-      const ampmEl = document.getElementById('segClockAmpm');
+      const clockInstances = targetEls.map(el => {
+        el.classList.add('seg-clock-wrap');
+        el.innerHTML = markup;
+        const digitEls = Array.from(el.querySelectorAll('.seg-digit'));
+        return {
+          bars: digitEls.map(svg => Array.from(svg.querySelectorAll('.seg-bar'))),
+          ampmEl: el.querySelector('[data-seg-ampm]')
+        };
+      });
       const cairoClockFmt = new Intl.DateTimeFormat('en-GB', {
         timeZone: 'Africa/Cairo',
         hour: '2-digit',
@@ -12305,11 +12375,13 @@
       });
 
       function setDigit(idx, ch) {
-        const bars = digitBars[idx];
-        if (!bars || bars.length < 7) return;
         const mask = SEG_MAP[ch] || SEG_MAP['0'];
-        for (let i = 0; i < 7; i++) {
-          bars[i].classList.toggle('on', !!mask[i]);
+        for (let c = 0; c < clockInstances.length; c++) {
+          const bars = clockInstances[c].bars[idx];
+          if (!bars || bars.length < 7) continue;
+          for (let i = 0; i < 7; i++) {
+            bars[i].classList.toggle('on', !!mask[i]);
+          }
         }
       }
 
@@ -12335,8 +12407,10 @@
               if (str[i] !== lastStr[i]) setDigit(i, str[i]);
             }
             lastStr = str;
-            if (ampmEl && period !== lastPeriod) {
-              ampmEl.textContent = period;
+            if (period !== lastPeriod) {
+              for (let c = 0; c < clockInstances.length; c++) {
+                if (clockInstances[c].ampmEl) clockInstances[c].ampmEl.textContent = period;
+              }
               lastPeriod = period;
             }
           }
@@ -14245,7 +14319,7 @@
       const exitBtn = document.getElementById('gateExitBtn');
 
       function updateGateClock() {
-        if (!clockEl) return;
+        if (!clockEl || clockEl.classList.contains('seg-clock-wrap')) return;
         try {
           const now = new Date();
           const str = now.toLocaleTimeString('en-US', {
@@ -14527,7 +14601,7 @@
 
       // Live Cairo Clock
       function updateClock() {
-        if (!clockEl) return;
+        if (!clockEl || clockEl.classList.contains('seg-clock-wrap')) return;
         try {
           clockEl.textContent = new Date().toLocaleTimeString('en-US', {
             timeZone: 'Africa/Cairo',
@@ -16704,7 +16778,7 @@
           if (typeof window.__almasaClearPerExamSchedule === 'function') window.__almasaClearPerExamSchedule();
           if (window.caches && typeof window.caches.keys === 'function') {
             const keys = await window.caches.keys();
-            await Promise.all(keys.map(k => (k.startsWith('almasa-cache-') && k !== 'almasa-cache-v333') ? caches.delete(k) : Promise.resolve()));
+            await Promise.all(keys.map(k => (k.startsWith('almasa-cache-') && k !== 'almasa-cache-v334') ? caches.delete(k) : Promise.resolve()));
           }
           if (navigator.serviceWorker && navigator.serviceWorker.controller) {
             navigator.serviceWorker.controller.postMessage({ type: 'CLEAR_OLD_CACHES' });

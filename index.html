@@ -6,7 +6,6 @@
     try {
       localStorage.removeItem('almasa_secured_v1');
       localStorage.removeItem('almasa_patient_token');
-      sessionStorage.removeItem('almasa_staff_token');
     } catch (_) {}
   </script>
 
@@ -4017,9 +4016,21 @@
           return { ok: false, reason: 'no_url' };
         }
         try {
-          const fetchUrl = url + (url.includes('?') ? '&' : '?') + '_t=' + Date.now();
+          const __staffTok = (typeof sessionStorage !== 'undefined' ? (sessionStorage.getItem('almasa_staff_token') || '') : '');
+          const fetchUrl = url + (url.includes('?') ? '&' : '?') + '_t=' + Date.now() + (__staffTok ? ('&token=' + encodeURIComponent(__staffTok)) : '');
           const res = await fetch(fetchUrl, { method: 'GET', cache: 'no-store' });
           const data = await res.json();
+          // Public visitor (no staff token) receives services + busySlots only (zero PII leaked!)
+          if (data && data.ok && data.restricted) {
+            if (Array.isArray(data.services) && data.services.length > 0) {
+              state.services = data.services;
+            }
+            if (Array.isArray(data.busySlots)) {
+              window.__almasaPublicBusySlots = data.busySlots;
+            }
+            saveState();
+            return { ok: true, restricted: true };
+          }
           if (!data || !data.ok || !Array.isArray(data.bookings)) {
             if (!silent) setSheetStatusBanner('تعذّرت قراءة الشيت. تأكد من نشر الرابط بصلاحية Anyone.', 'error');
             return { ok: false };
@@ -4156,8 +4167,10 @@
       async function pushBookingActionToSheet(payload) {
         const url = (state.settings.sheetUrl || '').trim();
         if (!url) return { ok: true, skipped: true };
+        // Attach authenticated staff/admin token (for Apps Script v163 security checks)
+        const __postTok = (typeof sessionStorage !== 'undefined' ? (sessionStorage.getItem('almasa_staff_token') || '') : '');
         // Deduplicate prescription image payload (don't send same base64 twice!)
-        let cleanPayload = payload;
+        let cleanPayload = __postTok && payload && !payload.token ? Object.assign({}, payload, { token: __postTok }) : payload;
         if (payload && payload.action === 'add' && payload.booking) {
           const bk = Object.assign({}, payload.booking);
           if (Array.isArray(bk.prescriptionImages) && bk.prescriptionImages.length > 0 && bk.prescriptionImage) {
@@ -9251,7 +9264,7 @@
           }
           if (window.caches && typeof window.caches.keys === 'function') {
             window.caches.keys().then(keys => {
-              keys.forEach(k => { if (k.startsWith('almasa-cache-') && k !== 'almasa-cache-v339') caches.delete(k).catch(() => {}); });
+              keys.forEach(k => { if (k.startsWith('almasa-cache-') && k !== 'almasa-cache-v340') caches.delete(k).catch(() => {}); });
             }).catch(() => {});
           }
         } catch (_) {}
@@ -11270,6 +11283,56 @@
             if (btn) btn.disabled = false;
             matchedStaff = findStaff();
           }
+          // Authenticate with Apps Script v163 verifyLogin first to obtain a secure CacheService token
+          let __serverAuth = null;
+          if ((state.settings.sheetUrl || '').trim()) {
+            try {
+              const __trySec = await pushBookingActionToSheet({ action: 'verifyLogin', role: 'secretary', username: nameInput, password: pass });
+              if (__trySec && __trySec.ok && __trySec.token) {
+                __serverAuth = __trySec;
+              } else if (!matchedStaff) {
+                const __tryAdm = await pushBookingActionToSheet({ action: 'verifyLogin', role: 'admin', username: nameInput, password: pass });
+                if (__tryAdm && __tryAdm.ok && __tryAdm.token) __serverAuth = __tryAdm;
+              }
+            } catch (_) {}
+          }
+          if (__serverAuth && __serverAuth.role === 'admin') {
+            sessionStorage.setItem('almasa_staff_token', __serverAuth.token);
+            adminLoggedIn = true;
+            const __admName = state.admin.username || 'الأدمن';
+            setActiveStaff({ name: __serverAuth.name || `الأدمن (${__admName})`, role: 'admin' });
+            setStaffMode(true);
+            document.getElementById('staffLoginName').value = '';
+            document.getElementById('staffLoginPass').value = '';
+            renderAll();
+            if (typeof syncRxMandatoryHint === 'function') syncRxMandatoryHint();
+            if (typeof window.__almasaSyncWelcomeBar === 'function') window.__almasaSyncWelcomeBar();
+            showToast(`أهلاً يا ${__admName}! تم الدخول بحساب الأدمن 😊`);
+            if (typeof window.__almasaPlayStaffWelcomeVoice === 'function') {
+              window.__almasaPlayStaffWelcomeVoice(__admName);
+            }
+            syncBookingsFromSheet(true).then(() => renderAll());
+            return;
+          }
+          if (__serverAuth && __serverAuth.role === 'secretary') {
+            sessionStorage.setItem('almasa_staff_token', __serverAuth.token);
+            adminLoggedIn = false;
+            const __secName = __serverAuth.name || nameInput;
+            setActiveStaff({ name: __secName, role: 'secretary' });
+            setStaffMode(true);
+            document.getElementById('staffLoginName').value = '';
+            document.getElementById('staffLoginPass').value = '';
+            renderAll();
+            switchTab('book');
+            if (typeof window.__almasaSyncWelcomeBar === 'function') window.__almasaSyncWelcomeBar();
+            const __wFirst = String(__secName || '').trim().split(/\s+/)[0] || __secName;
+            showToast(`أهلاً يا ${__wFirst}! إزيك عاملة إيه النهارده؟ نوّرتي مركز الماسة للأشعة 😊`);
+            if (typeof window.__almasaPlayStaffWelcomeVoice === 'function') {
+              window.__almasaPlayStaffWelcomeVoice(__secName);
+            }
+            syncBookingsFromSheet(true).then(() => renderAll());
+            return;
+          }
           if (matchedStaff) {
             adminLoggedIn = false;
             setActiveStaff({ name: matchedStaff.name, role: 'secretary' });
@@ -11310,6 +11373,7 @@
       const staffLogoutBtn = document.getElementById('staffLogoutBtn');
       if (staffLogoutBtn) {
         staffLogoutBtn.addEventListener('click', () => {
+          try { sessionStorage.removeItem('almasa_staff_token'); } catch (_) {}
           if (typeof window.__almasaStopStaffWelcomeVoice === 'function') window.__almasaStopStaffWelcomeVoice();
           setActiveStaff(null);
           adminLoggedIn = false;
@@ -16965,7 +17029,7 @@
           if (typeof window.__almasaClearPerExamSchedule === 'function') window.__almasaClearPerExamSchedule();
           if (window.caches && typeof window.caches.keys === 'function') {
             const keys = await window.caches.keys();
-            await Promise.all(keys.map(k => (k.startsWith('almasa-cache-') && k !== 'almasa-cache-v339') ? caches.delete(k) : Promise.resolve()));
+            await Promise.all(keys.map(k => (k.startsWith('almasa-cache-') && k !== 'almasa-cache-v340') ? caches.delete(k) : Promise.resolve()));
           }
           if (navigator.serviceWorker && navigator.serviceWorker.controller) {
             navigator.serviceWorker.controller.postMessage({ type: 'CLEAR_OLD_CACHES' });

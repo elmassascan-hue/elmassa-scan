@@ -2234,7 +2234,7 @@
 
         <div class="bg-slate-50 border border-slate-200 rounded-2xl p-3 text-center text-xs text-slate-600 space-y-0.5">
           <p class="font-bold text-slate-700">بيانات الدخول الافتراضية:</p>
-          <p dir="ltr" class="font-mono text-brand-700 font-bold">admin / 1234</p>
+          <p class="text-brand-700 font-bold">التحقق يتم عبر الخادم الآمن</p>
           <p class="text-[11px] text-slate-400">يمكنك تغييرها من داخل إعدادات المركز بعد الدخول</p>
         </div>
       </div>
@@ -3052,7 +3052,7 @@
         return {
           admin: {
             username: 'admin',
-            password: '1234'
+            password: ''
           },
           settings: {
             centerName: 'مركز الماسة للأشعة',
@@ -3127,7 +3127,7 @@
             return getDefaultState();
           }
           if (!parsed.admin || !parsed.admin.username || !parsed.admin.password) {
-            parsed.admin = { username: 'admin', password: '1234' };
+            parsed.admin = { username: 'admin', password: '' };
           }
           if (typeof parsed.settings.sheetUrl !== 'string' || !parsed.settings.sheetUrl.trim() || !parsed.settings.sheetUrl.includes('/exec') || parsed.settings.sheetUrl.includes('/library/') || parsed.settings.sheetUrl.includes('AKfycbz7x5QhW4QGwBtc-') || parsed.settings.sheetUrl.includes('AKfycbyToNN8_')) {
             parsed.settings.sheetUrl = 'https://script.google.com/macros/s/AKfycbySuyRHuWXapX7trIuI_u1FnmLSEK0MEdNqo9iPfkx-_mEtJk512xzpUxf3r-4BkO4T/exec';
@@ -9264,7 +9264,7 @@
           }
           if (window.caches && typeof window.caches.keys === 'function') {
             window.caches.keys().then(keys => {
-              keys.forEach(k => { if (k.startsWith('almasa-cache-') && k !== 'almasa-cache-v340') caches.delete(k).catch(() => {}); });
+              keys.forEach(k => { if (k.startsWith('almasa-cache-') && k !== 'almasa-cache-v341') caches.delete(k).catch(() => {}); });
             }).catch(() => {});
           }
         } catch (_) {}
@@ -10701,14 +10701,50 @@
         showToast('✓ تم تصدير شيت الحجوزات Excel منسّق ومطابق لجوجل شيت');
       });
 
-      // Admin Login
-      document.getElementById('adminLoginForm').addEventListener('submit', (e) => {
+      // Admin Login (strict server-side verifyLogin in v341)
+      document.getElementById('adminLoginForm').addEventListener('submit', async (e) => {
         e.preventDefault();
         const user = document.getElementById('adminLoginUser').value.trim();
         const pass = document.getElementById('adminLoginPass').value;
         const errEl = document.getElementById('adminLoginError');
+        const btn = e.target.querySelector('button[type="submit"]');
+        const hasSheet = Boolean((state.settings.sheetUrl || '').trim());
 
-        if (user === state.admin.username && pass === state.admin.password) {
+        if (!user || !pass) {
+          errEl.textContent = 'يرجى إدخال اسم المستخدم وكلمة المرور';
+          errEl.classList.remove('hidden');
+          return;
+        }
+
+        if (hasSheet) {
+          if (btn) btn.disabled = true;
+          let __admRes = null;
+          try {
+            __admRes = await pushBookingActionToSheet({ action: 'verifyLogin', role: 'admin', username: user, password: pass });
+          } catch (_) {}
+          if (btn) btn.disabled = false;
+
+          if (__admRes && __admRes.ok && __admRes.token) {
+            try { sessionStorage.setItem('almasa_staff_token', __admRes.token); } catch (_) {}
+            adminLoggedIn = true;
+            setActiveStaff({ name: __admRes.name || `الأدمن (${user})`, role: 'admin' });
+            setStaffMode(true);
+            errEl.classList.add('hidden');
+            document.getElementById('adminLoginForm').reset();
+            renderAll();
+            if (typeof syncRxMandatoryHint === 'function') syncRxMandatoryHint();
+            if (typeof window.__almasaSyncWelcomeBar === 'function') window.__almasaSyncWelcomeBar();
+            showToast('تم تسجيل دخول الأدمن بنجاح');
+            syncBookingsFromSheet(true).then(() => renderAll());
+          } else {
+            errEl.textContent = (__admRes && __admRes.message) ? __admRes.message : 'اسم المستخدم أو كلمة المرور غير صحيحة';
+            errEl.classList.remove('hidden');
+          }
+          return;
+        }
+
+        // Offline-only fallback when no sheetUrl is configured at all
+        if (user === state.admin.username && state.admin.password && pass === state.admin.password) {
           adminLoggedIn = true;
           setActiveStaff({ name: `الأدمن (${state.admin.username})`, role: 'admin' });
           setStaffMode(true);
@@ -10726,6 +10762,7 @@
 
       // Admin Logout
       document.getElementById('adminLogoutBtn').addEventListener('click', () => {
+        try { sessionStorage.removeItem('almasa_staff_token'); } catch (_) {}
         adminLoggedIn = false;
         if (activeStaff && activeStaff.role === 'admin') setActiveStaff(null);
         setStaffMode(isStaffMode);
@@ -11331,6 +11368,11 @@
               window.__almasaPlayStaffWelcomeVoice(__secName);
             }
             syncBookingsFromSheet(true).then(() => renderAll());
+            return;
+          }
+          if ((state.settings.sheetUrl || '').trim()) {
+            errEl.textContent = 'الاسم أو كلمة المرور غير صحيحة (تم التحقق عبر الخادم)';
+            errEl.classList.remove('hidden');
             return;
           }
           if (matchedStaff) {
@@ -17029,7 +17071,7 @@
           if (typeof window.__almasaClearPerExamSchedule === 'function') window.__almasaClearPerExamSchedule();
           if (window.caches && typeof window.caches.keys === 'function') {
             const keys = await window.caches.keys();
-            await Promise.all(keys.map(k => (k.startsWith('almasa-cache-') && k !== 'almasa-cache-v340') ? caches.delete(k) : Promise.resolve()));
+            await Promise.all(keys.map(k => (k.startsWith('almasa-cache-') && k !== 'almasa-cache-v341') ? caches.delete(k) : Promise.resolve()));
           }
           if (navigator.serviceWorker && navigator.serviceWorker.controller) {
             navigator.serviceWorker.controller.postMessage({ type: 'CLEAR_OLD_CACHES' });

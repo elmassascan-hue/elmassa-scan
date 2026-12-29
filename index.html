@@ -3143,7 +3143,7 @@
 
       <div id="wizardFooterBar" class="sticky bottom-16 sm:bottom-2 z-30 bg-white/95 backdrop-blur border border-slate-200/90 rounded-xl sm:rounded-2xl shadow-md p-1.5 sm:p-2 flex items-center gap-2">
         <button type="button" id="wizardNextBtn" class="flex-1 min-h-[44px] px-4 rounded-xl bg-brand-700 hover:bg-brand-800 active:scale-[0.98] text-white font-extrabold text-sm shadow-xs transition flex items-center justify-center gap-1.5">
-          <span>التالي: الميعاد</span>
+          <span>التالي: بياناتك والتأكيد</span>
           <i data-lucide="arrow-left" class="w-4 h-4"></i>
         </button>
         <a id="wizardWaBtn" href="https://wa.me/201002915573" target="_blank" rel="noopener" class="min-h-[44px] px-3.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs flex items-center justify-center gap-1 shrink-0 transition shadow-xs">
@@ -6073,8 +6073,8 @@
           if (s.includes('رنين مغلق') || s.includes('closed mri')) return 'mri_closed';
           if (s.includes('رنين') || s.includes('mri')) return 'mri_open';
           if (s.includes('مقطعية') || s.includes('مقطعيه') || s.includes('ct')) return 'ct';
-          if (s.includes('سونار') || s.includes('دوبلر') || s.includes('موجات') || s.includes('ultrasound') || s.includes('doppler')) return 'sonar';
           if (s.includes('إيكو') || s.includes('ايكو') || s.includes('echo')) return 'echo';
+          if (s.includes('سونار') || s.includes('دوبلر') || s.includes('موجات') || s.includes('ultrasound') || s.includes('doppler')) return 'sonar';
           if (s.includes('رسم عصب') || s.includes('emg') || s.includes('ncs')) return 'emg';
           if (s.includes('رسم مخ') || s.includes('eeg')) return 'eeg';
           if (s.includes('عادية') || s.includes('عاديه') || s.includes('سينية') || s.includes('x-ray') || s.includes('xray')) return 'xray';
@@ -6280,8 +6280,18 @@
               activeList.splice(idx, 1);
             } else {
               if (activeList.length >= maxSlots) {
-                if (maxSlots === 1) activeList[0] = val;
-                else { showToast(`يمكنك اختيار حتى ${maxSlots} مواعيد كحد أقصى`); return; }
+                if (maxSlots === 1) {
+                  activeList[0] = val;
+                } else if (window.__almasaActivePerExamEntry) {
+                  // Replace the currently active exam's previous slot instead of blocking with maxSlots toast
+                  const prevT = String(window.__almasaActivePerExamEntry.time || '').trim();
+                  const pIdx = prevT ? activeList.indexOf(prevT) : -1;
+                  if (pIdx >= 0) activeList[pIdx] = val;
+                  else activeList[activeList.length - 1] = val;
+                } else {
+                  showToast(`يمكنك اختيار حتى ${maxSlots} مواعيد كحد أقصى`);
+                  return;
+                }
               } else {
                 if (__hasMriSug && !__isStaffSug && __mriConflictMap[val]) {
                   const __clickedM = __mriE.parseTimeToMins(val);
@@ -8104,8 +8114,8 @@
                     if (s.includes('رنين مغلق') || s.includes('closed mri')) return 'mri_closed';
                     if (s.includes('رنين') || s.includes('mri')) return 'mri_open';
                     if (s.includes('مقطعية') || s.includes('مقطعيه') || s.includes('ct')) return 'ct';
-                    if (s.includes('سونار') || s.includes('دوبلر') || s.includes('موجات') || s.includes('ultrasound') || s.includes('doppler')) return 'sonar';
                     if (s.includes('إيكو') || s.includes('ايكو') || s.includes('echo')) return 'echo';
+                    if (s.includes('سونار') || s.includes('دوبلر') || s.includes('موجات') || s.includes('ultrasound') || s.includes('doppler')) return 'sonar';
                     if (s.includes('رسم عصب') || s.includes('emg') || s.includes('ncs')) return 'emg';
                     if (s.includes('رسم مخ') || s.includes('eeg')) return 'eeg';
                     if (s.includes('عادية') || s.includes('عاديه') || s.includes('سينية') || s.includes('x-ray') || s.includes('xray')) return 'xray';
@@ -15279,7 +15289,7 @@
         const txt = `${name || ''} ${modality || ''}`.trim();
         if (/(رسم\s*(ال)?عصب|تخطيط\s*(ال)?عصب|\bemg\b|\bncs\b|nerve\s*conduction)/i.test(txt)) return 'emg';
         if (/(رسم\s*(ال)?مخ|تخطيط\s*(ال)?مخ|\beeg\b)/i.test(txt)) return 'noslot';
-        if (/(إيكو|ايكو|\becho\b|echocardio)/i.test(txt) && !/(سونار|موجات\s*صوتية|ultrasound)/i.test(txt)) return 'echo';
+        if (/(إيكو|ايكو|\becho\b|echocardio)/i.test(String(name || '')) || (/(إيكو|ايكو|\becho\b|echocardio)/i.test(txt) && !/(سونار|موجات\s*صوتية|ultrasound)/i.test(String(name || '')))) return 'echo';
         if (/(رنين|مغناطيسي|\bmri\b)/i.test(txt)) return 'mri';
         if (/(سونار|موجات\s*صوتية|تلفزيونية|\bus\b|ultrasound)/i.test(txt)) return 'sonar';
         return 'other';
@@ -15475,13 +15485,15 @@
           return;
         }
         if (isEchoActive) {
-          grid.classList.add('hidden');
           if (noSlotCard) noSlotCard.classList.add('hidden');
-          setNotice(
-            'الإيكو (Echo): اختر يوم الخميس (10:00 ص) فقط ليتم الانتقال للفحص التالي — التأكيد بمعرفة المركز.',
-            curWd === 4 ? 'sky' : 'amber'
-          );
-          return;
+          if (curWd !== 4) {
+            grid.classList.add('hidden');
+            setNotice('الإيكو (Echo) متاح يوم الخميس فقط (10:00 ص – 12:00 م) — اختر يوم الخميس من التاريخ أعلاه.', 'amber');
+            return;
+          }
+          grid.classList.remove('hidden');
+          setNotice('مواعيد الإيكو (Echo) يوم الخميس: 10:00 ص – 12:00 م', 'sky');
+          // Let slot loop below filter strictly to 10:00 ص – 12:00 م (600..720 mins)
         }
 
         // Restore default noSlotCard text for EEG
@@ -15524,7 +15536,12 @@
           // First always unhide before evaluating current active exam
           btn.style.display = '';
 
-          if (isSonarActive && sonarDayCfg) {
+          if (isEchoActive && curWd === 4) {
+            if (mins >= 0 && (mins < 10 * 60 || mins > 12 * 60)) {
+              btn.style.display = 'none';
+              return;
+            }
+          } else if (isSonarActive && sonarDayCfg) {
             if (mins >= 0 && !isMinInRanges(mins, sonarDayCfg.ranges)) {
               btn.style.display = 'none';
               return;
@@ -21076,8 +21093,9 @@
       const step3Inp = document.getElementById('patientInsuranceInput');
       if (step3Inp) {
         step3Inp.value = clean;
-        step3Inp.dispatchEvent(new Event('input', { bubbles: true }));
       }
+      const step3Menu = document.getElementById('patientInsuranceMenu');
+      if (step3Menu) step3Menu.classList.add('hidden');
     }
 
     function syncCorpNotesTag() {
@@ -21255,15 +21273,57 @@
         syncCorpNotesTag();
       }
 
+      function compressImageFile(file, cb) {
+        try {
+          const objUrl = URL.createObjectURL(file);
+          const img = new Image();
+          img.onload = () => {
+            try {
+              const MAX_DIM = 1024;
+              let w = img.naturalWidth || img.width || 800;
+              let h = img.naturalHeight || img.height || 800;
+              if (w > MAX_DIM || h > MAX_DIM) {
+                const sc = MAX_DIM / Math.max(w, h);
+                w = Math.round(w * sc);
+                h = Math.round(h * sc);
+              }
+              const cv = document.createElement('canvas');
+              cv.width = w; cv.height = h;
+              const ctx = cv.getContext('2d');
+              ctx.drawImage(img, 0, 0, w, h);
+              const outUrl = cv.toDataURL('image/jpeg', 0.72);
+              URL.revokeObjectURL(objUrl);
+              cb(outUrl);
+            } catch (_) {
+              URL.revokeObjectURL(objUrl);
+              const rd = new FileReader();
+              rd.onload = () => cb(String(rd.result || ''));
+              rd.readAsDataURL(file);
+            }
+          };
+          img.onerror = () => {
+            URL.revokeObjectURL(objUrl);
+            const rd = new FileReader();
+            rd.onload = () => cb(String(rd.result || ''));
+            rd.readAsDataURL(file);
+          };
+          img.src = objUrl;
+        } catch (_) {
+          const rd = new FileReader();
+          rd.onload = () => cb(String(rd.result || ''));
+          rd.readAsDataURL(file);
+        }
+      }
+
       function addFiles(fileList) {
         const files = Array.from(fileList || []);
         if (!files.length) return;
         files.forEach((file, fIdx) => {
-          const reader = new FileReader();
-          reader.onload = () => {
-            window[storeArrKey].push({ name: file.name || 'صورة', dataUrl: String(reader.result || ''), file: file });
+          compressImageFile(file, (compressedUrl) => {
+            if (!compressedUrl) return;
+            window[storeArrKey].push({ name: file.name || 'صورة', dataUrl: compressedUrl, file: file });
             renderGal();
-            // Pipe first approval photo to main #prescriptionFile so Drive/Sheets receives it automatically
+            if (typeof window.__almasaSaveCorpDraft === 'function') window.__almasaSaveCorpDraft();
             if (pipeFirstToRx && window[storeArrKey].length === 1 && fIdx === 0) {
               try {
                 const rxInp = document.getElementById('prescriptionFile');
@@ -21275,8 +21335,7 @@
                 }
               } catch (_) {}
             }
-          };
-          reader.readAsDataURL(file);
+          });
         });
       }
 
@@ -21413,7 +21472,7 @@
       let thumbs = '';
       if (count > 0) {
         thumbs = '<div class="flex items-center gap-1.5 flex-wrap pt-1">' + photos.map(function (p) {
-          return '<img src="' + p.url + '" alt="" class="w-10 h-10 object-cover rounded-lg border border-emerald-200 bg-white shadow-2xs">';
+          return '<img src="' + (p.dataUrl || p.url || '') + '" alt="مستند مرفق" class="w-12 h-12 object-cover rounded-lg border border-emerald-200 bg-white shadow-2xs">';
         }).join('') + '</div>';
       }
       return '<div class="rounded-xl bg-white border border-emerald-200/80 px-2.5 py-2">' +
@@ -21444,6 +21503,10 @@
       if (isCorp) {
         if (payTypeInput) payTypeInput.value = 'insurance';
         if (insBox) insBox.classList.remove('hidden');
+        const step3Menu = document.getElementById('patientInsuranceMenu');
+        if (step3Menu) step3Menu.classList.add('hidden');
+        const step3Inp = document.getElementById('patientInsuranceInput');
+        if (step3Inp && document.activeElement === step3Inp) step3Inp.blur();
 
         // Ensure deposit method resets to default center (no InstaPay / Vodafone Cash in corporate track)
         const depVal = document.getElementById('depositMethodValue');
@@ -21592,6 +21655,130 @@
 
     bindLogoutBtn('homeLogoutBtn');
     bindLogoutBtn('patientLogoutBtn');
+  })();
+  </script>
+
+
+  <script id="almasa-v379-corp-recovery-and-polish">
+  (function () {
+    const DRAFT_KEY = 'almasa_corp_draft_v379';
+
+    function saveCorpDraft() {
+      try {
+        if (!window.__almasaCorporateBookingMode) {
+          sessionStorage.removeItem(DRAFT_KEY);
+          return;
+        }
+        const comp = (document.getElementById('corpStep2CompanyInput')?.value || '').trim();
+        const app = (window.__almasaCorpApprovalPhotos || []).map(p => ({ name: p.name || 'صورة', dataUrl: p.dataUrl || '' })).filter(p => p.dataUrl);
+        const card = (window.__almasaCorpCardPhotos || []).map(p => ({ name: p.name || 'صورة', dataUrl: p.dataUrl || '' })).filter(p => p.dataUrl);
+        const mods = Array.isArray(window.__almasaSelectedModalities) ? window.__almasaSelectedModalities : [];
+        sessionStorage.setItem(DRAFT_KEY, JSON.stringify({ ts: Date.now(), company: comp, app: app, card: card, mods: mods }));
+      } catch (_) {}
+    }
+    window.__almasaSaveCorpDraft = saveCorpDraft;
+
+    function clearCorpDraft() {
+      try { sessionStorage.removeItem(DRAFT_KEY); } catch (_) {}
+    }
+    window.__almasaClearCorpDraft = clearCorpDraft;
+
+    // Save draft whenever company changes or user taps camera/upload
+    const compInp = document.getElementById('corpStep2CompanyInput');
+    if (compInp) {
+      compInp.addEventListener('change', saveCorpDraft);
+      compInp.addEventListener('input', saveCorpDraft);
+    }
+    ['corpApprovalCameraInput', 'corpApprovalFileInput', 'corpCardCameraInput', 'corpCardFileInput'].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.addEventListener('click', saveCorpDraft);
+    });
+
+    // Clear draft on booking submit or cancel-draft
+    const form = document.getElementById('bookingForm');
+    if (form) form.addEventListener('submit', clearCorpDraft);
+    document.querySelectorAll('.cancel-draft-inline-btn').forEach(b => b.addEventListener('click', clearCorpDraft));
+
+    // Keep Step 2 #wizardNextBtn label accurate ("التالي: بياناتك والتأكيد")
+    function syncStep2NextLabel() {
+      const step2 = document.getElementById('bookingStep2');
+      const nextBtn = document.getElementById('wizardNextBtn');
+      if (step2 && !step2.classList.contains('hidden') && nextBtn) {
+        const sp = nextBtn.querySelector('span');
+        if (sp && sp.textContent.trim() === 'التالي: الميعاد') {
+          sp.textContent = 'التالي: بياناتك والتأكيد';
+        }
+      }
+    }
+    const step2El = document.getElementById('bookingStep2');
+    if (step2El && typeof MutationObserver === 'function') {
+      new MutationObserver(syncStep2NextLabel).observe(step2El, { attributes: true, attributeFilter: ['class'] });
+    }
+    setInterval(syncStep2NextLabel, 800);
+
+    // Restore corporate draft automatically if Android Chrome reloaded the tab during camera capture
+    try {
+      const raw = sessionStorage.getItem(DRAFT_KEY);
+      if (raw) {
+        const d = JSON.parse(raw);
+        if (d && d.ts && (Date.now() - d.ts) < 10 * 60 * 1000 && (d.company || (d.app && d.app.length) || (d.card && d.card.length))) {
+          setTimeout(function () {
+            try {
+              // Skip splash overlay immediately if still showing
+              const splash = document.getElementById('almasaSplashOverlay');
+              if (splash) splash.remove();
+              if (typeof window.__almasaOpenCorporateBooking === 'function') {
+                window.__almasaOpenCorporateBooking();
+              }
+              if (d.company) {
+                const ci = document.getElementById('corpStep2CompanyInput');
+                if (ci) {
+                  ci.value = d.company;
+                  ci.dispatchEvent(new Event('change', { bubbles: true }));
+                }
+                const s3i = document.getElementById('patientInsuranceInput');
+                if (s3i) s3i.value = d.company;
+                const s3m = document.getElementById('patientInsuranceMenu');
+                if (s3m) s3m.classList.add('hidden');
+              }
+              if (Array.isArray(d.app) && d.app.length) {
+                window.__almasaCorpApprovalPhotos = d.app;
+                const gal = document.getElementById('corpApprovalGallery');
+                const cnt = document.getElementById('corpApprovalCount');
+                if (cnt) cnt.textContent = d.app.length + (d.app.length === 1 ? ' صورة' : ' صور');
+                if (gal) {
+                  gal.classList.remove('hidden'); gal.classList.add('flex');
+                  gal.innerHTML = d.app.map((item, idx) =>
+                    '<div class="relative w-12 h-12 rounded-xl overflow-hidden border border-slate-200 shadow-xs shrink-0">'
+                    + '<img src="' + item.dataUrl + '" alt="مستند" class="w-full h-full object-cover">'
+                    + '<button type="button" data-del-doc-idx="' + idx + '" class="absolute top-0.5 right-0.5 w-4 h-4 rounded-full bg-rose-600 text-white text-[10px] font-black flex items-center justify-center leading-none shadow">×</button>'
+                    + '</div>'
+                  ).join('');
+                }
+              }
+              if (Array.isArray(d.card) && d.card.length) {
+                window.__almasaCorpCardPhotos = d.card;
+                const gal = document.getElementById('corpCardGallery');
+                const cnt = document.getElementById('corpCardCount');
+                if (cnt) cnt.textContent = d.card.length + (d.card.length === 1 ? ' صورة' : ' صور');
+                if (gal) {
+                  gal.classList.remove('hidden'); gal.classList.add('flex');
+                  gal.innerHTML = d.card.map((item, idx) =>
+                    '<div class="relative w-12 h-12 rounded-xl overflow-hidden border border-slate-200 shadow-xs shrink-0">'
+                    + '<img src="' + item.dataUrl + '" alt="كارنيه" class="w-full h-full object-cover">'
+                    + '<button type="button" data-del-doc-idx="' + idx + '" class="absolute top-0.5 right-0.5 w-4 h-4 rounded-full bg-rose-600 text-white text-[10px] font-black flex items-center justify-center leading-none shadow">×</button>'
+                    + '</div>'
+                  ).join('');
+                }
+              }
+              if (typeof window.__almasaUpdateStep3CorporateUI === 'function') {
+                window.__almasaUpdateStep3CorporateUI();
+              }
+            } catch (_) {}
+          }, 350);
+        }
+      }
+    } catch (_) {}
   })();
   </script>
 

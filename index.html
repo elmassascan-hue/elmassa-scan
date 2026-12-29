@@ -1667,59 +1667,83 @@
   </style>
 
   <style id="almasa-v371-3d-gradient-header">
-    /* v371: 3D Beveled Melted Blue-to-Sky-Cyan Top Header Bars (Zero White — Highlights 3D ELMASA Logo on Right) */
+    /* v372: 3D Beveled Smooth Midnight-Navy to Royal-Blue Top Header Bars (Zero Sky-Blue / Zero White) */
     #almasaHomeStickyBar,
     .almasa-home-sticky-bar,
     header.glass-header {
       background: linear-gradient(
         270deg,
-        #7dd3fc 0%,
-        #38bdf8 16%,
-        #1e6bb8 42%,
-        #103566 70%,
-        #071936 100%
+        #2258a5 0%,
+        #194587 28%,
+        #113163 62%,
+        #071834 100%
       ) !important;
-      border-top: 1px solid rgba(186, 230, 253, 0.45) !important;
-      border-bottom: 1.5px solid rgba(7, 25, 54, 0.72) !important;
+      border-top: 1px solid rgba(147, 197, 253, 0.32) !important;
+      border-bottom: 1.5px solid rgba(4, 15, 34, 0.78) !important;
       box-shadow:
-        inset 0 1px 0 rgba(255, 255, 255, 0.38),
-        inset 0 -3px 6px rgba(4, 15, 34, 0.42),
-        0 10px 26px rgba(7, 25, 54, 0.32),
-        0 2px 6px rgba(14, 165, 233, 0.22) !important;
+        inset 0 1px 0 rgba(255, 255, 255, 0.28),
+        inset 0 -3px 6px rgba(4, 15, 34, 0.48),
+        0 10px 26px rgba(7, 25, 54, 0.36),
+        0 2px 6px rgba(30, 86, 160, 0.25) !important;
     }
 
-    /* Mobile stop tuning: keep luminous sky-blue tightly behind right logo while left clock/bell sit on deep midnight navy */
-    @media (max-width: 639px) {
-      #almasaHomeStickyBar,
-      .almasa-home-sticky-bar,
-      header.glass-header {
-        background: linear-gradient(
-          270deg,
-          #7dd3fc 0%,
-          #38bdf8 22%,
-          #1d63a8 48%,
-          #0d2c57 74%,
-          #071936 100%
-        ) !important;
-      }
-    }
-
-    /* Crisp 3D pop for ELMASA logo on the luminous sky-blue right zone */
+    /* Subtle luminous rim behind the 3D ELMASA logo so it stands out sharply on royal blue */
     #almasaHomeStickyBar #homeHeroLogoTrigger img,
     header.glass-header #headerLogoTrigger img {
-      filter: drop-shadow(0 3px 6px rgba(7, 25, 54, 0.35)) contrast(1.04) !important;
+      filter: drop-shadow(0 0 7px rgba(186, 230, 253, 0.55)) drop-shadow(0 3px 6px rgba(4, 15, 34, 0.45)) !important;
     }
 
-    /* Crisp contrast for "مركز الماسة للأشعة" subtitle on the sky-blue/azure zone */
+    /* Crisp contrast for "مركز الماسة للأشعة" subtitle */
     #almasaHomeStickyBar #homeHeroLogoTrigger span.text-sky-200,
     header.glass-header .text-sky-200 {
-      color: #f0f9ff !important;
-      text-shadow: 0 1px 3px rgba(7, 25, 54, 0.65) !important;
+      color: #dbeafe !important;
+      text-shadow: 0 1px 3px rgba(4, 15, 34, 0.65) !important;
     }
 
-    /* Subtle frosted 3D glass look for desktop nav buttons on the melted blue header */
+    /* Subtle frosted 3D glass look for desktop nav buttons */
     header.glass-header .nav-btn-desktop {
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 3px 10px rgba(7, 25, 54, 0.22);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2), 0 3px 10px rgba(4, 15, 34, 0.25);
+    }
+  </style>
+
+  <style id="almasa-v373-colored-slots">
+    /* v373: Restore Clear Color-Coded Time Slots matching Legend (متاح=أخضر, انتظار=أصفر, مقفول=أحمر, مختار=كحلي) */
+    #suggestedTimeSlotsGrid button[data-peek-state="free"]:not(:disabled) {
+      background: #ecfdf5 !important;
+      color: #065f46 !important;
+      border: 1.5px solid #6ee7b7 !important;
+      box-shadow: 0 1px 2px rgba(16, 185, 129, 0.12) !important;
+    }
+    #suggestedTimeSlotsGrid button[data-peek-state="free"]:not(:disabled):hover {
+      background: #d1fae5 !important;
+      border-color: #10b981 !important;
+      color: #064e3b !important;
+    }
+    #suggestedTimeSlotsGrid button[data-peek-state="pending"] {
+      background: #fffbeb !important;
+      color: #92400e !important;
+      border: 1.5px solid #fcd34d !important;
+      text-decoration: line-through !important;
+      text-decoration-thickness: 1.5px !important;
+    }
+    #suggestedTimeSlotsGrid button[data-peek-state="confirmed"] {
+      background: #fef2f2 !important;
+      color: #991b1b !important;
+      border: 1.5px solid #fca5a5 !important;
+      text-decoration: line-through !important;
+      text-decoration-thickness: 1.5px !important;
+    }
+    #suggestedTimeSlotsGrid button.bg-brand-600,
+    #suggestedTimeSlotsGrid button.bg-brand-700,
+    #suggestedTimeSlotsGrid button.bg-emerald-600,
+    #suggestedTimeSlotsGrid button.bg-emerald-700,
+    #suggestedTimeSlotsGrid button[aria-pressed="true"],
+    #suggestedTimeSlotsGrid button.ring-2 {
+      background: #16305a !important;
+      color: #ffffff !important;
+      border-color: #16305a !important;
+      text-decoration: none !important;
+      box-shadow: 0 6px 14px rgba(22, 48, 90, 0.30) !important;
     }
   </style>
 </head>
@@ -2380,12 +2404,12 @@
             <h3 class="text-lg font-extrabold text-slate-900">الخدمات</h3>
           </div>
           <div class="almasa-services-row">
-            <button type="button" data-home-action="book" class="almasa-service-card">
-              <div class="w-11 h-11 rounded-2xl bg-brand-50 text-brand-700 flex items-center justify-center shrink-0">
-                <i data-lucide="calendar-plus" class="w-6 h-6"></i>
+            <button type="button" data-home-action="corporate" class="almasa-service-card">
+              <div class="w-11 h-11 rounded-2xl bg-indigo-50 text-indigo-700 flex items-center justify-center shrink-0">
+                <i data-lucide="building-2" class="w-6 h-6"></i>
               </div>
-              <span class="text-xs sm:text-sm font-extrabold text-slate-800 leading-snug">حجز فحص جديد</span>
-              <i data-lucide="arrow-left" class="w-4 h-4 text-brand-500 shrink-0"></i>
+              <span class="text-xs sm:text-sm font-extrabold text-slate-800 leading-snug">حجز شركات وتأمين</span>
+              <i data-lucide="arrow-left" class="w-4 h-4 text-indigo-500 shrink-0"></i>
             </button>
 
             <button type="button" data-home-go-modality="غير متأكد / روشتة" class="almasa-service-card">
@@ -2638,7 +2662,7 @@
               </button>
               <button type="button" id="patientAddDeviceBtn" class="patient-only-nav inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-sky-50 hover:bg-sky-100 border border-sky-200 text-[#0c3b6e] text-xs font-extrabold whitespace-nowrap shrink-0 transition shadow-xs">
                 <i data-lucide="plus-circle" class="w-3.5 h-3.5 text-sky-600"></i>
-                <span>إضافة جهاز آخر</span>
+                <span>إضافة نوع فحص آخر</span>
               </button>
               <button type="button" class="cancel-draft-inline-btn inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 active:scale-[0.98] border border-rose-200 text-rose-700 text-xs font-extrabold whitespace-nowrap shrink-0 transition shadow-xs">
                 <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
@@ -2669,10 +2693,81 @@
                 </div>
 
                 <!-- Rx Upload visible for patients only (hidden for staff/admin via CSS) -->
-                          <!-- v370: Collapsible Multi-Device Picker for Patients (e.g. MRI + CT in same visit) -->
+                          <!-- v375: Dedicated Corporate & Insurance Booking Box (Shown when entering from "حجز شركات وتأمين") -->
+          <div id="corporateModeBannerStep2" class="hidden patient-only-nav rounded-2xl bg-gradient-to-br from-indigo-50 via-white to-sky-50 border-2 border-indigo-200/90 p-3.5 sm:p-4 space-y-3 shadow-sm" dir="rtl">
+            <div class="flex items-center justify-between gap-2 flex-wrap">
+              <div class="flex items-center gap-2">
+                <span class="w-9 h-9 rounded-xl bg-indigo-600 text-white flex items-center justify-center shadow-xs shrink-0">
+                  <i data-lucide="building-2" class="w-5 h-5"></i>
+                </span>
+                <div>
+                  <h4 class="text-sm font-black text-indigo-950 leading-tight">حجز التعاقدات وشركات التأمين</h4>
+                  <p class="text-[11px] font-bold text-indigo-700">اختر جهة التعاقد وارفع مستنداتك ثم حدد الفحص والميعاد</p>
+                </div>
+              </div>
+              <span id="corpStep2CountBadge" class="px-2.5 py-0.5 rounded-full bg-indigo-100 text-indigo-800 border border-indigo-200 text-[10.5px] font-extrabold whitespace-nowrap">41 جهة معتمدة</span>
+            </div>
+
+            <!-- Searchable Corporate / Insurance Picker (Synced with live 41+ companies list) -->
+            <div class="relative">
+              <label for="corpStep2CompanyInput" class="block text-xs font-extrabold text-slate-800 mb-1">شركة التأمين / جهة التعاقد <span class="text-rose-500">*</span></label>
+              <div class="relative">
+                <input type="text" id="corpStep2CompanyInput" autocomplete="off" placeholder="ابحث أو اضغط لاختيار الشركة أو النقابة..." class="w-full border border-indigo-200 rounded-xl pr-3 pl-9 py-2 text-xs sm:text-sm font-bold text-right bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500">
+                <button type="button" id="corpStep2CompanyToggleBtn" tabindex="-1" aria-label="عرض القائمة" class="absolute left-1.5 top-1/2 -translate-y-1/2 w-7 h-7 flex items-center justify-center rounded-lg text-indigo-500 hover:bg-indigo-50 transition">▾</button>
+              </div>
+              <div id="corpStep2CompanyMenu" class="hidden absolute left-0 right-0 top-full mt-1 z-[92] bg-white border border-indigo-200 rounded-xl shadow-2xl max-h-56 overflow-y-auto text-right divide-y divide-slate-100"></div>
+            </div>
+
+            <!-- Corporate Documents Uploaders (Approval Letter + Insurance/Company Card) -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <div class="rounded-xl bg-white border border-dashed border-indigo-300 p-2.5 space-y-1.5">
+                <label class="flex items-center justify-between gap-2 cursor-pointer">
+                  <span class="flex items-center gap-1.5 text-xs font-extrabold text-slate-800">
+                    <i data-lucide="file-check-2" class="w-4 h-4 text-indigo-600 shrink-0"></i>
+                    <span>صورة خطاب التحويل / الموافقة</span>
+                  </span>
+                  <span class="px-2 py-0.5 rounded-lg bg-indigo-50 text-indigo-700 text-[10.5px] font-extrabold shrink-0">رفع صورة</span>
+                  <input type="file" id="corpApprovalFileInput" accept="image/*" class="hidden">
+                </label>
+                <div id="corpApprovalPreviewWrap" class="hidden items-center justify-between gap-2 pt-1 border-t border-slate-100">
+                  <div class="flex items-center gap-2 min-w-0">
+                    <img id="corpApprovalThumb" src="" alt="خطاب التحويل" class="w-10 h-10 rounded-lg object-cover border border-slate-200 shrink-0">
+                    <span id="corpApprovalName" class="text-[11px] font-bold text-emerald-700 truncate">تم إرفاق الخطاب ✓</span>
+                  </div>
+                  <button type="button" id="corpApprovalClearBtn" class="text-[11px] font-extrabold text-rose-600 hover:underline shrink-0">حذف</button>
+                </div>
+              </div>
+
+              <div class="rounded-xl bg-white border border-dashed border-sky-300 p-2.5 space-y-1.5">
+                <label class="flex items-center justify-between gap-2 cursor-pointer">
+                  <span class="flex items-center gap-1.5 text-xs font-extrabold text-slate-800">
+                    <i data-lucide="id-card" class="w-4 h-4 text-sky-600 shrink-0"></i>
+                    <span>صورة كارنيه الشركة / التأمين</span>
+                  </span>
+                  <span class="px-2 py-0.5 rounded-lg bg-sky-50 text-sky-700 text-[10.5px] font-extrabold shrink-0">رفع صورة</span>
+                  <input type="file" id="corpCardFileInput" accept="image/*" class="hidden">
+                </label>
+                <div id="corpCardPreviewWrap" class="hidden items-center justify-between gap-2 pt-1 border-t border-slate-100">
+                  <div class="flex items-center gap-2 min-w-0">
+                    <img id="corpCardThumb" src="" alt="كارنيه التأمين" class="w-10 h-10 rounded-lg object-cover border border-slate-200 shrink-0">
+                    <span id="corpCardName" class="text-[11px] font-bold text-emerald-700 truncate">تم إرفاق الكارنيه ✓</span>
+                  </div>
+                  <button type="button" id="corpCardClearBtn" class="text-[11px] font-extrabold text-rose-600 hover:underline shrink-0">حذف</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- v373: Always-Visible Selected Exam Types Strip right above Exam Name -->
+          <div id="patientSelectedModalitiesStrip" class="hidden patient-only-nav flex flex-wrap items-center gap-1.5 px-3 py-2 rounded-2xl bg-white border border-slate-200 shadow-xs">
+            <span class="text-[11px] font-extrabold text-slate-500 ml-1">أنواع الفحوصات المختارة:</span>
+            <div id="patientSelectedModalitiesChips" class="flex flex-wrap items-center gap-1.5"></div>
+          </div>
+
+          <!-- v370: Collapsible Multi-Device Picker for Patients (e.g. MRI + CT in same visit) -->
           <div id="patientExtraDeviceDrawer" class="hidden patient-only-nav rounded-2xl bg-sky-50/75 border border-sky-200/90 p-3 space-y-2 shadow-xs">
             <div class="flex items-center justify-between gap-2">
-              <span class="text-xs font-extrabold text-[#0c3b6e]">اختر جهاز إضافي لنفس الزيارة:</span>
+              <span class="text-xs font-extrabold text-[#0c3b6e]">اختر نوع فحص إضافي لنفس الزيارة:</span>
               <button type="button" id="closeExtraDeviceDrawerBtn" class="text-[11px] font-extrabold text-slate-500 hover:text-slate-800 px-2 py-0.5 rounded-lg hover:bg-white/70 transition">إغلاق</button>
             </div>
             <div id="patientExtraDeviceChips" class="flex flex-wrap gap-1.5"></div>
@@ -5682,6 +5777,7 @@
           ? window.__almasaSelectedModalities
           : (selectedModality ? [selectedModality] : []);
         __almasaLastModalitySig = selList.join('|');
+        if (typeof window.__almasaRenderSelectedModalitiesStrip === 'function') window.__almasaRenderSelectedModalitiesStrip();
         grid.querySelectorAll('button[data-modality]').forEach(btn => {
           const val = btn.getAttribute('data-modality');
           const isSel = selList.includes(val);
@@ -5959,7 +6055,12 @@
 
         const __activeDevGroups = new Set();
         const __curExForDev = (typeof getCurrentBookingExams === 'function') ? getCurrentBookingExams() : [];
-        if (__curExForDev.length > 0) {
+        const __actPerEx = window.__almasaActivePerExamEntry;
+        if (__actPerEx && __curExForDev.length > 1) {
+          const gAct = __slotDevGroup(`${__actPerEx.name || ''} ${__actPerEx.category || ''} ${__actPerEx.kind || ''}`);
+          if (gAct !== 'other') __activeDevGroups.add(gAct);
+        }
+        if (__activeDevGroups.size === 0 && __curExForDev.length > 0) {
           __curExForDev.forEach(ex => {
             const g = __slotDevGroup(`${ex.name || ''} ${ex.category || ''}`);
             if (g !== 'other') __activeDevGroups.add(g);
@@ -6273,6 +6374,7 @@
           __wlWrap.classList.toggle('hidden', __hasFreeSlot);
         }
       }
+      window.__almasaRenderSlots = renderSuggestedTimeSlots;
 
       function setupQuickDayButtons() {
         const clearBtn = document.getElementById('clearSuggestedTimeBtn');
@@ -15430,6 +15532,7 @@
 
       const renderTabs = () => {
         const items = syncMap();
+        window.__almasaActivePerExamEntry = items.find(it => it.key === activeKey) || items[0] || null;
         if (!wrap || !tabsRow) return;
 
         // Show tabs whenever 2+ exams OR a single special exam (EEG/EMG or Sonar)
@@ -15490,10 +15593,12 @@
           tBtn.addEventListener('click', () => {
             activeKey = tBtn.getAttribute('data-exam-tab-key');
             const entry = schedMap.get(activeKey);
+            window.__almasaActivePerExamEntry = items.find(it => it.key === activeKey) || entry || null;
             if (entry && entry.date && dateInp.value !== entry.date) {
               dateInp.value = entry.date;
             }
-            if (typeof renderSuggestedTimeSlots === 'function') renderSuggestedTimeSlots();
+            if (typeof window.__almasaRenderSlots === 'function') window.__almasaRenderSlots();
+            else if (typeof renderSuggestedTimeSlots === 'function') renderSuggestedTimeSlots();
             renderTabs();
             applyClinicalRulesToGrid();
           });
@@ -19919,6 +20024,12 @@
           if (typeof window.__almasaResetBookingFormState === 'function') {
             window.__almasaResetBookingFormState(false);
           }
+          const isStf = document.body.classList.contains('staff-mode') || document.body.classList.contains('staff-merged-wizard');
+          if (typeof window.__almasaSetCorporateMode === 'function') window.__almasaSetCorporateMode(false);
+          if (!isStf && typeof window.__almasaGoTab === 'function') {
+            window.__almasaGoTab('home');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+          }
         } catch (_) {}
         try {
           if (typeof window.showToast === 'function') {
@@ -20095,6 +20206,7 @@
       renderHomeModalities();
 
       function jumpToModality(modLabel) {
+        if (typeof window.__almasaSetCorporateMode === 'function') window.__almasaSetCorporateMode(false);
         if (typeof window.__almasaGoTab === 'function') window.__almasaGoTab('book');
         if (typeof window.__almasaJumpToModalityStep2 === 'function') {
           window.__almasaJumpToModalityStep2(modLabel);
@@ -20113,7 +20225,11 @@
       window.__almasaScrollToHomeModalities = scrollToHomeModalities;
 
       function handleHomeAction(act) {
-        if (act === 'book') {
+        if (act === 'corporate') {
+          if (typeof window.__almasaOpenCorporateBooking === 'function') {
+            window.__almasaOpenCorporateBooking();
+          }
+        } else if (act === 'book') {
           scrollToHomeModalities();
         } else if (act === 'rewards') {
           if (typeof window.__almasaGoTab === 'function') window.__almasaGoTab('mybookings');
@@ -20826,7 +20942,43 @@
       return document.body.classList.contains('staff-mode') || document.body.classList.contains('staff-merged-wizard');
     }
 
+    function renderSelectedModalitiesStrip() {
+      const strip = document.getElementById('patientSelectedModalitiesStrip');
+      const chips = document.getElementById('patientSelectedModalitiesChips');
+      if (!strip || !chips) return;
+      if (isStaff()) { strip.classList.add('hidden'); return; }
+      const sel = Array.isArray(window.__almasaSelectedModalities) ? window.__almasaSelectedModalities.filter(Boolean) : [];
+      if (!sel.length) {
+        strip.classList.add('hidden');
+        return;
+      }
+      strip.classList.remove('hidden');
+      chips.innerHTML = sel.map(m => {
+        const canRemove = sel.length > 1;
+        return '<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl bg-[#0c3b6e] text-white text-[11px] font-extrabold shadow-xs">'
+          + '<span>' + m + '</span>'
+          + (canRemove ? '<button type="button" data-rm-mod="' + m.replace(/"/g, '&quot;') + '" class="mr-0.5 w-4 h-4 rounded-full bg-white/20 hover:bg-rose-500 flex items-center justify-center text-[10px] leading-none transition" title="إزالة">×</button>' : '')
+          + '</span>';
+      }).join('');
+    }
+    window.__almasaRenderSelectedModalitiesStrip = renderSelectedModalitiesStrip;
+
+    const stripChipsBox = document.getElementById('patientSelectedModalitiesChips');
+    if (stripChipsBox) {
+      stripChipsBox.addEventListener('click', (e) => {
+        const btn = e.target && e.target.closest ? e.target.closest('button[data-rm-mod]') : null;
+        if (!btn) return;
+        const val = btn.getAttribute('data-rm-mod');
+        const gridBtn = document.querySelector('#modalityGrid button[data-modality="' + val + '"]');
+        if (gridBtn && !gridBtn.disabled) {
+          gridBtn.click();
+          setTimeout(() => { renderSelectedModalitiesStrip(); renderExtraDeviceChips(); }, 40);
+        }
+      });
+    }
+
     function renderExtraDeviceChips() {
+      renderSelectedModalitiesStrip();
       const box = document.getElementById('patientExtraDeviceChips');
       if (!box) return;
       const sel = Array.isArray(window.__almasaSelectedModalities) ? window.__almasaSelectedModalities : [];
@@ -20869,21 +21021,21 @@
       });
     }
 
-    // Patient Step 2 "رجوع" returns smoothly to Home -> فحوصات مركز الماسة (instead of old Step 1)
-    const backBtn = document.getElementById('step2PatientBackBtn');
-    if (backBtn) {
-      backBtn.addEventListener('click', (e) => {
+    // Any [data-wizard-go="1"] button (Step 2 "رجوع", Step 3 "الرئيسية", etc.) returns patients directly to Home instead of old Step 1
+    document.querySelectorAll('[data-wizard-go="1"]').forEach(btn => {
+      btn.addEventListener('click', (e) => {
         if (isStaff()) return;
         e.preventDefault();
         e.stopImmediatePropagation();
         if (drawer) drawer.classList.add('hidden');
-        if (typeof window.__almasaScrollToHomeModalities === 'function') {
+        if (btn.id === 'step2PatientBackBtn' && typeof window.__almasaScrollToHomeModalities === 'function') {
           window.__almasaScrollToHomeModalities();
         } else if (typeof window.__almasaGoTab === 'function') {
           window.__almasaGoTab('home');
+          window.scrollTo({ top: 0, behavior: 'smooth' });
         }
       }, true);
-    }
+    });
 
     // Patient nav buttons ("الفحوصات" bottom nav & "حجز جديد" desktop nav) scroll smoothly to Home's فحوصات مركز الماسة
     document.querySelectorAll('button[data-tab="book"].patient-only-nav').forEach(btn => {
@@ -20896,6 +21048,184 @@
         }
       }, true);
     });
+  })();
+  </script>
+
+
+  <script id="almasa-v375-corporate-booking">
+  (function () {
+    window.__almasaCorporateBookingMode = false;
+    window.__almasaCorpApprovalDataUrl = '';
+    window.__almasaCorpCardDataUrl = '';
+
+    function getCompaniesList() {
+      const dl = document.getElementById('staffInsuranceDatalist');
+      if (!dl) return [];
+      return Array.from(dl.querySelectorAll('option')).map(o => (o.value || '').trim()).filter(Boolean);
+    }
+
+    function syncCompanyToStep3(val) {
+      const clean = String(val || '').trim();
+      const insBtn = document.getElementById('patientPayInsBtn');
+      if (insBtn) insBtn.click();
+      const step3Inp = document.getElementById('patientInsuranceInput');
+      if (step3Inp) {
+        step3Inp.value = clean;
+        step3Inp.dispatchEvent(new Event('input', { bubbles: true }));
+      }
+    }
+
+    function syncCorpNotesTag() {
+      const notes = document.getElementById('customerNotes');
+      if (!notes) return;
+      const parts = [];
+      if (window.__almasaCorpApprovalDataUrl) parts.push('خطاب تحويل/موافقة مرفق');
+      if (window.__almasaCorpCardDataUrl) parts.push('كارنيه الشركة/التأمين مرفق');
+      let cur = notes.value.replace(/\s*\[مستندات التعاقد:[^\]]*\]/g, '').trim();
+      if (parts.length) {
+        cur = (cur ? cur + ' ' : '') + '[مستندات التعاقد: ' + parts.join(' + ') + ']';
+      }
+      notes.value = cur;
+    }
+
+    function setCorporateMode(enabled) {
+      window.__almasaCorporateBookingMode = !!enabled;
+      const banner = document.getElementById('corporateModeBannerStep2');
+      const isStf = document.body.classList.contains('staff-mode') || document.body.classList.contains('staff-merged-wizard');
+      if (banner) banner.classList.toggle('hidden', !enabled || isStf);
+      if (enabled && !isStf) {
+        const list = getCompaniesList();
+        const badge = document.getElementById('corpStep2CountBadge');
+        if (badge && list.length) badge.textContent = list.length + ' جهة معتمدة';
+        const insBtn = document.getElementById('patientPayInsBtn');
+        if (insBtn) insBtn.click();
+      } else if (!enabled && !isStf) {
+        const cashBtn = document.getElementById('patientPayCashBtn');
+        if (cashBtn) cashBtn.click();
+      }
+    }
+    window.__almasaSetCorporateMode = setCorporateMode;
+
+    window.__almasaOpenCorporateBooking = function () {
+      if (typeof window.__almasaGoTab === 'function') window.__almasaGoTab('book');
+      if (typeof window.__almasaJumpToModalityStep2 === 'function') {
+        // Default to Open MRI or keep user choice, and open extra device drawer so they can pick any exam type immediately
+        window.__almasaJumpToModalityStep2('غير متأكد / روشتة');
+      }
+      setCorporateMode(true);
+      const drawer = document.getElementById('patientExtraDeviceDrawer');
+      if (drawer) drawer.classList.remove('hidden');
+      const addBtn = document.getElementById('patientAddDeviceBtn');
+      if (addBtn && typeof window.__almasaRenderSelectedModalitiesStrip === 'function') {
+        window.__almasaRenderSelectedModalitiesStrip();
+      }
+      setTimeout(() => {
+        const inp = document.getElementById('corpStep2CompanyInput');
+        if (inp) inp.focus();
+        if (window.lucide && typeof window.lucide.createIcons === 'function') window.lucide.createIcons();
+      }, 120);
+    };
+
+    // Wire searchable company dropdown
+    const cInp = document.getElementById('corpStep2CompanyInput');
+    const cBtn = document.getElementById('corpStep2CompanyToggleBtn');
+    const cMenu = document.getElementById('corpStep2CompanyMenu');
+
+    function renderCorpMenu(filterText) {
+      if (!cMenu) return;
+      const q = String(filterText || '').trim().toLowerCase();
+      const all = getCompaniesList();
+      const matched = q ? all.filter(name => name.toLowerCase().includes(q)) : all;
+      if (!matched.length) {
+        cMenu.innerHTML = '<div class="px-3 py-2.5 text-xs font-bold text-slate-500">لا توجد شركة مطابقة — يمكنك كتابة اسم الجهة مباشرة</div>';
+      } else {
+        cMenu.innerHTML = matched.map(name =>
+          '<button type="button" data-corp-opt="' + name.replace(/"/g, '&quot;') + '" class="w-full text-right px-3 py-2 text-xs sm:text-sm font-bold text-slate-800 hover:bg-indigo-50 hover:text-indigo-800 transition">' + name + '</button>'
+        ).join('');
+      }
+      cMenu.classList.remove('hidden');
+    }
+
+    if (cInp) {
+      cInp.addEventListener('focus', () => renderCorpMenu(cInp.value));
+      cInp.addEventListener('input', () => {
+        renderCorpMenu(cInp.value);
+        syncCompanyToStep3(cInp.value);
+      });
+    }
+    if (cBtn) {
+      cBtn.addEventListener('click', () => {
+        if (!cMenu) return;
+        if (cMenu.classList.contains('hidden')) renderCorpMenu('');
+        else cMenu.classList.add('hidden');
+      });
+    }
+    if (cMenu) {
+      cMenu.addEventListener('click', (e) => {
+        const btn = e.target && e.target.closest ? e.target.closest('button[data-corp-opt]') : null;
+        if (!btn) return;
+        const val = btn.getAttribute('data-corp-opt');
+        if (cInp) cInp.value = val;
+        syncCompanyToStep3(val);
+        cMenu.classList.add('hidden');
+      });
+    }
+    document.addEventListener('click', (e) => {
+      if (!cMenu || cMenu.classList.contains('hidden')) return;
+      if (e.target !== cInp && e.target !== cBtn && !cMenu.contains(e.target)) {
+        cMenu.classList.add('hidden');
+      }
+    });
+
+    // Wire Approval Letter & Insurance Card photo uploads
+    function wireDocUpload(inputId, wrapId, thumbId, nameId, clearId, keyName, pipeToRx) {
+      const inp = document.getElementById(inputId);
+      const wrap = document.getElementById(wrapId);
+      const thumb = document.getElementById(thumbId);
+      const nameEl = document.getElementById(nameId);
+      const clr = document.getElementById(clearId);
+      if (!inp) return;
+
+      inp.addEventListener('change', () => {
+        const file = inp.files && inp.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          const dataUrl = String(reader.result || '');
+          window[keyName] = dataUrl;
+          if (thumb) thumb.src = dataUrl;
+          if (nameEl) nameEl.textContent = file.name || 'تم الإرفاق ✓';
+          if (wrap) { wrap.classList.remove('hidden'); wrap.classList.add('flex'); }
+          syncCorpNotesTag();
+          // Also forward approval letter into the main rx file input so Drive/Sheets receives the image automatically
+          if (pipeToRx) {
+            try {
+              const rxInp = document.getElementById('prescriptionFile');
+              if (rxInp && typeof DataTransfer !== 'undefined') {
+                const dt = new DataTransfer();
+                dt.items.add(file);
+                rxInp.files = dt.files;
+                rxInp.dispatchEvent(new Event('change', { bubbles: true }));
+              }
+            } catch (_) {}
+          }
+        };
+        reader.readAsDataURL(file);
+      });
+
+      if (clr) {
+        clr.addEventListener('click', () => {
+          window[keyName] = '';
+          inp.value = '';
+          if (thumb) thumb.src = '';
+          if (wrap) { wrap.classList.add('hidden'); wrap.classList.remove('flex'); }
+          syncCorpNotesTag();
+        });
+      }
+    }
+
+    wireDocUpload('corpApprovalFileInput', 'corpApprovalPreviewWrap', 'corpApprovalThumb', 'corpApprovalName', 'corpApprovalClearBtn', '__almasaCorpApprovalDataUrl', true);
+    wireDocUpload('corpCardFileInput', 'corpCardPreviewWrap', 'corpCardThumb', 'corpCardName', 'corpCardClearBtn', '__almasaCorpCardDataUrl', false);
   })();
   </script>
 

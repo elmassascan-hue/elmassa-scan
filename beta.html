@@ -41,7 +41,7 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
-  <title>موعدي (Beta 7) | مركز الماسة للأشعة</title>
+  <title>موعدي (Beta 8) | مركز الماسة للأشعة</title>
   <meta name="description" content="احجز فحصك بسهولة وتابع مواعيدك واكسب نقاط المكافآت في مركز الماسة للأشعة.">
   <meta property="og:type" content="website">
   <meta property="og:locale" content="ar_EG">
@@ -1824,17 +1824,47 @@
 
   <style id="almasa-v395-beta2-header-polish">
     /* =======================================================================
-       BETA 7: SEAMLESS SOFT LIGHT ROYAL BLUE THEME + BORDERLESS FLOATING HEADER
-       + HARMONIOUS FROSTED BANNER + TACTILE 3D EMERALD ACTION BUTTONS
+       BETA 8: FULL-APP UNIFIED SEAMLESS SOFT LIGHT ROYAL BLUE THEME
+       + RAZOR-SHARP ROYAL-BLUE HEADER & 7-SEGMENT LED CLOCK
+       + FROSTED WHITE FLOATING CARDS ACROSS ALL TABS, MODALS & AUTH GATES
+       + TACTILE 3D EMERALD GREEN PRIMARY ACTION BUTTONS
        ======================================================================= */
 
-    /* 1. Unified Seamless Soft Light Royal Blue / Periwinkle Canvas across ALL screens */
+    /* 1. Unified Seamless Soft Light Royal Blue Canvas across ALL screens & tabs */
+    html,
+    body,
+    #tab-home,
+    #tab-book,
+    #tab-mybookings,
+    #tab-bookings,
+    #tab-clients,
+    #tab-settings,
+    #patientAuthGate,
+    #staffPortalAuthGate {
+      background-color: #e4efff !important;
+    }
     body,
     #tab-home,
     #patientAuthGate,
     #staffPortalAuthGate {
       background: linear-gradient(180deg, #d6e6ff 0%, #e4efff 42%, #f1f6ff 100%) !important;
       background-attachment: fixed !important;
+    }
+    #tab-book,
+    #tab-mybookings,
+    #tab-bookings,
+    #tab-clients,
+    #tab-settings {
+      background: transparent !important;
+    }
+
+    /* Clean breathing room below sticky header on inner tabs */
+    #tab-mybookings,
+    #tab-book,
+    #tab-bookings,
+    #tab-clients,
+    #tab-settings {
+      padding-top: 8px !important;
     }
 
     /* 2. Borderless Floating Top Header across ALL screens (NO heavy dark boxed header!) */
@@ -1846,29 +1876,68 @@
     #staffPortalAuthGate > div > .glass-header,
     body.staff-mode header.glass-header,
     body.admin-mode header.glass-header {
-      background: rgba(214, 230, 255, 0.88) !important;
+      background: rgba(214, 230, 255, 0.90) !important;
       backdrop-filter: blur(16px) !important;
       -webkit-backdrop-filter: blur(16px) !important;
-      border-bottom: 1px solid rgba(30, 58, 138, 0.08) !important;
-      box-shadow: 0 2px 12px rgba(30, 58, 138, 0.05) !important;
+      border-bottom: 1px solid rgba(30, 58, 138, 0.10) !important;
+      box-shadow: 0 2px 14px rgba(30, 58, 138, 0.06) !important;
       color: #1e3a8a !important;
     }
+    header.glass-header::after,
+    .glass-header::after {
+      background: linear-gradient(90deg, rgba(30,58,138,0) 5%, rgba(30,58,138,0.18) 50%, rgba(30,58,138,0) 95%) !important;
+    }
 
-    /* Crisp Deep Royal-Blue Wordmark & Slate Subtitle on the Light Royal-Blue Canvas */
+    /* FIX BETA 8: Razor-Sharp Deep Royal-Blue Wordmark ('موعدي') on EVERY screen
+       Overrides L261 gradient text-fill-color: transparent! */
+    #headerCenterName,
     header.glass-header h1,
     header.glass-header #headerCenterName,
+    body.staff-mode #headerCenterName,
+    body.admin-mode #headerCenterName,
+    body.staff-merged-wizard #headerCenterName,
     #almasaHomeStickyBar span.font-black,
     #patientAuthGate .glass-header h1,
     #staffPortalAuthGate .glass-header h1 {
+      background: none !important;
+      -webkit-background-clip: border-box !important;
+      background-clip: border-box !important;
       color: #1e3a8a !important;
+      -webkit-text-fill-color: #1e3a8a !important;
       text-shadow: none !important;
       filter: none !important;
     }
+    #headerCenterSub,
     header.glass-header #headerCenterSub,
     #almasaHomeStickyBar span.text-sky-100\/95,
     #patientAuthGate .glass-header span.text-sky-100\/95,
     #staffPortalAuthGate .glass-header span.text-sky-100\/95 {
-      color: #475569 !important;
+      color: #334155 !important;
+      -webkit-text-fill-color: #334155 !important;
+    }
+
+    /* Refined Frosted Glass Brand Capsule (Logo + موعدي + مركز الماسة للأشعة) — Crisp & Minimal, Zero Loud Colors */
+    #homeHeroLogoTrigger,
+    header.glass-header > div > div:first-child,
+    #patientAuthGate .glass-header > div:first-child,
+    #staffPortalAuthGate .glass-header > div:first-child {
+      background: rgba(255, 255, 255, 0.90) !important;
+      border: 1px solid rgba(30, 58, 138, 0.13) !important;
+      box-shadow: 0 4px 14px rgba(30, 58, 138, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.98) !important;
+      border-radius: 16px !important;
+      padding: 4px 10px !important;
+      backdrop-filter: blur(10px) !important;
+      -webkit-backdrop-filter: blur(10px) !important;
+    }
+    #homeHeroLogoTrigger img,
+    header.glass-header #headerLogoTrigger img {
+      filter: drop-shadow(0 2px 4px rgba(30, 58, 138, 0.18)) !important;
+    }
+    #homeLogoutBtn {
+      background: rgba(255, 241, 242, 0.92) !important;
+      color: #be123c !important;
+      border-color: rgba(244, 63, 94, 0.25) !important;
+      box-shadow: 0 2px 8px rgba(30, 58, 138, 0.06) !important;
     }
 
     /* Subtle Royal-Blue Divider inside Headers */
@@ -1876,65 +1945,87 @@
     #almasaHomeStickyBar .w-px,
     #patientAuthGate .glass-header .w-px,
     #staffPortalAuthGate .glass-header .w-px {
-      background: linear-gradient(180deg, rgba(30,58,138,0) 0%, rgba(30,58,138,0.28) 50%, rgba(30,58,138,0) 100%) !important;
+      background: linear-gradient(180deg, rgba(30,58,138,0) 0%, rgba(30,58,138,0.30) 50%, rgba(30,58,138,0) 100%) !important;
       box-shadow: none !important;
     }
 
-    /* Frosted White-Glass LED Clock Pill with Deep Royal-Blue Digits across ALL screens */
+    /* FIX BETA 8: Frosted White-Glass 7-Segment LED Clock with Razor-Sharp Deep Royal-Blue Digits */
     #headerLiveClock,
     #homeHeroClockBox,
     .gate-led-clock-box,
     body.staff-mode #headerLiveClock,
     body.admin-mode #headerLiveClock {
-      background: rgba(255, 255, 255, 0.86) !important;
-      border: 1px solid rgba(30, 58, 138, 0.14) !important;
-      box-shadow: 0 3px 10px rgba(30, 58, 138, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.95) !important;
+      background: rgba(255, 255, 255, 0.92) !important;
+      border: 1px solid rgba(30, 58, 138, 0.16) !important;
+      box-shadow: 0 3px 10px rgba(30, 58, 138, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.98) !important;
       backdrop-filter: blur(8px) !important;
       -webkit-backdrop-filter: blur(8px) !important;
       border-radius: 9999px !important;
       padding: 4px 10px !important;
       color: #1e3a8a !important;
     }
-    #headerLiveClock .seg-on,
-    #homeHeroClockBox .seg-on,
-    .gate-led-clock-box .seg-on {
+    .seg-bar,
+    #headerLiveClock .seg-bar,
+    #homeHeroClockBox .seg-bar,
+    .gate-led-clock-box .seg-bar {
+      fill: rgba(30, 58, 138, 0.10) !important;
+      filter: none !important;
+    }
+    .seg-bar.on,
+    #headerLiveClock .seg-bar.on,
+    #homeHeroClockBox .seg-bar.on,
+    .gate-led-clock-box .seg-bar.on {
       fill: #1e3a8a !important;
       filter: none !important;
     }
-    #headerLiveClock .seg-off,
-    #homeHeroClockBox .seg-off,
-    .gate-led-clock-box .seg-off {
-      fill: rgba(30, 58, 138, 0.10) !important;
+    .seg-dot,
+    #headerLiveClock .seg-dot,
+    #homeHeroClockBox .seg-dot,
+    .gate-led-clock-box .seg-dot {
+      background: #1e3a8a !important;
+      box-shadow: none !important;
     }
+    .seg-dot.dim,
+    #headerLiveClock .seg-dot.dim,
+    #homeHeroClockBox .seg-dot.dim,
+    .gate-led-clock-box .seg-dot.dim {
+      opacity: 0.22 !important;
+    }
+    .seg-ampm,
     #headerLiveClock .seg-ampm,
     #homeHeroClockBox .seg-ampm,
     .gate-led-clock-box .seg-ampm,
     #headerLiveClock .clk-ampm {
       color: #1e3a8a !important;
-      background: rgba(219, 234, 254, 0.9) !important;
-      border-color: rgba(30, 58, 138, 0.18) !important;
+      background: rgba(219, 234, 254, 0.95) !important;
+      border: 1px solid rgba(30, 58, 138, 0.18) !important;
+      text-shadow: none !important;
     }
 
     /* Clean Circular White Bell & Header Buttons on Light Canvas */
     #homeBellBtn {
-      background: rgba(255, 255, 255, 0.92) !important;
-      border: 1px solid rgba(30, 58, 138, 0.12) !important;
+      background: rgba(255, 255, 255, 0.94) !important;
+      border: 1px solid rgba(30, 58, 138, 0.14) !important;
       box-shadow: 0 4px 12px rgba(30, 58, 138, 0.09) !important;
     }
     #gateExitBtn,
     #staffPortalExitBtn,
     #patientLogoutBtn {
-      background: rgba(255, 255, 255, 0.88) !important;
+      background: rgba(255, 255, 255, 0.92) !important;
       color: #1e3a8a !important;
       border-color: rgba(30, 58, 138, 0.16) !important;
       box-shadow: 0 2px 8px rgba(30, 58, 138, 0.07) !important;
     }
     header.glass-header nav {
-      background: rgba(255, 255, 255, 0.72) !important;
-      border-color: rgba(30, 58, 138, 0.12) !important;
+      background: rgba(255, 255, 255, 0.78) !important;
+      border-color: rgba(30, 58, 138, 0.14) !important;
     }
     header.glass-header nav .nav-btn-desktop:not(.bg-white) {
       color: #1e3a8a !important;
+    }
+    header.glass-header nav .nav-btn-desktop.bg-white {
+      color: #1e3a8a !important;
+      box-shadow: 0 2px 8px rgba(30, 58, 138, 0.10) !important;
     }
 
     /* Prevent mobile overlap inside Auth Gate headers */
@@ -1955,16 +2046,43 @@
       transform: translateY(-10px);
     }
 
-    /* 3. Harmonious Frosted Pastel Sky/White Moving Banner Cards (Slim & Serene) */
+    /* 3. Unified Modern Frosted Light Greeting Bar on Home (Replaces Dark Navy Strip!) */
+    .almasa-home-greeting-bar {
+      background: linear-gradient(135deg, rgba(255, 255, 255, 0.96) 0%, rgba(239, 246, 255, 0.94) 100%) !important;
+      border: 1px solid rgba(30, 58, 138, 0.12) !important;
+      box-shadow: 0 6px 20px rgba(30, 58, 138, 0.07), inset 0 1px 0 rgba(255, 255, 255, 0.98) !important;
+      color: #1e3a8a !important;
+    }
+    .almasa-home-greeting-bar > div:first-child > div:first-child {
+      background: #eff6ff !important;
+      border-color: rgba(30, 58, 138, 0.15) !important;
+    }
+    .almasa-home-greeting-bar > div:first-child > div:first-child svg,
+    .almasa-home-greeting-bar > div:first-child > div:first-child i {
+      color: #1e3a8a !important;
+    }
+    .almasa-home-greeting-bar span.text-sky-200\/95 {
+      color: #475569 !important;
+    }
+    #homeHeroPatientName {
+      color: #1e3a8a !important;
+    }
+    #homeHeroHoursBadge {
+      background: #eff6ff !important;
+      border-color: rgba(30, 58, 138, 0.14) !important;
+      color: #1e3a8a !important;
+    }
+
+    /* 4. Harmonious Frosted Pastel Sky/White Moving Banner Cards (Slim & Serene) */
     .almasa-carousel-wrap {
-      margin-top: 8px !important;
+      margin-top: 10px !important;
     }
     .almasa-carousel-track {
       box-shadow: 0 10px 26px rgba(30, 58, 138, 0.09) !important;
       border: 1px solid rgba(37, 99, 235, 0.16) !important;
     }
     .almasa-carousel-slide {
-      background: linear-gradient(135deg, rgba(255, 255, 255, 0.94) 0%, rgba(224, 240, 255, 0.92) 55%, rgba(214, 232, 255, 0.95) 100%) !important;
+      background: linear-gradient(135deg, rgba(255, 255, 255, 0.96) 0%, rgba(226, 240, 255, 0.94) 55%, rgba(214, 232, 255, 0.96) 100%) !important;
       min-height: 118px !important;
       padding: 12px 14px !important;
       gap: 10px !important;
@@ -1974,7 +2092,6 @@
       row-gap: 4px !important;
       color: #1e3a8a !important;
     }
-    /* Soft pastel category pill */
     .almasa-carousel-slide > div:first-child > span:first-of-type {
       background: rgba(219, 234, 254, 0.95) !important;
       border-color: rgba(37, 99, 235, 0.18) !important;
@@ -1994,7 +2111,6 @@
       -webkit-box-orient: vertical;
       overflow: hidden;
     }
-    /* Tactile 3D Emerald Green CTA Pill inside Banner Slides ('احجز الآن ←') */
     .almasa-carousel-slide > div:first-child > span:last-of-type {
       background: linear-gradient(180deg, #10b981 0%, #059669 100%) !important;
       color: #ffffff !important;
@@ -2007,7 +2123,6 @@
       transform: translateY(2px) !important;
       box-shadow: 0 1px 0 #047857, 0 2px 6px rgba(5, 150, 105, 0.24) !important;
     }
-    /* Crisp White Device Thumbnail Frame */
     .almasa-carousel-slide > div:last-child {
       width: 76px !important;
       height: 76px !important;
@@ -2029,32 +2144,63 @@
       }
     }
 
-    /* 4. Tactile 3D Emerald & Royal-Blue Booking Buttons */
+    /* 5. Tactile 3D Emerald Green Primary Action Buttons across ALL tabs & modals */
     .almasa-btn-3d-green,
     #bookingForm button[type="submit"],
+    #wizardNextBtn,
     .beta-book-pkg-btn,
-    #betaSendGiftWaBtn {
+    #betaSendGiftWaBtn,
+    #betaGoogleMapsReviewLink,
+    #openDeviceTimelineBtn,
+    #gateLoginSubmitBtn {
       background: linear-gradient(180deg, #16a34a 0%, #059669 100%) !important;
       color: #ffffff !important;
       border: 1px solid rgba(255, 255, 255, 0.24) !important;
-      box-shadow: 0 4px 0 #047857, 0 8px 18px rgba(5, 150, 105, 0.26), inset 0 1px 0 rgba(255, 255, 255, 0.32) !important;
+      box-shadow: 0 4px 0 #047857, 0 8px 18px rgba(5, 150, 105, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.32) !important;
       transition: transform 0.12s ease, box-shadow 0.12s ease !important;
     }
     .almasa-btn-3d-green:active,
     #bookingForm button[type="submit"]:active,
+    #wizardNextBtn:active,
     .beta-book-pkg-btn:active,
-    #betaSendGiftWaBtn:active {
+    #betaSendGiftWaBtn:active,
+    #betaGoogleMapsReviewLink:active,
+    #openDeviceTimelineBtn:active,
+    #gateLoginSubmitBtn:active {
       transform: translateY(2px) !important;
-      box-shadow: 0 2px 0 #047857, 0 4px 10px rgba(5, 150, 105, 0.22) !important;
+      box-shadow: 0 2px 0 #047857, 0 4px 10px rgba(5, 150, 105, 0.20) !important;
+    }
+    #openDeviceTimelineBtn svg,
+    #openDeviceTimelineBtn i {
+      color: #ffffff !important;
     }
 
-    /* Soft Welcome Strip on Home matching the seamless light royal-blue theme */
+    /* Soft Welcome Strip on Home & Staff/Admin matching the seamless light royal-blue theme */
     .almasa-home-hero-welcome,
     #patientWelcomeBar {
-      background: rgba(255, 255, 255, 0.78) !important;
+      background: rgba(255, 255, 255, 0.88) !important;
       border: 1px solid rgba(30, 58, 138, 0.12) !important;
-      box-shadow: 0 4px 12px rgba(30, 58, 138, 0.05) !important;
+      box-shadow: 0 4px 14px rgba(30, 58, 138, 0.06) !important;
       color: #1e3a8a !important;
+    }
+
+    /* 6. Global Soft Frosted Card & Mobile Bottom Nav Harmony across ALL tabs */
+    main .bg-white.rounded-3xl,
+    main .bg-white.rounded-2xl,
+    #patientAuthGate .bg-white.rounded-3xl,
+    #staffPortalAuthGate .bg-white.rounded-3xl {
+      background: rgba(255, 255, 255, 0.95) !important;
+      border-color: rgba(30, 58, 138, 0.11) !important;
+      box-shadow: 0 8px 24px rgba(30, 58, 138, 0.06) !important;
+    }
+    /* Crisp Royal-Blue Bottom Navigation Bar on Mobile */
+    .almasa-mobile-bottom-nav,
+    #almasaMobileBottomNav {
+      background: rgba(244, 248, 255, 0.94) !important;
+      backdrop-filter: blur(18px) !important;
+      -webkit-backdrop-filter: blur(18px) !important;
+      border-top: 1px solid rgba(30, 58, 138, 0.10) !important;
+      box-shadow: 0 -6px 24px rgba(30, 58, 138, 0.07) !important;
     }
   </style>
 </head>
@@ -2711,7 +2857,7 @@
       </div>
 
       <div class="almasa-home-inner space-y-6 mt-5">
-        <!-- SECTION 1: اختر خدمتك (Beta 7 — Ultra-Clean 2x2 Executive Grid + Bottom WhatsApp CTA) -->
+        <!-- SECTION 1: اختر خدمتك (Beta 8 — Ultra-Clean 2x2 Executive Grid + Bottom WhatsApp CTA) -->
         <div class="px-4 space-y-3.5">
           <div class="flex items-center justify-between">
             <h3 class="text-base sm:text-lg font-black text-[#1e3a8a]">اختر خدمتك</h3>
@@ -3584,7 +3730,7 @@
 
     <!-- TAB: PATIENT PREVIOUS BOOKINGS -->
     <section id="tab-mybookings" class="tab-pane hidden space-y-3.5">
-      <!-- Beta 7: Quick Rate Your Visit Card inside My Bookings -->
+      <!-- Beta 8: Quick Rate Your Visit Card inside My Bookings -->
       <div class="rounded-2xl bg-white/95 border border-amber-200/90 shadow-sm p-3.5 flex items-center justify-between gap-3">
         <div class="flex items-center gap-2.5 min-w-0">
           <div class="w-9 h-9 rounded-xl bg-amber-50 text-amber-500 border border-amber-200 flex items-center justify-center shrink-0">
@@ -3603,33 +3749,33 @@
       <!-- Top: Navy Loyalty Summary Card (auto-populated) -->
       <div id="myRewardsSummaryCard" class="hidden"></div>
 
-      <!-- v344: BookLnk-style Digital Membership, Progress Bar & Referral Card -->
-      <div id="almasaLoyaltyProCard" class="hidden bg-gradient-to-br from-[#0a1a33] via-[#16305a] to-[#1f9fd9] text-white rounded-3xl p-4 sm:p-5 shadow-lg space-y-3.5 relative overflow-hidden">
+      <!-- Beta 8: Unified Frosted Light Royal-Blue Digital Membership & Referral Card -->
+      <div id="almasaLoyaltyProCard" class="hidden bg-gradient-to-br from-white via-[#f3f8ff] to-[#e1eeff] text-[#1e3a8a] border border-[#1e3a8a]/15 rounded-3xl p-4 sm:p-5 shadow-[0_10px_28px_rgba(30,58,138,0.08)] space-y-3.5 relative overflow-hidden">
         <div class="flex items-center justify-between gap-2">
-          <div class="flex items-center gap-2">
-            <span class="w-8 h-8 rounded-xl bg-white/15 border border-white/25 flex items-center justify-center">
-              <i data-lucide="sparkles" class="w-4 h-4 text-sky-200"></i>
+          <div class="flex items-center gap-2.5">
+            <span class="w-9 h-9 rounded-2xl bg-[#dbeafe] border border-[#1e3a8a]/15 flex items-center justify-center shrink-0">
+              <i data-lucide="sparkles" class="w-4 h-4 text-[#1e3a8a]"></i>
             </span>
             <div>
-              <p class="text-[11px] font-bold text-sky-200">كارت عضوية الماسة الرقمي</p>
-              <h3 id="loyaltyProName" class="text-sm sm:text-base font-extrabold text-white leading-tight">عميل الماسة</h3>
+              <p class="text-[11px] font-bold text-slate-500">كارت عضوية الماسة الرقمي</p>
+              <h3 id="loyaltyProName" class="text-sm sm:text-base font-black text-[#1e3a8a] leading-tight">عميل الماسة</h3>
             </div>
           </div>
-          <span id="loyaltyProPointsBig" class="text-2xl sm:text-3xl font-extrabold tracking-tight tabular-nums text-white">0 <span class="text-xs font-bold text-sky-200">نقطة</span></span>
+          <span id="loyaltyProPointsBig" class="text-2xl sm:text-3xl font-black tracking-tight tabular-nums text-[#1e3a8a]">0 <span class="text-xs font-bold text-slate-500">نقطة</span></span>
         </div>
         <div class="space-y-1.5">
-          <div class="w-full h-2.5 rounded-full bg-white/20 overflow-hidden">
-            <div id="loyaltyProProgressBar" class="h-full rounded-full bg-gradient-to-l from-emerald-300 via-sky-200 to-white transition-all duration-500" style="width: 15%"></div>
+          <div class="w-full h-2.5 rounded-full bg-[#dbeafe] overflow-hidden border border-[#1e3a8a]/10">
+            <div id="loyaltyProProgressBar" class="h-full rounded-full bg-gradient-to-l from-emerald-500 via-sky-500 to-[#1e3a8a] transition-all duration-500" style="width: 15%"></div>
           </div>
-          <p id="loyaltyProProgressText" class="text-xs font-bold text-sky-100">احجز فحصك القادم لجمع نقاط المكافآت</p>
+          <p id="loyaltyProProgressText" class="text-xs font-bold text-slate-600">احجز فحصك القادم لجمع نقاط المكافآت</p>
         </div>
-        <div class="grid grid-cols-2 gap-2 pt-1">
-          <button type="button" id="loyaltyProShareRefBtn" class="py-2.5 px-3 rounded-2xl bg-white text-brand-900 hover:bg-sky-50 text-xs font-extrabold transition flex items-center justify-center gap-1.5 shadow-sm">
-            <i data-lucide="share-2" class="w-4 h-4 text-brand-700"></i>
+        <div class="grid grid-cols-2 gap-2.5 pt-1">
+          <button type="button" id="loyaltyProShareRefBtn" class="py-2.5 px-3 rounded-2xl bg-white text-[#1e3a8a] hover:bg-[#eff6ff] border border-[#1e3a8a]/15 text-xs font-extrabold transition flex items-center justify-center gap-1.5 shadow-sm">
+            <i data-lucide="share-2" class="w-4 h-4 text-[#1d4ed8]"></i>
             <span id="loyaltyProRefLabel">كود الإحالة</span>
           </button>
-          <button type="button" id="loyaltyProQrCardBtn" class="py-2.5 px-3 rounded-2xl bg-slate-950/60 hover:bg-slate-950/80 border border-white/20 text-white text-xs font-extrabold transition flex items-center justify-center gap-1.5">
-            <i data-lucide="qr-code" class="w-4 h-4 text-sky-300"></i>
+          <button type="button" id="loyaltyProQrCardBtn" class="almasa-btn-3d-green py-2.5 px-3 rounded-2xl text-white text-xs font-extrabold transition flex items-center justify-center gap-1.5">
+            <i data-lucide="qr-code" class="w-4 h-4 text-white"></i>
             <span>حفظ كارت QR</span>
           </button>
         </div>
@@ -3999,19 +4145,19 @@
         </button>
       </div>
 
-            <!-- v395_beta: Daily Device Timeline Launch Bar -->
-      <div class="bg-gradient-to-l from-brand-800 via-brand-700 to-sky-700 rounded-2xl p-2.5 sm:px-4 shadow-sm flex flex-wrap items-center justify-between gap-2 text-white">
+            <!-- Beta 8: Unified Soft Light Royal-Blue Daily Device Timeline Launch Bar -->
+      <div class="bg-gradient-to-l from-[#e5f0ff] via-[#f2f7ff] to-white border border-[#1e3a8a]/15 rounded-2xl p-2.5 sm:px-4 shadow-sm flex flex-wrap items-center justify-between gap-2 text-[#1e3a8a]">
         <div class="flex items-center gap-2 min-w-0">
-          <div class="w-8 h-8 rounded-xl bg-white/15 flex items-center justify-center shrink-0">
-            <i data-lucide="columns-3" class="w-4 h-4 text-white"></i>
+          <div class="w-8 h-8 rounded-xl bg-[#dbeafe] border border-[#1e3a8a]/15 flex items-center justify-center shrink-0">
+            <i data-lucide="columns-3" class="w-4 h-4 text-[#1e3a8a]"></i>
           </div>
           <div class="min-w-0">
-            <p class="text-xs sm:text-sm font-extrabold leading-tight">جدول الأجهزة اليومي (التايم لاين) + قفل فترات الصيانة</p>
-            <p id="betaTimelineQuickSummary" class="text-[10.5px] text-sky-100 font-semibold truncate">عرض مواعيد الرنين والمقطعية والسونار والإيكو جنباً إلى جنب</p>
+            <p class="text-xs sm:text-sm font-black leading-tight text-[#1e3a8a]">جدول الأجهزة اليومي (التايم لاين) + قفل فترات الصيانة</p>
+            <p id="betaTimelineQuickSummary" class="text-[10.5px] text-slate-500 font-semibold truncate">عرض مواعيد الرنين والمقطعية والسونار والإيكو جنباً إلى جنب</p>
           </div>
         </div>
-        <button type="button" id="openDeviceTimelineBtn" class="px-3.5 py-2 rounded-xl bg-white hover:bg-sky-50 text-brand-900 font-extrabold text-xs shadow-sm flex items-center gap-1.5 transition shrink-0">
-          <i data-lucide="calendar-range" class="w-4 h-4 text-brand-700"></i>
+        <button type="button" id="openDeviceTimelineBtn" class="almasa-btn-3d-green px-3.5 py-2 rounded-xl text-white font-extrabold text-xs flex items-center gap-1.5 transition shrink-0">
+          <i data-lucide="calendar-range" class="w-4 h-4 text-white"></i>
           <span>فتح جدول الأجهزة 📅</span>
         </button>
       </div>
@@ -10635,43 +10781,43 @@
               const dispName = escapeHtml(String(autoPatient.name || 'عميلنا العزيز').trim());
               summaryCard.classList.remove('hidden');
               summaryCard.innerHTML = `
-                <div class="bg-gradient-to-br from-brand-900 via-brand-800 to-brand-700 text-white rounded-3xl p-4 sm:p-5 shadow-md space-y-3.5">
+                <div class="bg-gradient-to-br from-white via-[#f5f9ff] to-[#e4f0ff] text-[#1e3a8a] border border-[#1e3a8a]/15 rounded-3xl p-4 sm:p-5 shadow-[0_10px_28px_rgba(30,58,138,0.08)] space-y-3.5">
                   <div class="flex items-center justify-between gap-2">
                     <div class="flex items-center gap-2 min-w-0">
-                      <div class="w-8 h-8 rounded-xl bg-white/15 border border-white/20 text-amber-300 flex items-center justify-center shrink-0">
+                      <div class="w-9 h-9 rounded-2xl bg-amber-50 border border-amber-200 text-amber-600 flex items-center justify-center shrink-0">
                         <i data-lucide="gift" class="w-4 h-4"></i>
                       </div>
-                      <h2 class="font-extrabold text-white text-sm sm:text-base whitespace-nowrap">برنامج المكافآت</h2>
+                      <h2 class="font-black text-[#1e3a8a] text-sm sm:text-base whitespace-nowrap">برنامج المكافآت</h2>
                     </div>
                     <div class="flex items-center gap-1.5 shrink-0">
-                      <button type="button" onclick="window.__almasaOpenPatientQr && window.__almasaOpenPatientQr()" class="px-2.5 py-1 rounded-xl bg-white/15 hover:bg-white/25 text-emerald-200 border border-white/20 text-[11px] font-extrabold whitespace-nowrap transition flex items-center gap-1">
-                        <i data-lucide="qr-code" class="w-3.5 h-3.5"></i> QR
+                      <button type="button" onclick="window.__almasaOpenPatientQr && window.__almasaOpenPatientQr()" class="px-2.5 py-1.5 rounded-xl bg-white hover:bg-[#eff6ff] text-[#1e3a8a] border border-[#1e3a8a]/15 text-[11px] font-extrabold whitespace-nowrap transition flex items-center gap-1 shadow-xs">
+                        <i data-lucide="qr-code" class="w-3.5 h-3.5 text-emerald-600"></i> QR
                       </button>
-                      <button type="button" onclick="window.__almasaLogoutRewards && window.__almasaLogoutRewards()" class="px-2.5 py-1 rounded-xl bg-rose-500/20 hover:bg-rose-500/35 text-rose-100 border border-rose-300/30 text-[11px] font-extrabold whitespace-nowrap transition flex items-center gap-1">
+                      <button type="button" onclick="window.__almasaLogoutRewards && window.__almasaLogoutRewards()" class="px-2.5 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-[11px] font-extrabold whitespace-nowrap transition flex items-center gap-1">
                         <i data-lucide="log-out" class="w-3.5 h-3.5"></i> خروج
                       </button>
                     </div>
                   </div>
-                  <div class="flex items-center justify-between gap-2 flex-wrap pt-0.5 border-t border-white/10">
-                    <h3 class="font-extrabold text-base sm:text-lg leading-tight truncate">${dispName}</h3>
-                    <span class="px-2.5 py-1 rounded-xl bg-white/15 text-amber-200 text-[11px] font-extrabold border border-white/20 shrink-0">شريحة 3% نقاط</span>
+                  <div class="flex items-center justify-between gap-2 flex-wrap pt-1.5 border-t border-[#1e3a8a]/10">
+                    <h3 class="font-black text-[#1e3a8a] text-base sm:text-lg leading-tight truncate">${dispName}</h3>
+                    <span class="px-2.5 py-1 rounded-xl bg-[#dbeafe] text-[#1e3a8a] text-[11px] font-extrabold border border-[#1e3a8a]/15 shrink-0">شريحة 3% نقاط</span>
                   </div>
                   <div class="grid grid-cols-3 gap-2 text-center">
-                    <div class="rounded-2xl bg-white/10 border border-white/15 p-2.5">
-                      <p class="text-[11px] font-semibold text-sky-100">عدد الزيارات</p>
-                      <p class="text-xl font-extrabold text-white mt-0.5">0</p>
+                    <div class="rounded-2xl bg-white/90 border border-[#1e3a8a]/12 p-2.5 shadow-xs">
+                      <p class="text-[11px] font-bold text-slate-500">عدد الزيارات</p>
+                      <p class="text-xl font-black text-[#1e3a8a] mt-0.5">0</p>
                     </div>
-                    <div class="rounded-2xl bg-white/10 border border-white/15 p-2.5">
-                      <p class="text-[11px] font-semibold text-sky-100">نسبة البونص</p>
-                      <p class="text-xl font-extrabold text-emerald-200 mt-0.5">3%</p>
+                    <div class="rounded-2xl bg-white/90 border border-[#1e3a8a]/12 p-2.5 shadow-xs">
+                      <p class="text-[11px] font-bold text-slate-500">نسبة البونص</p>
+                      <p class="text-xl font-black text-emerald-600 mt-0.5">3%</p>
                     </div>
-                    <div class="rounded-2xl bg-white/10 border border-white/15 p-2.5">
-                      <p class="text-[11px] font-semibold text-sky-100">إجمالي النقاط</p>
-                      <p class="text-xl font-extrabold text-amber-200 mt-0.5">0</p>
+                    <div class="rounded-2xl bg-white/90 border border-[#1e3a8a]/12 p-2.5 shadow-xs">
+                      <p class="text-[11px] font-bold text-slate-500">إجمالي النقاط</p>
+                      <p class="text-xl font-black text-amber-600 mt-0.5">0</p>
                     </div>
                   </div>
-                  <p class="text-[11px] text-sky-100/90 text-center bg-white/5 rounded-xl py-1.5 px-2.5 border border-white/10">
-                    اكسب <strong>3% نقاط</strong> حتى 5 زيارات وترتفع تلقائياً إلى <strong>5%</strong> • كل نقطة = 1 ج.م خصم
+                  <p class="text-[11px] text-slate-600 font-semibold text-center bg-white/80 rounded-xl py-1.5 px-2.5 border border-[#1e3a8a]/10">
+                    اكسب <strong class="text-[#1e3a8a]">3% نقاط</strong> حتى 5 زيارات وترتفع تلقائياً إلى <strong class="text-[#1e3a8a]">5%</strong> • كل نقطة = 1 ج.م خصم
                   </p>
                 </div>`;
             } else {
@@ -10730,58 +10876,58 @@
         if (summaryCard) {
           summaryCard.classList.remove('hidden');
           summaryCard.innerHTML = `
-            <div class="bg-gradient-to-br from-brand-900 via-brand-800 to-brand-700 text-white rounded-3xl p-4 sm:p-5 shadow-md space-y-3.5">
+            <div class="bg-gradient-to-br from-white via-[#f5f9ff] to-[#e4f0ff] text-[#1e3a8a] border border-[#1e3a8a]/15 rounded-3xl p-4 sm:p-5 shadow-[0_10px_28px_rgba(30,58,138,0.08)] space-y-3.5">
               <div class="flex items-center justify-between gap-2">
                 <div class="flex items-center gap-2 min-w-0">
-                  <div class="w-8 h-8 rounded-xl bg-white/15 border border-white/20 text-amber-300 flex items-center justify-center shrink-0">
+                  <div class="w-9 h-9 rounded-2xl bg-amber-50 border border-amber-200 text-amber-600 flex items-center justify-center shrink-0">
                     <i data-lucide="gift" class="w-4 h-4"></i>
                   </div>
-                  <h2 class="font-extrabold text-white text-sm sm:text-base whitespace-nowrap">برنامج المكافآت</h2>
+                  <h2 class="font-black text-[#1e3a8a] text-sm sm:text-base whitespace-nowrap">برنامج المكافآت</h2>
                 </div>
                 <div class="flex items-center gap-1.5 shrink-0">
-                  <button type="button" id="openMyQrCardBtnCard" onclick="window.__almasaOpenPatientQr && window.__almasaOpenPatientQr()" class="px-2.5 py-1 rounded-xl bg-white/15 hover:bg-white/25 text-emerald-200 border border-white/20 text-[11px] font-extrabold whitespace-nowrap transition flex items-center gap-1" title="كارت QR الخاص بي">
-                    <i data-lucide="qr-code" class="w-3.5 h-3.5"></i> QR
+                  <button type="button" id="openMyQrCardBtnCard" onclick="window.__almasaOpenPatientQr && window.__almasaOpenPatientQr()" class="px-2.5 py-1.5 rounded-xl bg-white hover:bg-[#eff6ff] text-[#1e3a8a] border border-[#1e3a8a]/15 text-[11px] font-extrabold whitespace-nowrap transition flex items-center gap-1 shadow-xs" title="كارت QR الخاص بي">
+                    <i data-lucide="qr-code" class="w-3.5 h-3.5 text-emerald-600"></i> QR
                   </button>
-                  <button type="button" onclick="window.__almasaLogoutRewards && window.__almasaLogoutRewards()" class="px-2.5 py-1 rounded-xl bg-rose-500/20 hover:bg-rose-500/35 text-rose-100 border border-rose-300/30 text-[11px] font-extrabold whitespace-nowrap transition flex items-center gap-1">
+                  <button type="button" onclick="window.__almasaLogoutRewards && window.__almasaLogoutRewards()" class="px-2.5 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-[11px] font-extrabold whitespace-nowrap transition flex items-center gap-1">
                     <i data-lucide="log-out" class="w-3.5 h-3.5"></i> خروج
                   </button>
                 </div>
               </div>
 
-              <div class="flex items-center justify-between gap-2 flex-wrap pt-1.5 border-t border-white/10">
+              <div class="flex items-center justify-between gap-2 flex-wrap pt-1.5 border-t border-[#1e3a8a]/10">
                 <div class="flex items-center gap-2 flex-wrap min-w-0">
-                  <h3 class="font-extrabold text-base sm:text-lg leading-tight truncate">${escapeHtml(displayMemberName)}</h3>
+                  <h3 class="font-black text-[#1e3a8a] text-base sm:text-lg leading-tight truncate">${escapeHtml(displayMemberName)}</h3>
                   <span class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold border ${tierInfo.cls}">${tierInfo.label}</span>
                 </div>
-                <span class="px-2.5 py-1 rounded-xl bg-white/15 text-amber-200 text-[11px] font-extrabold border border-white/20 shrink-0">
+                <span class="px-2.5 py-1 rounded-xl bg-[#dbeafe] text-[#1e3a8a] text-[11px] font-extrabold border border-[#1e3a8a]/15 shrink-0">
                   شريحة ${bonusRate}% نقاط
                 </span>
               </div>
 
               <div class="grid grid-cols-3 gap-2">
-                <div class="rounded-2xl bg-white/10 border border-white/15 p-3 text-center">
-                  <p class="text-[11px] font-semibold text-sky-100">عدد الزيارات</p>
-                  <p class="text-xl font-extrabold text-white mt-0.5">${activeCount}</p>
+                <div class="rounded-2xl bg-white/90 border border-[#1e3a8a]/12 p-3 text-center shadow-xs">
+                  <p class="text-[11px] font-bold text-slate-500">عدد الزيارات</p>
+                  <p class="text-xl font-black text-[#1e3a8a] mt-0.5">${activeCount}</p>
                 </div>
-                <div class="rounded-2xl bg-white/10 border border-white/15 p-3 text-center">
-                  <p class="text-[11px] font-semibold text-sky-100">نسبة البونص</p>
-                  <p class="text-xl font-extrabold text-emerald-200 mt-0.5">${bonusRate}%</p>
+                <div class="rounded-2xl bg-white/90 border border-[#1e3a8a]/12 p-3 text-center shadow-xs">
+                  <p class="text-[11px] font-bold text-slate-500">نسبة البونص</p>
+                  <p class="text-xl font-black text-emerald-600 mt-0.5">${bonusRate}%</p>
                 </div>
-                <div class="rounded-2xl bg-white/10 border border-white/15 p-3 text-center">
-                  <p class="text-[11px] font-semibold text-sky-100">إجمالي النقاط</p>
-                  <p class="text-xl font-extrabold text-amber-200 mt-0.5">${totalPoints}</p>
+                <div class="rounded-2xl bg-white/90 border border-[#1e3a8a]/12 p-3 text-center shadow-xs">
+                  <p class="text-[11px] font-bold text-slate-500">إجمالي النقاط</p>
+                  <p class="text-xl font-black text-amber-600 mt-0.5">${totalPoints}</p>
                 </div>
               </div>
 
               <div class="space-y-1.5">
-                <div class="flex items-center justify-between text-[11px] text-sky-100 font-semibold">
+                <div class="flex items-center justify-between text-[11px] text-slate-600 font-bold">
                   <span>${remainingForVipRate > 0 ? `باقي ${remainingForVipRate} زيارات للوصول إلى شريحة 5%` : 'مبروك! وصلت لأعلى شريحة مكافآت (5%)'}</span>
-                  <span>يعادل ${totalPoints} ج.م خصم</span>
+                  <span class="text-emerald-700 font-extrabold">يعادل ${totalPoints} ج.م خصم</span>
                 </div>
-                <div class="w-full h-2 rounded-full bg-white/15 overflow-hidden">
-                  <div class="h-full rounded-full bg-amber-300 transition-all" style="width:${progressPct}%"></div>
+                <div class="w-full h-2.5 rounded-full bg-[#dbeafe] overflow-hidden border border-[#1e3a8a]/10">
+                  <div class="h-full rounded-full bg-gradient-to-l from-amber-400 to-amber-500 transition-all" style="width:${progressPct}%"></div>
                 </div>
-                <p class="text-[10.5px] text-sky-100/85 text-center pt-0.5">
+                <p class="text-[10.5px] text-slate-500 font-semibold text-center pt-0.5">
                   3% نقاط حتى 5 زيارات وترتفع تلقائياً إلى 5% • كل نقطة = 1 ج.م خصم
                 </p>
               </div>
@@ -21418,7 +21564,7 @@
   <!-- v360: Dedicated Booking Notifications Sheet (strictly booking alerts — zero rewards) -->
   <div id="almasaBookingNotifModal" class="fixed inset-0 z-[95] hidden items-end sm:items-center justify-center bg-slate-900/55 backdrop-blur-xs p-0 sm:p-4" dir="rtl">
     <div class="bg-white w-full max-w-md rounded-t-3xl sm:rounded-3xl shadow-2xl border border-slate-200 overflow-hidden max-h-[84vh] flex flex-col">
-      <div class="px-5 py-4 bg-gradient-to-l from-[#0a1a33] to-[#16305a] text-white flex items-center justify-between gap-2 shrink-0">
+      <div class="px-5 py-4 bg-gradient-to-l from-[#dbeafe] via-[#e9f2ff] to-[#f5f9ff] text-[#1e3a8a] border-b border-[#1e3a8a]/10 flex items-center justify-between gap-2 shrink-0">
         <div class="flex items-center gap-2.5">
           <div class="w-9 h-9 rounded-xl bg-white/15 border border-white/20 flex items-center justify-center">
             <svg class="w-6 h-6" viewBox="0 0 40 40" fill="none"><path d="M7.5 14.5C5.2 17.3 4.8 21.1 6.2 24.4M32.5 14.5C34.8 17.3 35.2 21.1 33.8 24.4" stroke="#fde047" stroke-width="2.2" stroke-linecap="round"/><circle cx="20" cy="7.5" r="2.6" fill="url(#almasaBellGoldGrad)"/><path d="M20 9.2C14.2 9.2 10.6 13.4 10.6 19.3V23.8L8.4 27.1C7.9 27.9 8.5 29 9.5 29H30.5C31.5 29 32.1 27.9 31.6 27.1L29.4 23.8V19.3C29.4 13.4 25.8 9.2 20 9.2Z" fill="url(#almasaBellGoldGrad)" stroke="rgba(255,255,255,0.45)" stroke-width="0.9"/><path d="M16.6 29.8C17.2 32 18.5 33.2 20 33.2C21.5 33.2 22.8 32 23.4 29.8H16.6Z" fill="url(#almasaBellGoldGrad)"/></svg>
@@ -23553,26 +23699,26 @@
        ========================================================================= -->
 
   <!-- Floating Dismissible Beta Badge -->
-  <div id="almasaBetaFloatingBadge" dir="rtl" class="fixed bottom-[82px] sm:bottom-4 left-3 z-[65] flex items-center gap-1.5 bg-brand-900/95 text-white text-[11px] font-extrabold px-3 py-1.5 rounded-full shadow-lg border border-sky-400/50 backdrop-blur-sm">
-    <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-    <span>نسخة تجريبية Beta 7</span>
-    <button type="button" onclick="document.getElementById('almasaBetaFloatingBadge').remove()" class="mr-1 text-sky-200 hover:text-white leading-none" aria-label="إخفاء">✕</button>
+  <div id="almasaBetaFloatingBadge" dir="rtl" class="fixed bottom-[82px] sm:bottom-4 left-3 z-[65] flex items-center gap-1.5 bg-white/92 text-[#1e3a8a] text-[11px] font-extrabold px-3 py-1.5 rounded-full shadow-[0_6px_18px_rgba(30,58,138,0.12)] border border-[#1e3a8a]/20 backdrop-blur-md">
+    <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+    <span>نسخة تجريبية Beta 8</span>
+    <button type="button" onclick="document.getElementById('almasaBetaFloatingBadge').remove()" class="mr-1 text-slate-400 hover:text-[#1e3a8a] leading-none" aria-label="إخفاء">✕</button>
   </div>
 
   <!-- FEATURE 1: Smart 5-Star Rating & Google Maps Funnel Modal -->
   <div id="almasaRatingModal" class="fixed inset-0 z-[88] hidden items-center justify-center bg-slate-900/65 backdrop-blur-[2px] p-3 sm:p-4" dir="rtl" role="dialog" aria-modal="true">
     <div class="bg-white w-full max-w-md rounded-3xl shadow-2xl border border-slate-200 overflow-hidden max-h-[92vh] flex flex-col">
-      <div class="bg-gradient-to-l from-brand-900 via-brand-700 to-sky-700 text-white px-5 py-4 flex items-center justify-between">
+      <div class="bg-gradient-to-l from-[#dbeafe] via-[#e9f2ff] to-[#f5f9ff] text-[#1e3a8a] border-b border-[#1e3a8a]/10 px-5 py-4 flex items-center justify-between">
         <div class="flex items-center gap-2.5">
-          <div class="w-9 h-9 rounded-2xl bg-white/15 flex items-center justify-center">
-            <i data-lucide="star" class="w-5 h-5 text-amber-300"></i>
+          <div class="w-9 h-9 rounded-2xl bg-white border border-amber-200 flex items-center justify-center shadow-xs">
+            <i data-lucide="star" class="w-5 h-5 text-amber-500"></i>
           </div>
           <div>
-            <h3 class="font-extrabold text-sm sm:text-base leading-tight">قيّم تجربتك في مركز الماسة</h3>
-            <p class="text-[11px] text-sky-100 font-semibold">رأيك يهمنا لتطوير خدماتنا دائماً</p>
+            <h3 class="font-black text-sm sm:text-base leading-tight text-[#1e3a8a]">قيّم تجربتك في مركز الماسة</h3>
+            <p class="text-[11px] text-slate-500 font-semibold">رأيك يهمنا لتطوير خدماتنا دائماً</p>
           </div>
         </div>
-        <button type="button" id="closeRatingModalBtn" class="w-8 h-8 rounded-xl bg-white/15 hover:bg-white/25 flex items-center justify-center text-white font-bold transition">✕</button>
+        <button type="button" id="closeRatingModalBtn" class="w-8 h-8 rounded-xl bg-white hover:bg-slate-50 border border-[#1e3a8a]/15 flex items-center justify-center text-[#1e3a8a] font-bold transition">✕</button>
       </div>
 
       <div class="p-5 space-y-4 overflow-y-auto">
@@ -23632,41 +23778,41 @@
   <!-- FEATURE 5: Radiology Checkup Packages & Family Gift Vouchers Modal -->
   <div id="almasaPackagesModal" class="fixed inset-0 z-[88] hidden items-center justify-center bg-slate-900/65 backdrop-blur-[2px] p-3 sm:p-4" dir="rtl" role="dialog" aria-modal="true">
     <div class="bg-white w-full max-w-lg rounded-3xl shadow-2xl border border-slate-200 overflow-hidden max-h-[92vh] flex flex-col">
-      <div class="bg-gradient-to-l from-brand-900 via-brand-700 to-sky-600 text-white px-5 py-4 flex items-center justify-between">
+      <div class="bg-gradient-to-l from-[#dbeafe] via-[#e9f2ff] to-[#f5f9ff] text-[#1e3a8a] border-b border-[#1e3a8a]/10 px-5 py-4 flex items-center justify-between">
         <div class="flex items-center gap-2.5">
-          <div class="w-9 h-9 rounded-2xl bg-white/15 flex items-center justify-center">
-            <i data-lucide="sparkles" class="w-5 h-5 text-sky-200"></i>
+          <div class="w-9 h-9 rounded-2xl bg-white border border-[#1e3a8a]/15 flex items-center justify-center shadow-xs">
+            <i data-lucide="sparkles" class="w-5 h-5 text-[#1e3a8a]"></i>
           </div>
           <div>
-            <h3 class="font-extrabold text-sm sm:text-base leading-tight">باقات الاطمئنان والقسائم العائلية</h3>
-            <p class="text-[11px] text-sky-100 font-semibold">فحوصات مجمّعة بأفضل قيمة أو اهدي قسيمة اطمئنان لأهلك</p>
+            <h3 class="font-black text-sm sm:text-base leading-tight text-[#1e3a8a]">باقات الاطمئنان والقسائم العائلية</h3>
+            <p class="text-[11px] text-slate-500 font-semibold">فحوصات مجمّعة بأفضل قيمة أو اهدي قسيمة اطمئنان لأهلك</p>
           </div>
         </div>
-        <button type="button" id="closePackagesModalBtn" class="w-8 h-8 rounded-xl bg-white/15 hover:bg-white/25 flex items-center justify-center text-white font-bold transition">✕</button>
+        <button type="button" id="closePackagesModalBtn" class="w-8 h-8 rounded-xl bg-white hover:bg-slate-50 border border-[#1e3a8a]/15 flex items-center justify-center text-[#1e3a8a] font-bold transition">✕</button>
       </div>
 
       <div class="p-4 sm:p-5 space-y-4 overflow-y-auto">
-        <!-- Glossy Royal-Blue Family Gift Voucher Card -->
-        <div class="rounded-3xl bg-gradient-to-br from-[#0f296b] via-[#1d4ed8] to-[#0284c7] text-white p-4 sm:p-5 shadow-lg relative overflow-hidden space-y-3">
+        <!-- Frosted Soft Royal-Blue Family Gift Voucher Card -->
+        <div class="rounded-3xl bg-gradient-to-br from-[#dbeafe] via-[#eef5ff] to-white text-[#1e3a8a] border border-[#1e3a8a]/15 p-4 sm:p-5 shadow-[0_8px_22px_rgba(30,58,138,0.08)] relative overflow-hidden space-y-3">
           <div class="flex items-start justify-between gap-2">
             <div>
-              <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-white/15 text-[10.5px] font-extrabold text-sky-100">🎁 قسيمة هدية عائلية</span>
-              <h4 class="text-base sm:text-lg font-black mt-1">قسيمة اطمئنان — مركز الماسة</h4>
-              <p class="text-[11px] text-sky-100 font-semibold">صالحة لأي فحص أشعة (سونار، إيكو، رنين، مقطعية)</p>
+              <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-white border border-[#1e3a8a]/15 text-[10.5px] font-extrabold text-[#1e3a8a]">🎁 قسيمة هدية عائلية</span>
+              <h4 class="text-base sm:text-lg font-black mt-1 text-[#1e3a8a]">قسيمة اطمئنان — مركز الماسة</h4>
+              <p class="text-[11px] text-slate-600 font-semibold">صالحة لأي فحص أشعة (سونار، إيكو، رنين، مقطعية)</p>
             </div>
-            <div class="text-left shrink-0">
-              <span id="betaGiftAmountDisplay" class="text-2xl font-black tracking-tight">500</span>
-              <span class="text-xs font-bold block text-sky-100">ج.م</span>
+            <div class="text-left shrink-0 bg-white/90 border border-[#1e3a8a]/12 rounded-2xl px-3 py-1.5 shadow-xs">
+              <span id="betaGiftAmountDisplay" class="text-2xl font-black tracking-tight text-[#1e3a8a]">500</span>
+              <span class="text-xs font-bold block text-slate-500">ج.م</span>
             </div>
           </div>
           <div class="flex items-center gap-1.5 flex-wrap">
-            <button type="button" data-gift-val="500" class="beta-gift-val-btn px-3 py-1 rounded-xl bg-white text-brand-900 text-xs font-extrabold transition">500 ج.م</button>
-            <button type="button" data-gift-val="1000" class="beta-gift-val-btn px-3 py-1 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs font-bold transition">1000 ج.م</button>
-            <button type="button" data-gift-val="1500" class="beta-gift-val-btn px-3 py-1 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs font-bold transition">1500 ج.م</button>
+            <button type="button" data-gift-val="500" class="beta-gift-val-btn px-3 py-1 rounded-xl bg-[#1e3a8a] text-white text-xs font-extrabold transition">500 ج.م</button>
+            <button type="button" data-gift-val="1000" class="beta-gift-val-btn px-3 py-1 rounded-xl bg-white hover:bg-[#eff6ff] border border-[#1e3a8a]/15 text-[#1e3a8a] text-xs font-bold transition">1000 ج.م</button>
+            <button type="button" data-gift-val="1500" class="beta-gift-val-btn px-3 py-1 rounded-xl bg-white hover:bg-[#eff6ff] border border-[#1e3a8a]/15 text-[#1e3a8a] text-xs font-bold transition">1500 ج.م</button>
           </div>
           <div class="flex items-center gap-2">
-            <input type="text" id="betaGiftRecipientInput" placeholder="اسم الشخص المُهدى إليه (مثال: والدتي)" class="flex-1 rounded-xl bg-white/95 text-slate-900 placeholder:text-slate-400 px-3 py-2 text-xs font-bold focus:outline-none">
-            <button type="button" id="betaSendGiftWaBtn" class="px-3.5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white text-xs font-extrabold shadow-sm transition whitespace-nowrap">
+            <input type="text" id="betaGiftRecipientInput" placeholder="اسم الشخص المُهدى إليه (مثال: والدتي)" class="flex-1 rounded-xl bg-white border border-[#1e3a8a]/15 text-slate-900 placeholder:text-slate-400 px-3 py-2 text-xs font-bold focus:outline-none focus:ring-2 focus:ring-[#1e3a8a]/25">
+            <button type="button" id="betaSendGiftWaBtn" class="almasa-btn-3d-green px-3.5 py-2 rounded-xl text-white text-xs font-extrabold transition whitespace-nowrap">
               أهديها واتساب 🎁
             </button>
           </div>
@@ -23723,21 +23869,21 @@
   <div id="almasaTimelineModal" class="fixed inset-0 z-[88] hidden items-center justify-center bg-slate-900/70 backdrop-blur-[2px] p-2 sm:p-4" dir="rtl" role="dialog" aria-modal="true">
     <div class="bg-white w-full max-w-5xl rounded-3xl shadow-2xl border border-slate-200 overflow-hidden max-h-[94vh] flex flex-col">
       <!-- Header -->
-      <div class="bg-gradient-to-l from-brand-900 via-brand-700 to-sky-700 text-white px-4 sm:px-5 py-3.5 flex flex-wrap items-center justify-between gap-2">
+      <div class="bg-gradient-to-l from-[#dbeafe] via-[#e9f2ff] to-[#f5f9ff] text-[#1e3a8a] border-b border-[#1e3a8a]/10 px-4 sm:px-5 py-3.5 flex flex-wrap items-center justify-between gap-2">
         <div class="flex items-center gap-2.5">
-          <div class="w-9 h-9 rounded-xl bg-white/15 flex items-center justify-center shrink-0">
-            <i data-lucide="calendar-range" class="w-5 h-5"></i>
+          <div class="w-9 h-9 rounded-xl bg-white border border-[#1e3a8a]/15 flex items-center justify-center shrink-0 shadow-xs">
+            <i data-lucide="calendar-range" class="w-5 h-5 text-[#1e3a8a]"></i>
           </div>
           <div>
-            <h3 class="font-extrabold text-sm sm:text-base leading-tight">جدول الأجهزة اليومي — مركز الماسة للأشعة</h3>
-            <p class="text-[11px] text-sky-100 font-semibold">متابعة مواعيد الأجهزة الأربعة + قفل فترات الصيانة والتعقيم</p>
+            <h3 class="font-black text-sm sm:text-base leading-tight text-[#1e3a8a]">جدول الأجهزة اليومي — مركز الماسة للأشعة</h3>
+            <p class="text-[11px] text-slate-500 font-semibold">متابعة مواعيد الأجهزة الأربعة + قفل فترات الصيانة والتعقيم</p>
           </div>
         </div>
         <div class="flex items-center gap-2">
-          <button type="button" id="betaTimelinePrevDay" class="px-2.5 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 text-xs font-bold transition">السابق</button>
-          <input type="date" id="betaTimelineDateInput" class="rounded-xl bg-white text-slate-900 px-2.5 py-1.5 text-xs font-extrabold border-0 focus:outline-none">
-          <button type="button" id="betaTimelineNextDay" class="px-2.5 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 text-xs font-bold transition">التالي</button>
-          <button type="button" id="closeTimelineModalBtn" class="w-8 h-8 rounded-xl bg-white/15 hover:bg-white/25 flex items-center justify-center text-white font-bold transition">✕</button>
+          <button type="button" id="betaTimelinePrevDay" class="px-2.5 py-1.5 rounded-xl bg-white hover:bg-[#eff6ff] border border-[#1e3a8a]/15 text-[#1e3a8a] text-xs font-bold transition">السابق</button>
+          <input type="date" id="betaTimelineDateInput" class="rounded-xl bg-white text-[#1e3a8a] px-2.5 py-1.5 text-xs font-extrabold border border-[#1e3a8a]/15 focus:outline-none">
+          <button type="button" id="betaTimelineNextDay" class="px-2.5 py-1.5 rounded-xl bg-white hover:bg-[#eff6ff] border border-[#1e3a8a]/15 text-[#1e3a8a] text-xs font-bold transition">التالي</button>
+          <button type="button" id="closeTimelineModalBtn" class="w-8 h-8 rounded-xl bg-white hover:bg-slate-50 border border-[#1e3a8a]/15 flex items-center justify-center text-[#1e3a8a] font-bold transition">✕</button>
         </div>
       </div>
 
@@ -24141,7 +24287,7 @@
         // Header row
         htmlGrid += `<div class="bg-slate-100 p-2.5 text-center text-[11px] font-extrabold text-slate-600 border-b border-l border-slate-200">الساعة</div>`;
         TL_COLS.forEach(c => {
-          htmlGrid += `<div class="bg-brand-900 text-white p-2.5 text-center text-xs font-extrabold border-b border-l border-brand-800">${escHtml(c.label)}</div>`;
+          htmlGrid += `<div class="bg-[#e6f0ff] text-[#1e3a8a] p-2.5 text-center text-xs font-black border-b border-l border-[#1e3a8a]/15">${escHtml(c.label)}</div>`;
         });
 
         // Hour rows

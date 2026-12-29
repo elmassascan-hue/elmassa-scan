@@ -1441,6 +1441,84 @@
       }
     </style>
 
+
+    <style id="almasa-v357-3d-and-uniform-tabs">
+      /* Uniform exact width & height for all 5 فحوصات مركز الماسة buttons */
+      #homeModalityCatTabs .almasa-cat-tab {
+        width: 100% !important;
+        height: 46px !important;
+        min-height: 46px !important;
+        padding: 6px 8px !important;
+        border-radius: 14px !important;
+        display: flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        text-align: center !important;
+        white-space: normal !important;
+        line-height: 1.2 !important;
+        font-size: 11.5px !important;
+      }
+      @media (min-width: 640px) {
+        #homeModalityCatTabs .almasa-cat-tab {
+          height: 44px !important;
+          min-height: 44px !important;
+          font-size: 12px !important;
+        }
+      }
+
+      /* 3D Floating Transparent Radiology Devices inside Modality Cards, Splash & Carousel */
+      .almasa-mod-card img,
+      .almasa-splash-dev-img img,
+      .almasa-carousel-slide img {
+        filter: drop-shadow(0 9px 11px rgba(10, 26, 51, 0.24)) contrast(1.06) saturate(1.12);
+        transition: transform 0.28s cubic-bezier(.22,.8,.36,1), filter 0.28s ease;
+      }
+      .almasa-mod-card:hover img {
+        transform: translateY(-4px) scale(1.07);
+        filter: drop-shadow(0 14px 16px rgba(10, 26, 51, 0.30)) contrast(1.08) saturate(1.15);
+      }
+      .almasa-mod-card > div:first-child,
+      .almasa-splash-dev-img {
+        background: radial-gradient(circle at 50% 62%, rgba(31, 159, 217, 0.20) 0%, rgba(226, 240, 253, 0.55) 62%, rgba(248, 251, 255, 0.9) 100%) !important;
+        border: 1px solid rgba(186, 230, 253, 0.75) !important;
+        box-shadow: inset 0 -6px 14px rgba(15, 35, 66, 0.05), 0 4px 12px rgba(15, 35, 66, 0.06);
+      }
+
+      /* 3D Popping Laziz & Zomba Mascots */
+      .almasa-3d-mascot-stage {
+        width: 56px;
+        height: 56px;
+        border-radius: 18px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        position: relative;
+        overflow: visible;
+      }
+      .almasa-3d-stage-brand {
+        background: radial-gradient(circle at 50% 60%, rgba(31, 159, 217, 0.28) 0%, rgba(219, 234, 254, 0.7) 68%, rgba(248, 250, 252, 0.9) 100%);
+        border: 1px solid rgba(147, 197, 253, 0.65);
+      }
+      .almasa-3d-stage-teal {
+        background: radial-gradient(circle at 50% 60%, rgba(20, 184, 166, 0.28) 0%, rgba(204, 251, 241, 0.7) 68%, rgba(240, 253, 250, 0.9) 100%);
+        border: 1px solid rgba(94, 234, 212, 0.65);
+      }
+      .almasa-3d-mascot-img {
+        width: 58px;
+        height: 58px;
+        object-fit: contain;
+        transform: translateY(-3px) scale(1.08);
+        filter: drop-shadow(0 8px 10px rgba(10, 26, 51, 0.28)) contrast(1.06) saturate(1.12);
+        animation: almasaMascotFloat3D 3.2s ease-in-out infinite;
+      }
+      .almasa-3d-mascot-card:hover .almasa-3d-mascot-img {
+        transform: translateY(-6px) scale(1.14);
+      }
+      @keyframes almasaMascotFloat3D {
+        0%, 100% { transform: translateY(-2px) scale(1.06); }
+        50%      { transform: translateY(-6px) scale(1.09); }
+      }
+    </style>
 </head>
 <body class="font-cairo antialiased min-h-screen">
   <!-- v353: Native App Fullscreen Splash Screen with Scrolling Radiology Devices Showcase -->
@@ -1943,23 +2021,75 @@
         </div>
       </div>
 
-      <!-- Floating Auto-Sliding Promo Carousel -->
+      <!-- v358: 6-Slide Auto-Sliding Promo Carousel (4 Exam Groups + Rx Upload + Rewards, Transparent 3D Devices) -->
       <div class="almasa-carousel-wrap">
         <div id="almasaHomeCarousel" class="almasa-carousel-track" dir="ltr">
-          <!-- Slide 1: Open MRI -->
-          <div class="almasa-carousel-slide" dir="rtl" data-home-go-modality="رنين مفتوح" style="background:linear-gradient(135deg,#0f2342 0%,#1d4e89 60%,#1f9fd9 100%);">
+          <!-- Slide 1: الرنين المغناطيسي المفتوح -->
+          <div class="almasa-carousel-slide" dir="rtl" data-home-go-modality="رنين مفتوح" style="background:linear-gradient(135deg,#0a1a33 0%,#1d4e89 60%,#1f9fd9 100%);">
             <div class="flex-1 min-w-0 text-white space-y-1.5">
               <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-white/15 border border-white/25 text-[10px] font-extrabold text-sky-100">أحدث التقنيات</span>
               <h3 class="text-lg sm:text-xl font-extrabold leading-snug">الرنين المغناطيسي المفتوح</h3>
               <p class="text-[11.5px] sm:text-xs text-sky-100/95 leading-relaxed">راحة تامة بدون قلق الأماكن المغلقة ودقة تشخيصية عالية.</p>
               <span class="inline-flex items-center gap-1 text-[11px] font-extrabold text-white bg-white/20 px-3 py-1 rounded-full mt-1">احجز الآن <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i></span>
             </div>
-            <div class="w-24 h-24 sm:w-28 sm:h-28 rounded-2xl bg-white/95 p-2 flex items-center justify-center shrink-0 shadow-lg">
-              <img src="./assets/img_04_485539c547fe.webp" alt="رنين مفتوح" class="w-full h-full object-contain">
+            <div class="w-24 h-24 sm:w-28 sm:h-28 rounded-2xl bg-white/15 backdrop-blur-sm border border-white/25 p-2 flex items-center justify-center shrink-0 shadow-lg">
+              <img src="./assets/img_04_485539c547fe.webp" alt="الرنين المغناطيسي المفتوح" class="w-full h-full object-contain">
             </div>
           </div>
 
-          <!-- Slide 2: Rx Upload -->
+          <!-- Slide 2: الرنين المغناطيسي المغلق — قريباً -->
+          <div class="almasa-carousel-slide" dir="rtl" style="background:linear-gradient(135deg,#0f172a 0%,#1e293b 55%,#334155 100%);cursor:default;">
+            <div class="flex-1 min-w-0 text-white space-y-1.5">
+              <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-amber-400/20 border border-amber-300/40 text-[10px] font-extrabold text-amber-200">قريباً • COMING SOON</span>
+              <h3 class="text-lg sm:text-xl font-extrabold leading-snug">الرنين المغناطيسي المغلق</h3>
+              <p class="text-[11.5px] sm:text-xs text-slate-200/95 leading-relaxed">قريباً بأحدث تقنيات التصوير عالي المجال في مركز الماسة للأشعة.</p>
+              <span class="inline-flex items-center gap-1 text-[11px] font-extrabold text-amber-100 bg-white/12 border border-white/20 px-3 py-1 rounded-full mt-1">انتظرونا قريباً</span>
+            </div>
+            <div class="w-24 h-24 sm:w-28 sm:h-28 rounded-2xl bg-white/12 backdrop-blur-sm border border-white/20 p-2 flex items-center justify-center shrink-0 shadow-lg">
+              <img src="./assets/img_05_9148cba249d4.webp" alt="الرنين المغناطيسي المغلق قريباً" class="w-full h-full object-contain">
+            </div>
+          </div>
+
+          <!-- Slide 2: المقطعية والعادية -->
+          <div class="almasa-carousel-slide" dir="rtl" data-home-go-modality="أشعة مقطعية" style="background:linear-gradient(135deg,#16305a 0%,#1e3a8a 60%,#2563eb 100%);">
+            <div class="flex-1 min-w-0 text-white space-y-1.5">
+              <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-white/15 border border-white/25 text-[10px] font-extrabold text-sky-100">تشخيص فائق الدقة</span>
+              <h3 class="text-lg sm:text-xl font-extrabold leading-snug">المقطعية والعادية</h3>
+              <p class="text-[11.5px] sm:text-xs text-sky-100/95 leading-relaxed">أجهزة CT و X-Ray ديجيتال سريعة وتقارير معتمدة من نخبة الاستشاريين.</p>
+              <span class="inline-flex items-center gap-1 text-[11px] font-extrabold text-white bg-white/20 px-3 py-1 rounded-full mt-1">اختر الفحص <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i></span>
+            </div>
+            <div class="w-24 h-24 sm:w-28 sm:h-28 rounded-2xl bg-white/15 backdrop-blur-sm border border-white/25 p-2 flex items-center justify-center shrink-0 shadow-lg">
+              <img src="./assets/img_06_4ede1231148d.webp" alt="المقطعية والعادية" class="w-full h-full object-contain">
+            </div>
+          </div>
+
+          <!-- Slide 3: السونار والدوبلر والإيكو -->
+          <div class="almasa-carousel-slide" dir="rtl" data-home-go-modality="سونار ودوبلر" style="background:linear-gradient(135deg,#0c4a6e 0%,#0369a1 60%,#0ea5e9 100%);">
+            <div class="flex-1 min-w-0 text-white space-y-1.5">
+              <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-white/15 border border-white/25 text-[10px] font-extrabold text-sky-100">موجات صوتية وقلب</span>
+              <h3 class="text-lg sm:text-xl font-extrabold leading-snug">السونار والدوبلر والإيكو</h3>
+              <p class="text-[11.5px] sm:text-xs text-sky-100/95 leading-relaxed">سونار بطن وحوض، دوبلر ملون على الأوعية، وموجات صوتية على القلب.</p>
+              <span class="inline-flex items-center gap-1 text-[11px] font-extrabold text-white bg-white/20 px-3 py-1 rounded-full mt-1">احجز الآن <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i></span>
+            </div>
+            <div class="w-24 h-24 sm:w-28 sm:h-28 rounded-2xl bg-white/15 backdrop-blur-sm border border-white/25 p-2 flex items-center justify-center shrink-0 shadow-lg">
+              <img src="./assets/img_08_95c95374a4ce.webp" alt="السونار والدوبلر والإيكو" class="w-full h-full object-contain">
+            </div>
+          </div>
+
+          <!-- Slide 4: رسم المخ والأعصاب والعضلات -->
+          <div class="almasa-carousel-slide" dir="rtl" data-home-go-modality="رسم مخ" style="background:linear-gradient(135deg,#1e1b4b 0%,#3730a3 60%,#4f46e5 100%);">
+            <div class="flex-1 min-w-0 text-white space-y-1.5">
+              <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-white/15 border border-white/25 text-[10px] font-extrabold text-indigo-100">تخطيط المخ والأعصاب</span>
+              <h3 class="text-lg sm:text-xl font-extrabold leading-snug">رسم المخ والأعصاب والعضلات</h3>
+              <p class="text-[11.5px] sm:text-xs text-indigo-100/95 leading-relaxed">فحوصات EEG و NCS / EMG بدقة عالية تحت إشراف استشاريي المخ والأعصاب.</p>
+              <span class="inline-flex items-center gap-1 text-[11px] font-extrabold text-white bg-white/20 px-3 py-1 rounded-full mt-1">احجز الفحص <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i></span>
+            </div>
+            <div class="w-24 h-24 sm:w-28 sm:h-28 rounded-2xl bg-white/15 backdrop-blur-sm border border-white/25 p-2 flex items-center justify-center shrink-0 shadow-lg">
+              <img src="./assets/img_09_dfe935a1adf9.webp" alt="رسم المخ والأعصاب والعضلات" class="w-full h-full object-contain">
+            </div>
+          </div>
+
+          <!-- Slide 5: احجز بصورة الروشتة -->
           <div class="almasa-carousel-slide" dir="rtl" data-home-go-modality="غير متأكد / روشتة" style="background:linear-gradient(135deg,#0d4a47 0%,#0f766e 60%,#14b8a6 100%);">
             <div class="flex-1 min-w-0 text-white space-y-1.5">
               <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-white/15 border border-white/25 text-[10px] font-extrabold text-teal-100">خدمة سريعة</span>
@@ -1967,47 +2097,36 @@
               <p class="text-[11.5px] sm:text-xs text-teal-50/95 leading-relaxed">مش متأكد من اسم الفحص؟ صوّر الروشتة وفريقنا هيحددلك كل التفاصيل.</p>
               <span class="inline-flex items-center gap-1 text-[11px] font-extrabold text-white bg-white/20 px-3 py-1 rounded-full mt-1">ارفع الروشتة <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i></span>
             </div>
-            <div class="w-24 h-24 sm:w-28 sm:h-28 rounded-2xl bg-white/95 p-2 flex items-center justify-center shrink-0 shadow-lg">
-              <img src="./assets/img_11_54efa8bba172.webp" alt="روشتة" class="w-full h-full object-contain">
+            <div class="w-24 h-24 sm:w-28 sm:h-28 rounded-2xl bg-white/15 backdrop-blur-sm border border-white/25 p-2 flex items-center justify-center shrink-0 shadow-lg">
+              <img src="./assets/img_11_54efa8bba172.webp" alt="احجز بصورة الروشتة" class="w-full h-full object-contain">
             </div>
           </div>
 
-          <!-- Slide 3: CT & Doppler -->
-          <div class="almasa-carousel-slide" dir="rtl" data-home-go-modality="أشعة مقطعية" style="background:linear-gradient(135deg,#16305a 0%,#1e3a8a 60%,#2563eb 100%);">
+          <!-- Slide 6: برنامج مكافآت الماسة -->
+          <div class="almasa-carousel-slide" dir="rtl" data-home-action="rewards" style="background:linear-gradient(135deg,#78350f 0%,#b45309 60%,#f59e0b 100%);">
             <div class="flex-1 min-w-0 text-white space-y-1.5">
-              <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-white/15 border border-white/25 text-[10px] font-extrabold text-sky-100">تشخيص فوري</span>
-              <h3 class="text-lg sm:text-xl font-extrabold leading-snug">الأشعة المقطعية والدوبلر</h3>
-              <p class="text-[11.5px] sm:text-xs text-sky-100/95 leading-relaxed">أجهزة عالية الدقة وتقارير معتمدة من نخبة استشاريي الأشعة.</p>
-              <span class="inline-flex items-center gap-1 text-[11px] font-extrabold text-white bg-white/20 px-3 py-1 rounded-full mt-1">اختر الفحص <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i></span>
+              <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-white/15 border border-white/25 text-[10px] font-extrabold text-amber-100">برنامج الولاء</span>
+              <h3 class="text-lg sm:text-xl font-extrabold leading-snug">برنامج مكافآت الماسة</h3>
+              <p class="text-[11.5px] sm:text-xs text-amber-50/95 leading-relaxed">اجمع نقاط مع كل زيارة واحصل على خصومات ومزايا حصرية ليك ولعيلتك.</p>
+              <span class="inline-flex items-center gap-1 text-[11px] font-extrabold text-white bg-white/20 px-3 py-1 rounded-full mt-1">شوف نقاطك <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i></span>
             </div>
-            <div class="w-24 h-24 sm:w-28 sm:h-28 rounded-2xl bg-white/95 p-2 flex items-center justify-center shrink-0 shadow-lg">
-              <img src="./assets/img_06_4ede1231148d.webp" alt="أشعة مقطعية" class="w-full h-full object-contain">
-            </div>
-          </div>
-
-          <!-- Slide 4: Rewards -->
-          <div class="almasa-carousel-slide" dir="rtl" data-home-action="rewards" style="background:linear-gradient(135deg,#0a1a33 0%,#16305a 55%,#0284c7 100%);">
-            <div class="flex-1 min-w-0 text-white space-y-1.5">
-              <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-amber-400/20 border border-amber-300/40 text-[10px] font-extrabold text-amber-200">مكافآت الماسة</span>
-              <h3 class="text-lg sm:text-xl font-extrabold leading-snug">برنامج نقاط ومكافآت الماسة</h3>
-              <p class="text-[11.5px] sm:text-xs text-sky-100/95 leading-relaxed">اجمع نقاط مع كل فحص وتابع رصيدك وحجوزاتك من مكان واحد.</p>
-              <span class="inline-flex items-center gap-1 text-[11px] font-extrabold text-white bg-white/20 px-3 py-1 rounded-full mt-1">اعرف نقاطك <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i></span>
-            </div>
-            <div class="w-24 h-24 sm:w-28 sm:h-28 rounded-2xl bg-white/12 border border-white/25 flex items-center justify-center shrink-0 shadow-lg">
-              <i data-lucide="award" class="w-12 h-12 text-amber-300"></i>
+            <div class="w-24 h-24 sm:w-28 sm:h-28 rounded-2xl bg-white/15 backdrop-blur-sm border border-white/25 p-2 flex items-center justify-center shrink-0 shadow-lg text-amber-100">
+              <i data-lucide="gift" class="w-12 h-12 drop-shadow-md"></i>
             </div>
           </div>
         </div>
-        <!-- Carousel Dots -->
-        <div id="almasaCarouselDots" class="flex items-center justify-center gap-1.5 mt-3">
-          <button type="button" data-slide-idx="0" class="w-6 h-1.5 rounded-full bg-brand-700 transition-all"></button>
-          <button type="button" data-slide-idx="1" class="w-2 h-1.5 rounded-full bg-slate-300 transition-all"></button>
-          <button type="button" data-slide-idx="2" class="w-2 h-1.5 rounded-full bg-slate-300 transition-all"></button>
-          <button type="button" data-slide-idx="3" class="w-2 h-1.5 rounded-full bg-slate-300 transition-all"></button>
+        <!-- 6 Carousel Dots -->
+        <div id="almasaCarouselDots" class="flex items-center justify-center gap-1.5 mt-2.5" dir="ltr">
+          <button type="button" data-slide-idx="0" class="w-6 h-1.5 rounded-full bg-brand-700 transition-all" aria-label="1"></button>
+          <button type="button" data-slide-idx="1" class="w-2 h-1.5 rounded-full bg-slate-300 transition-all" aria-label="2"></button>
+          <button type="button" data-slide-idx="2" class="w-2 h-1.5 rounded-full bg-slate-300 transition-all" aria-label="3"></button>
+          <button type="button" data-slide-idx="3" class="w-2 h-1.5 rounded-full bg-slate-300 transition-all" aria-label="4"></button>
+          <button type="button" data-slide-idx="4" class="w-2 h-1.5 rounded-full bg-slate-300 transition-all" aria-label="5"></button>
+          <button type="button" data-slide-idx="5" class="w-2 h-1.5 rounded-full bg-slate-300 transition-all" aria-label="6"></button>
+          <button type="button" data-slide-idx="6" class="w-2 h-1.5 rounded-full bg-slate-300 transition-all" aria-label="7"></button>
         </div>
       </div>
 
-      <!-- Main Body Sections -->
       <div class="almasa-home-inner space-y-6 mt-5">
         <!-- SECTION 1: الخدمات (v348: All 5 cards visible, reordered, no المزيد) -->
         <div class="px-4">
@@ -2063,9 +2182,9 @@
             <h3 class="text-lg font-extrabold text-slate-900">فحوصات مركز الماسة</h3>
           </div>
 
-          <!-- v355: Symmetrical 2-Column Mobile Grid (الكل + 2x2 aligned pairs) / Single-Row Desktop -->
-          <div id="homeModalityCatTabs" class="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2 mb-4">
-            <button type="button" data-home-cat="all" class="almasa-cat-tab active col-span-2 sm:col-span-1">الكل</button>
+          <!-- v357: Strictly Uniform Width & Height Category Buttons (identical size on mobile & desktop) -->
+          <div id="homeModalityCatTabs" class="grid grid-cols-2 sm:grid-cols-5 items-stretch gap-2 mb-4">
+            <button type="button" data-home-cat="all" class="almasa-cat-tab active">الكل</button>
             <button type="button" data-home-cat="mri" class="almasa-cat-tab">الرنين المفتوح والمغلق</button>
             <button type="button" data-home-cat="ct_xray" class="almasa-cat-tab">المقطعية والعادية</button>
             <button type="button" data-home-cat="sonar_echo" class="almasa-cat-tab">السونار والدوبلر والإيكو</button>
@@ -2082,18 +2201,22 @@
             <h3 class="text-lg font-extrabold text-slate-900">مساعدك الذكي في الماسة</h3>
           </div>
           <div class="grid grid-cols-2 gap-3">
-            <button type="button" data-home-action="laziz" class="bg-white border border-slate-200 rounded-2xl p-3.5 text-right shadow-xs hover:border-brand-300 transition flex items-center gap-3">
-              <img src="./assets/img_02_2e09be06b0c8.jpg" alt="لذيذ" class="w-12 h-12 rounded-2xl object-cover border-2 border-brand-100 shrink-0">
-              <div class="min-w-0">
-                <p class="text-sm font-extrabold text-brand-900 truncate">اسأل لذيذ</p>
-                <p class="text-[11px] font-semibold text-slate-500 leading-tight mt-0.5">تحضيرات وأسعار الفحوصات</p>
+            <button type="button" data-home-action="laziz" class="almasa-3d-mascot-card bg-white border border-slate-200 rounded-2xl p-3 text-right shadow-xs hover:border-brand-300 transition flex items-center gap-2.5">
+              <div class="almasa-3d-mascot-stage almasa-3d-stage-brand shrink-0">
+                <img src="./assets/img_02_laziz_3d.webp" alt="لذيذ" class="almasa-3d-mascot-img">
+              </div>
+              <div class="min-w-0 flex-1">
+                <p class="text-[13px] sm:text-sm font-extrabold text-brand-900 leading-tight whitespace-nowrap">اسأل لذيذ</p>
+                <p class="text-[10.5px] sm:text-[11px] font-semibold text-slate-500 leading-tight mt-0.5">تحضيرات وأسعار الفحوصات</p>
               </div>
             </button>
-            <button type="button" data-home-action="zomba" class="bg-white border border-slate-200 rounded-2xl p-3.5 text-right shadow-xs hover:border-teal-300 transition flex items-center gap-3">
-              <img src="./assets/img_03_496d31d5163a.jpg" alt="زومبا" class="w-12 h-12 rounded-2xl object-cover border-2 border-teal-100 shrink-0">
-              <div class="min-w-0">
-                <p class="text-sm font-extrabold text-teal-900 truncate">اسأل زومبا</p>
-                <p class="text-[11px] font-semibold text-slate-500 leading-tight mt-0.5">مساعدك الصوتي السريع</p>
+            <button type="button" data-home-action="zomba" class="almasa-3d-mascot-card bg-white border border-slate-200 rounded-2xl p-3 text-right shadow-xs hover:border-teal-300 transition flex items-center gap-2.5">
+              <div class="almasa-3d-mascot-stage almasa-3d-stage-teal shrink-0">
+                <img src="./assets/img_03_zomba_3d.webp" alt="زومبا" class="almasa-3d-mascot-img">
+              </div>
+              <div class="min-w-0 flex-1">
+                <p class="text-[13px] sm:text-sm font-extrabold text-teal-900 leading-tight whitespace-nowrap">اسأل زومبا</p>
+                <p class="text-[10.5px] sm:text-[11px] font-semibold text-slate-500 leading-tight mt-0.5">مساعدك الصوتي السريع</p>
               </div>
             </button>
           </div>
@@ -19601,7 +19724,7 @@
       const track = document.getElementById('almasaHomeCarousel');
       const dotsWrap = document.getElementById('almasaCarouselDots');
       let currentSlide = 0;
-      const totalSlides = 4;
+      const totalSlides = 7;
 
       function updateDots(idx) {
         if (!dotsWrap) return;

@@ -1563,15 +1563,175 @@
       50% { box-shadow: 0 0 0 5px rgba(248, 113, 113, 0.36), 0 0 22px rgba(239, 68, 68, 0.92); }
     }
   </style>
+
+  <style id="almasa-v370-3d-brand-and-clock">
+    /* Polished Luminous Pearl-Ice Splash Screen */
+    #almasaAppSplash {
+      background: radial-gradient(circle at 50% 18%, #ffffff 0%, #f1f8ff 54%, #e2effd 100%) !important;
+    }
+    .almasa-splash-brand {
+      gap: 16px !important;
+    }
+    .almasa-splash-divider {
+      width: 2px;
+      height: 68px;
+      border-radius: 999px;
+      background: linear-gradient(180deg, rgba(56,189,248,0) 0%, rgba(56,189,248,0.95) 50%, rgba(56,189,248,0) 100%);
+      box-shadow: 0 0 14px rgba(56, 189, 248, 0.75);
+      flex-shrink: 0;
+    }
+
+    /* Razor-Sharp 3D Metallic "موعدي" Wordmark (Splash - Light Background) */
+    .almasa-mawedii-3d-light {
+      position: relative;
+      display: inline-block;
+      font-family: 'Alexandria', 'Cairo', sans-serif;
+      font-weight: 900;
+      font-size: clamp(2.25rem, 6vw, 3.15rem);
+      line-height: 1.2;
+      padding: 0 2px 4px;
+      background: linear-gradient(180deg, #38bdf8 0%, #0f3a6e 38%, #071936 70%, #1d7ec4 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      -webkit-text-stroke: 0.9px rgba(224, 242, 254, 0.85);
+      filter:
+        drop-shadow(0 1px 0 rgba(255, 255, 255, 0.95))
+        drop-shadow(0 2px 0 #1e3a5f)
+        drop-shadow(0 3.5px 0 #0a1f3d)
+        drop-shadow(0 6px 12px rgba(14, 165, 233, 0.34))
+        drop-shadow(0 10px 18px rgba(7, 25, 54, 0.22));
+      letter-spacing: -0.01em;
+    }
+
+    /* Matching Luminous 3D "موعدي" Wordmark (Sticky Dark Navy Header) */
+    .almasa-mawedii-3d-dark {
+      display: inline-block;
+      font-family: 'Alexandria', 'Cairo', sans-serif;
+      font-weight: 900;
+      font-size: 1.38rem;
+      line-height: 1.22;
+      padding-bottom: 0.06em;
+      background: linear-gradient(180deg, #ffffff 0%, #bae6fd 52%, #38bdf8 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      -webkit-text-stroke: 0.35px rgba(255, 255, 255, 0.55);
+      filter:
+        drop-shadow(0 1.5px 0 rgba(7, 25, 54, 0.95))
+        drop-shadow(0 3px 6px rgba(56, 189, 248, 0.42));
+    }
+
+    /* Upgraded Frosted Glass Showcase & Pedestals on Splash */
+    #almasaAppSplash .almasa-splash-marquee-box {
+      background: rgba(255, 255, 255, 0.72) !important;
+      border: 1.5px solid rgba(186, 230, 253, 0.85) !important;
+      box-shadow: 0 18px 42px rgba(12, 45, 87, 0.09), inset 0 1px 0 rgba(255, 255, 255, 0.95) !important;
+    }
+    #almasaAppSplash .almasa-splash-dev-card {
+      background: linear-gradient(180deg, #ffffff 0%, #f5faff 100%) !important;
+      border: 1px solid rgba(186, 230, 253, 0.75) !important;
+      box-shadow: 0 8px 20px rgba(12, 45, 87, 0.07) !important;
+    }
+
+    /* Sharper, Sleeker 7-Segment Digital LED Clock */
+    #headerLiveClock,
+    #homeHeroClockBox,
+    .gate-led-clock-box {
+      background: linear-gradient(180deg, #040d1e 0%, #091d3d 100%) !important;
+      border: 1.5px solid rgba(56, 189, 248, 0.48) !important;
+      border-radius: 12px !important;
+      padding: 5px 10px !important;
+      box-shadow:
+        inset 0 2px 6px rgba(0, 0, 0, 0.72),
+        inset 0 1px 0 rgba(186, 230, 253, 0.16),
+        0 0 14px rgba(14, 165, 233, 0.28) !important;
+    }
+    .gate-led-clock-box .seg-on,
+    #homeHeroClockBox .seg-on,
+    #headerLiveClock .seg-on {
+      fill: #67e8f9 !important;
+      filter: drop-shadow(0 0 3.5px rgba(56, 189, 248, 0.85)) !important;
+    }
+    .gate-led-clock-box .seg-off,
+    #homeHeroClockBox .seg-off,
+    #headerLiveClock .seg-off {
+      fill: rgba(56, 189, 248, 0.11) !important;
+    }
+
+    /* Patient 2-Step Wizard Progress Bar (hide old Step 1 pill for patients only) */
+    body:not(.staff-mode) #wizardProgressBar .grid.grid-cols-3 {
+      grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    }
+    body:not(.staff-mode) #wizardProgressBar [data-wizard-go="1"] {
+      display: none !important;
+    }
+  </style>
+
+  <style id="almasa-v371-3d-gradient-header">
+    /* v371: 3D Beveled Melted Blue-to-Sky-Cyan Top Header Bars (Zero White — Highlights 3D ELMASA Logo on Right) */
+    #almasaHomeStickyBar,
+    .almasa-home-sticky-bar,
+    header.glass-header {
+      background: linear-gradient(
+        270deg,
+        #7dd3fc 0%,
+        #38bdf8 16%,
+        #1e6bb8 42%,
+        #103566 70%,
+        #071936 100%
+      ) !important;
+      border-top: 1px solid rgba(186, 230, 253, 0.45) !important;
+      border-bottom: 1.5px solid rgba(7, 25, 54, 0.72) !important;
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.38),
+        inset 0 -3px 6px rgba(4, 15, 34, 0.42),
+        0 10px 26px rgba(7, 25, 54, 0.32),
+        0 2px 6px rgba(14, 165, 233, 0.22) !important;
+    }
+
+    /* Mobile stop tuning: keep luminous sky-blue tightly behind right logo while left clock/bell sit on deep midnight navy */
+    @media (max-width: 639px) {
+      #almasaHomeStickyBar,
+      .almasa-home-sticky-bar,
+      header.glass-header {
+        background: linear-gradient(
+          270deg,
+          #7dd3fc 0%,
+          #38bdf8 22%,
+          #1d63a8 48%,
+          #0d2c57 74%,
+          #071936 100%
+        ) !important;
+      }
+    }
+
+    /* Crisp 3D pop for ELMASA logo on the luminous sky-blue right zone */
+    #almasaHomeStickyBar #homeHeroLogoTrigger img,
+    header.glass-header #headerLogoTrigger img {
+      filter: drop-shadow(0 3px 6px rgba(7, 25, 54, 0.35)) contrast(1.04) !important;
+    }
+
+    /* Crisp contrast for "مركز الماسة للأشعة" subtitle on the sky-blue/azure zone */
+    #almasaHomeStickyBar #homeHeroLogoTrigger span.text-sky-200,
+    header.glass-header .text-sky-200 {
+      color: #f0f9ff !important;
+      text-shadow: 0 1px 3px rgba(7, 25, 54, 0.65) !important;
+    }
+
+    /* Subtle frosted 3D glass look for desktop nav buttons on the melted blue header */
+    header.glass-header .nav-btn-desktop {
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 3px 10px rgba(7, 25, 54, 0.22);
+    }
+  </style>
 </head>
 <body class="font-cairo antialiased min-h-screen">
   <!-- v353: Native App Fullscreen Splash Screen with Scrolling Radiology Devices Showcase -->
   <div id="almasaAppSplash" role="status" aria-label="جاري تشغيل موعدي | مركز الماسة للأشعة">
     <div class="almasa-splash-brand">
-      <img src="./assets/img_01_2290109cdf0b.png?v=364" alt="مركز الماسة للأشعة" class="h-20 sm:h-24 w-auto object-contain drop-shadow-[0_8px_22px_rgba(12,45,87,0.22)]">
-      <div class="flex flex-col items-start">
-        <span style="font-family:'Alexandria','Cairo',sans-serif;font-weight:800;font-size:2.1rem;line-height:1.25;background:linear-gradient(135deg,#0a1a33 0%,#1f9fd9 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;">موعدي</span>
-        <span class="text-xs sm:text-sm font-extrabold text-brand-700 tracking-wide">مركز الماسة للأشعة</span>
+      <img src="./assets/img_01_2290109cdf0b.png?v=364" alt="مركز الماسة للأشعة" class="h-20 sm:h-28 w-auto object-contain drop-shadow-[0_10px_24px_rgba(10,26,51,0.26)]">
+      <div class="almasa-splash-divider" aria-hidden="true"></div>
+      <div class="flex flex-col items-center sm:items-start">
+        <span class="almasa-mawedii-3d-light" data-text="موعدي">موعدي</span>
+        <span class="text-xs sm:text-sm font-black text-[#12335e] tracking-wide mt-0.5">مركز الماسة للأشعة</span>
       </div>
     </div>
 
@@ -2030,7 +2190,7 @@
             <img src="./assets/img_01_2290109cdf0b.png?v=364" alt="مركز الماسة للأشعة" class="h-9 sm:h-10 w-auto object-contain drop-shadow-[0_0_12px_rgba(56,189,248,0.45)] shrink-0">
             <div class="w-px h-7 rounded-full shrink-0" style="background:linear-gradient(180deg,rgba(125,211,252,0) 0%,rgba(125,211,252,0.85) 50%,rgba(125,211,252,0) 100%);"></div>
             <div class="flex flex-col leading-tight min-w-0">
-              <span style="font-family:'Alexandria','Cairo',sans-serif;font-weight:800;font-size:1.3rem;line-height:1.25;padding-bottom:0.08em;background:linear-gradient(180deg,#ffffff 0%,#bae6fd 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;">موعدي</span>
+              <span class="almasa-mawedii-3d-dark">موعدي</span>
               <span class="text-[10px] font-bold text-sky-200 truncate">مركز الماسة للأشعة</span>
             </div>
           </div>
@@ -2390,13 +2550,13 @@
         </button>
       </div>
 
-      <div id="todayTrackCardWrapper" class="bg-white rounded-2xl border border-slate-200/80 shadow-xs p-1.5 sm:p-2 space-y-1">
+      <div id="todayTrackCardWrapper" class="hidden bg-white rounded-2xl border border-slate-200/80 shadow-xs p-1.5 sm:p-2 space-y-1">
         <button type="button" id="toggleTodayTrackBtn" class="hidden" aria-hidden="true"></button>
         <i data-lucide="chevron-down" id="toggleTodayTrackIcon" class="hidden"></i>
         <div id="todayTrackBody">
           <!-- v303: Symmetrical 2-Column Mobile-First Bar — [لذيذ | اسأل | زومبا] Right | [استعلم عن فحصك + رقم الموبايل] Left -->
           <div class="grid grid-cols-12 gap-1.5 sm:flex sm:items-center sm:justify-between sm:gap-3">
-            <div id="lazizInlineSlot" class="col-span-7 sm:w-auto sm:shrink-0 min-w-0 flex">
+            <div id="lazizInlineSlot" class="hidden" aria-hidden="true">
               <div id="lazizFloatingFab" dir="rtl" role="group" aria-label="اسأل لذيذ أو زومبا — مساعدك الشخصي للحجز والاستفسار" title="اضغط على لذيذ (يمين) أو زومبا (شمال)"
               class="w-full sm:w-auto sm:min-w-[260px] sm:max-w-[310px] h-full flex flex-col items-center justify-center gap-1 px-2 sm:px-4 py-1.5 sm:py-2 rounded-2xl sm:rounded-full bg-gradient-to-l from-[#1B4D3E] via-emerald-700 to-teal-700 text-white shadow-sm border border-emerald-200/80">
               <div class="flex items-center justify-center gap-1.5 sm:gap-2.5 w-full">
@@ -2472,9 +2632,13 @@
         <div id="bookingStep2" class="hidden space-y-4">
           <div class="flex items-center justify-between gap-2 flex-wrap">
             <div class="flex items-center gap-1.5 flex-wrap">
-              <button type="button" data-wizard-go="1" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-white hover:bg-slate-50 border border-slate-300 text-slate-800 text-xs font-extrabold whitespace-nowrap shrink-0 transition shadow-xs">
+              <button type="button" id="step2PatientBackBtn" data-wizard-go="1" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-white hover:bg-slate-50 border border-slate-300 text-slate-800 text-xs font-extrabold whitespace-nowrap shrink-0 transition shadow-xs">
                 <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
                 رجوع
+              </button>
+              <button type="button" id="patientAddDeviceBtn" class="patient-only-nav inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-sky-50 hover:bg-sky-100 border border-sky-200 text-[#0c3b6e] text-xs font-extrabold whitespace-nowrap shrink-0 transition shadow-xs">
+                <i data-lucide="plus-circle" class="w-3.5 h-3.5 text-sky-600"></i>
+                <span>إضافة جهاز آخر</span>
               </button>
               <button type="button" class="cancel-draft-inline-btn inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 active:scale-[0.98] border border-rose-200 text-rose-700 text-xs font-extrabold whitespace-nowrap shrink-0 transition shadow-xs">
                 <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
@@ -2505,7 +2669,16 @@
                 </div>
 
                 <!-- Rx Upload visible for patients only (hidden for staff/admin via CSS) -->
-                <div id="rxUploadContainer" class="space-y-1">
+                          <!-- v370: Collapsible Multi-Device Picker for Patients (e.g. MRI + CT in same visit) -->
+          <div id="patientExtraDeviceDrawer" class="hidden patient-only-nav rounded-2xl bg-sky-50/75 border border-sky-200/90 p-3 space-y-2 shadow-xs">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-extrabold text-[#0c3b6e]">اختر جهاز إضافي لنفس الزيارة:</span>
+              <button type="button" id="closeExtraDeviceDrawerBtn" class="text-[11px] font-extrabold text-slate-500 hover:text-slate-800 px-2 py-0.5 rounded-lg hover:bg-white/70 transition">إغلاق</button>
+            </div>
+            <div id="patientExtraDeviceChips" class="flex flex-wrap gap-1.5"></div>
+          </div>
+
+          <div id="rxUploadContainer" class="space-y-1">
                   <input type="file" id="prescriptionUploadInput" accept="image/*,application/pdf" multiple class="hidden">
                   <input type="file" id="prescriptionCameraInput" accept="image/*" capture="environment" class="hidden">
                   <span id="prescriptionDropLabel" class="hidden"></span>
@@ -2621,12 +2794,12 @@
               </div>
               <p id="suggestedTimeHelpText" class="text-[10px] text-slate-400 truncate">وقت مقترح — المركز هيأكدلك الموعد النهائي</p>
               <!-- v344: BookLnk-style Waitlist Trigger (Patients Only) -->
-              <div id="almasaWaitlistTriggerWrap" class="mt-2 flex items-center justify-between gap-2 px-3 py-2 rounded-2xl bg-amber-50/90 border border-amber-200/90">
+              <div id="almasaWaitlistTriggerWrap" class="hidden mt-2 flex items-center justify-between gap-2 px-3 py-2 rounded-2xl bg-amber-50/90 border border-amber-200/90">
                 <div class="flex items-center gap-2 min-w-0">
                   <span class="w-7 h-7 rounded-xl bg-amber-400/25 text-amber-700 flex items-center justify-center shrink-0">
                     <i data-lucide="bell-ring" class="w-4 h-4"></i>
                   </span>
-                  <p class="text-[11px] sm:text-xs font-bold text-amber-950 leading-snug">ميعادك المفضل محجوز؟ انضم لقائمة الانتظار وهنكلمك أول ما يفضى.</p>
+                  <p class="text-[11px] sm:text-xs font-bold text-amber-950 leading-snug">حجوزات اليوم مقفولة بالكامل — ممكن تنضم لقائمة الانتظار وهنكلمك فوراً لو حد اعتذر أو فضي ميعاد.</p>
                 </div>
                 <button type="button" id="openWaitlistModalBtn" class="px-3 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-[11px] font-extrabold whitespace-nowrap shrink-0 shadow-xs transition">
                   قائمة الانتظار
@@ -6092,6 +6265,13 @@
             updateBookingSummary();
           });
         });
+
+        // v368: Show waitlist banner ONLY when all slots for the selected day are full/closed
+        const __wlWrap = document.getElementById('almasaWaitlistTriggerWrap');
+        if (__wlWrap) {
+          const __hasFreeSlot = !!grid.querySelector('button[data-slot-time]:not([disabled])');
+          __wlWrap.classList.toggle('hidden', __hasFreeSlot);
+        }
       }
 
       function setupQuickDayButtons() {
@@ -7047,17 +7227,21 @@
           }
         });
         const trackWrap = document.getElementById('todayTrackCardWrapper');
-        if (trackWrap) trackWrap.classList.toggle('hidden', merged ? true : currentBookingStep !== 1);
+        if (trackWrap) trackWrap.classList.add('hidden');
         const infoCard = document.getElementById('centerInfoCard');
         if (infoCard) infoCard.classList.toggle('hidden', merged ? true : currentBookingStep !== 1);
 
+        const isTwoStepPatient = !merged;
         const stepTitles = merged
           ? { 2: 'نوع الفحص والميعاد', 3: 'بيانات المريض والتأكيد' }
-          : { 1: 'اختر نوع الفحص', 2: 'الروشتة والميعاد', 3: 'بياناتك والتأكيد' };
+          : { 1: 'اختر نوع الفحص', 2: 'الميعاد والفحص', 3: 'بياناتك والتأكيد' };
         const titleEl = document.getElementById('wizardStepTitle');
-        if (titleEl) titleEl.textContent = stepTitles[currentBookingStep] || (merged ? stepTitles[2] : stepTitles[1]);
+        if (titleEl) titleEl.textContent = stepTitles[currentBookingStep] || stepTitles[2];
         const counterEl = document.getElementById('wizardStepCounter');
-        if (counterEl) counterEl.textContent = merged ? `خطوة ${currentBookingStep === 2 ? 1 : 2} من 2` : `خطوة ${currentBookingStep} من 3`;
+        if (counterEl) {
+          const shownNum = currentBookingStep === 3 ? 2 : 1;
+          counterEl.textContent = `خطوة ${shownNum} من 2`;
+        }
 
         document.querySelectorAll('.wizard-step-tab').forEach(btn => {
           const n = Number(btn.getAttribute('data-wizard-go'));
@@ -19917,17 +20101,27 @@
         }
       }
 
+      function scrollToHomeModalities() {
+        if (typeof window.__almasaGoTab === 'function') window.__almasaGoTab('home');
+        setTimeout(() => {
+          const sec = document.getElementById('homeModalityCardsList');
+          if (sec) {
+            sec.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          }
+        }, 80);
+      }
+      window.__almasaScrollToHomeModalities = scrollToHomeModalities;
+
       function handleHomeAction(act) {
         if (act === 'book') {
-          if (typeof window.__almasaGoTab === 'function') window.__almasaGoTab('book');
-          if (typeof window.__almasaResetBookingToStep1 === 'function') {
-            window.__almasaResetBookingToStep1();
-          }
+          scrollToHomeModalities();
         } else if (act === 'rewards') {
           if (typeof window.__almasaGoTab === 'function') window.__almasaGoTab('mybookings');
         } else if (act === 'track') {
           if (typeof window.__almasaGoTab === 'function') window.__almasaGoTab('book');
           setTimeout(() => {
+            const tw = document.getElementById('todayTrackCardWrapper');
+            if (tw) tw.classList.remove('hidden');
             const inp = document.getElementById('trackBookingInput');
             if (inp) { inp.scrollIntoView({ behavior: 'smooth', block: 'center' }); inp.focus(); }
           }, 160);
@@ -20614,5 +20808,96 @@
     });
   })();
   </script>
+
+  <script id="almasa-v370-two-step-patient-flow">
+  (function () {
+    const PATIENT_DEVICES = [
+      { label: 'رنين مفتوح', short: 'رنين مفتوح' },
+      { label: 'أشعة مقطعية', short: 'أشعة مقطعية' },
+      { label: 'أشعة عادية', short: 'أشعة عادية' },
+      { label: 'سونار ودوبلر', short: 'سونار ودوبلر' },
+      { label: 'إيكو', short: 'إيكو' },
+      { label: 'رسم مخ', short: 'رسم مخ' },
+      { label: 'رسم عصب', short: 'رسم عصب' },
+      { label: 'غير متأكد / روشتة', short: 'حجز بالروشتة' }
+    ];
+
+    function isStaff() {
+      return document.body.classList.contains('staff-mode') || document.body.classList.contains('staff-merged-wizard');
+    }
+
+    function renderExtraDeviceChips() {
+      const box = document.getElementById('patientExtraDeviceChips');
+      if (!box) return;
+      const sel = Array.isArray(window.__almasaSelectedModalities) ? window.__almasaSelectedModalities : [];
+      box.innerHTML = PATIENT_DEVICES.map(d => {
+        const active = sel.includes(d.label);
+        return '<button type="button" data-extra-dev="' + d.label + '" class="px-2.5 py-1.5 rounded-xl text-xs font-extrabold border transition flex items-center gap-1 '
+          + (active
+              ? 'bg-[#0c3b6e] text-white border-[#0c3b6e] shadow-xs'
+              : 'bg-white text-slate-700 border-slate-200 hover:border-sky-400 hover:text-[#0c3b6e]')
+          + '">' + (active ? '✓ ' : '+ ') + d.short + '</button>';
+      }).join('');
+    }
+
+    // Wire "+ إضافة جهاز آخر" button & drawer
+    const addBtn = document.getElementById('patientAddDeviceBtn');
+    const drawer = document.getElementById('patientExtraDeviceDrawer');
+    const closeBtn = document.getElementById('closeExtraDeviceDrawerBtn');
+    const chipsBox = document.getElementById('patientExtraDeviceChips');
+
+    if (addBtn && drawer) {
+      addBtn.addEventListener('click', () => {
+        const willOpen = drawer.classList.contains('hidden');
+        drawer.classList.toggle('hidden', !willOpen);
+        if (willOpen) renderExtraDeviceChips();
+      });
+    }
+    if (closeBtn && drawer) {
+      closeBtn.addEventListener('click', () => drawer.classList.add('hidden'));
+    }
+    if (chipsBox) {
+      chipsBox.addEventListener('click', (e) => {
+        const btn = e.target && e.target.closest ? e.target.closest('button[data-extra-dev]') : null;
+        if (!btn) return;
+        const val = btn.getAttribute('data-extra-dev');
+        const gridBtn = document.querySelector('#modalityGrid button[data-modality="' + val + '"]');
+        if (gridBtn && !gridBtn.disabled) {
+          gridBtn.click();
+          setTimeout(renderExtraDeviceChips, 30);
+        }
+      });
+    }
+
+    // Patient Step 2 "رجوع" returns smoothly to Home -> فحوصات مركز الماسة (instead of old Step 1)
+    const backBtn = document.getElementById('step2PatientBackBtn');
+    if (backBtn) {
+      backBtn.addEventListener('click', (e) => {
+        if (isStaff()) return;
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        if (drawer) drawer.classList.add('hidden');
+        if (typeof window.__almasaScrollToHomeModalities === 'function') {
+          window.__almasaScrollToHomeModalities();
+        } else if (typeof window.__almasaGoTab === 'function') {
+          window.__almasaGoTab('home');
+        }
+      }, true);
+    }
+
+    // Patient nav buttons ("الفحوصات" bottom nav & "حجز جديد" desktop nav) scroll smoothly to Home's فحوصات مركز الماسة
+    document.querySelectorAll('button[data-tab="book"].patient-only-nav').forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        if (isStaff()) return;
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        if (typeof window.__almasaScrollToHomeModalities === 'function') {
+          window.__almasaScrollToHomeModalities();
+        }
+      }, true);
+    });
+  })();
+  </script>
+
 </body>
 </html>

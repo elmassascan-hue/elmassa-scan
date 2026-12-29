@@ -1250,49 +1250,10 @@
       }
 
       /* v347: Sleek Pill Category Buttons */
-      .almasa-cat-tab {
-        position: relative;
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        padding: 8px 14px;
-        border-radius: 999px;
-        font-size: 12.5px;
-        font-weight: 800;
-        color: #334155;
-        background: #ffffff;
-        border: 1.5px solid #e2e8f0;
-        box-shadow: 0 2px 6px rgba(15, 35, 66, 0.05);
-        white-space: nowrap;
-        cursor: pointer;
-        transition: all 0.18s ease;
-      }
-      .almasa-cat-tab:hover {
-        border-color: #1f9fd9;
-        color: #0a1a33;
-        background: #f0f9ff;
-        transform: translateY(-1px);
-      }
       .almasa-cat-tab:active {
         transform: scale(0.97);
       }
-      .almasa-cat-tab.active {
-        color: #ffffff;
-        background: linear-gradient(135deg, #0a1a33 0%, #16305a 58%, #1f9fd9 100%);
-        border-color: transparent;
-        box-shadow: 0 6px 16px rgba(22, 48, 90, 0.28);
-      }
       @media (max-width: 639px) {
-        #homeModalityCatTabs .almasa-cat-tab {
-          width: 100%;
-          padding: 9px 8px;
-          font-size: 11.5px;
-          border-radius: 14px;
-          text-align: center;
-          white-space: nowrap;
-          overflow: hidden;
-          text-overflow: ellipsis;
-        }
         #almasaHomeStickyBar {
           padding-left: 12px !important;
           padding-right: 12px !important;
@@ -1443,29 +1404,6 @@
 
 
     <style id="almasa-v357-3d-and-uniform-tabs">
-      /* Uniform exact width & height for all 5 فحوصات مركز الماسة buttons */
-      #homeModalityCatTabs .almasa-cat-tab {
-        width: 100% !important;
-        height: 46px !important;
-        min-height: 46px !important;
-        padding: 6px 8px !important;
-        border-radius: 14px !important;
-        display: flex !important;
-        align-items: center !important;
-        justify-content: center !important;
-        text-align: center !important;
-        white-space: normal !important;
-        line-height: 1.2 !important;
-        font-size: 11.5px !important;
-      }
-      @media (min-width: 640px) {
-        #homeModalityCatTabs .almasa-cat-tab {
-          height: 44px !important;
-          min-height: 44px !important;
-          font-size: 12px !important;
-        }
-      }
-
       /* 3D Floating Transparent Radiology Devices inside Modality Cards, Splash & Carousel */
       .almasa-mod-card img,
       .almasa-splash-dev-img img,
@@ -1519,6 +1457,112 @@
         50%      { transform: translateY(-6px) scale(1.09); }
       }
     </style>
+
+  <style id="almasa-v365-bell-3d-css">
+    .almasa-bell-3d-btn {
+      position: relative;
+      background: linear-gradient(145deg, rgba(255,255,255,0.16), rgba(255,255,255,0.06));
+      border: 1.5px solid rgba(250, 204, 21, 0.42);
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.28), inset 0 1px 1px rgba(255, 255, 255, 0.25);
+      color: #fde047;
+    }
+    .almasa-bell-3d-btn:hover {
+      transform: translateY(-1px) scale(1.04);
+    }
+    .almasa-bell-3d-svg {
+      filter: drop-shadow(0 3px 5px rgba(0, 0, 0, 0.38));
+    }
+    .almasa-bell-body-group {
+      transform-origin: 20px 8px;
+    }
+    .almasa-bell-fill {
+      fill: url(#almasaBellGoldGrad);
+    }
+
+    /* Idle state: sleek 3D golden bell with subtle soft wave */
+    .almasa-bell-3d-btn.bell-state-idle {
+      border-color: rgba(250, 204, 21, 0.45);
+      color: #fde047;
+      box-shadow: 0 4px 14px rgba(250, 204, 21, 0.16), inset 0 1px 1px rgba(255, 255, 255, 0.25);
+    }
+    .almasa-bell-3d-btn.bell-state-idle .almasa-bell-wave {
+      opacity: 0.45;
+    }
+
+    /* Pending / New Booking: Vibrant Yellow/Amber Glow + Ringing */
+    .almasa-bell-3d-btn.bell-state-pending {
+      background: radial-gradient(circle at 35% 30%, rgba(254, 240, 138, 0.32), rgba(234, 179, 8, 0.22));
+      border-color: #facc15;
+      color: #fef08a;
+      box-shadow: 0 0 0 3px rgba(250, 204, 21, 0.22), 0 0 18px rgba(250, 204, 21, 0.65), inset 0 1px 2px rgba(255, 255, 255, 0.4);
+      animation: almasaBellPulseYellow 1.8s ease-in-out infinite;
+    }
+    .almasa-bell-3d-btn.bell-state-pending .almasa-bell-fill {
+      fill: url(#almasaBellGoldGrad);
+    }
+
+    /* Confirmed / Accepted: Vibrant Emerald Green Glow + Ringing */
+    .almasa-bell-3d-btn.bell-state-confirmed {
+      background: radial-gradient(circle at 35% 30%, rgba(167, 243, 208, 0.34), rgba(16, 185, 129, 0.26));
+      border-color: #34d399;
+      color: #a7f3d0;
+      box-shadow: 0 0 0 3px rgba(52, 211, 153, 0.24), 0 0 18px rgba(16, 185, 129, 0.7), inset 0 1px 2px rgba(255, 255, 255, 0.4);
+      animation: almasaBellPulseGreen 1.8s ease-in-out infinite;
+    }
+    .almasa-bell-3d-btn.bell-state-confirmed .almasa-bell-fill {
+      fill: url(#almasaBellGreenGrad);
+    }
+
+    /* Rejected / Cancelled: Vibrant Red Glow + Ringing */
+    .almasa-bell-3d-btn.bell-state-rejected {
+      background: radial-gradient(circle at 35% 30%, rgba(254, 202, 202, 0.34), rgba(239, 68, 68, 0.28));
+      border-color: #f87171;
+      color: #fecaca;
+      box-shadow: 0 0 0 3px rgba(248, 113, 113, 0.25), 0 0 18px rgba(239, 68, 68, 0.72), inset 0 1px 2px rgba(255, 255, 255, 0.4);
+      animation: almasaBellPulseRed 1.8s ease-in-out infinite;
+    }
+    .almasa-bell-3d-btn.bell-state-rejected .almasa-bell-fill {
+      fill: url(#almasaBellRedGrad);
+    }
+
+    /* Ringing swing + sound waves on active states */
+    .almasa-bell-3d-btn.bell-state-pending .almasa-bell-body-group,
+    .almasa-bell-3d-btn.bell-state-confirmed .almasa-bell-body-group,
+    .almasa-bell-3d-btn.bell-state-rejected .almasa-bell-body-group {
+      animation: almasaBellSwing 1.8s ease-in-out infinite;
+    }
+    .almasa-bell-3d-btn.bell-state-pending .almasa-bell-wave,
+    .almasa-bell-3d-btn.bell-state-confirmed .almasa-bell-wave,
+    .almasa-bell-3d-btn.bell-state-rejected .almasa-bell-wave {
+      animation: almasaBellWavePulse 1.8s ease-in-out infinite;
+    }
+
+    @keyframes almasaBellSwing {
+      0%, 55%, 100% { transform: rotate(0deg); }
+      8% { transform: rotate(15deg); }
+      16% { transform: rotate(-13deg); }
+      24% { transform: rotate(10deg); }
+      32% { transform: rotate(-7deg); }
+      40% { transform: rotate(4deg); }
+      48% { transform: rotate(0deg); }
+    }
+    @keyframes almasaBellWavePulse {
+      0%, 55%, 100% { opacity: 0.35; }
+      15%, 35% { opacity: 1; }
+    }
+    @keyframes almasaBellPulseYellow {
+      0%, 100% { box-shadow: 0 0 0 2px rgba(250, 204, 21, 0.22), 0 0 14px rgba(250, 204, 21, 0.55); }
+      50% { box-shadow: 0 0 0 5px rgba(250, 204, 21, 0.32), 0 0 22px rgba(250, 204, 21, 0.85); }
+    }
+    @keyframes almasaBellPulseGreen {
+      0%, 100% { box-shadow: 0 0 0 2px rgba(52, 211, 153, 0.24), 0 0 14px rgba(16, 185, 129, 0.6); }
+      50% { box-shadow: 0 0 0 5px rgba(52, 211, 153, 0.34), 0 0 22px rgba(16, 185, 129, 0.9); }
+    }
+    @keyframes almasaBellPulseRed {
+      0%, 100% { box-shadow: 0 0 0 2px rgba(248, 113, 113, 0.25), 0 0 14px rgba(239, 68, 68, 0.6); }
+      50% { box-shadow: 0 0 0 5px rgba(248, 113, 113, 0.36), 0 0 22px rgba(239, 68, 68, 0.92); }
+    }
+  </style>
 </head>
 <body class="font-cairo antialiased min-h-screen">
   <!-- v353: Native App Fullscreen Splash Screen with Scrolling Radiology Devices Showcase -->
@@ -1994,9 +2038,47 @@
             <div id="homeHeroClockBox" dir="ltr" class="gate-led-clock-box inline-flex items-center text-white select-none shrink-0" title="توقيت القاهرة الحالي">
               <span id="homeHeroClockText" class="seg-clock-wrap">--:--</span>
             </div>
-            <button type="button" id="homeBellBtn" class="relative w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-white/12 hover:bg-white/20 border border-white/20 flex items-center justify-center text-white transition shrink-0" title="إشعارات الحجز">
-              <i data-lucide="bell" class="w-5 h-5"></i>
-              <span id="homeBellDot" class="hidden absolute top-2 right-2 w-2.5 h-2.5 rounded-full bg-sky-400 ring-2 ring-brand-800"></span>
+            <button type="button" id="homeBellBtn" class="almasa-bell-3d-btn bell-state-idle relative w-10 h-10 sm:w-11 sm:h-11 rounded-full flex items-center justify-center transition shrink-0" title="إشعارات الحجز" aria-label="إشعارات الحجز">
+              <svg class="almasa-bell-3d-svg w-6 h-6 sm:w-7 sm:h-7 overflow-visible" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                <defs>
+                  <linearGradient id="almasaBellGoldGrad" x1="8" y1="6" x2="32" y2="34" gradientUnits="userSpaceOnUse">
+                    <stop offset="0%" stop-color="#fef08a"/>
+                    <stop offset="35%" stop-color="#facc15"/>
+                    <stop offset="72%" stop-color="#eab308"/>
+                    <stop offset="100%" stop-color="#a16207"/>
+                  </linearGradient>
+                  <linearGradient id="almasaBellGreenGrad" x1="8" y1="6" x2="32" y2="34" gradientUnits="userSpaceOnUse">
+                    <stop offset="0%" stop-color="#a7f3d0"/>
+                    <stop offset="38%" stop-color="#34d399"/>
+                    <stop offset="75%" stop-color="#10b981"/>
+                    <stop offset="100%" stop-color="#047857"/>
+                  </linearGradient>
+                  <linearGradient id="almasaBellRedGrad" x1="8" y1="6" x2="32" y2="34" gradientUnits="userSpaceOnUse">
+                    <stop offset="0%" stop-color="#fecaca"/>
+                    <stop offset="38%" stop-color="#f87171"/>
+                    <stop offset="75%" stop-color="#ef4444"/>
+                    <stop offset="100%" stop-color="#991b1b"/>
+                  </linearGradient>
+                  <radialGradient id="almasaBellShine" cx="38%" cy="28%" r="48%">
+                    <stop offset="0%" stop-color="#ffffff" stop-opacity="0.85"/>
+                    <stop offset="100%" stop-color="#ffffff" stop-opacity="0"/>
+                  </radialGradient>
+                </defs>
+                <!-- Ringing sound-wave arcs -->
+                <path class="almasa-bell-wave" d="M7.5 14.5C5.2 17.3 4.8 21.1 6.2 24.4" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"/>
+                <path class="almasa-bell-wave almasa-bell-wave-outer" d="M4.2 12.2C1.2 16.2 0.7 21.5 2.6 26.2" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" opacity="0.7"/>
+                <path class="almasa-bell-wave" d="M32.5 14.5C34.8 17.3 35.2 21.1 33.8 24.4" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"/>
+                <path class="almasa-bell-wave almasa-bell-wave-outer" d="M35.8 12.2C38.8 16.2 39.3 21.5 37.4 26.2" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" opacity="0.7"/>
+                <!-- 3D Bell Body -->
+                <g class="almasa-bell-body-group">
+                  <circle cx="20" cy="7.5" r="2.6" class="almasa-bell-fill"/>
+                  <path d="M20 9.2C14.2 9.2 10.6 13.4 10.6 19.3V23.8L8.4 27.1C7.9 27.9 8.5 29 9.5 29H30.5C31.5 29 32.1 27.9 31.6 27.1L29.4 23.8V19.3C29.4 13.4 25.8 9.2 20 9.2Z" class="almasa-bell-fill" stroke="rgba(255,255,255,0.45)" stroke-width="0.9"/>
+                  <path d="M20 9.2C14.2 9.2 10.6 13.4 10.6 19.3V23.8L8.4 27.1C7.9 27.9 8.5 29 9.5 29H30.5C31.5 29 32.1 27.9 31.6 27.1L29.4 23.8V19.3C29.4 13.4 25.8 9.2 20 9.2Z" fill="url(#almasaBellShine)"/>
+                  <ellipse cx="20" cy="28.6" rx="10.2" ry="1.6" fill="rgba(0,0,0,0.22)"/>
+                  <path d="M16.6 29.8C17.2 32 18.5 33.2 20 33.2C21.5 33.2 22.8 32 23.4 29.8H16.6Z" class="almasa-bell-fill"/>
+                </g>
+              </svg>
+              <span id="homeBellDot" class="hidden absolute top-1 right-1 w-2.5 h-2.5 rounded-full bg-amber-300 ring-2 ring-[#0b1f3f]"></span>
             </button>
             <button type="button" id="homeLogoutBtn" class="hidden sm:inline-flex items-center gap-1.5 px-3 h-10 rounded-full bg-rose-500/20 hover:bg-rose-500/35 border border-rose-300/35 text-rose-100 hover:text-white text-xs font-extrabold transition shrink-0" title="تسجيل الخروج">
               <i data-lucide="log-out" class="w-4 h-4"></i>
@@ -2184,15 +2266,6 @@
         <div class="px-4">
           <div class="flex items-center justify-between mb-3">
             <h3 class="text-lg font-extrabold text-slate-900">فحوصات مركز الماسة</h3>
-          </div>
-
-          <!-- v360: 2x2 Specialties on Top + Full-Width الكل at Bottom on Mobile (5 equal cols on Desktop) -->
-          <div id="homeModalityCatTabs" class="grid grid-cols-2 sm:grid-cols-5 items-stretch gap-2 mb-4">
-            <button type="button" data-home-cat="mri" class="almasa-cat-tab">الرنين المفتوح والمغلق</button>
-            <button type="button" data-home-cat="ct_xray" class="almasa-cat-tab">المقطعية والعادية</button>
-            <button type="button" data-home-cat="sonar_echo" class="almasa-cat-tab">السونار والدوبلر والإيكو</button>
-            <button type="button" data-home-cat="neuro" class="almasa-cat-tab">رسم المخ والأعصاب والعضلات</button>
-            <button type="button" data-home-cat="all" class="almasa-cat-tab active col-span-2 sm:col-span-1">الكل</button>
           </div>
 
           <!-- Showcase Cards Container -->
@@ -7009,6 +7082,27 @@
           window.scrollTo({ top: 0, behavior: 'smooth' });
         }
       }
+      window.__almasaResetBookingToStep1 = function () {
+        window.__almasaSelectedModalities = [];
+        selectedModality = '';
+        syncModalityGridSelectionUI();
+        updateBookingSummary();
+        if (typeof window.__almasaRefreshPerExamTabs === 'function') window.__almasaRefreshPerExamTabs();
+        setBookingStep(1, true);
+      };
+
+      window.__almasaJumpToModalityStep2 = function (modLabel) {
+        if (!modLabel) {
+          window.__almasaResetBookingToStep1();
+          return;
+        }
+        window.__almasaSelectedModalities = [modLabel];
+        selectedModality = modLabel;
+        syncModalityGridSelectionUI();
+        updateBookingSummary();
+        if (typeof window.__almasaRefreshPerExamTabs === 'function') window.__almasaRefreshPerExamTabs();
+        setBookingStep(2, true);
+      };
 
       document.querySelectorAll('[data-wizard-go]').forEach(btn => {
         btn.addEventListener('click', () => {
@@ -19782,14 +19876,10 @@
         { label: 'رسم عصب', sub: 'NCS / EMG', desc: 'فحص توصيل الأعصاب والعضلات', cat: 'neuro', img: './assets/img_10_0aee54030d96.webp' }
       ];
 
-      let activeHomeCat = 'all';
-      function renderHomeModalities(cat) {
-        activeHomeCat = cat || 'all';
+      function renderHomeModalities() {
         const list = document.getElementById('homeModalityCardsList');
         if (!list) return;
-        const items = activeHomeCat === 'all'
-          ? HOME_MODALITIES
-          : HOME_MODALITIES.filter(m => m.cat === activeHomeCat);
+        const items = HOME_MODALITIES;
 
         list.innerHTML = items.map(m => {
           const btnAttr = m.disabled ? 'disabled' : ('data-home-go-modality="' + m.label + '"');
@@ -19818,37 +19908,21 @@
           window.lucide.createIcons();
         }
       }
-      renderHomeModalities('all');
-
-      const catTabs = document.getElementById('homeModalityCatTabs');
-      if (catTabs) {
-        catTabs.addEventListener('click', (e) => {
-          const btn = e.target.closest('button[data-home-cat]');
-          if (!btn) return;
-          catTabs.querySelectorAll('button[data-home-cat]').forEach(b => b.classList.remove('active'));
-          btn.classList.add('active');
-          renderHomeModalities(btn.getAttribute('data-home-cat'));
-        });
-      }
+      renderHomeModalities();
 
       function jumpToModality(modLabel) {
         if (typeof window.__almasaGoTab === 'function') window.__almasaGoTab('book');
-        setTimeout(() => {
-          const grid = document.getElementById('modalityGrid');
-          if (!grid) return;
-          const btn = grid.querySelector('button[data-modality="' + modLabel + '"]');
-          if (btn && !btn.disabled) {
-            window.__almasaSelectedModalities = [];
-            btn.click();
-            const nextBtn = document.querySelector('[data-wizard-go="2"]');
-            if (nextBtn) setTimeout(() => nextBtn.click(), 120);
-          }
-        }, 90);
+        if (typeof window.__almasaJumpToModalityStep2 === 'function') {
+          window.__almasaJumpToModalityStep2(modLabel);
+        }
       }
 
       function handleHomeAction(act) {
         if (act === 'book') {
           if (typeof window.__almasaGoTab === 'function') window.__almasaGoTab('book');
+          if (typeof window.__almasaResetBookingToStep1 === 'function') {
+            window.__almasaResetBookingToStep1();
+          }
         } else if (act === 'rewards') {
           if (typeof window.__almasaGoTab === 'function') window.__almasaGoTab('mybookings');
         } else if (act === 'track') {
@@ -20388,7 +20462,7 @@
       <div class="px-5 py-4 bg-gradient-to-l from-[#0a1a33] to-[#16305a] text-white flex items-center justify-between gap-2 shrink-0">
         <div class="flex items-center gap-2.5">
           <div class="w-9 h-9 rounded-xl bg-white/15 border border-white/20 flex items-center justify-center">
-            <i data-lucide="bell-ring" class="w-5 h-5 text-sky-300"></i>
+            <svg class="w-6 h-6" viewBox="0 0 40 40" fill="none"><path d="M7.5 14.5C5.2 17.3 4.8 21.1 6.2 24.4M32.5 14.5C34.8 17.3 35.2 21.1 33.8 24.4" stroke="#fde047" stroke-width="2.2" stroke-linecap="round"/><circle cx="20" cy="7.5" r="2.6" fill="url(#almasaBellGoldGrad)"/><path d="M20 9.2C14.2 9.2 10.6 13.4 10.6 19.3V23.8L8.4 27.1C7.9 27.9 8.5 29 9.5 29H30.5C31.5 29 32.1 27.9 31.6 27.1L29.4 23.8V19.3C29.4 13.4 25.8 9.2 20 9.2Z" fill="url(#almasaBellGoldGrad)" stroke="rgba(255,255,255,0.45)" stroke-width="0.9"/><path d="M16.6 29.8C17.2 32 18.5 33.2 20 33.2C21.5 33.2 22.8 32 23.4 29.8H16.6Z" fill="url(#almasaBellGoldGrad)"/></svg>
           </div>
           <div>
             <h3 class="text-base font-extrabold leading-tight">إشعارات الحجز</h3>
@@ -20444,31 +20518,51 @@
       return { label: 'قيد المراجعة والتأكيد', badge: 'bg-amber-100 text-amber-800 border-amber-200', icon: 'clock', iconCls: 'text-amber-600 bg-amber-50' };
     }
     function syncBellDot() {
+      var btn = document.getElementById('homeBellBtn');
       var dot = document.getElementById('homeBellDot');
-      if (!dot) return;
-      var list = getPatientBookings().filter(function (b) {
-        var s = String(b.status || '').toLowerCase();
-        return s !== 'cancelled' && s !== 'ملغي';
-      });
-      if (list.length > 0) dot.classList.remove('hidden');
-      else dot.classList.add('hidden');
+      var items = getPatientBookings();
+      var stateCls = 'bell-state-idle';
+      var dotCls = 'hidden';
+      var tip = 'إشعارات الحجز';
+
+      if (items.length > 0) {
+        var latest = items[0];
+        var s = String(latest.status || '').toLowerCase();
+        if (s === 'cancelled' || s === 'rejected' || s === 'ملغي' || s === 'مرفوض') {
+          stateCls = 'bell-state-rejected';
+          dotCls = 'bg-rose-400';
+          tip = 'إشعار حجز: تم رفض أو إلغاء الحجز';
+        } else if (s === 'confirmed' || s === 'approved' || s === 'accepted' || s === 'completed' || s === 'مؤكد' || s === 'مقبول' || s === 'مكتمل') {
+          stateCls = 'bell-state-confirmed';
+          dotCls = 'bg-emerald-400';
+          tip = 'إشعار حجز: تم قبول وتأكيد الحجز';
+        } else {
+          stateCls = 'bell-state-pending';
+          dotCls = 'bg-amber-300';
+          tip = 'إشعار حجز: حجزك الجديد قيد المراجعة';
+        }
+      }
+
+      if (btn) {
+        btn.classList.remove('bell-state-idle', 'bell-state-pending', 'bell-state-confirmed', 'bell-state-rejected');
+        btn.classList.add(stateCls);
+        btn.setAttribute('title', tip);
+      }
+      if (dot) {
+        dot.className = 'absolute top-1 right-1 w-2.5 h-2.5 rounded-full ring-2 ring-[#0b1f3f] ' + (dotCls === 'hidden' ? 'hidden' : dotCls);
+      }
     }
+    window.__almasaSyncBookingBell = syncBellDot;
     function renderNotifs() {
       var box = document.getElementById('almasaBookingNotifList');
       if (!box) return;
       var items = getPatientBookings();
       if (!items.length) {
         box.innerHTML = '<div class="bg-white rounded-2xl border border-slate-200 p-6 text-center space-y-2.5">'
-          + '<div class="w-12 h-12 rounded-2xl bg-sky-50 text-sky-600 flex items-center justify-center mx-auto"><i data-lucide="bell-off" class="w-6 h-6"></i></div>'
+          + '<div class="w-12 h-12 rounded-2xl bg-amber-50 text-amber-500 flex items-center justify-center mx-auto"><i data-lucide="bell-off" class="w-6 h-6"></i></div>'
           + '<p class="text-sm font-extrabold text-slate-800">لا توجد إشعارات حجز حالياً</p>'
-          + '<p class="text-xs font-semibold text-slate-500 leading-relaxed">بمجرد حجز أي فحص في مركز الماسة للأشعة، هتظهرلك هنا كل تحديثات التأكيد والميعاد أول بأول.</p>'
-          + '<button type="button" id="notifQuickBookBtn" class="mt-2 inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#16305a] text-white text-xs font-extrabold">حجز فحص جديد ←</button>'
+          + '<p class="text-xs font-semibold text-slate-500 leading-relaxed">بمجرد حجز أي فحص في مركز الماسة للأشعة، هتظهرلك هنا كل تحديثات حالة الحجز (معلق، مؤكد، أو ملغي) أول بأول.</p>'
           + '</div>';
-        var qb = document.getElementById('notifQuickBookBtn');
-        if (qb) qb.addEventListener('click', function () {
-          closeModal();
-          if (typeof window.__almasaGoTab === 'function') window.__almasaGoTab('book');
-        });
       } else {
         box.innerHTML = items.slice(0, 12).map(function (b) {
           var meta = statusMeta(b.status);

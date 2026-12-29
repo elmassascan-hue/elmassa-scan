@@ -1779,6 +1779,13 @@
       text-decoration: none !important;
     }
   </style>
+
+  <style id="almasa-v388-no-legacy-step1-style">
+    /* v388: Permanently retire legacy #bookingStep1 8-device grid for patients (kept intact for Staff/Admin merged wizard) */
+    body:not(.staff-mode):not(.staff-merged-wizard) #bookingStep1 {
+      display: none !important;
+    }
+  </style>
 </head>
 <body class="font-cairo antialiased min-h-screen">
   <!-- v353: Native App Fullscreen Splash Screen with Scrolling Radiology Devices Showcase -->
@@ -2754,7 +2761,7 @@
                 <p class="text-xs sm:text-[13px] font-black text-amber-950 leading-snug">هذه الجهة تتطلب موافقة مسبقة قبل تحديد الميعاد</p>
               </div>
               <p class="text-[11.5px] font-bold text-slate-700 leading-relaxed">
-                عذراً، جهة التعاقد المختارة تحتاج إلى <strong class="text-amber-900">موافقة مسبقة</strong> عن طريق النظام الإلكتروني (Online System) أو البريد الإلكتروني. يُرجى تصوير أو رفع المستندات التالية، وسيتواصل معكم فريق <strong class="text-[#16305a]">مركز الماسة للأشعة</strong> هاتفياً فور الحصول على الموافقة من الشركة لتأكيد الميعاد.
+                سيتولى فريق <strong class="text-[#16305a]">مركز الماسة للأشعة</strong> استخراج <strong class="text-amber-900">الموافقة المسبقة</strong> عبر النظام الإلكتروني (Online System) أو البريد الإلكتروني، وسيتم إبلاغكم فور صدور الموافقة لتحديد موعد الفحص. <strong class="text-amber-900">يُرجى تصوير أو رفع المستندات التالية</strong> لنتمكن من تقديم طلب الموافقة.
               </p>
             </div>
 
@@ -7468,7 +7475,7 @@
         document.body.classList.toggle('staff-merged-wizard', merged);
         if (step === 3 && typeof window.__almasaSyncSecretaryToggle === 'function') window.__almasaSyncSecretaryToggle();
         let target = Math.min(3, Math.max(1, Number(step) || 1));
-        if (merged && target === 1) target = 2; // Reception merges Step 1 into Step 2 (only 2 steps total!)
+        if (target === 1) target = 2; // v388: Always skip legacy Step 1 (Staff uses merged wizard; Patients use modern Step 2)
         currentBookingStep = target;
         [1, 2, 3].forEach(n => {
           const panel = document.getElementById(`bookingStep${n}`);
@@ -22581,5 +22588,133 @@
   })();
   </script>
 
+
+  <script id="almasa-v388-retire-patient-step1">
+  (function () {
+    const CTX_KEY = 'almasa_book_context_v388';
+
+    function isStaff() {
+      return document.body.classList.contains('staff-mode') || document.body.classList.contains('staff-merged-wizard');
+    }
+
+    function saveBookingContext(patch) {
+      try {
+        let cur = {};
+        try { cur = JSON.parse(sessionStorage.getItem(CTX_KEY) || '{}') || {}; } catch (_) { cur = {}; }
+        const next = Object.assign({}, cur, patch || {});
+        sessionStorage.setItem(CTX_KEY, JSON.stringify(next));
+      } catch (_) {}
+    }
+
+    function loadBookingContext() {
+      try { return JSON.parse(sessionStorage.getItem(CTX_KEY) || '{}') || {}; } catch (_) { return {}; }
+    }
+
+    // Track booking context whenever patient enters corporate mode or picks a modality
+    if (typeof window.__almasaOpenCorporateBooking === 'function') {
+      const origCorp = window.__almasaOpenCorporateBooking;
+      window.__almasaOpenCorporateBooking = function () {
+        saveBookingContext({ mode: 'corporate', modality: '' });
+        return origCorp.apply(this, arguments);
+      };
+    }
+
+    if (typeof window.__almasaJumpToModalityStep2 === 'function') {
+      const origJump = window.__almasaJumpToModalityStep2;
+      window.__almasaJumpToModalityStep2 = function (modLabel) {
+        const ml = String(modLabel || '').trim();
+        if (!isStaff()) {
+          if (ml === 'غير متأكد / روشتة') {
+            saveBookingContext({ mode: 'rx', modality: ml });
+          } else if (ml) {
+            saveBookingContext({ mode: 'standard', modality: ml });
+          }
+        }
+        return origJump.apply(this, arguments);
+      };
+    }
+
+    // Clear booking context on explicit logout or cancel-to-home
+    ['homeLogoutBtn', 'patientLogoutBtn'].forEach(id => {
+      const b = document.getElementById(id);
+      if (b) b.addEventListener('click', () => {
+        try { sessionStorage.removeItem(CTX_KEY); } catch (_) {}
+      });
+    });
+    document.querySelectorAll('.cancel-draft-inline-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        try { sessionStorage.removeItem(CTX_KEY); } catch (_) {}
+      });
+    });
+
+    function ensurePatientNeverOnLegacyStep1(useSavedContext) {
+      if (isStaff()) return;
+      const tabBook = document.getElementById('tab-book');
+      if (!tabBook || tabBook.classList.contains('hidden')) return;
+
+      const s1 = document.getElementById('bookingStep1');
+      const s2 = document.getElementById('bookingStep2');
+      const s3 = document.getElementById('bookingStep3');
+      if (s1) s1.classList.add('hidden');
+
+      const s2Hidden = !s2 || s2.classList.contains('hidden');
+      const s3Hidden = !s3 || s3.classList.contains('hidden');
+
+      if (s2Hidden && s3Hidden) {
+        const ctx = useSavedContext ? loadBookingContext() : {};
+        if (ctx.mode === 'corporate' && typeof window.__almasaOpenCorporateBooking === 'function') {
+          window.__almasaOpenCorporateBooking();
+          return;
+        }
+        if (ctx.modality && typeof window.__almasaJumpToModalityStep2 === 'function') {
+          window.__almasaJumpToModalityStep2(ctx.modality);
+          return;
+        }
+        // Default: cleanly open Step 2 directly with the modern device quick-bar
+        if (s2) s2.classList.remove('hidden');
+        const step2Tab = document.querySelector('.wizard-step-tab[data-wizard-go="2"]');
+        if (step2Tab) {
+          step2Tab.click();
+        } else {
+          const titleEl = document.getElementById('wizardStepTitle');
+          if (titleEl && titleEl.textContent.trim() === 'اختر نوع الفحص') {
+            titleEl.textContent = 'الميعاد والفحص';
+          }
+          const nextBtn = document.getElementById('wizardNextBtn');
+          const sp = nextBtn && nextBtn.querySelector('span');
+          if (sp && sp.textContent.trim() === 'التالي: الميعاد') {
+            sp.textContent = 'التالي: بياناتك والتأكيد';
+          }
+        }
+        if (typeof window.__almasaRefreshPerExamTabs === 'function') window.__almasaRefreshPerExamTabs();
+        if (typeof window.__almasaRenderSlots === 'function') window.__almasaRenderSlots();
+      }
+    }
+
+    // Observe #tab-book visibility changes (e.g. clicking "حجز جديد" / "الفحوصات" or reload restore)
+    const tabBookEl = document.getElementById('tab-book');
+    if (tabBookEl && typeof MutationObserver === 'function') {
+      new MutationObserver(() => {
+        if (!tabBookEl.classList.contains('hidden')) {
+          setTimeout(() => ensurePatientNeverOnLegacyStep1(Boolean(window.__almasaIsPageReload)), 30);
+        }
+      }).observe(tabBookEl, { attributes: true, attributeFilter: ['class'] });
+    }
+
+    // Also run right after v382 reload tab restoration completes
+    if (window.__almasaIsPageReload) {
+      setTimeout(() => ensurePatientNeverOnLegacyStep1(true), 240);
+      setTimeout(() => ensurePatientNeverOnLegacyStep1(true), 720);
+    }
+
+    // Clicking "حجز جديد" / "الفحوصات" nav buttons directly opens clean Step 2 (not legacy Step 1)
+    document.querySelectorAll('[data-tab="book"]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        if (isStaff()) return;
+        setTimeout(() => ensurePatientNeverOnLegacyStep1(false), 40);
+      });
+    });
+  })();
+  </script>
 </body>
 </html>

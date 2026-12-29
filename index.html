@@ -3226,7 +3226,6 @@
                     </button>
                     <div id="patientInsuranceMenu" class="hidden absolute left-0 right-0 top-full mt-1 z-[90] bg-white border border-slate-200 rounded-xl shadow-2xl max-h-56 overflow-y-auto text-right divide-y divide-slate-100"></div>
                   </div>
-                  <p class="text-[10.5px] font-semibold text-amber-800 bg-amber-50 border border-amber-200 rounded-lg px-2.5 py-1.5 mt-1.5 leading-relaxed">حالات التعاقد يتم تحديد قيمتها وفق لائحة الشركة المعتمدة بالمركز (زر معرفة السعر مخصص للحجز النقدي فقط).</p>
                 </div>
               </div>
 
@@ -22510,7 +22509,9 @@
       if (nextBtn && step2 && !step2.classList.contains('hidden')) {
         const sp = nextBtn.querySelector('span');
         if (sp) {
-          sp.textContent = isPre ? 'التالي: إرسال طلب الموافقة' : 'التالي: بياناتك والتأكيد';
+          sp.textContent = isPre ? 'إرسال طلب الموافقة عبر واتساب' : 'التالي: بياناتك والتأكيد';
+          nextBtn.classList.toggle('bg-emerald-600', isPre);
+          nextBtn.classList.toggle('hover:bg-emerald-700', isPre);
         }
       }
 
@@ -22566,28 +22567,61 @@
       };
     }
 
-    // In Pre-Approval mode, allow #wizardNextBtn to jump straight to Step 3 once >=1 document is uploaded
+    // v392: In Pre-Approval mode, #wizardNextBtn opens Center WhatsApp directly with all patient & company details (never goes to Step 3)
     const wizNextBtn = document.getElementById('wizardNextBtn');
     if (wizNextBtn) {
       wizNextBtn.addEventListener('click', function (e) {
         if (!window.__almasaPreApprovalMode || isStaff()) return;
         const s2 = document.getElementById('bookingStep2');
         if (!s2 || s2.classList.contains('hidden')) return;
-        const totalDocs = (window.__almasaCorpApprovalPhotos || []).length + (window.__almasaCorpCardPhotos || []).length;
+        e.preventDefault();
+        e.stopImmediatePropagation();
+
+        const compVal = (document.getElementById('corpStep2CompanyInput')?.value || '').trim();
+        const appCount = (window.__almasaCorpApprovalPhotos || []).length;
+        const cardCount = (window.__almasaCorpCardPhotos || []).length;
+        const totalDocs = appCount + cardCount;
         if (totalDocs === 0) {
-          e.preventDefault(); e.stopImmediatePropagation();
           if (typeof showToast === 'function') showToast('برجاء تصوير أو رفع المستندات المطلوبة أولاً لطلب الموافقة المسبقة');
+          document.getElementById('corporateModeBannerStep2')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
           return;
         }
-        e.preventDefault(); e.stopImmediatePropagation();
-        const s3 = document.getElementById('bookingStep3');
-        if (s2) s2.classList.add('hidden');
-        if (s3) s3.classList.remove('hidden');
-        const wizFooter = document.getElementById('wizardStickyFooter') || wizNextBtn.parentElement;
-        if (wizFooter && wizFooter.classList) wizFooter.classList.add('hidden');
-        if (typeof window.__almasaUpdateStep3CorporateUI === 'function') window.__almasaUpdateStep3CorporateUI();
-        applyPreApprovalUI();
-        window.scrollTo({ top: 0, behavior: 'smooth' });
+
+        // Populate patient info from active logged-in session
+        if (typeof autoFillBookingFromActivePatient === 'function') {
+          try { autoFillBookingFromActivePatient(); } catch (_) {}
+        }
+        let pName = (document.getElementById('customerName')?.value || '').trim();
+        let pPhone = (document.getElementById('customerPhone')?.value || '').trim();
+        let pAge = (document.getElementById('customerAge')?.value || '').trim();
+        if (!pName || !pPhone) {
+          try {
+            const raw = localStorage.getItem('almasa_active_patient_v1') || localStorage.getItem('almasa_active_patient');
+            if (raw) {
+              const obj = JSON.parse(raw);
+              if (!pName && obj && obj.name) pName = String(obj.name).trim();
+              if (!pPhone && obj && obj.phone) pPhone = String(obj.phone).trim();
+              if (!pAge && obj && obj.age) pAge = String(obj.age).trim();
+            }
+          } catch (_) {}
+        }
+
+        const lines = [
+          '*طلب موافقة مسبقة — مركز الماسة للأشعة*',
+          '──────────────',
+          pName ? ('• *الاسم:* ' + pName) : '',
+          pPhone ? ('• *رقم الموبايل:* ' + pPhone) : '',
+          pAge ? ('• *السن:* ' + pAge) : '',
+          '• *جهة التعاقد / الشركة:* ' + compVal,
+          '• *المستندات المجهزة:* ' + (appCount ? ('خطاب التحويل/الموافقة (' + appCount + ')') : '') + (appCount && cardCount ? ' + ' : '') + (cardCount ? ('كارنيه الشركة (' + cardCount + ')') : ''),
+          '──────────────',
+          'برجاء استخراج الموافقة المسبقة والتواصل معي لتحديد موعد الفحص.',
+          '(سيتم إرفاق صور خطاب التحويل والكارنيه الآن في هذه المحادثة)'
+        ].filter(Boolean);
+
+        const waUrl = 'https://wa.me/201002915573?text=' + encodeURIComponent(lines.join('\n'));
+        if (typeof showToast === 'function') showToast('تم فتح واتساب المركز ببياناتك — أرفق صور المستندات وأرسل الرسالة ✓');
+        window.open(waUrl, '_blank', 'noopener');
       }, true);
     }
 
@@ -22865,6 +22899,44 @@
       else if (target.closest('#rxDirectGuideCard, #rxUploadContainer') || target.id === 'rxPreviewImg') caption = 'صورة الروشتة المرفوعة';
       openLightbox(src, caption);
     }, true);
+  })();
+  </script>
+
+  <script id="almasa-v392-step-progress-sync">
+  (function () {
+    function isStaff() {
+      return document.body.classList.contains('staff-mode') || document.body.classList.contains('staff-merged-wizard');
+    }
+    function syncProgressBar() {
+      if (isStaff()) return;
+      const s2 = document.getElementById('bookingStep2');
+      const s3 = document.getElementById('bookingStep3');
+      const titleEl = document.getElementById('wizardStepTitle');
+      const counterEl = document.getElementById('wizardStepCounter');
+      const tabs = document.querySelectorAll('#wizardProgressBar .wizard-step-tab');
+      if (s3 && !s3.classList.contains('hidden')) {
+        if (titleEl) titleEl.textContent = 'بياناتك والتأكيد';
+        if (counterEl) counterEl.textContent = 'خطوة 2 من 2';
+        tabs.forEach(t => {
+          t.classList.remove('bg-slate-200');
+          t.classList.add('bg-brand-700');
+        });
+      } else if (s2 && !s2.classList.contains('hidden')) {
+        if (counterEl) counterEl.textContent = 'خطوة 1 من 2';
+        tabs.forEach(t => {
+          const n = Number(t.getAttribute('data-wizard-go') || 0);
+          t.classList.toggle('bg-brand-700', n <= 2);
+          t.classList.toggle('bg-slate-200', n > 2);
+        });
+      }
+    }
+    ['bookingStep2', 'bookingStep3'].forEach(id => {
+      const el = document.getElementById(id);
+      if (el && typeof MutationObserver === 'function') {
+        new MutationObserver(syncProgressBar).observe(el, { attributes: true, attributeFilter: ['class'] });
+      }
+    });
+    setTimeout(syncProgressBar, 250);
   })();
   </script>
 </body>

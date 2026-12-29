@@ -1732,14 +1732,22 @@
   </style>
 
   <style id="almasa-v373-colored-slots">
-    /* v373: Restore Clear Color-Coded Time Slots matching Legend (متاح=أخضر, انتظار=أصفر, مقفول=أحمر, مختار=كحلي) */
-    #suggestedTimeSlotsGrid button[data-peek-state="free"]:not(:disabled) {
+    /* v386: Snappy 0ms tap + Clear Color-Coded Time Slots (متاح=أخضر, انتظار=أصفر, مقفول=أحمر, مختار=كحلي واضح) */
+    #suggestedTimeSlotsGrid button.slot-btn {
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: transparent;
+      transition: transform 0.08s ease, background-color 0.08s ease, border-color 0.08s ease !important;
+    }
+    #suggestedTimeSlotsGrid button.slot-btn:active:not(:disabled) {
+      transform: scale(0.95);
+    }
+    #suggestedTimeSlotsGrid button[data-peek-state="free"]:not(:disabled):not([data-slot-selected="1"]) {
       background: #ecfdf5 !important;
       color: #065f46 !important;
       border: 1.5px solid #6ee7b7 !important;
       box-shadow: 0 1px 2px rgba(16, 185, 129, 0.12) !important;
     }
-    #suggestedTimeSlotsGrid button[data-peek-state="free"]:not(:disabled):hover {
+    #suggestedTimeSlotsGrid button[data-peek-state="free"]:not(:disabled):not([data-slot-selected="1"]):hover {
       background: #d1fae5 !important;
       border-color: #10b981 !important;
       color: #064e3b !important;
@@ -1758,17 +1766,17 @@
       text-decoration: line-through !important;
       text-decoration-thickness: 1.5px !important;
     }
+    #suggestedTimeSlotsGrid button[data-slot-selected="1"],
+    #suggestedTimeSlotsGrid button.ring-teal-400,
     #suggestedTimeSlotsGrid button.bg-brand-600,
     #suggestedTimeSlotsGrid button.bg-brand-700,
-    #suggestedTimeSlotsGrid button.bg-emerald-600,
-    #suggestedTimeSlotsGrid button.bg-emerald-700,
-    #suggestedTimeSlotsGrid button[aria-pressed="true"],
-    #suggestedTimeSlotsGrid button.ring-2 {
-      background: #16305a !important;
+    #suggestedTimeSlotsGrid button.bg-brand-800 {
+      background: linear-gradient(135deg, #0b264f 0%, #16305a 55%, #1e4b8f 100%) !important;
       color: #ffffff !important;
-      border-color: #16305a !important;
+      border: 2px solid #38bdf8 !important;
+      box-shadow: 0 4px 12px rgba(12, 59, 110, 0.38), 0 0 0 2px rgba(56, 189, 248, 0.35) !important;
+      font-weight: 900 !important;
       text-decoration: none !important;
-      box-shadow: 0 6px 14px rgba(22, 48, 90, 0.30) !important;
     }
   </style>
 </head>
@@ -2791,6 +2799,55 @@
             <p class="text-[10.5px] font-bold text-indigo-800/90">يمكنك تصوير أو رفع أكتر من صورة في كل خانة (مثلاً وش وظهر الكارنيه أو أكتر من ورقة للتحويل).</p>
           </div>
 
+          <!-- v386: Dedicated Rx Upload + Unsure WhatsApp Card (Directly ABOVE Device Bar) -->
+          <div id="rxDirectGuideCard" class="hidden patient-only-nav rounded-2xl bg-gradient-to-br from-teal-50 via-white to-emerald-50/70 border-2 border-teal-200/90 p-3.5 sm:p-4 space-y-3 shadow-sm" dir="rtl">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2 min-w-0">
+                <span class="w-9 h-9 rounded-xl bg-teal-600 text-white flex items-center justify-center shadow-xs shrink-0">
+                  <i data-lucide="file-image" class="w-5 h-5"></i>
+                </span>
+                <div class="min-w-0">
+                  <h4 class="text-sm font-black text-teal-950 leading-tight">حجز بالروشتة أو استشارة الفحص</h4>
+                  <p class="text-[11px] font-bold text-teal-700 leading-snug">صوّر أو ارفع الروشتة، ولو غير متأكد تواصل معنا فوراً على الواتساب</p>
+                </div>
+              </div>
+              <span id="rxDirectCountBadge" class="px-2.5 py-0.5 rounded-full bg-teal-100 text-teal-800 border border-teal-200 text-[10.5px] font-extrabold whitespace-nowrap shrink-0">0 صور</span>
+            </div>
+
+            <!-- Upload / Capture Rx Box -->
+            <div class="rounded-xl bg-white border border-dashed border-teal-300 p-3 space-y-2">
+              <p class="text-xs font-extrabold text-slate-800 flex items-center gap-1.5">
+                <i data-lucide="camera" class="w-4 h-4 text-teal-600 shrink-0"></i>
+                <span>معاك روشتة؟ صوّرها أو ارفعها من الموبايل:</span>
+              </p>
+              <div class="grid grid-cols-2 gap-2">
+                <label class="flex items-center justify-center gap-1.5 py-2.5 px-2 rounded-xl bg-teal-600 hover:bg-teal-700 active:scale-[0.98] text-white text-xs font-extrabold cursor-pointer transition shadow-xs">
+                  <i data-lucide="camera" class="w-4 h-4 shrink-0"></i>
+                  <span>تصوير الروشتة</span>
+                  <input type="file" id="rxDirectCameraInput" accept="image/*" capture="environment" class="hidden">
+                </label>
+                <label class="flex items-center justify-center gap-1.5 py-2.5 px-2 rounded-xl bg-teal-50 hover:bg-teal-100 active:scale-[0.98] border border-teal-200 text-teal-900 text-xs font-extrabold cursor-pointer transition">
+                  <i data-lucide="upload" class="w-4 h-4 shrink-0"></i>
+                  <span>رفع من الموبايل</span>
+                  <input type="file" id="rxDirectFileInput" accept="image/*" multiple class="hidden">
+                </label>
+              </div>
+              <div id="rxDirectGallery" class="hidden flex-wrap gap-1.5 pt-1.5 border-t border-slate-100"></div>
+            </div>
+
+            <!-- Unsure / No Rx -> Direct Center WhatsApp -->
+            <div class="rounded-xl bg-emerald-50/90 border border-emerald-200 p-2.5 flex items-center justify-between gap-2 flex-wrap">
+              <div class="min-w-0 flex-1">
+                <p class="text-xs font-black text-emerald-950 leading-tight">غير متأكد من نوع الفحص أو معكش روشتة؟</p>
+                <p class="text-[10.5px] font-bold text-emerald-800 leading-tight mt-0.5">فريق مركز الماسة هيساعدك تحدد الفحص والميعاد المناسب فوراً</p>
+              </div>
+              <a id="rxDirectUnsureWaBtn" href="https://wa.me/201002915573?text=%D9%85%D8%B1%D8%AD%D8%A8%D8%A7%D9%8B%20%D9%85%D8%B1%D9%83%D8%B2%20%D8%A7%D9%84%D9%85%D8%A7%D8%B3%D8%A9%20%D9%84%D9%84%D8%A3%D8%B4%D8%B9%D8%A9%D8%8C%20%D8%A3%D8%B1%D8%BA%D8%A8%20%D9%81%D9%8A%20%D8%AD%D8%AC%D8%B2%20%D9%81%D8%AD%D8%B5%20%D9%88%D9%84%D9%83%D9%86%20%D8%BA%D9%8A%D8%B1%20%D9%85%D8%AA%D8%A3%D9%83%D8%AF%20%D9%85%D9%86%20%D9%86%D9%88%D8%B9%20%D8%A7%D9%84%D9%81%D8%AD%D8%B5%20%D8%A7%D9%84%D9%85%D8%B7%D9%84%D9%88%D8%A8%20%E2%80%94%20%D8%A3%D8%B1%D8%AC%D9%88%20%D8%A7%D9%84%D9%85%D8%B3%D8%A7%D8%B9%D8%AF%D8%A9." target="_blank" rel="noopener" class="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:scale-[0.98] text-white text-xs font-extrabold shadow-xs transition whitespace-nowrap shrink-0">
+                <i data-lucide="message-circle" class="w-4 h-4 shrink-0"></i>
+                <span>واتساب المركز</span>
+              </a>
+            </div>
+          </div>
+
           <!-- v376: Compact Always-Visible Device / Exam Type Bar (Directly ABOVE "اسم الفحص") -->
           <div id="patientDeviceQuickBar" class="patient-only-nav rounded-2xl bg-white border border-slate-200/90 p-3 space-y-2 shadow-xs" dir="rtl">
             <div class="flex items-center justify-between gap-2 flex-wrap">
@@ -2889,7 +2946,7 @@
             <!-- v345: BookLnk-style "إمتى يناسبك؟" Big Header -->
             <div id="almasaWhenSuitsYouHeader" class="pt-1 pb-1.5 space-y-0.5">
               <h3 class="text-xl sm:text-2xl font-black text-slate-900 tracking-tight leading-snug">إمتى يناسبك؟</h3>
-              <p id="almasaWhenSuitsYouSub" class="text-xs sm:text-sm font-bold text-slate-500">اختر اليوم والوقت المناسب للفحص</p>
+              <p id="almasaWhenSuitsYouSub" class="hidden text-xs sm:text-sm font-bold text-slate-500">اختر اليوم والوقت المناسب للفحص</p>
             </div>
             <div id="perExamScheduleWrap" class="hidden space-y-1.5 pb-2 border-b border-slate-100">
               <div class="flex items-center justify-between gap-2 flex-wrap">
@@ -15605,9 +15662,10 @@
             btn.className = 'slot-btn w-full min-w-0 px-0.5 py-1.5 sm:py-2 rounded-lg sm:rounded-xl border text-[10.5px] sm:text-xs font-extrabold whitespace-nowrap transition text-center bg-slate-100 border-slate-200 text-slate-300 line-through cursor-not-allowed';
           } else if (btn.getAttribute('data-slot-time')) {
             const isChosen = active.time === val;
+            btn.setAttribute('data-slot-selected', isChosen ? '1' : '0');
             if (isChosen) {
-              btn.style.backgroundColor = '#0f766e';
-              btn.style.borderColor = '#0f766e';
+              btn.style.backgroundColor = '#16305a';
+              btn.style.borderColor = '#38bdf8';
               btn.style.color = '#ffffff';
               btn.classList.add('ring-2', 'ring-teal-400');
             } else {
@@ -22157,6 +22215,144 @@
         setTimeout(applySavedTab, 180);
         setTimeout(applySavedTab, 650);
       }
+    }
+  })();
+  </script>
+
+
+  <script id="almasa-v386-slot-speed-and-rx-guide">
+  (function () {
+    function isStaff() {
+      return document.body.classList.contains('staff-mode') || document.body.classList.contains('staff-merged-wizard');
+    }
+
+    // 1. Instant 0ms visual highlight on slot tap before any heavy re-render
+    const grid = document.getElementById('suggestedTimeSlotsGrid');
+    if (grid) {
+      grid.addEventListener('pointerdown', function (e) {
+        const btn = e.target && e.target.closest ? e.target.closest('button.slot-btn[data-slot-time]') : null;
+        if (!btn || btn.disabled) return;
+        const st = btn.getAttribute('data-peek-state');
+        if (st === 'confirmed' || st === 'pending') return;
+        grid.querySelectorAll('button.slot-btn[data-slot-selected="1"]').forEach(b => {
+          if (b !== btn) b.setAttribute('data-slot-selected', '0');
+        });
+        btn.setAttribute('data-slot-selected', '1');
+      }, true);
+    }
+
+    // 2. Wire #rxDirectGuideCard (visibility + Camera/Upload piping to #prescriptionFile)
+    const rxCard = document.getElementById('rxDirectGuideCard');
+    const rxCam = document.getElementById('rxDirectCameraInput');
+    const rxFile = document.getElementById('rxDirectFileInput');
+    const rxGal = document.getElementById('rxDirectGallery');
+    const rxCnt = document.getElementById('rxDirectCountBadge');
+    let rxDirectPhotos = [];
+
+    function renderRxDirectGal() {
+      if (rxCnt) rxCnt.textContent = rxDirectPhotos.length + (rxDirectPhotos.length === 1 ? ' صورة' : ' صور');
+      if (!rxGal) return;
+      if (!rxDirectPhotos.length) {
+        rxGal.classList.add('hidden'); rxGal.classList.remove('flex'); rxGal.innerHTML = '';
+      } else {
+        rxGal.classList.remove('hidden'); rxGal.classList.add('flex');
+        rxGal.innerHTML = rxDirectPhotos.map((p, idx) =>
+          '<div class="relative w-12 h-12 rounded-xl overflow-hidden border border-teal-200 shadow-xs shrink-0">'
+          + '<img src="' + p.dataUrl + '" alt="روشتة" class="w-full h-full object-cover">'
+          + '<button type="button" data-del-rx-idx="' + idx + '" class="absolute top-0.5 right-0.5 w-4 h-4 rounded-full bg-rose-600 text-white text-[10px] font-black flex items-center justify-center leading-none shadow">×</button>'
+          + '</div>'
+        ).join('');
+      }
+    }
+
+    function handleRxFiles(fileList) {
+      const files = Array.from(fileList || []);
+      if (!files.length) return;
+      // Pipe files directly into main #prescriptionFile so Drive/Sheets & booking validation receive them
+      try {
+        const mainRx = document.getElementById('prescriptionFile');
+        if (mainRx && typeof DataTransfer !== 'undefined') {
+          const dt = new DataTransfer();
+          files.forEach(f => dt.items.add(f));
+          mainRx.files = dt.files;
+          mainRx.dispatchEvent(new Event('change', { bubbles: true }));
+        }
+      } catch (_) {}
+
+      files.forEach(file => {
+        try {
+          const objUrl = URL.createObjectURL(file);
+          const img = new Image();
+          img.onload = () => {
+            try {
+              const MAX_D = 1024;
+              let w = img.naturalWidth || 800, h = img.naturalHeight || 800;
+              if (w > MAX_D || h > MAX_D) { const sc = MAX_D / Math.max(w, h); w = Math.round(w * sc); h = Math.round(h * sc); }
+              const cv = document.createElement('canvas'); cv.width = w; cv.height = h;
+              cv.getContext('2d').drawImage(img, 0, 0, w, h);
+              const out = cv.toDataURL('image/jpeg', 0.72);
+              URL.revokeObjectURL(objUrl);
+              rxDirectPhotos.push({ name: file.name || 'روشتة', dataUrl: out });
+              renderRxDirectGal();
+            } catch (_) { URL.revokeObjectURL(objUrl); }
+          };
+          img.onerror = () => URL.revokeObjectURL(objUrl);
+          img.src = objUrl;
+        } catch (_) {}
+      });
+    }
+
+    if (rxCam) rxCam.addEventListener('change', () => { handleRxFiles(rxCam.files); rxCam.value = ''; });
+    if (rxFile) rxFile.addEventListener('change', () => { handleRxFiles(rxFile.files); rxFile.value = ''; });
+    if (rxGal) {
+      rxGal.addEventListener('click', e => {
+        const del = e.target && e.target.closest ? e.target.closest('[data-del-rx-idx]') : null;
+        if (!del) return;
+        const idx = Number(del.getAttribute('data-del-rx-idx'));
+        if (!Number.isNaN(idx)) { rxDirectPhotos.splice(idx, 1); renderRxDirectGal(); }
+      });
+    }
+
+    function syncRxDirectCardVisibility() {
+      if (!rxCard) return;
+      const stf = isStaff();
+      const isCorp = !!window.__almasaCorporateBookingMode;
+      const mods = Array.isArray(window.__almasaSelectedModalities) ? window.__almasaSelectedModalities : [];
+      const isRxMode = !stf && !isCorp && (mods.includes('غير متأكد / روشتة') || !!window.__almasaRxGuideActive);
+      rxCard.classList.toggle('hidden', !isRxMode);
+      const lowerRx = document.getElementById('rxUploadContainer');
+      if (lowerRx && !stf && !isCorp) {
+        lowerRx.style.display = isRxMode ? 'none' : '';
+      }
+      if (isRxMode) {
+        try { if (window.lucide && typeof window.lucide.createIcons === 'function') window.lucide.createIcons(); } catch (_) {}
+      }
+    }
+    window.__almasaSyncRxDirectCard = syncRxDirectCardVisibility;
+
+    // Detect clicking Home's "حجز بالروشتة" vs any specific device card
+    document.addEventListener('click', function (e) {
+      const btn = e.target && e.target.closest ? e.target.closest('[data-home-go-modality]') : null;
+      if (!btn) return;
+      const mod = (btn.getAttribute('data-home-go-modality') || '').trim();
+      window.__almasaRxGuideActive = (mod === 'غير متأكد / روشتة');
+      setTimeout(syncRxDirectCardVisibility, 80);
+    }, true);
+
+    if (typeof window.__almasaSetCorporateMode === 'function') {
+      const origCorp = window.__almasaSetCorporateMode;
+      window.__almasaSetCorporateMode = function (en) {
+        if (en) window.__almasaRxGuideActive = false;
+        origCorp(en);
+        syncRxDirectCardVisibility();
+      };
+    }
+
+    const s2 = document.getElementById('bookingStep2');
+    if (s2 && typeof MutationObserver === 'function') {
+      new MutationObserver(() => {
+        if (!s2.classList.contains('hidden')) syncRxDirectCardVisibility();
+      }).observe(s2, { attributes: true, attributeFilter: ['class'] });
     }
   })();
   </script>

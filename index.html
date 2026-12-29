@@ -2710,13 +2710,13 @@
                   <span class="w-9 h-9 rounded-xl bg-indigo-600 text-white flex items-center justify-center shadow-xs shrink-0">
                     <i data-lucide="building-2" class="w-5 h-5"></i>
                   </span>
-                  <h4 class="text-sm font-black text-indigo-950 leading-tight truncate">حجز التعاقدات وشركات التأمين</h4>
+                  <h4 class="text-[13px] sm:text-sm font-black text-indigo-950 leading-tight">حجز التعاقدات وشركات التأمين</h4>
                 </div>
                 <span id="corpStep2CountBadge" class="px-2.5 py-0.5 rounded-full bg-indigo-100 text-indigo-800 border border-indigo-200 text-[10.5px] font-extrabold whitespace-nowrap shrink-0">41 جهة معتمدة</span>
               </div>
 
               <!-- v385: Clean 2-Row Fixed Numbered Steps -->
-              <div class="grid grid-cols-2 gap-1.5">
+              <div id="corpStepsGrid" class="grid grid-cols-2 gap-1.5">
                 <div class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-white/90 border border-indigo-200/80 shadow-2xs">
                   <span class="w-5 h-5 rounded-full bg-indigo-600 text-white text-[10.5px] font-black flex items-center justify-center shrink-0">1</span>
                   <span class="text-[11px] font-extrabold text-indigo-950 truncate">اختر جهة التعاقد</span>
@@ -2725,11 +2725,11 @@
                   <span class="w-5 h-5 rounded-full bg-indigo-600 text-white text-[10.5px] font-black flex items-center justify-center shrink-0">2</span>
                   <span class="text-[11px] font-extrabold text-indigo-950 truncate">ارفع مستنداتك</span>
                 </div>
-                <div class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-white/90 border border-indigo-200/80 shadow-2xs">
+                <div id="corpStepItem3" class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-white/90 border border-indigo-200/80 shadow-2xs">
                   <span class="w-5 h-5 rounded-full bg-sky-600 text-white text-[10.5px] font-black flex items-center justify-center shrink-0">3</span>
                   <span class="text-[11px] font-extrabold text-indigo-950 truncate">نوع الجهاز والفحص</span>
                 </div>
-                <div class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-white/90 border border-indigo-200/80 shadow-2xs">
+                <div id="corpStepItem4" class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-white/90 border border-indigo-200/80 shadow-2xs">
                   <span class="w-5 h-5 rounded-full bg-sky-600 text-white text-[10.5px] font-black flex items-center justify-center shrink-0">4</span>
                   <span class="text-[11px] font-extrabold text-indigo-950 truncate">اختر الميعاد</span>
                 </div>
@@ -2747,7 +2747,18 @@
             </div>
 
             <!-- Multi-Photo Corporate Document Uploaders: Camera (Right) + Upload (Left) -->
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                        <!-- v387: Pre-Approval Required Notice (Shown ONLY for the 20 Pre-Approval Companies) -->
+            <div id="corpPreApprovalNotice" class="hidden rounded-2xl bg-gradient-to-br from-amber-50 via-white to-orange-50/70 border-2 border-amber-300/90 p-3 space-y-1.5 shadow-xs">
+              <div class="flex items-center gap-2">
+                <span class="w-7 h-7 rounded-xl bg-amber-500 text-white flex items-center justify-center shrink-0 text-sm font-black shadow-2xs">!</span>
+                <p class="text-xs sm:text-[13px] font-black text-amber-950 leading-snug">هذه الجهة تتطلب موافقة مسبقة قبل تحديد الميعاد</p>
+              </div>
+              <p class="text-[11.5px] font-bold text-slate-700 leading-relaxed">
+                عذراً، جهة التعاقد المختارة تحتاج إلى <strong class="text-amber-900">موافقة مسبقة</strong> عن طريق النظام الإلكتروني (Online System) أو البريد الإلكتروني. يُرجى تصوير أو رفع المستندات التالية، وسيتواصل معكم فريق <strong class="text-[#16305a]">مركز الماسة للأشعة</strong> هاتفياً فور الحصول على الموافقة من الشركة لتأكيد الميعاد.
+              </p>
+            </div>
+
+<div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
               <!-- Approval / Referral Letter -->
               <div class="rounded-xl bg-white border border-dashed border-indigo-300 p-2.5 space-y-2">
                 <div class="flex items-center justify-between gap-1.5">
@@ -21300,7 +21311,7 @@
           document.getElementById('corporateModeBannerStep2')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
           return;
         }
-        if (selMods.length === 0) {
+        if (selMods.length === 0 && !window.__almasaPreApprovalMode) {
           e.preventDefault();
           e.stopImmediatePropagation();
           if (typeof window.showToast === 'function') window.showToast('يرجى اختيار نوع الجهاز / الفحص المطلوب من الشريط أعلاه');
@@ -22354,6 +22365,219 @@
         if (!s2.classList.contains('hidden')) syncRxDirectCardVisibility();
       }).observe(s2, { attributes: true, attributeFilter: ['class'] });
     }
+  })();
+  </script>
+
+
+  <script id="almasa-v387-corporate-preapproval">
+  (function () {
+    // Exact 20 Pre-Approval Companies & Syndicates (normalized matching)
+    const PRE_APPROVAL_KEYS = [
+      'ميدي كونسلت', 'ميديكونسلت',
+      'ميدنت', 'ميد نت',
+      'ميد شور', 'ميدشور',
+      'اوميجا كير', 'أوميجا كير',
+      'المشرق',
+      'ايجي كير', 'إيجي كير',
+      'وادي النيل',
+      'الجمارك',
+      'نقابة الاطباء', 'نقابة الأطباء',
+      'نقابة المهندسين',
+      'الاهلي للخدمات', 'الأهلي للخدمات',
+      'ليمتلس', 'ليميتلس',
+      'الاولى للخدمات', 'الأولى للخدمات',
+      'صحة وان', 'صحه وان',
+      'عناية مصر', 'عنايه مصر',
+      'نيكست كير',
+      'مصر للتامين', 'مصر للتأمين',
+      'المجمع التعليمي',
+      'المصرية للاتصالات', 'المصريه للاتصالات'
+    ];
+
+    function normAr(s) {
+      return String(s || '')
+        .trim()
+        .replace(/[أإآ]/g, 'ا')
+        .replace(/ة/g, 'ه')
+        .replace(/ى/g, 'ي')
+        .replace(/\s+/g, ' ')
+        .toLowerCase();
+    }
+
+    const NORM_KEYS = PRE_APPROVAL_KEYS.map(normAr);
+
+    function requiresPreApproval(companyName) {
+      const n = normAr(companyName);
+      if (!n) return false;
+      return NORM_KEYS.some(k => n.includes(k));
+    }
+    window.__almasaCompanyRequiresPreApproval = requiresPreApproval;
+
+    function isStaff() {
+      return document.body.classList.contains('staff-mode') || document.body.classList.contains('staff-merged-wizard');
+    }
+
+    function getStep2SectionsToToggle() {
+      const devBar = document.getElementById('patientDeviceQuickBar');
+      const manualInp = document.getElementById('manualExamName');
+      const examCard = manualInp ? manualInp.closest('.bg-white.rounded-2xl') : null;
+      const whenHdr = document.getElementById('almasaWhenSuitsYouHeader');
+      const whenCard = whenHdr ? whenHdr.closest('.bg-white.rounded-2xl') : null;
+      return { devBar, examCard, whenCard };
+    }
+
+    function applyPreApprovalUI() {
+      const stf = isStaff();
+      const isCorp = !!window.__almasaCorporateBookingMode && !stf;
+      const compInp = document.getElementById('corpStep2CompanyInput');
+      const compVal = (compInp ? compInp.value : '').trim();
+      const isPre = isCorp && requiresPreApproval(compVal);
+
+      window.__almasaPreApprovalMode = isPre;
+
+      const notice = document.getElementById('corpPreApprovalNotice');
+      const s3 = document.getElementById('corpStepItem3');
+      const s4 = document.getElementById('corpStepItem4');
+      const { devBar, examCard, whenCard } = getStep2SectionsToToggle();
+
+      if (notice) notice.classList.toggle('hidden', !isPre);
+      if (s3) s3.classList.toggle('hidden', isPre);
+      if (s4) s4.classList.toggle('hidden', isPre);
+
+      if (isCorp) {
+        if (devBar) devBar.style.display = isPre ? 'none' : '';
+        if (examCard) examCard.style.display = isPre ? 'none' : '';
+        if (whenCard) whenCard.style.display = isPre ? 'none' : '';
+      } else {
+        if (devBar) devBar.style.display = '';
+        if (examCard) examCard.style.display = '';
+        if (whenCard) whenCard.style.display = '';
+      }
+
+      // Update Step 2 CTA button label cleanly
+      const nextBtn = document.getElementById('wizardNextBtn');
+      const step2 = document.getElementById('bookingStep2');
+      if (nextBtn && step2 && !step2.classList.contains('hidden')) {
+        const sp = nextBtn.querySelector('span');
+        if (sp) {
+          sp.textContent = isPre ? 'التالي: إرسال طلب الموافقة' : 'التالي: بياناتك والتأكيد';
+        }
+      }
+
+      // Update Step 3 summary & submit button when in Pre-Approval mode
+      const badge = document.getElementById('patientCorpTrackBadge');
+      if (badge && isCorp) {
+        const pTitle = badge.querySelector('p:first-of-type');
+        const pSub = badge.querySelector('p:last-of-type');
+        const pill = badge.querySelector('span:last-of-type');
+        if (isPre) {
+          if (pTitle) pTitle.textContent = 'طلب موافقة مسبقة — ' + compVal;
+          if (pSub) pSub.textContent = 'سيتم رفع المستندات والتواصل معك فور صدور الموافقة لتحديد الميعاد';
+          if (pill) pill.textContent = 'موافقة مسبقة';
+        } else {
+          if (pTitle) pTitle.textContent = 'حجز تعاقدات وشركات التأمين';
+          if (pSub) pSub.textContent = 'مسار الشركات — بدون عربون وبمستندات التعاقد المرفقة';
+          if (pill) pill.textContent = 'شركات';
+        }
+      }
+
+      const submitBtnSpan = document.querySelector('#bookingStep3 button[type="submit"] span');
+      if (submitBtnSpan && !stf) {
+        submitBtnSpan.textContent = isPre ? 'إرسال طلب الموافقة المسبقة' : 'تأكيد الحجز';
+      }
+
+      if (isPre) {
+        const sumSrv = document.getElementById('summaryService');
+        const sumDt = document.getElementById('summaryDateTime');
+        if (sumSrv) sumSrv.textContent = 'طلب موافقة مسبقة — ' + compVal;
+        if (sumDt) sumDt.textContent = 'سيتم التواصل معك بعد صدور الموافقة لتأكيد الميعاد';
+      }
+    }
+
+    window.__almasaApplyPreApprovalUI = applyPreApprovalUI;
+
+    // Listen to company selection & typing in #corpStep2CompanyInput + menu clicks
+    const compInp = document.getElementById('corpStep2CompanyInput');
+    if (compInp) {
+      compInp.addEventListener('input', applyPreApprovalUI);
+      compInp.addEventListener('change', applyPreApprovalUI);
+    }
+    const compMenu = document.getElementById('corpStep2CompanyMenu');
+    if (compMenu) {
+      compMenu.addEventListener('click', () => setTimeout(applyPreApprovalUI, 40));
+    }
+
+    // Wrap __almasaSetCorporateMode so switching corporate mode on/off resets pre-approval UI cleanly
+    if (typeof window.__almasaSetCorporateMode === 'function') {
+      const origSetCorp = window.__almasaSetCorporateMode;
+      window.__almasaSetCorporateMode = function (en) {
+        origSetCorp(en);
+        applyPreApprovalUI();
+      };
+    }
+
+    // In Pre-Approval mode, allow #wizardNextBtn to jump straight to Step 3 once >=1 document is uploaded
+    const wizNextBtn = document.getElementById('wizardNextBtn');
+    if (wizNextBtn) {
+      wizNextBtn.addEventListener('click', function (e) {
+        if (!window.__almasaPreApprovalMode || isStaff()) return;
+        const s2 = document.getElementById('bookingStep2');
+        if (!s2 || s2.classList.contains('hidden')) return;
+        const totalDocs = (window.__almasaCorpApprovalPhotos || []).length + (window.__almasaCorpCardPhotos || []).length;
+        if (totalDocs === 0) {
+          e.preventDefault(); e.stopImmediatePropagation();
+          if (typeof showToast === 'function') showToast('برجاء تصوير أو رفع المستندات المطلوبة أولاً لطلب الموافقة المسبقة');
+          return;
+        }
+        e.preventDefault(); e.stopImmediatePropagation();
+        const s3 = document.getElementById('bookingStep3');
+        if (s2) s2.classList.add('hidden');
+        if (s3) s3.classList.remove('hidden');
+        const wizFooter = document.getElementById('wizardStickyFooter') || wizNextBtn.parentElement;
+        if (wizFooter && wizFooter.classList) wizFooter.classList.add('hidden');
+        if (typeof window.__almasaUpdateStep3CorporateUI === 'function') window.__almasaUpdateStep3CorporateUI();
+        applyPreApprovalUI();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }, true);
+    }
+
+    // Restore sticky footer if user clicks "رجوع للميعاد" or "تعديل المستندات" from Step 3
+    document.querySelectorAll('#bookingStep3 [data-wizard-go="2"]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        setTimeout(() => {
+          const wizFooter = document.getElementById('wizardStickyFooter') || (wizNextBtn ? wizNextBtn.parentElement : null);
+          if (wizFooter && wizFooter.classList) wizFooter.classList.remove('hidden');
+          applyPreApprovalUI();
+        }, 60);
+      });
+    });
+
+    // On form submit in Pre-Approval mode, tag notes & service name clearly so backend accepts smoothly
+    const form = document.getElementById('bookingForm');
+    if (form) {
+      form.addEventListener('submit', function () {
+        if (!window.__almasaPreApprovalMode || isStaff()) return;
+        const compVal = (document.getElementById('corpStep2CompanyInput')?.value || document.getElementById('patientInsuranceInput')?.value || '').trim();
+        const notes = document.getElementById('customerNotes');
+        const preTag = '[طلب موافقة مسبقة — ' + compVal + ' — يُرجى استخراج الموافقة والتواصل مع المريض لتحديد الميعاد]';
+        if (notes && !notes.value.includes('طلب موافقة مسبقة')) {
+          notes.value = (notes.value.trim() ? notes.value.trim() + ' ' : '') + preTag;
+        }
+        const manExam = document.getElementById('manualExamName');
+        if (manExam && !manExam.value.trim()) {
+          manExam.value = 'طلب موافقة مسبقة — ' + compVal;
+        }
+      }, true);
+    }
+
+    ['bookingStep2', 'bookingStep3'].forEach(id => {
+      const el = document.getElementById(id);
+      if (el && typeof MutationObserver === 'function') {
+        new MutationObserver(() => {
+          if (!el.classList.contains('hidden')) applyPreApprovalUI();
+        }).observe(el, { attributes: true, attributeFilter: ['class'] });
+      }
+    });
   })();
   </script>
 
